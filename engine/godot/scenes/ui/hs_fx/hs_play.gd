@@ -805,7 +805,7 @@ const SCRIPTS := {
 		"burn_hue": 0.980,
 		"card": {"face": "mini", "reveal": 1.55, "sweep": 0.6, "hold": 1.0, "out": 0.35, "center": Vector2(490, 365)},
 		# Sound Timeline (громкость — AudioSource)
-		"cues": [],
+		"cues": [[0, "ElizaGoreBlade_CustomSummon_Sound", 0.9]],
 		# CameraShaker2
 		"shakers": [[0.1, 0.9, 0.05, [[0, 0], [0.5, 1], [0.99, 0]], 0.075], [1.083, 2.75, 0.07, [[0, 0.26], [0.22, 0.64], [0.37, 0.11], [0.68, 0.02], [1, 0]], 0.075]]},
 	# Bonelord Frostwhisper (RLK_591) — Young White Dragon: снизу к точке посадки поднимается
