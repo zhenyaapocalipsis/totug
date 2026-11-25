@@ -16,6 +16,7 @@
       "usePos": true,
       "clip": "timeline",
       "hide": [],
+      "hideRx": "^AnimRoot/ElizaGoreblade_Sword_(Left|Right)/(FrontSword|SwordFX mesh)$",
       "under": [
         "AnimRoot"
       ],

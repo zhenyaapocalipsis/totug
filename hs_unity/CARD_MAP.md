@@ -77,7 +77,7 @@
 
 | Карта (id) | Легендарка HS (id) | Префаб эффекта | Статус |
 |---|---|---|---|
-| Death Knight (48721) | Eliza Goreblade (VAC_426) | `VAC_ElizaGoreBlade_CustomSummon.prefab` | СДЕЛАНО (HsFx-101): сохранённый клип с актуальной миниатюрой |
+| Death Knight (48721) | Eliza Goreblade (VAC_426) | `VAC_ElizaGoreBlade_CustomSummon.prefab` | СДЕЛАНО (HsFx-136): скрыты сетки двух клинков и их свечение; дым, шлейфы и вспышка сохранены |
 | Mummy Lord (48725) | Nexus-Prince Shaffar (GDB_143) | `10_GDBFX_NexusPrinceShaffar_CustomSummon.prefab` | СДЕЛАНО (HsFx-106; владелец выбрал в HsBrowser 2026-11-23); эффект Nexus-Prince Shaffar; жетон HS спрятан сетками; выжигание в цвет эффекта |
 | Vampire (48728) | Tichondrius (CORE_CATA_001) | `CORE_CATAFX_Tichondrius_CustomSummon.prefab` | СДЕЛАНО (HsFx-77; владелец выбрал в HsBrowser 2026-10-27) |
 | Lich (48732) | Broxigar (TIME_020) | `TIME_020_Broxigar_Fab_CustomSummon.prefab` | СДЕЛАНО (HsFx-77; владелец выбрал в HsBrowser 2026-10-27) |
