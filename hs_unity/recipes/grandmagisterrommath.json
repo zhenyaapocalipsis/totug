@@ -15,7 +15,9 @@
       ],
       "usePos": true,
       "clip": "timeline",
-      "hide": [],
+      "hide": [
+        "Root/GroundCracks_Root"
+      ],
       "under": [
         "Root"
       ],
