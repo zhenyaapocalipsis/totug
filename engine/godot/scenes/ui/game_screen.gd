@@ -108,11 +108,10 @@ const ICE_COLOR := Color(0.82, 0.96, 1.0)
 const RES_TIP := "Power and Influence of the player to move"
 const ICE_TIP := "ICE Power (Young White Dragon) cannot be spent to deploy troops." \
 	+ " Assassinate and returning a spy spend ICE Power first, then your normal Power."
-## Таймер хода: две минуты на старте, по нулю ход завершается сам. Поздние ходы
-## длиннее (колода сильнее, карт и вопросов больше), поэтому каждая сыгранная
-## карта и каждый вопрос карты ходящему добавляют TURN_BONUS_SECONDS — но не
+## Таймер хода: полторы минуты на старте, по нулю ход завершается сам.
+## Каждая сыгранная карта добавляет TURN_BONUS_SECONDS — но не
 ## выше TURN_MAX_SECONDS (решение владельца игры, «шахматная» добавка).
-const TURN_SECONDS := 120.0
+const TURN_SECONDS := 90.0
 const TURN_BONUS_SECONDS := 10.0
 ## Столько секунд до конца своего хода — звуковое предупреждение.
 const TIME_LOW_SECONDS := 10.0
@@ -260,10 +259,8 @@ var _pause_resume: Button
 ## ходящего перезапускает отсчёт.
 var _time_left := TURN_SECONDS
 var _timed_player := ""
-## Для добавки времени: сколько карт ходящего уже учтено в played_pile и какой
-## его вопрос карты уже учтён.
+## Для добавки времени: сколько карт ходящего уже учтено в played_pile.
 var _timed_played := 0
-var _timed_question := ""
 var _auto_ending := false
 ## Таймер ответа: какой вопрос отсчитываем (смена вопроса перезапускает) и
 ## сколько секунд на него осталось.
@@ -2338,9 +2335,8 @@ func _process(delta: float) -> void:
 		_timed_player = current
 		_time_left = TURN_SECONDS
 		_timed_played = _played_count(current)
-		_timed_question = ""
 		_auto_answered = false
-	_add_turn_bonus(current, pending)
+	_add_turn_bonus(current)
 	# Пока на вопрос карты отвечает другой игрок (например, сбрасывает карту
 	# по эффекту), время ходящего не тратится — идёт таймер ответа.
 	if not pending.is_empty() and String(pending.get("player_id", "")) != current:
@@ -2391,22 +2387,14 @@ func _tick_space_hold(delta: float) -> void:
 
 
 ## Добавка ко времени хода: +TURN_BONUS_SECONDS за каждую новую карту в
-## played_pile ходящего и за каждый новый вопрос карты ему самому. Считается
+## played_pile ходящего. Считается
 ## только по открытому виду, поэтому у всех игроков сети совпадает.
-func _add_turn_bonus(current: String, pending: Dictionary) -> void:
+func _add_turn_bonus(current: String) -> void:
 	var bonus := 0
 	var played := _played_count(current)
 	if played > _timed_played:
 		bonus += played - _timed_played
 	_timed_played = played
-	if not pending.is_empty() and String(pending.get("player_id", "")) == current:
-		var key := "%s|%s|%s" % [pending.get("prompt", ""), pending.get("tag", ""),
-			pending.get("source_card", "")]
-		if key != _timed_question:
-			_timed_question = key
-			bonus += 1
-	else:
-		_timed_question = ""
 	if bonus > 0:
 		_time_left = minf(TURN_MAX_SECONDS, _time_left + TURN_BONUS_SECONDS * bonus)
 
