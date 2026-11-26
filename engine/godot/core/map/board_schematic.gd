@@ -230,9 +230,11 @@ static func build(state: GameState, polish := true, budget_ms := ROUTE_BUDGET_MS
 	if result.is_empty():
 		return result
 	var quality := Quality.inspect(result, RING_R)
-	# Prefer an already clean tile arrangement to repairing many crossings
-	# introduced by whole-board polishing. This preserves the same deal.
-	if polish and int(quality["crossings"]) > 2:
+	# Try a clean tile arrangement before repairing defects introduced by
+	# whole-board polishing, including foreign-node hits and overlaps.
+	# This preserves the same deal and avoids an expensive repair when the
+	# unpolished drawing is already valid.
+	if polish and _drawing_score(result, quality) > 0:
 		var clean := _build_once(state,false,budget_ms,false)
 		if _drawing_score(clean,Quality.inspect(clean,RING_R)) == 0:
 			clean["quality_rebuilt"] = true
