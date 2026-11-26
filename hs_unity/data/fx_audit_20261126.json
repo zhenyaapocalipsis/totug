@@ -1,0 +1,1899 @@
+{
+  "date": "2026-11-26",
+  "checked": 150,
+  "processed": 53,
+  "visible_changed": 46,
+  "token_effects": 27,
+  "token_renderer_paths": 57,
+  "method": "All active recipes: renderer/material probes, six phase samples; full synchronized before/after GPU playback for changed clips.",
+  "burn_fix": "Rebake current miniature/title; remove runtime suppress_baked_card header replacement.",
+  "colors": "All original tintHue values preserved; no Red Dragon palette copied.",
+  "audio": "No audio files or cues modified.",
+  "report": "Codex outputs/fx_audit_2026-11-26/report.html",
+  "animations": [
+    {
+      "cid": "49908",
+      "recipe": "ysera",
+      "processed": true,
+      "visible_change": true,
+      "original_tint_hues": [
+        null,
+        0.206
+      ],
+      "removed_token_renderers": [],
+      "removed_header_mask": true
+    },
+    {
+      "cid": "49302",
+      "recipe": "benedictus",
+      "processed": true,
+      "visible_change": true,
+      "original_tint_hues": [
+        null,
+        0.7
+      ],
+      "removed_token_renderers": [],
+      "removed_header_mask": true
+    },
+    {
+      "cid": "48315",
+      "recipe": "fizzlebang",
+      "processed": false,
+      "visible_change": false,
+      "original_tint_hues": [
+        null,
+        0.68
+      ],
+      "removed_token_renderers": [],
+      "removed_header_mask": false
+    },
+    {
+      "cid": "48316",
+      "recipe": "blackempire",
+      "processed": false,
+      "visible_change": false,
+      "original_tint_hues": [
+        null,
+        0.71
+      ],
+      "removed_token_renderers": [],
+      "removed_header_mask": false
+    },
+    {
+      "cid": "48325",
+      "recipe": "kara",
+      "processed": false,
+      "visible_change": false,
+      "original_tint_hues": [
+        null,
+        0.74
+      ],
+      "removed_token_renderers": [],
+      "removed_header_mask": false
+    },
+    {
+      "cid": "48328",
+      "recipe": "zayle",
+      "processed": false,
+      "visible_change": false,
+      "original_tint_hues": [
+        null,
+        0.724
+      ],
+      "removed_token_renderers": [],
+      "removed_header_mask": false
+    },
+    {
+      "cid": "48329",
+      "recipe": "renferal",
+      "processed": false,
+      "visible_change": false,
+      "original_tint_hues": [
+        null,
+        0.96
+      ],
+      "removed_token_renderers": [],
+      "removed_header_mask": false
+    },
+    {
+      "cid": "48339",
+      "recipe": "akama",
+      "processed": false,
+      "visible_change": false,
+      "original_tint_hues": [
+        null,
+        0.08
+      ],
+      "removed_token_renderers": [],
+      "removed_header_mask": false
+    },
+    {
+      "cid": "48400",
+      "recipe": "nefarius",
+      "processed": false,
+      "visible_change": false,
+      "original_tint_hues": [
+        null,
+        0.38
+      ],
+      "removed_token_renderers": [],
+      "removed_header_mask": false
+    },
+    {
+      "cid": "48403",
+      "recipe": "murozond",
+      "processed": false,
+      "visible_change": false,
+      "original_tint_hues": [
+        null,
+        0.5
+      ],
+      "removed_token_renderers": [],
+      "removed_header_mask": false
+    },
+    {
+      "cid": "48419",
+      "recipe": "yshaarj_lt",
+      "processed": false,
+      "visible_change": false,
+      "original_tint_hues": [
+        null,
+        0.3
+      ],
+      "removed_token_renderers": [],
+      "removed_header_mask": false
+    },
+    {
+      "cid": "48425",
+      "recipe": "farseerwo",
+      "processed": false,
+      "visible_change": false,
+      "original_tint_hues": [
+        null,
+        0.6
+      ],
+      "removed_token_renderers": [],
+      "removed_header_mask": false
+    },
+    {
+      "cid": "48426",
+      "recipe": "worldbreaker",
+      "processed": false,
+      "visible_change": false,
+      "original_tint_hues": [
+        null,
+        null
+      ],
+      "removed_token_renderers": [],
+      "removed_header_mask": false
+    },
+    {
+      "cid": "48429",
+      "recipe": "herenn",
+      "processed": false,
+      "visible_change": false,
+      "original_tint_hues": [
+        null,
+        0.78
+      ],
+      "removed_token_renderers": [],
+      "removed_header_mask": false
+    },
+    {
+      "cid": "48433",
+      "recipe": "vyranoth",
+      "processed": false,
+      "visible_change": false,
+      "original_tint_hues": [
+        null,
+        0.56
+      ],
+      "removed_token_renderers": [],
+      "removed_header_mask": false
+    },
+    {
+      "cid": "48500",
+      "recipe": "ragnaros_gf",
+      "processed": true,
+      "visible_change": true,
+      "original_tint_hues": [
+        null,
+        0.04
+      ],
+      "removed_token_renderers": [
+        "AnimRoot/OnToken/ScaleRoot/Quad_TokenFormationGlow"
+      ],
+      "removed_header_mask": false
+    },
+    {
+      "cid": "48501",
+      "recipe": "kiljaeden",
+      "processed": true,
+      "visible_change": true,
+      "original_tint_hues": [
+        null,
+        0.24
+      ],
+      "removed_token_renderers": [
+        "Root/VFX_Finish/Mesh_GroundCrack"
+      ],
+      "removed_header_mask": false
+    },
+    {
+      "cid": "48513",
+      "recipe": "xavius",
+      "processed": false,
+      "visible_change": false,
+      "original_tint_hues": [
+        null,
+        0.0
+      ],
+      "removed_token_renderers": [],
+      "removed_header_mask": false
+    },
+    {
+      "cid": "48514",
+      "recipe": "umbra",
+      "processed": false,
+      "visible_change": false,
+      "original_tint_hues": [
+        null,
+        0.72
+      ],
+      "removed_token_renderers": [],
+      "removed_header_mask": false
+    },
+    {
+      "cid": "48535",
+      "recipe": "archimonde",
+      "processed": false,
+      "visible_change": false,
+      "original_tint_hues": [
+        null,
+        0.24
+      ],
+      "removed_token_renderers": [],
+      "removed_header_mask": false
+    },
+    {
+      "cid": "48538",
+      "recipe": "nythendra",
+      "processed": true,
+      "visible_change": true,
+      "original_tint_hues": [
+        null,
+        0.14
+      ],
+      "removed_token_renderers": [
+        "Root/FX_Finish_Flash/FX_Token_Normal",
+        "Root/FX_Finish_Flash/FX_Token_Signature",
+        "Root/FX_Finish_Flash/FX_Token_MIddle",
+        "Root/FX_Finish_Flash/FX_Token_Middle_Signature",
+        "Root/FX_Finish_Flash/FX_Quick_Flash (1)"
+      ],
+      "removed_header_mask": false
+    },
+    {
+      "cid": "48539",
+      "recipe": "moldara",
+      "processed": false,
+      "visible_change": false,
+      "original_tint_hues": [
+        null,
+        0.11
+      ],
+      "removed_token_renderers": [],
+      "removed_header_mask": false
+    },
+    {
+      "cid": "48600",
+      "recipe": "inara",
+      "processed": false,
+      "visible_change": false,
+      "original_tint_hues": [
+        null,
+        0.5
+      ],
+      "removed_token_renderers": [],
+      "removed_header_mask": false
+    },
+    {
+      "cid": "48626",
+      "recipe": "mutanus",
+      "processed": false,
+      "visible_change": false,
+      "original_tint_hues": [
+        null,
+        0.46
+      ],
+      "removed_token_renderers": [],
+      "removed_header_mask": false
+    },
+    {
+      "cid": "48630",
+      "recipe": "yshaarj",
+      "processed": false,
+      "visible_change": false,
+      "original_tint_hues": [
+        null,
+        0.28
+      ],
+      "removed_token_renderers": [],
+      "removed_header_mask": false
+    },
+    {
+      "cid": "48631",
+      "recipe": "ravitz",
+      "processed": false,
+      "visible_change": false,
+      "original_tint_hues": [
+        null,
+        0.24
+      ],
+      "removed_token_renderers": [],
+      "removed_header_mask": false
+    },
+    {
+      "cid": "48632",
+      "recipe": "azshara_ocean",
+      "processed": false,
+      "visible_change": false,
+      "original_tint_hues": [
+        null,
+        0.44
+      ],
+      "removed_token_renderers": [],
+      "removed_header_mask": false
+    },
+    {
+      "cid": "48700",
+      "recipe": "kithix",
+      "processed": false,
+      "visible_change": false,
+      "original_tint_hues": [
+        null,
+        0.77
+      ],
+      "removed_token_renderers": [],
+      "removed_header_mask": false
+    },
+    {
+      "cid": "48701",
+      "recipe": "azalina",
+      "processed": false,
+      "visible_change": false,
+      "original_tint_hues": [
+        null,
+        0.72
+      ],
+      "removed_token_renderers": [],
+      "removed_header_mask": false
+    },
+    {
+      "cid": "48705",
+      "recipe": "blackblood",
+      "processed": false,
+      "visible_change": false,
+      "original_tint_hues": [
+        null,
+        0.72
+      ],
+      "removed_token_renderers": [],
+      "removed_header_mask": false
+    },
+    {
+      "cid": "48710",
+      "recipe": "magmaw",
+      "processed": false,
+      "visible_change": false,
+      "original_tint_hues": [
+        null,
+        0.06
+      ],
+      "removed_token_renderers": [],
+      "removed_header_mask": false
+    },
+    {
+      "cid": "48713",
+      "recipe": "scabbs",
+      "processed": false,
+      "visible_change": false,
+      "original_tint_hues": [
+        null,
+        0.0
+      ],
+      "removed_token_renderers": [],
+      "removed_header_mask": false
+    },
+    {
+      "cid": "48715",
+      "recipe": "staff_endbringer",
+      "processed": false,
+      "visible_change": false,
+      "original_tint_hues": [
+        null,
+        0.64
+      ],
+      "removed_token_renderers": [],
+      "removed_header_mask": false
+    },
+    {
+      "cid": "48721",
+      "recipe": "elizagoreblade",
+      "processed": true,
+      "visible_change": true,
+      "original_tint_hues": [
+        null,
+        0.98
+      ],
+      "removed_token_renderers": [],
+      "removed_header_mask": true
+    },
+    {
+      "cid": "48728",
+      "recipe": "tichondrius",
+      "processed": false,
+      "visible_change": false,
+      "original_tint_hues": [
+        null,
+        0.34
+      ],
+      "removed_token_renderers": [],
+      "removed_header_mask": false
+    },
+    {
+      "cid": "48732",
+      "recipe": "broxigar",
+      "processed": false,
+      "visible_change": false,
+      "original_tint_hues": [
+        null,
+        0.26
+      ],
+      "removed_token_renderers": [],
+      "removed_header_mask": false
+    },
+    {
+      "cid": "48733",
+      "recipe": "soulburnervaria",
+      "processed": true,
+      "visible_change": true,
+      "original_tint_hues": [
+        null,
+        0.75
+      ],
+      "removed_token_renderers": [],
+      "removed_header_mask": true
+    },
+    {
+      "cid": "48738",
+      "recipe": "sylvanastheaccused",
+      "processed": false,
+      "visible_change": false,
+      "original_tint_hues": [
+        null,
+        0.72
+      ],
+      "removed_token_renderers": [],
+      "removed_header_mask": false
+    },
+    {
+      "cid": "49003",
+      "recipe": "gennworgenking",
+      "processed": false,
+      "visible_change": false,
+      "original_tint_hues": [
+        null,
+        0.6
+      ],
+      "removed_token_renderers": [],
+      "removed_header_mask": false
+    },
+    {
+      "cid": "49004",
+      "recipe": "sunsapperlynessa",
+      "processed": false,
+      "visible_change": false,
+      "original_tint_hues": [
+        null,
+        0.06
+      ],
+      "removed_token_renderers": [],
+      "removed_header_mask": false
+    },
+    {
+      "cid": "49015",
+      "recipe": "medivhthehallowed",
+      "processed": false,
+      "visible_change": false,
+      "original_tint_hues": [
+        null,
+        0.04
+      ],
+      "removed_token_renderers": [],
+      "removed_header_mask": false
+    },
+    {
+      "cid": "49017",
+      "recipe": "commanderbeatrix",
+      "processed": false,
+      "visible_change": false,
+      "original_tint_hues": [
+        null,
+        0.08
+      ],
+      "removed_token_renderers": [],
+      "removed_header_mask": false
+    },
+    {
+      "cid": "49019",
+      "recipe": "tyrande",
+      "processed": false,
+      "visible_change": false,
+      "original_tint_hues": [
+        null,
+        0.6
+      ],
+      "removed_token_renderers": [],
+      "removed_header_mask": false
+    },
+    {
+      "cid": "49022",
+      "recipe": "ursol",
+      "processed": false,
+      "visible_change": false,
+      "original_tint_hues": [
+        null,
+        0.12
+      ],
+      "removed_token_renderers": [],
+      "removed_header_mask": false
+    },
+    {
+      "cid": "49113",
+      "recipe": "azurequeensindrago",
+      "processed": true,
+      "visible_change": true,
+      "original_tint_hues": [
+        null,
+        0.82
+      ],
+      "removed_token_renderers": [
+        "Root/VFX_Finish/Meshes_Crack/Mesh_GroundCracks (2)"
+      ],
+      "removed_header_mask": false
+    },
+    {
+      "cid": "49114",
+      "recipe": "thunderbringer",
+      "processed": true,
+      "visible_change": true,
+      "original_tint_hues": [
+        null,
+        0.58
+      ],
+      "removed_token_renderers": [
+        "EaseRoot/AnimRoot/OnLandingPoof/Cracks_Core",
+        "EaseRoot/AnimRoot/OnLandingPoof/Cracks_DarkBack"
+      ],
+      "removed_header_mask": false
+    },
+    {
+      "cid": "49117",
+      "recipe": "blooddoctorthalena",
+      "processed": false,
+      "visible_change": false,
+      "original_tint_hues": [
+        null,
+        0.74
+      ],
+      "removed_token_renderers": [],
+      "removed_header_mask": false
+    },
+    {
+      "cid": "49118",
+      "recipe": "siredenathrius",
+      "processed": true,
+      "visible_change": true,
+      "original_tint_hues": [
+        null,
+        0.0
+      ],
+      "removed_token_renderers": [],
+      "removed_header_mask": true
+    },
+    {
+      "cid": "49120",
+      "recipe": "blightfang",
+      "processed": false,
+      "visible_change": false,
+      "original_tint_hues": [
+        null,
+        0.3
+      ],
+      "removed_token_renderers": [],
+      "removed_header_mask": false
+    },
+    {
+      "cid": "49121",
+      "recipe": "thejailer",
+      "processed": true,
+      "visible_change": true,
+      "original_tint_hues": [
+        null,
+        0.66
+      ],
+      "removed_token_renderers": [],
+      "removed_header_mask": true
+    },
+    {
+      "cid": "49122",
+      "recipe": "chronolordepoch",
+      "processed": true,
+      "visible_change": true,
+      "original_tint_hues": [
+        null,
+        0.08
+      ],
+      "removed_token_renderers": [
+        "Root/Token_Root/Minion_CrackedEarth",
+        "Root/Token_Root/Minion_CrackedEarth_Glow Top"
+      ],
+      "removed_header_mask": true
+    },
+    {
+      "cid": "49211",
+      "recipe": "chronogor",
+      "processed": true,
+      "visible_change": false,
+      "original_tint_hues": [
+        null,
+        0.5
+      ],
+      "removed_token_renderers": [
+        "Root/Token_Root/Mesh_RevealGlow"
+      ],
+      "removed_header_mask": false
+    },
+    {
+      "cid": "49212",
+      "recipe": "ayalotuskingpin",
+      "processed": true,
+      "visible_change": false,
+      "original_tint_hues": [
+        null,
+        0.72
+      ],
+      "removed_token_renderers": [],
+      "removed_header_mask": true
+    },
+    {
+      "cid": "49213",
+      "recipe": "mathiasshaw",
+      "processed": true,
+      "visible_change": true,
+      "original_tint_hues": [
+        null,
+        0.64
+      ],
+      "removed_token_renderers": [
+        "AnimRoot/CracksRoot/Cracks_Token_Impact",
+        "AnimRoot/CracksRoot/Cracks_Token_Impact (1)"
+      ],
+      "removed_header_mask": false
+    },
+    {
+      "cid": "49215",
+      "recipe": "norgannon",
+      "processed": false,
+      "visible_change": false,
+      "original_tint_hues": [
+        null,
+        0.72
+      ],
+      "removed_token_renderers": [],
+      "removed_header_mask": false
+    },
+    {
+      "cid": "49216",
+      "recipe": "daveberard",
+      "processed": false,
+      "visible_change": false,
+      "original_tint_hues": [
+        null,
+        0.08
+      ],
+      "removed_token_renderers": [],
+      "removed_header_mask": false
+    },
+    {
+      "cid": "49218",
+      "recipe": "omen",
+      "processed": false,
+      "visible_change": false,
+      "original_tint_hues": [
+        null,
+        0.98
+      ],
+      "removed_token_renderers": [],
+      "removed_header_mask": false
+    },
+    {
+      "cid": "49219",
+      "recipe": "mastermindyoggsaro",
+      "processed": true,
+      "visible_change": true,
+      "original_tint_hues": [
+        null,
+        0.5
+      ],
+      "removed_token_renderers": [
+        "AnimRoot/RevealRoot/Cracks_Core",
+        "AnimRoot/RevealRoot/Cracks_Core/Cracks_DarkBack"
+      ],
+      "removed_header_mask": false
+    },
+    {
+      "cid": "49220",
+      "recipe": "endtimemurozond",
+      "processed": true,
+      "visible_change": true,
+      "original_tint_hues": [
+        null,
+        0.62
+      ],
+      "removed_token_renderers": [],
+      "removed_header_mask": true
+    },
+    {
+      "cid": "49300",
+      "recipe": "chillinvoljin",
+      "processed": false,
+      "visible_change": false,
+      "original_tint_hues": [
+        null,
+        0.8
+      ],
+      "removed_token_renderers": [],
+      "removed_header_mask": false
+    },
+    {
+      "cid": "49301",
+      "recipe": "morchie",
+      "processed": false,
+      "visible_change": false,
+      "original_tint_hues": [
+        null,
+        0.56
+      ],
+      "removed_token_renderers": [],
+      "removed_header_mask": false
+    },
+    {
+      "cid": "49304",
+      "recipe": "remornialivingblad",
+      "processed": false,
+      "visible_change": false,
+      "original_tint_hues": [
+        null,
+        0.96
+      ],
+      "removed_token_renderers": [],
+      "removed_header_mask": false
+    },
+    {
+      "cid": "49305",
+      "recipe": "bonelordfrostwhisp",
+      "processed": true,
+      "visible_change": true,
+      "original_tint_hues": [
+        null,
+        0.56
+      ],
+      "removed_token_renderers": [],
+      "removed_header_mask": true
+    },
+    {
+      "cid": "49402",
+      "recipe": "ladydarkvein",
+      "processed": false,
+      "visible_change": false,
+      "original_tint_hues": [
+        null,
+        0.88
+      ],
+      "removed_token_renderers": [],
+      "removed_header_mask": false
+    },
+    {
+      "cid": "49407",
+      "recipe": "karovthebroken",
+      "processed": false,
+      "visible_change": false,
+      "original_tint_hues": [
+        null,
+        0.78
+      ],
+      "removed_token_renderers": [],
+      "removed_header_mask": false
+    },
+    {
+      "cid": "49412",
+      "recipe": "staffoftrickery",
+      "processed": false,
+      "visible_change": false,
+      "original_tint_hues": [
+        null,
+        0.3
+      ],
+      "removed_token_renderers": [],
+      "removed_header_mask": false
+    },
+    {
+      "cid": "49413",
+      "recipe": "altruistheoutcast",
+      "processed": true,
+      "visible_change": true,
+      "original_tint_hues": [
+        null,
+        0.78
+      ],
+      "removed_token_renderers": [
+        "AnimRoot/mesh_Cracks"
+      ],
+      "removed_header_mask": false
+    },
+    {
+      "cid": "49416",
+      "recipe": "drestagath",
+      "processed": false,
+      "visible_change": false,
+      "original_tint_hues": [
+        null,
+        0.96
+      ],
+      "removed_token_renderers": [],
+      "removed_header_mask": false
+    },
+    {
+      "cid": "49417",
+      "recipe": "logoshbloodfighter",
+      "processed": true,
+      "visible_change": true,
+      "original_tint_hues": [
+        null,
+        0.0
+      ],
+      "removed_token_renderers": [],
+      "removed_header_mask": true
+    },
+    {
+      "cid": "49418",
+      "recipe": "nzothdreamsend",
+      "processed": true,
+      "visible_change": true,
+      "original_tint_hues": [
+        null,
+        0.04
+      ],
+      "removed_token_renderers": [
+        "Root/Detach_Root/CracksRoot/Cracks_Token_Impact",
+        "Root/Detach_Root/CracksRoot/Cracks_Token_Impact (1)"
+      ],
+      "removed_header_mask": false
+    },
+    {
+      "cid": "49514",
+      "recipe": "amitutkeeperofamit",
+      "processed": false,
+      "visible_change": false,
+      "original_tint_hues": [
+        null,
+        0.04
+      ],
+      "removed_token_renderers": [],
+      "removed_header_mask": false
+    },
+    {
+      "cid": "49515",
+      "recipe": "archvillainrafaam",
+      "processed": false,
+      "visible_change": false,
+      "original_tint_hues": [
+        null,
+        0.78
+      ],
+      "removed_token_renderers": [],
+      "removed_header_mask": false
+    },
+    {
+      "cid": "49516",
+      "recipe": "ghuun",
+      "processed": false,
+      "visible_change": false,
+      "original_tint_hues": [
+        null,
+        0.98
+      ],
+      "removed_token_renderers": [],
+      "removed_header_mask": false
+    },
+    {
+      "cid": "49517",
+      "recipe": "wrathion",
+      "processed": false,
+      "visible_change": false,
+      "original_tint_hues": [
+        null,
+        0.02
+      ],
+      "removed_token_renderers": [],
+      "removed_header_mask": false
+    },
+    {
+      "cid": "49518",
+      "recipe": "moroes",
+      "processed": false,
+      "visible_change": false,
+      "original_tint_hues": [
+        null,
+        0.75
+      ],
+      "removed_token_renderers": [],
+      "removed_header_mask": false
+    },
+    {
+      "cid": "49520",
+      "recipe": "bloodqueenlanathel",
+      "processed": true,
+      "visible_change": true,
+      "original_tint_hues": [
+        null,
+        0.98
+      ],
+      "removed_token_renderers": [],
+      "removed_header_mask": true
+    },
+    {
+      "cid": "49521",
+      "recipe": "fyrakktheblazing",
+      "processed": true,
+      "visible_change": false,
+      "original_tint_hues": [
+        null,
+        0.9
+      ],
+      "removed_token_renderers": [
+        "Root/VFX_Land/FX_Token_Normal",
+        "Root/VFX_Land/FX_Token_Diamond"
+      ],
+      "removed_header_mask": false
+    },
+    {
+      "cid": "49522",
+      "recipe": "captaincrowley",
+      "processed": false,
+      "visible_change": false,
+      "original_tint_hues": [
+        null,
+        0.0
+      ],
+      "removed_token_renderers": [],
+      "removed_header_mask": false
+    },
+    {
+      "cid": "49613",
+      "recipe": "overlorddrakuru",
+      "processed": true,
+      "visible_change": false,
+      "original_tint_hues": [
+        null,
+        0.6
+      ],
+      "removed_token_renderers": [],
+      "removed_header_mask": true
+    },
+    {
+      "cid": "49614",
+      "recipe": "bearonglashear",
+      "processed": false,
+      "visible_change": false,
+      "original_tint_hues": [
+        null,
+        0.58
+      ],
+      "removed_token_renderers": [],
+      "removed_header_mask": false
+    },
+    {
+      "cid": "49615",
+      "recipe": "hodirfatherofgiant",
+      "processed": false,
+      "visible_change": false,
+      "original_tint_hues": [
+        null,
+        0.5
+      ],
+      "removed_token_renderers": [],
+      "removed_header_mask": false
+    },
+    {
+      "cid": "49616",
+      "recipe": "rasfrostwhisper",
+      "processed": false,
+      "visible_change": false,
+      "original_tint_hues": [
+        null,
+        0.56
+      ],
+      "removed_token_renderers": [],
+      "removed_header_mask": false
+    },
+    {
+      "cid": "49617",
+      "recipe": "kelthuzad",
+      "processed": true,
+      "visible_change": true,
+      "original_tint_hues": [
+        null,
+        0.55
+      ],
+      "removed_token_renderers": [],
+      "removed_header_mask": true
+    },
+    {
+      "cid": "49618",
+      "recipe": "thaddiusmonstrosit",
+      "processed": false,
+      "visible_change": false,
+      "original_tint_hues": [
+        null,
+        0.04
+      ],
+      "removed_token_renderers": [],
+      "removed_header_mask": false
+    },
+    {
+      "cid": "49620",
+      "recipe": "thelichking",
+      "processed": false,
+      "visible_change": false,
+      "original_tint_hues": [
+        null,
+        0.55
+      ],
+      "removed_token_renderers": [],
+      "removed_header_mask": false
+    },
+    {
+      "cid": "49634",
+      "recipe": "irida",
+      "processed": false,
+      "visible_change": false,
+      "original_tint_hues": [
+        null,
+        0.65
+      ],
+      "removed_token_renderers": [],
+      "removed_header_mask": false
+    },
+    {
+      "cid": "49635",
+      "recipe": "zerontu",
+      "processed": false,
+      "visible_change": false,
+      "original_tint_hues": [
+        null,
+        0.58
+      ],
+      "removed_token_renderers": [],
+      "removed_header_mask": false
+    },
+    {
+      "cid": "49636",
+      "recipe": "neerufireblade",
+      "processed": false,
+      "visible_change": false,
+      "original_tint_hues": [
+        null,
+        0.8
+      ],
+      "removed_token_renderers": [],
+      "removed_header_mask": false
+    },
+    {
+      "cid": "49712",
+      "recipe": "titanographerosk",
+      "processed": false,
+      "visible_change": false,
+      "original_tint_hues": [
+        null,
+        0.06
+      ],
+      "removed_token_renderers": [],
+      "removed_header_mask": false
+    },
+    {
+      "cid": "49713",
+      "recipe": "arisenonyxia",
+      "processed": false,
+      "visible_change": false,
+      "original_tint_hues": [
+        null,
+        0.74
+      ],
+      "removed_token_renderers": [],
+      "removed_header_mask": false
+    },
+    {
+      "cid": "49714",
+      "recipe": "ultraxion",
+      "processed": true,
+      "visible_change": true,
+      "original_tint_hues": [
+        null,
+        0.66
+      ],
+      "removed_token_renderers": [],
+      "removed_header_mask": true
+    },
+    {
+      "cid": "49715",
+      "recipe": "kaelthas",
+      "processed": false,
+      "visible_change": false,
+      "original_tint_hues": [
+        null,
+        0.33
+      ],
+      "removed_token_renderers": [],
+      "removed_header_mask": false
+    },
+    {
+      "cid": "49716",
+      "recipe": "velenleaderoftheex",
+      "processed": false,
+      "visible_change": false,
+      "original_tint_hues": [
+        null,
+        0.72
+      ],
+      "removed_token_renderers": [],
+      "removed_header_mask": false
+    },
+    {
+      "cid": "49717",
+      "recipe": "theeternalhold",
+      "processed": true,
+      "visible_change": true,
+      "original_tint_hues": [
+        null,
+        0.38
+      ],
+      "removed_token_renderers": [],
+      "removed_header_mask": true
+    },
+    {
+      "cid": "49718",
+      "recipe": "gormtheworldeater",
+      "processed": false,
+      "visible_change": false,
+      "original_tint_hues": [
+        null,
+        0.08
+      ],
+      "removed_token_renderers": [],
+      "removed_header_mask": false
+    },
+    {
+      "cid": "49719",
+      "recipe": "timeadmralhooktail",
+      "processed": false,
+      "visible_change": false,
+      "original_tint_hues": [
+        null,
+        0.06
+      ],
+      "removed_token_renderers": [],
+      "removed_header_mask": false
+    },
+    {
+      "cid": "49800",
+      "recipe": "arannathrillseeker",
+      "processed": true,
+      "visible_change": true,
+      "original_tint_hues": [
+        null,
+        0.3
+      ],
+      "removed_token_renderers": [
+        "Root/Token_Root/Token_Glow"
+      ],
+      "removed_header_mask": false
+    },
+    {
+      "cid": "49801",
+      "recipe": "chronikar",
+      "processed": true,
+      "visible_change": true,
+      "original_tint_hues": [
+        null,
+        0.1
+      ],
+      "removed_token_renderers": [],
+      "removed_header_mask": true
+    },
+    {
+      "cid": "49803",
+      "recipe": "mugzee",
+      "processed": true,
+      "visible_change": true,
+      "original_tint_hues": [
+        null,
+        0.02
+      ],
+      "removed_token_renderers": [],
+      "removed_header_mask": true
+    },
+    {
+      "cid": "49806",
+      "recipe": "baronessvashj",
+      "processed": false,
+      "visible_change": false,
+      "original_tint_hues": [
+        null,
+        0.46
+      ],
+      "removed_token_renderers": [],
+      "removed_header_mask": false
+    },
+    {
+      "cid": "49811",
+      "recipe": "anachronos",
+      "processed": true,
+      "visible_change": true,
+      "original_tint_hues": [
+        null,
+        0.08
+      ],
+      "removed_token_renderers": [],
+      "removed_header_mask": true
+    },
+    {
+      "cid": "49815",
+      "recipe": "overseerfrigidara",
+      "processed": true,
+      "visible_change": true,
+      "original_tint_hues": [
+        null,
+        0.5
+      ],
+      "removed_token_renderers": [],
+      "removed_header_mask": true
+    },
+    {
+      "cid": "49821",
+      "recipe": "archwitchwillow",
+      "processed": true,
+      "visible_change": true,
+      "original_tint_hues": [
+        null,
+        0.74
+      ],
+      "removed_token_renderers": [],
+      "removed_header_mask": true
+    },
+    {
+      "cid": "49822",
+      "recipe": "krogcraterking",
+      "processed": false,
+      "visible_change": false,
+      "original_tint_hues": [
+        null,
+        0.1
+      ],
+      "removed_token_renderers": [],
+      "removed_header_mask": false
+    },
+    {
+      "cid": "49900",
+      "recipe": "jacedarkweaver",
+      "processed": true,
+      "visible_change": true,
+      "original_tint_hues": [
+        null,
+        0.32
+      ],
+      "removed_token_renderers": [
+        "Root/GroundCracks_Root/GroundCracks",
+        "Root/GroundCracks_Root/GroundCracksDark"
+      ],
+      "removed_header_mask": true
+    },
+    {
+      "cid": "49903",
+      "recipe": "argustheemeraldsta",
+      "processed": true,
+      "visible_change": false,
+      "original_tint_hues": [
+        null,
+        0.54
+      ],
+      "removed_token_renderers": [],
+      "removed_header_mask": true
+    },
+    {
+      "cid": "49904",
+      "recipe": "princemalchezaar",
+      "processed": true,
+      "visible_change": true,
+      "original_tint_hues": [
+        null,
+        0.75
+      ],
+      "removed_token_renderers": [],
+      "removed_header_mask": true
+    },
+    {
+      "cid": "49906",
+      "recipe": "eternus",
+      "processed": false,
+      "visible_change": false,
+      "original_tint_hues": [
+        null,
+        0.6
+      ],
+      "removed_token_renderers": [],
+      "removed_header_mask": false
+    },
+    {
+      "cid": "49909",
+      "recipe": "nablyathewatcher",
+      "processed": false,
+      "visible_change": false,
+      "original_tint_hues": [
+        null,
+        0.02
+      ],
+      "removed_token_renderers": [],
+      "removed_header_mask": false
+    },
+    {
+      "cid": "50001",
+      "recipe": "sargerasthedestroy",
+      "processed": true,
+      "visible_change": true,
+      "original_tint_hues": [
+        null,
+        0.28
+      ],
+      "removed_token_renderers": [],
+      "removed_header_mask": true
+    },
+    {
+      "cid": "50002",
+      "recipe": "theexodar",
+      "processed": true,
+      "visible_change": false,
+      "original_tint_hues": [
+        null,
+        0.66
+      ],
+      "removed_token_renderers": [
+        "Root/Token_Root/Mesh_RevealGlow"
+      ],
+      "removed_header_mask": false
+    },
+    {
+      "cid": "50003",
+      "recipe": "isorath",
+      "processed": true,
+      "visible_change": true,
+      "original_tint_hues": [
+        null,
+        0.7
+      ],
+      "removed_token_renderers": [],
+      "removed_header_mask": true
+    },
+    {
+      "cid": "50007",
+      "recipe": "nozdormubronzeaspe",
+      "processed": true,
+      "visible_change": true,
+      "original_tint_hues": [
+        null,
+        0.08
+      ],
+      "removed_token_renderers": [
+        "Root/VFX_Finish/Mesh_GroundCrack"
+      ],
+      "removed_header_mask": true
+    },
+    {
+      "cid": "50008",
+      "recipe": "the8handsfrombeyon",
+      "processed": false,
+      "visible_change": false,
+      "original_tint_hues": [
+        null,
+        0.98
+      ],
+      "removed_token_renderers": [],
+      "removed_header_mask": false
+    },
+    {
+      "cid": "50100",
+      "recipe": "razidir",
+      "processed": true,
+      "visible_change": true,
+      "original_tint_hues": [
+        null,
+        0.8
+      ],
+      "removed_token_renderers": [],
+      "removed_header_mask": true
+    },
+    {
+      "cid": "50101",
+      "recipe": "beaststalkertavish",
+      "processed": true,
+      "visible_change": true,
+      "original_tint_hues": [
+        null,
+        0.08
+      ],
+      "removed_token_renderers": [],
+      "removed_header_mask": true
+    },
+    {
+      "cid": "50102",
+      "recipe": "timethiefrafaam",
+      "processed": false,
+      "visible_change": false,
+      "original_tint_hues": [
+        null,
+        0.06
+      ],
+      "removed_token_renderers": [],
+      "removed_header_mask": false
+    },
+    {
+      "cid": "50104",
+      "recipe": "maruutstonebinder",
+      "processed": true,
+      "visible_change": true,
+      "original_tint_hues": [
+        null,
+        0.08
+      ],
+      "removed_token_renderers": [
+        "Root/AnimRoot/Mesh_Minion_Glow",
+        "Root/AnimRoot/Fragments_Root/Mesh_Shard_01/Mesh_ShardGlow_01",
+        "Root/AnimRoot/Fragments_Root/Mesh_Shard_02/Mesh_ShardGlow_02",
+        "Root/AnimRoot/Fragments_Root/Mesh_Shard_03/Mesh_ShardGlow_03",
+        "Root/AnimRoot/Fragments_Root/Mesh_Shard_04/Mesh_ShardGlow_04",
+        "Root/AnimRoot/Fragments_Root/Mesh_Shard_05/Mesh_ShardGlow_05",
+        "Root/AnimRoot/Fragments_Root/Mesh_Shard_06/Mesh_ShardGlow_06",
+        "Root/AnimRoot/Fragments_Root/Mesh_Shard_07/Mesh_ShardGlow_07",
+        "Root/AnimRoot/Fragments_Root/Mesh_Shard_08/Mesh_ShardGlow_08",
+        "Root/AnimRoot/Fragments_Root/Mesh_Shard_09/Mesh_ShardGlow_09",
+        "Root/AnimRoot/Fragments_Root/Mesh_Shard_10/Mesh_ShardGlow_10",
+        "Root/AnimRoot/Fragments_Root/Mesh_Shard_11/Mesh_ShardGlow_11",
+        "Root/AnimRoot/Fragments_Root/Mesh_Shard_12/Mesh_ShardGlow_12",
+        "Root/AnimRoot/Mesh_Minion_Backer"
+      ],
+      "removed_header_mask": false
+    },
+    {
+      "cid": "50105",
+      "recipe": "theunknowableone",
+      "processed": false,
+      "visible_change": false,
+      "original_tint_hues": [
+        null,
+        0.06
+      ],
+      "removed_token_renderers": [],
+      "removed_header_mask": false
+    },
+    {
+      "cid": "50108",
+      "recipe": "shudderblock",
+      "processed": true,
+      "visible_change": true,
+      "original_tint_hues": [
+        null,
+        0.62
+      ],
+      "removed_token_renderers": [
+        "Root/Crack_Physical",
+        "Root/Crack_Glow"
+      ],
+      "removed_header_mask": false
+    },
+    {
+      "cid": "48629",
+      "recipe": "ignistheeternalflame",
+      "processed": false,
+      "visible_change": false,
+      "original_tint_hues": [
+        null,
+        0.04
+      ],
+      "removed_token_renderers": [],
+      "removed_header_mask": false
+    },
+    {
+      "cid": "48633",
+      "recipe": "grandmagisterrommath",
+      "processed": false,
+      "visible_change": false,
+      "original_tint_hues": [
+        null,
+        0.02
+      ],
+      "removed_token_renderers": [],
+      "removed_header_mask": false
+    },
+    {
+      "cid": "48639",
+      "recipe": "alakirthewindsoftime",
+      "processed": false,
+      "visible_change": false,
+      "original_tint_hues": [
+        null,
+        0.5
+      ],
+      "removed_token_renderers": [],
+      "removed_header_mask": false
+    },
+    {
+      "cid": "48725",
+      "recipe": "nexusprinceshaffar",
+      "processed": true,
+      "visible_change": true,
+      "original_tint_hues": [
+        null,
+        0.75
+      ],
+      "removed_token_renderers": [
+        "Root/VFX_Finish/Meshes_Crack/Mesh_GroundCracks",
+        "Root/VFX_Finish/Meshes_Crack/Mesh_GroundCracks (1)"
+      ],
+      "removed_header_mask": false
+    },
+    {
+      "cid": "49018",
+      "recipe": "thorimstormlord",
+      "processed": false,
+      "visible_change": false,
+      "original_tint_hues": [
+        null,
+        0.6
+      ],
+      "removed_token_renderers": [],
+      "removed_header_mask": false
+    },
+    {
+      "cid": "49021",
+      "recipe": "ebyssian",
+      "processed": true,
+      "visible_change": true,
+      "original_tint_hues": [
+        null,
+        0.6
+      ],
+      "removed_token_renderers": [
+        "Root/AnimRoot/Impact_Root/PS_Cracks/PS_Cracks_Core",
+        "Root/AnimRoot/Impact_Root/PS_Cracks/PS_Cracks_DarkBack"
+      ],
+      "removed_header_mask": false
+    },
+    {
+      "cid": "49020",
+      "recipe": "lumia",
+      "processed": false,
+      "visible_change": false,
+      "original_tint_hues": [
+        null,
+        0.76
+      ],
+      "removed_token_renderers": [],
+      "removed_header_mask": false
+    },
+    {
+      "cid": "49016",
+      "recipe": "kologarn",
+      "processed": true,
+      "visible_change": false,
+      "original_tint_hues": [
+        null,
+        0.54
+      ],
+      "removed_token_renderers": [
+        "Root/Token_Root/Mesh_RevealGlow"
+      ],
+      "removed_header_mask": false
+    },
+    {
+      "cid": "49119",
+      "recipe": "vexallus",
+      "processed": false,
+      "visible_change": false,
+      "original_tint_hues": [
+        null,
+        0.66
+      ],
+      "removed_token_renderers": [],
+      "removed_header_mask": false
+    },
+    {
+      "cid": "49115",
+      "recipe": "tenwuoftheredsmoke",
+      "processed": false,
+      "visible_change": false,
+      "original_tint_hues": [
+        null,
+        0.7
+      ],
+      "removed_token_renderers": [],
+      "removed_header_mask": false
+    },
+    {
+      "cid": "49116",
+      "recipe": "godfreythebetrayer",
+      "processed": false,
+      "visible_change": false,
+      "original_tint_hues": [
+        null,
+        0.8
+      ],
+      "removed_token_renderers": [],
+      "removed_header_mask": false
+    },
+    {
+      "cid": "49214",
+      "recipe": "kazakusgolemshaper",
+      "processed": true,
+      "visible_change": true,
+      "original_tint_hues": [
+        null,
+        0.92
+      ],
+      "removed_token_renderers": [
+        "Root/Mesh_BoardCracks",
+        "Root/Mesh_BoardCracks_Dark"
+      ],
+      "removed_header_mask": false
+    },
+    {
+      "cid": "49217",
+      "recipe": "xortothbreakerofstar",
+      "processed": false,
+      "visible_change": false,
+      "original_tint_hues": [
+        null,
+        0.24
+      ],
+      "removed_token_renderers": [],
+      "removed_header_mask": false
+    },
+    {
+      "cid": "49303",
+      "recipe": "exarchmaladaar",
+      "processed": false,
+      "visible_change": false,
+      "original_tint_hues": [
+        null,
+        0.52
+      ],
+      "removed_token_renderers": [],
+      "removed_header_mask": false
+    },
+    {
+      "cid": "49513",
+      "recipe": "archmagekalec",
+      "processed": false,
+      "visible_change": false,
+      "original_tint_hues": [
+        null,
+        0.72
+      ],
+      "removed_token_renderers": [],
+      "removed_header_mask": false
+    },
+    {
+      "cid": "49519",
+      "recipe": "uluutheeverdrifter",
+      "processed": false,
+      "visible_change": false,
+      "original_tint_hues": [
+        null,
+        0.24
+      ],
+      "removed_token_renderers": [],
+      "removed_header_mask": false
+    },
+    {
+      "cid": "49720",
+      "recipe": "chronolorddeios",
+      "processed": false,
+      "visible_change": false,
+      "original_tint_hues": [
+        null,
+        0.06
+      ],
+      "removed_token_renderers": [],
+      "removed_header_mask": false
+    },
+    {
+      "cid": "49711",
+      "recipe": "ozumat",
+      "processed": false,
+      "visible_change": false,
+      "original_tint_hues": [
+        null,
+        0.64
+      ],
+      "removed_token_renderers": [],
+      "removed_header_mask": false
+    },
+    {
+      "cid": "49807",
+      "recipe": "ulfar",
+      "processed": false,
+      "visible_change": false,
+      "original_tint_hues": [
+        null,
+        0.3
+      ],
+      "removed_token_renderers": [],
+      "removed_header_mask": false
+    },
+    {
+      "cid": "49820",
+      "recipe": "thelivingplague",
+      "processed": true,
+      "visible_change": true,
+      "original_tint_hues": [
+        null,
+        0.76
+      ],
+      "removed_token_renderers": [
+        "AnimRoot/CracksRoot/Cracks_Token_Impact",
+        "AnimRoot/CracksRoot/Cracks_Token_Impact (1)"
+      ],
+      "removed_header_mask": false
+    },
+    {
+      "cid": "49902",
+      "recipe": "morchok",
+      "processed": false,
+      "visible_change": false,
+      "original_tint_hues": [
+        null,
+        0.66
+      ],
+      "removed_token_renderers": [],
+      "removed_header_mask": false
+    },
+    {
+      "cid": "49905",
+      "recipe": "sathrovarr",
+      "processed": true,
+      "visible_change": true,
+      "original_tint_hues": [
+        null,
+        0.82
+      ],
+      "removed_token_renderers": [
+        "Timeline_Root/Root/Mesh_Cracks"
+      ],
+      "removed_header_mask": false
+    },
+    {
+      "cid": "49901",
+      "recipe": "eldernadox",
+      "processed": true,
+      "visible_change": true,
+      "original_tint_hues": [
+        null,
+        0.46
+      ],
+      "removed_token_renderers": [
+        "Root/AnimRoot/Mesh_Minion_Backer"
+      ],
+      "removed_header_mask": false
+    },
+    {
+      "cid": "50004",
+      "recipe": "malygosthespellweave",
+      "processed": true,
+      "visible_change": true,
+      "original_tint_hues": [
+        null,
+        0.5
+      ],
+      "removed_token_renderers": [
+        "Root/Token_Root/Mesh_SpawnGlow",
+        "Root/Impact_Root/Mesh_Crack"
+      ],
+      "removed_header_mask": false
+    },
+    {
+      "cid": "50000",
+      "recipe": "chogallmastermind",
+      "processed": false,
+      "visible_change": false,
+      "original_tint_hues": [
+        null,
+        0.74
+      ],
+      "removed_token_renderers": [],
+      "removed_header_mask": false
+    },
+    {
+      "cid": "50006",
+      "recipe": "trastathsoulparasite",
+      "processed": false,
+      "visible_change": false,
+      "original_tint_hues": [
+        null,
+        0.66
+      ],
+      "removed_token_renderers": [],
+      "removed_header_mask": false
+    },
+    {
+      "cid": "50005",
+      "recipe": "galakrondazerothsend",
+      "processed": false,
+      "visible_change": false,
+      "original_tint_hues": [
+        null,
+        0.74
+      ],
+      "removed_token_renderers": [],
+      "removed_header_mask": false
+    },
+    {
+      "cid": "50103",
+      "recipe": "dirdrarebelcaptain",
+      "processed": true,
+      "visible_change": true,
+      "original_tint_hues": [
+        null,
+        0.28
+      ],
+      "removed_token_renderers": [
+        "Root/Token_Root/Mesh_RevealGlow"
+      ],
+      "removed_header_mask": false
+    },
+    {
+      "cid": "50107",
+      "recipe": "golganneththethund",
+      "processed": false,
+      "visible_change": false,
+      "original_tint_hues": [
+        null,
+        0.6
+      ],
+      "removed_token_renderers": [],
+      "removed_header_mask": false
+    },
+    {
+      "cid": "50106",
+      "recipe": "kingsbane",
+      "processed": false,
+      "visible_change": false,
+      "original_tint_hues": [
+        null,
+        0.68
+      ],
+      "removed_token_renderers": [],
+      "removed_header_mask": false
+    }
+  ]
+}

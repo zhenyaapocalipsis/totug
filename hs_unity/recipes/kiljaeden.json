@@ -44,7 +44,8 @@
         "Root/Token (Position)",
         "Root/VFX_Action/Root_Portal",
         "Root/VFX_Finish/Mesh_GroundCrack"
-      ]
+      ],
+      "hideRx": "^Root/VFX_Finish/Mesh_GroundCrack$"
     },
     {
       "prefab": "b5e71dd8e88c71947ab2566113e0ec90",

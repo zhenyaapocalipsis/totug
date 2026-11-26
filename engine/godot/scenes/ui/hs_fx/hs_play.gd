@@ -256,12 +256,10 @@ const SCRIPTS := {
 		"cues": [[0, "Kingsbane_CustomSummon_Sound", 0.7]]},
 
 	"ysera": {"frames": "ysera", "sounds": "ysera",
-		"suppress_baked_card": [97, 159, Vector4(462, 322, 520, 354)],
 		"burn_hue": 0.206,
 		"card": {"face": "mini", "reveal": 1.97, "sweep": 0.6, "hold": 1.0, "out": 0.35, "center": Vector2(490, 365)},
 		"cues": [[0.0, "YseraEmeraldAspect_CustomSummon_Sound", 1.0]]},
 	"benedictus": {"frames": "benedictus", "sounds": "benedictus",
-		"suppress_baked_card": [77, 139, Vector4(462, 322, 520, 354)],
 		"burn_hue": 0.700,
 		"card": {"face": "mini", "reveal": 1.64, "sweep": 0.6, "hold": 1.0, "out": 0.35, "center": Vector2(490, 365)},
 		"cues": [[0.0, "DarkbishopBenedictus_CustomSummon_Sound", 0.8], [1.2, "DarkbishopBenedictus_CustomSummon_Impact_Sound", 0.8]], "shakers": [[0.017, 1.65, 0.03, [[0.0, 0.0], [0.03, 0.99], [0.16, 0.12], [0.5, 0.0], [1.0, 0.0]], 0.0708]]},
@@ -519,7 +517,6 @@ const SCRIPTS := {
 	# 2026-10-25) и копия для соперника спрятаны, весь эффект под картой.
 	# Выжигание пурпурное в цвет разлома.
 	"razidir": {"frames": "razidir", "sounds": "razidir",
-		"suppress_baked_card": [66, 128, Vector4(231, 161, 260, 177)],
 		"burn_hue": 0.800,
 		"card": {"face": "mini", "reveal": 1.45, "sweep": 0.6, "hold": 1.0, "out": 0.35, "center": Vector2(490, 365)},
 		# AudioPlayClipAction FSM 0.85
@@ -610,7 +607,6 @@ const SCRIPTS := {
 	# удар — пасть-цветок в светящейся сфере, щупальца тьмы кружат и гаснут к 2.5 с. Жетон HS
 	# и его свечение спрятаны, весь эффект под картой. Выжигание фиолетовое в цвет портала.
 	"isorath": {"frames": "isorath", "sounds": "isorath",
-		"suppress_baked_card": [47, 109, Vector4(231, 161, 260, 177)],
 		"burn_hue": 0.700,
 		"card": {"face": "mini", "reveal": 1.14, "sweep": 0.6, "hold": 1.0, "out": 0.35, "center": Vector2(490, 365)},
 		# Sound Timeline: AudioSource 0.8 с начала; тряски камеры в Timeline нет
@@ -725,7 +721,6 @@ const SCRIPTS := {
 	# Сетки жетона HS спрятаны, весь эффект под картой. Выжигание фиолетовое. Владелец выбрал
 	# в HsBrowser 2026-10-27.
 	"azurequeensindrago": {"frames": "azurequeensindrago", "sounds": "azurequeensindrago",
-		"suppress_baked_card": [64, 126, Vector4(231, 161, 260, 177)],
 		"burn_hue": 0.820,
 		"card": {"face": "mini", "reveal": 1.42, "sweep": 0.6, "hold": 1.0, "out": 0.35, "center": Vector2(490, 365)},
 		# Sound Timeline (громкость — AudioSource)
@@ -745,7 +740,6 @@ const SCRIPTS := {
 	# на 1.4 с вспышка, дым тает. Трещины в земле спрятаны, весь эффект под картой. Выжигание
 	# зелёное. Владелец выбрал в HsBrowser 2026-10-27.
 	"jacedarkweaver": {"frames": "jacedarkweaver", "sounds": "jacedarkweaver",
-		"suppress_baked_card": [91, 153, Vector4(231, 161, 260, 177)],
 		"burn_hue": 0.320,
 		"card": {"face": "mini", "reveal": 1.87, "sweep": 0.6, "hold": 1.0, "out": 0.35, "center": Vector2(490, 365)},
 		# Sound Timeline (громкость — AudioSource)
@@ -801,7 +795,6 @@ const SCRIPTS := {
 	# посадки, на 1.08 с алая вспышка, кровавый знак гаснет. Трещины от клинков спрятаны, весь
 	# эффект под картой. Выжигание алое. Владелец выбрал в HsBrowser 2026-10-27.
 	"elizagoreblade": {"frames": "elizagoreblade", "sounds": "elizagoreblade",
-		"suppress_baked_card": [72, 134, Vector4(231, 161, 260, 177)],
 		"burn_hue": 0.980,
 		"card": {"face": "mini", "reveal": 1.55, "sweep": 0.6, "hold": 1.0, "out": 0.35, "center": Vector2(490, 365)},
 		# Sound Timeline (громкость — AudioSource)
@@ -812,7 +805,6 @@ const SCRIPTS := {
 	# ледяной луч, на 1.63 с морозный взрыв, иней оседает. Жетон HS спрятан, весь эффект под
 	# картой. Выжигание голубое. Владелец выбрал в HsBrowser 2026-10-27.
 	"bonelordfrostwhisp": {"frames": "bonelordfrostwhisp", "sounds": "bonelordfrostwhisp",
-		"suppress_baked_card": [105, 167, Vector4(231, 161, 260, 177)],
 		"burn_hue": 0.560,
 		"card": {"face": "mini", "reveal": 2.10, "sweep": 0.6, "hold": 1.0, "out": 0.35, "center": Vector2(490, 365)},
 		# Sound Timeline (громкость — AudioSource)
@@ -824,7 +816,6 @@ const SCRIPTS := {
 	# Жетон HS спрятан, весь эффект под картой. Выжигание золотое. Владелец выбрал в HsBrowser
 	# 2026-10-27.
 	"anachronos": {"frames": "anachronos", "sounds": "anachronos",
-		"suppress_baked_card": [55, 117, Vector4(231, 161, 260, 177)],
 		"burn_hue": 0.080,
 		"card": {"face": "mini", "reveal": 1.27, "sweep": 0.6, "hold": 1.0, "out": 0.35, "center": Vector2(490, 365)},
 		# Sound Timeline (громкость — AudioSource)
@@ -890,7 +881,6 @@ const SCRIPTS := {
 	# зелёный удар клинка бьёт в точку посадки, на 1.5 с вспышка. Сетки жетона HS спрятаны,
 	# весь эффект под картой. Выжигание фиолетовое. Владелец выбрал в HsBrowser 2026-10-27.
 	"ayalotuskingpin": {"frames": "ayalotuskingpin", "sounds": "ayalotuskingpin",
-		"suppress_baked_card": [97, 159, Vector4(231, 161, 260, 177)],
 		"burn_hue": 0.720,
 		"card": {"face": "mini", "reveal": 1.97, "sweep": 0.6, "hold": 1.0, "out": 0.35, "center": Vector2(490, 365)},
 		# Sound Timeline (громкость — AudioSource)
@@ -901,7 +891,6 @@ const SCRIPTS := {
 	# молнии бьют во все стороны, на 1.25 с удар. Сетки жетона HS и виньетка-прожектор
 	# спрятаны, весь эффект под картой. Выжигание синее. Владелец выбрал в HsBrowser 2026-10-27.
 	"endtimemurozond": {"frames": "endtimemurozond", "sounds": "endtimemurozond",
-		"suppress_baked_card": [82, 144, Vector4(231, 161, 260, 177)],
 		"burn_hue": 0.620,
 		"card": {"face": "mini", "reveal": 1.72, "sweep": 0.6, "hold": 1.0, "out": 0.35, "center": Vector2(490, 365)},
 		# Sound Timeline (громкость — AudioSource)
@@ -912,7 +901,6 @@ const SCRIPTS := {
 	# сходятся к точке посадки, на 1.53 с белая вспышка. Сетки жетона HS спрятаны, весь
 	# эффект под картой. Выжигание бронзовое. Владелец выбрал в HsBrowser 2026-10-27.
 	"nozdormubronzeaspe": {"frames": "nozdormubronzeaspe", "sounds": "nozdormubronzeaspe",
-		"suppress_baked_card": [99, 161, Vector4(231, 161, 260, 177)],
 		"burn_hue": 0.080,
 		"card": {"face": "mini", "reveal": 2.00, "sweep": 0.6, "hold": 1.0, "out": 0.35, "center": Vector2(490, 365)},
 		# Sound Timeline (громкость — AudioSource)
@@ -941,7 +929,6 @@ const SCRIPTS := {
 	# фиолетовая сфера с молниями. Жетон HS спрятан, весь эффект под картой. Выжигание
 	# фиолетовое. Владелец выбрал в HsBrowser 2026-10-27.
 	"ultraxion": {"frames": "ultraxion", "sounds": "ultraxion",
-		"suppress_baked_card": [84, 146, Vector4(231, 161, 260, 177)],
 		"burn_hue": 0.660,
 		"card": {"face": "mini", "reveal": 1.75, "sweep": 0.6, "hold": 1.0, "out": 0.35, "center": Vector2(490, 365)},
 		# Sound Timeline (громкость — AudioSource)
@@ -965,7 +952,6 @@ const SCRIPTS := {
 	# портрета (GlowQuad, клип legacy) спрятано. Выжигание голубое. Владелец выбрал в HsBrowser
 	# 2026-10-27.
 	"kelthuzad": {"frames": "kelthuzad", "sounds": "kelthuzad",
-		"suppress_baked_card": [97, 159, Vector4(231, 161, 260, 177)],
 		"burn_hue": 0.550,
 		"card": {"face": "mini", "reveal": 1.97, "sweep": 0.6, "hold": 1.0, "out": 0.35, "center": Vector2(490, 365)},
 		# AudioPlayClipAction FSM 1.0 с начала
@@ -977,7 +963,6 @@ const SCRIPTS := {
 	# миньона и осколки (mesh_ImpactShatter) спрятаны. Выжигание фиолетовое. Владелец выбрал в
 	# HsBrowser 2026-10-27.
 	"princemalchezaar": {"frames": "princemalchezaar", "sounds": "princemalchezaar",
-		"suppress_baked_card": [97, 159, Vector4(231, 161, 260, 177)],
 		"burn_hue": 0.750,
 		"card": {"face": "mini", "reveal": 1.97, "sweep": 0.6, "hold": 1.0, "out": 0.35, "center": Vector2(490, 365)},
 		# AudioPlayClipAction FSM: портал 0.9 с начала, удар 0.7 с 1.5 с
@@ -987,7 +972,6 @@ const SCRIPTS := {
 	# 0.95 с огненный выброс. Свечение миньона спрятано. Выжигание фиолетовое. Владелец
 	# выбрал в HsBrowser 2026-10-27.
 	"altruistheoutcast": {"frames": "altruistheoutcast", "sounds": "altruistheoutcast",
-		"suppress_baked_card": [64, 126, Vector4(231, 161, 260, 177)],
 		"burn_hue": 0.780,
 		"card": {"face": "mini", "reveal": 1.42, "sweep": 0.6, "hold": 1.0, "out": 0.35, "center": Vector2(490, 365)},
 		# AudioPlayClipAction FSM 0.7: с начала и удар с 0.95 с
@@ -999,7 +983,6 @@ const SCRIPTS := {
 	# крылья сан'лейн, на 1.0 с багровый выброс дыма. Выжигание алое. Владелец выбрал в HsBrowser
 	# 2026-10-27.
 	"bloodqueenlanathel": {"frames": "bloodqueenlanathel", "sounds": "bloodqueenlanathel",
-		"suppress_baked_card": [67, 129, Vector4(231, 161, 260, 177)],
 		"burn_hue": 0.980,
 		"card": {"face": "mini", "reveal": 1.47, "sweep": 0.6, "hold": 1.0, "out": 0.35, "center": Vector2(490, 365)},
 		# AudioPlaythroughAction FSM 0.7 x AudioSource 0.6; втягивание (AudioSource частиц) 0.5
@@ -1046,7 +1029,6 @@ const SCRIPTS := {
 	# — Weretiger: огненный выстрел снизу, на 1.28 с удар — облако пыли. Портрет героя HS
 	# спрятан. Выжигание оранжевое. Владелец выбрал в HsBrowser 2026-10-27.
 	"beaststalkertavish": {"frames": "beaststalkertavish", "sounds": "beaststalkertavish",
-		"suppress_baked_card": [84, 146, Vector4(231, 161, 260, 177)],
 		"burn_hue": 0.080,
 		"card": {"face": "mini", "reveal": 1.75, "sweep": 0.6, "hold": 1.0, "out": 0.35, "center": Vector2(490, 365)},
 		# Sound Timeline (громкость — AudioSource)
@@ -1084,7 +1066,6 @@ const SCRIPTS := {
 	# звёздами (Vignette_Root, HsFx-81). Жетон HS спрятан, весь
 	# эффект под картой; выжигание в цвет эффекта. Владелец выбрал в HsBrowser 2026-10-27.
 	"argustheemeraldsta": {"frames": "argustheemeraldsta", "sounds": "argustheemeraldsta",
-		"suppress_baked_card": [94, 156, Vector4(231, 161, 260, 177)],
 		"burn_hue": 0.540,
 		"card": {"face": "mini", "reveal": 1.92, "sweep": 0.6, "hold": 1.0, "out": 0.35, "center": Vector2(490, 365)},
 		# Sound Timeline (громкость — AudioSource)
@@ -1096,7 +1077,6 @@ const SCRIPTS := {
 	# в цвет эффекта. Владелец выбрал в HsBrowser 2026-10-27. HsFx-91: свечение формы жетона HS
 	# (OnToken/Mesh_Token_Glow*, его включает анимация) убрано.
 	"thejailer": {"frames": "thejailer", "sounds": "thejailer",
-		"suppress_baked_card": [82, 144, Vector4(231, 161, 260, 177)],
 		"burn_hue": 0.660,
 		"card": {"face": "mini", "reveal": 1.72, "sweep": 0.6, "hold": 1.0, "out": 0.35, "center": Vector2(490, 365)},
 		# Sound Timeline (громкость — AudioSource)
@@ -1116,7 +1096,6 @@ const SCRIPTS := {
 	# вспышка. Сетки жетона HS и виньетки спрятаны, весь эффект под картой; выжигание в цвет
 	# эффекта. Владелец выбрал в HsBrowser 2026-10-27.
 	"overseerfrigidara": {"frames": "overseerfrigidara", "sounds": "overseerfrigidara",
-		"suppress_baked_card": [71, 133, Vector4(231, 161, 260, 177)],
 		"burn_hue": 0.500,
 		"card": {"face": "mini", "reveal": 1.54, "sweep": 0.6, "hold": 1.0, "out": 0.35, "center": Vector2(490, 365)},
 		# Sound Timeline (громкость — AudioSource)
@@ -1153,7 +1132,6 @@ const SCRIPTS := {
 	# посадки. Сетки жетона HS и виньетки спрятаны, весь эффект под картой; выжигание в цвет
 	# эффекта. Владелец выбрал в HsBrowser 2026-10-27.
 	"logoshbloodfighter": {"frames": "logoshbloodfighter", "sounds": "logoshbloodfighter",
-		"suppress_baked_card": [36, 98, Vector4(231, 161, 260, 177)],
 		"burn_hue": 0.000,
 		"card": {"face": "mini", "reveal": 0.95, "sweep": 0.6, "hold": 1.0, "out": 0.35, "center": Vector2(490, 365)},
 		# Sound Timeline (громкость — AudioSource)
@@ -1223,7 +1201,6 @@ const SCRIPTS := {
 	# жетона HS и виньетки спрятаны, весь эффект под картой; выжигание в цвет эффекта.
 	# Владелец выбрал в HsBrowser 2026-10-27.
 	"mugzee": {"frames": "mugzee", "sounds": "mugzee",
-		"suppress_baked_card": [53, 115, Vector4(231, 161, 260, 177)],
 		"burn_hue": 0.020,
 		"card": {"face": "mini", "reveal": 1.24, "sweep": 0.6, "hold": 1.0, "out": 0.35, "center": Vector2(490, 365)},
 		# Sound Timeline (громкость — AudioSource)
@@ -1235,7 +1212,6 @@ const SCRIPTS := {
 	# в цвет эффекта. Владелец выбрал в HsBrowser 2026-10-27.
 	# HsFx-92: свечение формы жетона HS, которое включает анимация, спрятано hideRx.
 	"siredenathrius": {"frames": "siredenathrius", "sounds": "siredenathrius",
-		"suppress_baked_card": [62, 124, Vector4(231, 161, 260, 177)],
 		"burn_hue": 0.000,
 		"card": {"face": "mini", "reveal": 1.39, "sweep": 0.6, "hold": 1.0, "out": 0.35, "center": Vector2(490, 365)},
 		# Sound Timeline (громкость — AudioSource)
@@ -1339,7 +1315,6 @@ const SCRIPTS := {
 	# фиолетовая вспышка. Сетки жетона HS и виньетки спрятаны, весь эффект под картой;
 	# выжигание в цвет эффекта. Владелец выбрал в HsBrowser 2026-10-27.
 	"soulburnervaria": {"frames": "soulburnervaria", "sounds": "soulburnervaria",
-		"suppress_baked_card": [95, 157, Vector4(231, 161, 260, 177)],
 		"burn_hue": 0.750,
 		"card": {"face": "mini", "reveal": 1.94, "sweep": 0.6, "hold": 1.0, "out": 0.35, "center": Vector2(490, 365)},
 		# Sound Timeline (громкость — AudioSource)
@@ -1404,7 +1379,6 @@ const SCRIPTS := {
 	# Сетки жетона HS и виньетки спрятаны, весь эффект под картой; выжигание в цвет эффекта.
 	# Владелец выбрал в HsBrowser 2026-10-27.
 	"theeternalhold": {"frames": "theeternalhold", "sounds": "theeternalhold",
-		"suppress_baked_card": [75, 137, Vector4(231, 161, 260, 177)],
 		"burn_hue": 0.380,
 		"card": {"face": "mini", "reveal": 1.60, "sweep": 0.6, "hold": 1.0, "out": 0.35, "center": Vector2(490, 365)},
 		# Sound Timeline (громкость — AudioSource)
@@ -1418,7 +1392,6 @@ const SCRIPTS := {
 	# HsBrowser 2026-10-27.
 	"sargerasthedestroy": {"frames": "sargerasthedestroy", "sounds": "sargerasthedestroy",
 		# The lower track contains the previous miniature’s lettering during these frames.
-		"suppress_baked_card": [94, 156, Vector4(231, 161, 260, 177)],
 		"burn_hue": 0.280,
 		"card": {"face": "mini", "reveal": 1.92, "sweep": 0.6, "hold": 1.0, "out": 0.35, "center": Vector2(490, 365)},
 		# Sound Timeline (громкость — AudioSource)
@@ -1429,7 +1402,6 @@ const SCRIPTS := {
 	# фиолетовое кольцо. Сетки жетона HS и виньетки спрятаны, весь эффект под картой;
 	# выжигание в цвет эффекта. Владелец выбрал в HsBrowser 2026-10-27.
 	"overlorddrakuru": {"frames": "overlorddrakuru", "sounds": "overlorddrakuru",
-		"suppress_baked_card": [101, 163, Vector4(231, 161, 260, 177)],
 		"burn_hue": 0.600,
 		"card": {"face": "mini", "reveal": 2.04, "sweep": 0.6, "hold": 1.0, "out": 0.35, "center": Vector2(490, 365)},
 		# Sound Timeline (громкость — AudioSource)
@@ -1458,7 +1430,6 @@ const SCRIPTS := {
 	# удар — вспышка. Сетки жетона HS и виньетки спрятаны, весь эффект под картой; выжигание в
 	# цвет эффекта. Владелец выбрал в HsBrowser 2026-10-27.
 	"chronikar": {"frames": "chronikar", "sounds": "chronikar",
-		"suppress_baked_card": [78, 140, Vector4(231, 161, 260, 177)],
 		"burn_hue": 0.100,
 		"card": {"face": "mini", "reveal": 1.65, "sweep": 0.6, "hold": 1.0, "out": 0.35, "center": Vector2(490, 365)},
 		# Sound Timeline (громкость — AudioSource)
@@ -1469,7 +1440,6 @@ const SCRIPTS := {
 	# взрывается. Сетки жетона HS и виньетки спрятаны, весь эффект под картой; выжигание в
 	# цвет эффекта. Владелец выбрал в HsBrowser 2026-10-27.
 	"chronolordepoch": {"frames": "chronolordepoch", "sounds": "chronolordepoch",
-		"suppress_baked_card": [92, 154, Vector4(231, 161, 260, 177)],
 		"burn_hue": 0.080,
 		"card": {"face": "mini", "reveal": 1.89, "sweep": 0.6, "hold": 1.0, "out": 0.35, "center": Vector2(490, 365)},
 		# Sound Timeline (громкость — AudioSource)
@@ -1552,7 +1522,6 @@ const SCRIPTS := {
 	# кружат, на удар — вспышка. Жетон HS, трещины и виньетки спрятаны, весь эффект под картой;
 	# выжигание в цвет эффекта. Владелец выбрал в HsBrowser 2026-10-27.
 	"archwitchwillow": {"frames": "archwitchwillow", "sounds": "archwitchwillow",
-		"suppress_baked_card": [73, 135, Vector4(231, 161, 260, 177)],
 		"burn_hue": 0.740,
 		"card": {"face": "mini", "reveal": 1.57, "sweep": 0.6, "hold": 1.0, "out": 0.35, "center": Vector2(490, 365)},
 		# Sound Timeline (громкость — AudioSource)

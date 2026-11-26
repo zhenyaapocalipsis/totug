@@ -36,7 +36,8 @@
       ],
       "measure": [
         "AnimRoot"
-      ]
+      ],
+      "hideRx": "^AnimRoot/mesh_Cracks$"
     },
     {
       "prefab": "b5e71dd8e88c71947ab2566113e0ec90",

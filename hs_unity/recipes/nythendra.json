@@ -40,7 +40,8 @@
         "Root/Token (Position)",
         "Root/FX_Start",
         "Root/FX_Finish"
-      ]
+      ],
+      "hideRx": "^Root/FX_Finish_Flash/(?:FX_Token_(?:Normal|Signature|MIddle|Middle_Signature)|FX_Quick_Flash \\(1\\))$"
     },
     {
       "prefab": "b5e71dd8e88c71947ab2566113e0ec90",
