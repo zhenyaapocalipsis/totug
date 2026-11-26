@@ -1272,7 +1272,8 @@ func _place_res_frame() -> void:
 	if _hs_play != null:
 		_hs_play.play_bottom = Vector2(_board_area.position.x + _board_area.size.x * 0.5, strip_y) - _hs_play.position
 	_place(_board_panel, 0, 0, _board_area.size.x,
-		maxf(120.0, strip_y - DECISION_H - GAP - _board_area.position.y))
+		maxf(_board_panel.minimum_native_height(), maxf(120.0,
+			strip_y - DECISION_H - GAP - _board_area.position.y)))
 	_decision_dialog.set_strip_bottom(_board_area.position.y + _board_area.size.y - strip_y)
 	_piles_window.set_strip_bottom(_board_area.position.y + _board_area.size.y - strip_y)
 	if replay_bar != null and replay_bar.is_inside_tree():

@@ -1154,6 +1154,11 @@ func _board_centre() -> Vector2:
 	return _board_rect().get_center()
 
 
+## Keep the native board and its six-pixel spy clearance inside the clip.
+func minimum_native_height() -> float:
+	return _board_rect().size.y + 6.0 if _schematic_on() else 0.0
+
+
 func _ensure_view() -> void:
 	if _zoom <= 0.0:
 		_zoom = _fit_zoom()

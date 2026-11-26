@@ -158,6 +158,8 @@ public static class HsRender
         public float len = 4.6f;
         public string space = "gamma";
         public bool ldr = true;
+        // Extra canvas on each side, in 960x540 design pixels. Projection stays unchanged.
+        public int padding = 0;
         public Layer[] layers = new Layer[0];
         public TexSwap[] textures = new TexSwap[0];
         // перекраска готового кадра (цвет частиц и текстур, которого не достаёт tintProps):
@@ -665,6 +667,9 @@ public static class HsRender
 
     static void Measure(List<Live> lives, Camera cam, int frame)
     {
+        // Keep diagnostics in the original design coordinates with overscan.
+        float height = cam.targetTexture != null ? cam.targetTexture.height : H;
+        float padding = (height - H) / 4f;
         foreach (var l in lives)
             foreach (var path in l.spec.measure)
             {
@@ -674,7 +679,7 @@ public static class HsRender
                 {
                     // узел без сетки — точка его позиции на экране 960x540
                     var p = cam.WorldToScreenPoint(t.position);
-                    Log($"measure f{frame} {path}: point {p.x / 2:0.#}, {(H - p.y) / 2:0.#}");
+                    Log($"measure f{frame} {path}: point {p.x / 2 - padding:0.#}, {(height - p.y) / 2 - padding:0.#}");
                     continue;
                 }
                 if (r == null) continue;
@@ -685,8 +690,8 @@ public static class HsRender
                     var c = b.center + Vector3.Scale(b.extents, new Vector3((k & 1) * 2 - 1, (k >> 1 & 1) * 2 - 1, (k >> 2) * 2 - 1));
                     var s = cam.WorldToScreenPoint(c);
                     // экран 960x540, y вниз
-                    x0 = Mathf.Min(x0, s.x / 2); x1 = Mathf.Max(x1, s.x / 2);
-                    y0 = Mathf.Min(y0, (H - s.y) / 2); y1 = Mathf.Max(y1, (H - s.y) / 2);
+                    x0 = Mathf.Min(x0, s.x / 2 - padding); x1 = Mathf.Max(x1, s.x / 2 - padding);
+                    y0 = Mathf.Min(y0, (height - s.y) / 2 - padding); y1 = Mathf.Max(y1, (height - s.y) / 2 - padding);
                 }
                 Log($"measure f{frame} {path}: x {x0:0.#}..{x1:0.#}  y {y0:0.#}..{y1:0.#}  ({x1 - x0:0.#} x {y1 - y0:0.#})");
             }
@@ -694,13 +699,20 @@ public static class HsRender
 
     static void Bake(Recipe recipe, List<Live> lives, Camera cam, string outDir)
     {
+        int padding = Mathf.Max(0, recipe.padding);
+        int width = W + padding * 4, height = H + padding * 4;
+        // W/H have two render pixels per design pixel. Widen the frustum rather
+        // than scaling the effect: the old 960x540 region retains its projection.
+        cam.aspect = (float)width / height;
+        cam.fieldOfView = padding == 0 ? CamFov :
+            2f * Mathf.Atan(Mathf.Tan(CamFov * Mathf.Deg2Rad * 0.5f) * height / H) * Mathf.Rad2Deg;
         cam.allowHDR = !recipe.ldr;
-        var rt = new RenderTexture(W, H, 24, recipe.ldr ? RenderTextureFormat.ARGB32 : RenderTextureFormat.ARGBHalf);
+        var rt = new RenderTexture(width, height, 24, recipe.ldr ? RenderTextureFormat.ARGB32 : RenderTextureFormat.ARGBHalf);
         cam.targetTexture = rt;
         var fmt = recipe.ldr ? TextureFormat.RGBA32 : TextureFormat.RGBAFloat;
-        var black = new Texture2D(W, H, fmt, false, true);
-        var white = new Texture2D(W, H, fmt, false, true);
-        var png = new Texture2D(W / K, H / K, TextureFormat.RGBA32, false, true);
+        var black = new Texture2D(width, height, fmt, false, true);
+        var white = new Texture2D(width, height, fmt, false, true);
+        var png = new Texture2D(width / K, height / K, TextureFormat.RGBA32, false, true);
         int n = Mathf.CeilToInt(recipe.len * recipe.fps);
         var only = Arg("frames", "");
         var pick = only == "" ? null : new HashSet<int>(only.Split(',').Select(int.Parse));
@@ -723,7 +735,7 @@ public static class HsRender
             cam.backgroundColor = bg;
             cam.Render();
             RenderTexture.active = rt;
-            black.ReadPixels(new Rect(0, 0, W, H), 0, 0);
+            black.ReadPixels(new Rect(0, 0, width, height), 0, 0);
             RenderTexture.active = null;
             foreach (var r in set) r.enabled = false;
             return black.GetPixels();
@@ -740,7 +752,7 @@ public static class HsRender
             if (rttFade.Length == 4)
                 op *= Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(rttFade[0], rttFade[1], tsec)) * (1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(rttFade[2], rttFade[3], tsec)));
             foreach (var r in shown) r.enabled = true;
-            int w2 = W / K, h2 = H / K;
+            int w2 = width / K, h2 = height / K;
             var po = new Color[w2 * h2];
             var inside = new float[w2 * h2];
             for (int y = 0; y < h2; y++)
@@ -750,7 +762,7 @@ public static class HsRender
                     for (int dy = 0; dy < K; dy++)
                         for (int dx = 0; dx < K; dx++)
                         {
-                            int k = (y * K + dy) * W + x * K + dx;
+                            int k = (y * K + dy) * width + x * K + dx;
                             float m = Mathf.Clamp01((pm[k].r + pm[k].g + pm[k].b) / 3f) * op;
                             float cov = Mathf.Clamp01(1f - ((pw[k].r - pc[k].r) + (pw[k].g - pc[k].g) + (pw[k].b - pc[k].b)) / 3f);
                             r += pc[k].r * m; g += pc[k].g * m; b += pc[k].b * m; a += cov * m;
@@ -817,7 +829,7 @@ public static class HsRender
             .Select(int.Parse).OrderBy(x => x);
         File.WriteAllText(Path.Combine(outDir, "meta.json"),
             "{\"fps\": " + recipe.fps + ", \"frames\": " + (n + 1) + ", \"premultiplied\": true, \"under\": [" +
-            string.Join(", ", unders) + "]}\n");
+            string.Join(", ", unders) + "]" + (padding > 0 ? $", \"canvas\": [{-padding}, {-padding}, {960 + padding * 2}, {540 + padding * 2}]" : "") + "}\n");
         HsTimeFeature.time = -1f;
         Log($"frames {n + 1}");
     }
@@ -845,26 +857,27 @@ public static class HsRender
     // кадр на чёрном и белом фоне -> premultiplied-цвет и непрозрачность, K x K -> 1 пиксель (кадр 480x270)
     static Color32[] Shot(Camera cam, RenderTexture rt, Texture2D black, Texture2D white, string name)
     {
+        int width = rt.width, height = rt.height;
         foreach (var (bg, tx) in new[] { (Color.black, black), (Color.white, white) })
         {
             cam.backgroundColor = bg;
             cam.Render();
             RenderTexture.active = rt;
-            tx.ReadPixels(new Rect(0, 0, W, H), 0, 0);
+            tx.ReadPixels(new Rect(0, 0, width, height), 0, 0);
             RenderTexture.active = null;
         }
         var pb = black.GetPixels();
         var pw = white.GetPixels();
-        var po = new Color32[W / K * (H / K)];
+        var po = new Color32[width / K * (height / K)];
         int nans = 0;
-        for (int y = 0; y < H / K; y++)
-            for (int x = 0; x < W / K; x++)
+        for (int y = 0; y < height / K; y++)
+            for (int x = 0; x < width / K; x++)
             {
                 float r = 0, g = 0, bl = 0, a = 0;
                 for (int dy = 0; dy < K; dy++)
                     for (int dx = 0; dx < K; dx++)
                     {
-                        int k = (y * K + dy) * W + x * K + dx;
+                        int k = (y * K + dy) * width + x * K + dx;
                         var cb = pb[k];
                         var cw = pw[k];
                         if (float.IsNaN(cb.r + cb.g + cb.b + cw.r + cw.g + cw.b)) { nans++; continue; }
@@ -875,7 +888,7 @@ public static class HsRender
                 // чисто аддитивный пиксель — альфа 1/255: игра сжимает кадры WebP с потерями
                 // (альфа без потерь) и не рисует пиксели с нулевой альфой — там только шум
                 if (c32.a == 0 && (c32.r | c32.g | c32.b) != 0) c32.a = 1;
-                po[y * (W / K) + x] = c32;
+                po[y * (width / K) + x] = c32;
             }
         if (nans > 0) Log($"{name}: NaN samples {nans}");
         return po;

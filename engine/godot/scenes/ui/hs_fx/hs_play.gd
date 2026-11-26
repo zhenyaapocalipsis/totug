@@ -1879,6 +1879,7 @@ class _Frames:
 	var fps := 60.0
 	var count := 0
 	var under := {}
+	var canvas := Rect2(Vector2.ZERO, DESIGN)
 	var _cache := {}
 
 	func _init(name: String) -> void:
@@ -1886,6 +1887,9 @@ class _Frames:
 		var meta: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(dir + "meta.json"))
 		fps = float(meta["fps"])
 		count = int(meta["frames"])
+		if meta.has("canvas"):
+			var c: Array = meta["canvas"]
+			canvas = Rect2(float(c[0]), float(c[1]), float(c[2]), float(c[3]))
 		for i in meta.get("under", []):
 			under[int(i)] = true
 
@@ -2025,8 +2029,9 @@ class _Clip:
 			under_layer.set_suppressed_area(suppress_baked_card[2], baked_card_suppression())
 		var k := host.size / DESIGN
 		for l: _FrameLayer in [over, under_layer]:
-			l.position = (offset * k).round()
-			l.size = host.size
+			l.position = ((offset + frames.canvas.position) * k).round()
+			l.size = frames.canvas.size * k
+			l._mat.set_shader_parameter("canvas_width", frames.canvas.size.x)
 		if i != _shown:
 			_shown = i
 			over.show_frame(frames.texture("f", i))
@@ -2210,11 +2215,12 @@ const PIXEL_BLOCK := 2.0
 const FRAME_SHADER := "shader_type canvas_item;\nrender_mode blend_premul_alpha;\n" \
 	+ "uniform float alpha = 1.0;\nuniform float levels = 7.0;\nuniform float alpha_levels = 4.0;\n" \
 	+ "uniform float block = 1.0;\n" \
+	+ "uniform float canvas_width = 960.0;\n" \
 	+ "uniform vec4 suppressed_area = vec4(0.0);\n" \
 	+ "uniform float suppressed_strength = 0.0;\n" \
 	+ "float step_to(float v, float n, float d) { return clamp(floor(v * n + d) / n, 0.0, 1.0); }\n" \
 	+ "void fragment() {\n" \
-	+ "\tvec2 tsz = vec2(textureSize(TEXTURE, 0));\n\tfloat bk = block * tsz.x / 960.0;\n" \
+	+ "\tvec2 tsz = vec2(textureSize(TEXTURE, 0));\n\tfloat bk = block * tsz.x / canvas_width;\n" \
 	+ "\tvec2 px = floor(UV * tsz / bk) * bk;\n" \
 	+ "\tvec4 c = texture(TEXTURE, (px + 0.5 * bk) / tsz);\n" \
 	+ "\tvec2 p = px + 0.5 * bk;\n" \

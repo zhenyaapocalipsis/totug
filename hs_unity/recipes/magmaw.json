@@ -52,5 +52,6 @@
       "name": "GenFX_AbilityCard_Echo_BW",
       "file": "textures/echo_48710.png"
     }
-  ]
+  ],
+  "padding": 46
 }

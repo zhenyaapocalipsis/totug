@@ -8,6 +8,11 @@
 ранее подобранные кандидаты. Назначение владельца в `data/hs_assign.tsv` имеет
 приоритет. Порядок работы и критерии подбора описаны в `GUIDE.md`.
 
+HsFx-142 (2026-11-27): проверены границы всех 150 анимаций после переноса общей
+точки появления. У 67 клипов расширен холст с сохранением масштаба карты и
+индивидуального цвета; список и значения `padding` —
+`data/fx_canvas_audit_20261127.json`. При перепечке сохранять этот запас.
+
 Ключи полуколод в данных игры (`shadow` — Ravenloft, `piltover` — Waterdeep,
 `noxus` — Avernus, `freljord` — Icewind Dale, `shurima` — Calimshan,
 `ionia` — Kara-Tur, `bandle` — Feywild, `void` — Far Realm, `ixtal` — Chult).

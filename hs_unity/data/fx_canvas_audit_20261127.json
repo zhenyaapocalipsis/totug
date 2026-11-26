@@ -1,0 +1,1070 @@
+{
+  "stage": "HsFx-142",
+  "checked": 150,
+  "affected": 67,
+  "method": "All baked over/under frames: RGB >=12 or alpha >=32 (visible black shading after four-level alpha quantization), at least three edge pixels. A boundary is at risk when the shared stage shift or active camera shake moves it inside the viewport. Padding reserves the full shift and shake envelope plus eight design pixels.",
+  "effects": [
+    {
+      "cid": "48400",
+      "effect": "nefarius",
+      "padding": 32,
+      "edges": [
+        "top"
+      ],
+      "offset": [
+        -5.5,
+        18.0
+      ],
+      "max_shake": 4.27329,
+      "frames": 229,
+      "under_frames": 223
+    },
+    {
+      "cid": "48403",
+      "effect": "murozond",
+      "padding": 66,
+      "edges": [
+        "top",
+        "left",
+        "right"
+      ],
+      "offset": [
+        -5.5,
+        18.0
+      ],
+      "max_shake": 39.69,
+      "frames": 247,
+      "under_frames": 247
+    },
+    {
+      "cid": "48426",
+      "effect": "worldbreaker",
+      "padding": 36,
+      "edges": [
+        "top",
+        "right"
+      ],
+      "offset": [
+        -5.5,
+        18.0
+      ],
+      "max_shake": 8.7318,
+      "frames": 277,
+      "under_frames": 208
+    },
+    {
+      "cid": "48429",
+      "effect": "herenn",
+      "padding": 38,
+      "edges": [
+        "top"
+      ],
+      "offset": [
+        -5.5,
+        18.0
+      ],
+      "max_shake": 11.025,
+      "frames": 241,
+      "under_frames": 241
+    },
+    {
+      "cid": "48500",
+      "effect": "ragnaros_gf",
+      "padding": 32,
+      "edges": [
+        "top",
+        "right"
+      ],
+      "offset": [
+        -5.5,
+        18.0
+      ],
+      "max_shake": 5.16852,
+      "frames": 229,
+      "under_frames": 228
+    },
+    {
+      "cid": "48501",
+      "effect": "kiljaeden",
+      "padding": 44,
+      "edges": [
+        "top",
+        "left",
+        "right"
+      ],
+      "offset": [
+        -5.5,
+        18.0
+      ],
+      "max_shake": 17.64,
+      "frames": 241,
+      "under_frames": 241
+    },
+    {
+      "cid": "48514",
+      "effect": "umbra",
+      "padding": 38,
+      "edges": [
+        "top"
+      ],
+      "offset": [
+        -5.5,
+        18.0
+      ],
+      "max_shake": 10.584,
+      "frames": 217,
+      "under_frames": 217
+    },
+    {
+      "cid": "48535",
+      "effect": "archimonde",
+      "padding": 38,
+      "edges": [
+        "top",
+        "left",
+        "right"
+      ],
+      "offset": [
+        -5.5,
+        18.0
+      ],
+      "max_shake": 11.466000000000001,
+      "frames": 259,
+      "under_frames": 258
+    },
+    {
+      "cid": "48626",
+      "effect": "mutanus",
+      "padding": 32,
+      "edges": [
+        "right"
+      ],
+      "offset": [
+        -5.5,
+        18.0
+      ],
+      "max_shake": 1.323,
+      "frames": 217,
+      "under_frames": 217
+    },
+    {
+      "cid": "48630",
+      "effect": "yshaarj",
+      "padding": 32,
+      "edges": [
+        "top",
+        "right"
+      ],
+      "offset": [
+        -5.5,
+        18.0
+      ],
+      "max_shake": 3.05613,
+      "frames": 211,
+      "under_frames": 211
+    },
+    {
+      "cid": "48700",
+      "effect": "kithix",
+      "padding": 34,
+      "edges": [
+        "top",
+        "right"
+      ],
+      "offset": [
+        -5.5,
+        18.0
+      ],
+      "max_shake": 6.190317,
+      "frames": 211,
+      "under_frames": 211
+    },
+    {
+      "cid": "48710",
+      "effect": "magmaw",
+      "padding": 46,
+      "edges": [
+        "top",
+        "left",
+        "right"
+      ],
+      "offset": [
+        -5.5,
+        18.0
+      ],
+      "max_shake": 19.404,
+      "frames": 253,
+      "under_frames": 253
+    },
+    {
+      "cid": "49003",
+      "effect": "gennworgenking",
+      "padding": 32,
+      "edges": [
+        "top",
+        "right"
+      ],
+      "offset": [
+        -5.5,
+        18.0
+      ],
+      "max_shake": 2.646,
+      "frames": 217,
+      "under_frames": 217
+    },
+    {
+      "cid": "49004",
+      "effect": "sunsapperlynessa",
+      "padding": 34,
+      "edges": [
+        "top",
+        "right"
+      ],
+      "offset": [
+        -5.5,
+        18.0
+      ],
+      "max_shake": 6.174,
+      "frames": 235,
+      "under_frames": 235
+    },
+    {
+      "cid": "49015",
+      "effect": "medivhthehallowed",
+      "padding": 32,
+      "edges": [
+        "right"
+      ],
+      "offset": [
+        -5.5,
+        18.0
+      ],
+      "max_shake": 1.764,
+      "frames": 241,
+      "under_frames": 241
+    },
+    {
+      "cid": "49022",
+      "effect": "ursol",
+      "padding": 40,
+      "edges": [
+        "top"
+      ],
+      "offset": [
+        -5.5,
+        18.0
+      ],
+      "max_shake": 13.23,
+      "frames": 253,
+      "under_frames": 253
+    },
+    {
+      "cid": "49114",
+      "effect": "thunderbringer",
+      "padding": 34,
+      "edges": [
+        "top",
+        "left",
+        "right"
+      ],
+      "offset": [
+        -5.5,
+        18.0
+      ],
+      "max_shake": 7.7175,
+      "frames": 247,
+      "under_frames": 247
+    },
+    {
+      "cid": "49118",
+      "effect": "siredenathrius",
+      "padding": 32,
+      "edges": [
+        "top"
+      ],
+      "offset": [
+        -5.5,
+        18.0
+      ],
+      "max_shake": 0.33516,
+      "frames": 211,
+      "under_frames": 211
+    },
+    {
+      "cid": "49212",
+      "effect": "ayalotuskingpin",
+      "padding": 32,
+      "edges": [
+        "top",
+        "right"
+      ],
+      "offset": [
+        -5.5,
+        18.0
+      ],
+      "max_shake": 2.646,
+      "frames": 247,
+      "under_frames": 247
+    },
+    {
+      "cid": "49215",
+      "effect": "norgannon",
+      "padding": 32,
+      "edges": [
+        "top"
+      ],
+      "offset": [
+        -5.5,
+        18.0
+      ],
+      "max_shake": 2.5401599999999998,
+      "frames": 217,
+      "under_frames": 217
+    },
+    {
+      "cid": "49218",
+      "effect": "omen",
+      "padding": 44,
+      "edges": [
+        "left"
+      ],
+      "offset": [
+        -5.5,
+        18.0
+      ],
+      "max_shake": 17.64,
+      "frames": 205,
+      "under_frames": 205
+    },
+    {
+      "cid": "49219",
+      "effect": "mastermindyoggsaro",
+      "padding": 32,
+      "edges": [
+        "top"
+      ],
+      "offset": [
+        -5.5,
+        18.0
+      ],
+      "max_shake": 0,
+      "frames": 229,
+      "under_frames": 229
+    },
+    {
+      "cid": "49220",
+      "effect": "endtimemurozond",
+      "padding": 60,
+      "edges": [
+        "top",
+        "left",
+        "right"
+      ],
+      "offset": [
+        -5.5,
+        18.0
+      ],
+      "max_shake": 33.075,
+      "frames": 235,
+      "under_frames": 234
+    },
+    {
+      "cid": "49402",
+      "effect": "ladydarkvein",
+      "padding": 32,
+      "edges": [
+        "right"
+      ],
+      "offset": [
+        -5.5,
+        18.0
+      ],
+      "max_shake": 2.205,
+      "frames": 247,
+      "under_frames": 247
+    },
+    {
+      "cid": "49407",
+      "effect": "karovthebroken",
+      "padding": 38,
+      "edges": [
+        "top"
+      ],
+      "offset": [
+        -5.5,
+        18.0
+      ],
+      "max_shake": 11.025,
+      "frames": 253,
+      "under_frames": 253
+    },
+    {
+      "cid": "49514",
+      "effect": "amitutkeeperofamit",
+      "padding": 34,
+      "edges": [
+        "top",
+        "right"
+      ],
+      "offset": [
+        -5.5,
+        18.0
+      ],
+      "max_shake": 6.835500000000001,
+      "frames": 241,
+      "under_frames": 241
+    },
+    {
+      "cid": "49515",
+      "effect": "archvillainrafaam",
+      "padding": 40,
+      "edges": [
+        "top",
+        "right"
+      ],
+      "offset": [
+        -5.5,
+        18.0
+      ],
+      "max_shake": 13.23,
+      "frames": 205,
+      "under_frames": 205
+    },
+    {
+      "cid": "49516",
+      "effect": "ghuun",
+      "padding": 36,
+      "edges": [
+        "top"
+      ],
+      "offset": [
+        -5.5,
+        18.0
+      ],
+      "max_shake": 9.9225,
+      "frames": 247,
+      "under_frames": 247
+    },
+    {
+      "cid": "49521",
+      "effect": "fyrakktheblazing",
+      "padding": 58,
+      "edges": [
+        "top",
+        "bottom",
+        "left",
+        "right"
+      ],
+      "offset": [
+        -5.5,
+        18.0
+      ],
+      "max_shake": 30.87,
+      "frames": 235,
+      "under_frames": 235
+    },
+    {
+      "cid": "49613",
+      "effect": "overlorddrakuru",
+      "padding": 36,
+      "edges": [
+        "top",
+        "left",
+        "right"
+      ],
+      "offset": [
+        -5.5,
+        18.0
+      ],
+      "max_shake": 8.82,
+      "frames": 253,
+      "under_frames": 253
+    },
+    {
+      "cid": "49616",
+      "effect": "rasfrostwhisper",
+      "padding": 32,
+      "edges": [
+        "top"
+      ],
+      "offset": [
+        -5.5,
+        18.0
+      ],
+      "max_shake": 0,
+      "frames": 205,
+      "under_frames": 189
+    },
+    {
+      "cid": "49618",
+      "effect": "thaddiusmonstrosit",
+      "padding": 32,
+      "edges": [
+        "top",
+        "right"
+      ],
+      "offset": [
+        -5.5,
+        18.0
+      ],
+      "max_shake": 4.9392,
+      "frames": 241,
+      "under_frames": 241
+    },
+    {
+      "cid": "49620",
+      "effect": "thelichking",
+      "padding": 40,
+      "edges": [
+        "top",
+        "left",
+        "right"
+      ],
+      "offset": [
+        -5.5,
+        18.0
+      ],
+      "max_shake": 13.23,
+      "frames": 451,
+      "under_frames": 451
+    },
+    {
+      "cid": "49635",
+      "effect": "zerontu",
+      "padding": 40,
+      "edges": [
+        "top"
+      ],
+      "offset": [
+        -5.5,
+        18.0
+      ],
+      "max_shake": 12.127500000000001,
+      "frames": 241,
+      "under_frames": 241
+    },
+    {
+      "cid": "49712",
+      "effect": "titanographerosk",
+      "padding": 32,
+      "edges": [
+        "right"
+      ],
+      "offset": [
+        -5.5,
+        18.0
+      ],
+      "max_shake": 3.3075,
+      "frames": 247,
+      "under_frames": 247
+    },
+    {
+      "cid": "49713",
+      "effect": "arisenonyxia",
+      "padding": 32,
+      "edges": [
+        "top"
+      ],
+      "offset": [
+        -5.5,
+        18.0
+      ],
+      "max_shake": 0,
+      "frames": 241,
+      "under_frames": 241
+    },
+    {
+      "cid": "49714",
+      "effect": "ultraxion",
+      "padding": 32,
+      "edges": [
+        "right"
+      ],
+      "offset": [
+        -5.5,
+        18.0
+      ],
+      "max_shake": 1.764,
+      "frames": 235,
+      "under_frames": 235
+    },
+    {
+      "cid": "49800",
+      "effect": "arannathrillseeker",
+      "padding": 34,
+      "edges": [
+        "left"
+      ],
+      "offset": [
+        -5.5,
+        18.0
+      ],
+      "max_shake": 6.615,
+      "frames": 235,
+      "under_frames": 235
+    },
+    {
+      "cid": "49801",
+      "effect": "chronikar",
+      "padding": 38,
+      "edges": [
+        "right"
+      ],
+      "offset": [
+        -5.5,
+        18.0
+      ],
+      "max_shake": 11.025,
+      "frames": 229,
+      "under_frames": 229
+    },
+    {
+      "cid": "49803",
+      "effect": "mugzee",
+      "padding": 36,
+      "edges": [
+        "right"
+      ],
+      "offset": [
+        -5.5,
+        18.0
+      ],
+      "max_shake": 8.82,
+      "frames": 205,
+      "under_frames": 205
+    },
+    {
+      "cid": "49815",
+      "effect": "overseerfrigidara",
+      "padding": 34,
+      "edges": [
+        "top",
+        "right"
+      ],
+      "offset": [
+        -5.5,
+        18.0
+      ],
+      "max_shake": 7.938000000000001,
+      "frames": 223,
+      "under_frames": 223
+    },
+    {
+      "cid": "49821",
+      "effect": "archwitchwillow",
+      "padding": 32,
+      "edges": [
+        "right"
+      ],
+      "offset": [
+        -5.5,
+        18.0
+      ],
+      "max_shake": 0,
+      "frames": 223,
+      "under_frames": 223
+    },
+    {
+      "cid": "49822",
+      "effect": "krogcraterking",
+      "padding": 70,
+      "edges": [
+        "bottom",
+        "left"
+      ],
+      "offset": [
+        -5.5,
+        18.0
+      ],
+      "max_shake": 42.777,
+      "frames": 235,
+      "under_frames": 235
+    },
+    {
+      "cid": "49903",
+      "effect": "argustheemeraldsta",
+      "padding": 32,
+      "edges": [
+        "top",
+        "right"
+      ],
+      "offset": [
+        -5.5,
+        18.0
+      ],
+      "max_shake": 4.41,
+      "frames": 241,
+      "under_frames": 241
+    },
+    {
+      "cid": "50001",
+      "effect": "sargerasthedestroy",
+      "padding": 44,
+      "edges": [
+        "top",
+        "left",
+        "right"
+      ],
+      "offset": [
+        -5.5,
+        18.0
+      ],
+      "max_shake": 17.64,
+      "frames": 241,
+      "under_frames": 241
+    },
+    {
+      "cid": "50002",
+      "effect": "theexodar",
+      "padding": 32,
+      "edges": [
+        "top",
+        "right"
+      ],
+      "offset": [
+        -5.5,
+        18.0
+      ],
+      "max_shake": 3.3075,
+      "frames": 223,
+      "under_frames": 223
+    },
+    {
+      "cid": "50102",
+      "effect": "timethiefrafaam",
+      "padding": 50,
+      "edges": [
+        "top",
+        "left",
+        "right"
+      ],
+      "offset": [
+        -5.5,
+        18.0
+      ],
+      "max_shake": 22.05,
+      "frames": 247,
+      "under_frames": 247
+    },
+    {
+      "cid": "50108",
+      "effect": "shudderblock",
+      "padding": 44,
+      "edges": [
+        "top",
+        "left",
+        "right"
+      ],
+      "offset": [
+        -5.5,
+        18.0
+      ],
+      "max_shake": 17.7282,
+      "frames": 241,
+      "under_frames": 240
+    },
+    {
+      "cid": "48629",
+      "effect": "ignistheeternalflame",
+      "padding": 32,
+      "edges": [
+        "top"
+      ],
+      "offset": [
+        -5.5,
+        18.0
+      ],
+      "max_shake": 5.16852,
+      "frames": 241,
+      "under_frames": 241
+    },
+    {
+      "cid": "48633",
+      "effect": "grandmagisterrommath",
+      "padding": 32,
+      "edges": [
+        "top",
+        "right"
+      ],
+      "offset": [
+        -5.5,
+        18.0
+      ],
+      "max_shake": 0,
+      "frames": 241,
+      "under_frames": 241
+    },
+    {
+      "cid": "48639",
+      "effect": "alakirthewindsoftime",
+      "padding": 38,
+      "edges": [
+        "top",
+        "left",
+        "right"
+      ],
+      "offset": [
+        -5.5,
+        18.0
+      ],
+      "max_shake": 11.466,
+      "frames": 361,
+      "under_frames": 361
+    },
+    {
+      "cid": "48725",
+      "effect": "nexusprinceshaffar",
+      "padding": 40,
+      "edges": [
+        "top",
+        "left",
+        "right"
+      ],
+      "offset": [
+        -5.5,
+        18.0
+      ],
+      "max_shake": 13.23,
+      "frames": 241,
+      "under_frames": 241
+    },
+    {
+      "cid": "49018",
+      "effect": "thorimstormlord",
+      "padding": 36,
+      "edges": [
+        "top",
+        "left",
+        "right"
+      ],
+      "offset": [
+        -5.5,
+        18.0
+      ],
+      "max_shake": 8.82,
+      "frames": 241,
+      "under_frames": 241
+    },
+    {
+      "cid": "49021",
+      "effect": "ebyssian",
+      "padding": 32,
+      "edges": [
+        "top",
+        "right"
+      ],
+      "offset": [
+        -5.5,
+        18.0
+      ],
+      "max_shake": 4.41,
+      "frames": 241,
+      "under_frames": 240
+    },
+    {
+      "cid": "49016",
+      "effect": "kologarn",
+      "padding": 48,
+      "edges": [
+        "top",
+        "bottom",
+        "right"
+      ],
+      "offset": [
+        -5.5,
+        18.0
+      ],
+      "max_shake": 21.8295,
+      "frames": 241,
+      "under_frames": 241
+    },
+    {
+      "cid": "49119",
+      "effect": "vexallus",
+      "padding": 32,
+      "edges": [
+        "top",
+        "right"
+      ],
+      "offset": [
+        -5.5,
+        18.0
+      ],
+      "max_shake": 3.05613,
+      "frames": 241,
+      "under_frames": 241
+    },
+    {
+      "cid": "49513",
+      "effect": "archmagekalec",
+      "padding": 32,
+      "edges": [
+        "top"
+      ],
+      "offset": [
+        -5.5,
+        18.0
+      ],
+      "max_shake": 1.764,
+      "frames": 241,
+      "under_frames": 241
+    },
+    {
+      "cid": "49519",
+      "effect": "uluutheeverdrifter",
+      "padding": 50,
+      "edges": [
+        "top",
+        "left",
+        "right"
+      ],
+      "offset": [
+        -5.5,
+        18.0
+      ],
+      "max_shake": 22.05,
+      "frames": 241,
+      "under_frames": 241
+    },
+    {
+      "cid": "49711",
+      "effect": "ozumat",
+      "padding": 32,
+      "edges": [
+        "top",
+        "right"
+      ],
+      "offset": [
+        -5.5,
+        18.0
+      ],
+      "max_shake": 4.3659,
+      "frames": 241,
+      "under_frames": 241
+    },
+    {
+      "cid": "49807",
+      "effect": "ulfar",
+      "padding": 32,
+      "edges": [
+        "right"
+      ],
+      "offset": [
+        -5.5,
+        18.0
+      ],
+      "max_shake": 3.3075,
+      "frames": 241,
+      "under_frames": 240
+    },
+    {
+      "cid": "49905",
+      "effect": "sathrovarr",
+      "padding": 36,
+      "edges": [
+        "top"
+      ],
+      "offset": [
+        -5.5,
+        18.0
+      ],
+      "max_shake": 8.9523,
+      "frames": 271,
+      "under_frames": 271
+    },
+    {
+      "cid": "50004",
+      "effect": "malygosthespellweave",
+      "padding": 32,
+      "edges": [
+        "top"
+      ],
+      "offset": [
+        -5.5,
+        18.0
+      ],
+      "max_shake": 4.41,
+      "frames": 271,
+      "under_frames": 271
+    },
+    {
+      "cid": "50006",
+      "effect": "trastathsoulparasite",
+      "padding": 34,
+      "edges": [
+        "top"
+      ],
+      "offset": [
+        -5.5,
+        18.0
+      ],
+      "max_shake": 7.620480000000001,
+      "frames": 241,
+      "under_frames": 241
+    },
+    {
+      "cid": "50005",
+      "effect": "galakrondazerothsend",
+      "padding": 46,
+      "edges": [
+        "top",
+        "bottom",
+        "left",
+        "right"
+      ],
+      "offset": [
+        -5.5,
+        18.0
+      ],
+      "max_shake": 19.845000000000002,
+      "frames": 391,
+      "under_frames": 391
+    },
+    {
+      "cid": "50107",
+      "effect": "golganneththethund",
+      "padding": 32,
+      "edges": [
+        "top",
+        "right"
+      ],
+      "offset": [
+        -5.5,
+        18.0
+      ],
+      "max_shake": 5.69772,
+      "frames": 241,
+      "under_frames": 239
+    },
+    {
+      "cid": "48419",
+      "effect": "yshaarj_lt",
+      "padding": 34,
+      "edges": [
+        "left"
+      ],
+      "offset": [
+        -5.5,
+        18.0
+      ],
+      "max_shake": 7.056,
+      "frames": 223,
+      "under_frames": 223
+    },
+    {
+      "cid": "49113",
+      "effect": "azurequeensindrago",
+      "padding": 62,
+      "edges": [
+        "right"
+      ],
+      "offset": [
+        -5.5,
+        18.0
+      ],
+      "max_shake": 35.28,
+      "frames": 211,
+      "under_frames": 211
+    }
+  ]
+}
