@@ -16,12 +16,9 @@
       "usePos": true,
       "clip": "timeline",
       "hide": [
-        "Root/Vignette_Root",
-        "Root/Token_Root/Shell_Handle",
-        "Root/Ribbons_Root",
-        "Root/Mesh_CylinderBurst"
+        "Root/Vignette_Root"
       ],
-      "hideRx": "/Mesh_HideGlow$",
+      "hideRx": "/Mesh_HideGlow$|^Root/Token_Root/Shell_Handle/Mesh_DissolveShell$",
       "under": [
         "Root"
       ],

@@ -108,7 +108,7 @@
 | Ramya Vasavadan (49115) | Tenwu of the Red Smoke (DMF_071) | `09_DMF_TenwuOfTheRedSmoke_CustomSummon.prefab` | СДЕЛАНО (HsFx-112; владелец выбрал в HsBrowser 2026-11-23); эффект Tenwu of the Red Smoke; жетон HS спрятан сетками; выжигание в цвет эффекта |
 | Saidra d'Honaire (49116) | Godfrey the Betrayer (JAIL_509) | `10_JAILFX_Godfrey_CustomSummon.prefab` | СДЕЛАНО (HsFx-113; владелец выбрал в HsBrowser 2026-11-23); эффект Godfrey the Betrayer; жетон HS спрятан сетками; выжигание в цвет эффекта |
 | Ghast (49117) | Blood Doctor Thal'ena (JAIL_446) | `JAIL_446_BloodDoctorThal_ena_CustomSummon.prefab` | СДЕЛАНО (HsFx-79; владелец выбрал в HsBrowser 2026-10-27) |
-| Strahd von Zarovich (49118) | Sire Denathrius (REV_906t) | `REVFX_SireDenathrius_Infused_CustomSummon.prefab` | СДЕЛАНО (HsFx-101): сохранённый клип с актуальной миниатюрой |
+| Strahd von Zarovich (49118) | Sire Denathrius (REV_906t) | `REVFX_SireDenathrius_Infused_CustomSummon.prefab` | СДЕЛАНО (HsFx-138): восстановлены дуги и кольцо из 760a06590, перепечено без Mesh_DissolveShell; звук сохранён |
 | Dullahan (49119) | Vexallus (RLK_541) | `05_RLKFX_Vexallus_CustomSummon.prefab` | СДЕЛАНО (HsFx-111; владелец выбрал в HsBrowser 2026-11-24); эффект Vexallus; жетон HS спрятан сетками; выжигание в цвет эффекта |
 | Drider (49120) | Blightfang (RLK_225) | `RLK_225_BlightFang_Spawn.prefab` | СДЕЛАНО (HsFx-79; владелец выбрал в HsBrowser 2026-10-27) |
 | Azalin Rex (49121) | The Jailer (CORE_MAW_034) | `MAWFX_TheJailer_CustomSummon.prefab` | СДЕЛАНО (HsFx-101): сохранённый клип с актуальной миниатюрой |
