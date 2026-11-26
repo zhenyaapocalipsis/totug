@@ -19,7 +19,13 @@
       "under": [
         "AnimRoot"
       ],
-      "controls": [],
+      "controls": [
+        {
+          "node": "AnimRoot/Gorm_Mesh",
+          "start": 0.56,
+          "end": 1.4
+        }
+      ],
       "measure": [
         "AnimRoot"
       ],

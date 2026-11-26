@@ -1261,7 +1261,16 @@ func _place_res_frame() -> void:
 	if _deploy_vp_button.visible:
 		var width := _deploy_vp_button.get_combined_minimum_size().x
 		_place(_deploy_vp_button, x + res_size.x + GAP, y + floorf((res_size.y - DEPLOY_H) * 0.5), width, DEPLOY_H)
-	var strip_y := y - resource_gap
+	# PixelFont capitals end at the baseline; the label also contains empty
+	# descent space. Mirror the visible gap below the counter, not its box.
+	var font := _res_power.get_theme_font("font")
+	var font_size := _res_power.get_theme_font_size("font_size")
+	var baseline := y + font.get_ascent(font_size)
+	var capitals_height := float(PixelFont.HEIGHT) * font_size / PixelTheme.SIZE
+	var visible_gap := cards_top - baseline
+	var strip_y := baseline - capitals_height - visible_gap
+	if _hs_play != null:
+		_hs_play.play_bottom = Vector2(_board_area.position.x + _board_area.size.x * 0.5, strip_y) - _hs_play.position
 	_place(_board_panel, 0, 0, _board_area.size.x,
 		maxf(120.0, strip_y - DECISION_H - GAP - _board_area.position.y))
 	_decision_dialog.set_strip_bottom(_board_area.position.y + _board_area.size.y - strip_y)
@@ -1452,7 +1461,9 @@ func _launch_play(cid: String, from: Rect2, face: Texture2D, revealed: bool) -> 
 		var x := board.get_center().x - card_size.x * 0.5
 		var stage := Rect2(Vector2(x, board.end.y - _decision_dialog.strip_bottom - card_size.y), card_size)
 		if not from.has_area():
-			from = Rect2(stage.end - Vector2(9, 13), Vector2(9, 13))
+			var badge := _turn_emblem.get_global_rect().get_center()
+			var launch_size := Vector2(9, 13)
+			from = Rect2(badge - launch_size * 0.5, launch_size)
 		stage.position -= global_position
 		flight.enter(from, stage)
 	_played_flight = flight

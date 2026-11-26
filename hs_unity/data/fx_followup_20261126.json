@@ -1,0 +1,69 @@
+{
+  "stage": "HsFx-141",
+  "date": "2026-11-26",
+  "requests": {
+    "49617": "HsFx-141: убран фиолетовый силуэт GlowQuad, дымка и кольцо сохранены",
+    "49718": "HsFx-141: модель скрывается после ухода под землю на 1.4 с",
+    "50004": "HsFx-141: убраны крылья, сохранены вихрь и ленты",
+    "49613": "HsFx-141: восстановлен родной звук Drakuru",
+    "49806": "HsFx-141: подключён родной звук Baroness Vashj вместо отключённого Inara",
+    "49821": "HsFx-141: восстановлен родной звук Willow",
+    "50104": "HsFx-141: восстановлен родной звук Maruut",
+    "50108": "HsFx-141: восстановлен родной звук Shudderblock"
+  },
+  "colors_preserved": true,
+  "audio": {
+    "overlorddrakuru": [
+      "RLK_913",
+      "Overlord_Drakuru_Custom_Summon_Sound",
+      1.0
+    ],
+    "baronessvashj": [
+      "REV_788",
+      "BaronessVashj_CustomSummon_Sound",
+      0.5
+    ],
+    "archwitchwillow": [
+      "CORE_SCH_181",
+      "ArchwitchWillow_CustomSummon_Sound",
+      0.7
+    ],
+    "maruutstonebinder": [
+      "DEEP_037",
+      "MaruutStonebinder_CustomSummon_Sound",
+      0.75
+    ],
+    "shudderblock": [
+      "TOY_501t",
+      "Shudderblock_CustomSummon_Sound",
+      0.45
+    ]
+  },
+  "visibility_window": {
+    "gormtheworldeater": {
+      "node": "AnimRoot/Gorm_Mesh",
+      "start": 0.56,
+      "end": 1.4
+    }
+  },
+  "layout": {
+    "visible_resource_gap": 8,
+    "shared_stage": true,
+    "opponent_origin": "end turn emblem"
+  },
+  "checks": {
+    "rules": [
+      3210,
+      0
+    ],
+    "network": [
+      168,
+      0
+    ],
+    "presentation": [
+      47,
+      0
+    ]
+  },
+  "report": "Codex outputs/fx_followup_2026-11-26/report.html"
+}

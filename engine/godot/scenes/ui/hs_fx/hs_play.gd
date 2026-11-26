@@ -1236,7 +1236,7 @@ const SCRIPTS := {
 	"shudderblock": {"frames": "shudderblock", "sounds": "shudderblock",
 		"card": {"face": "mini", "reveal": 1.85, "sweep": 0.6, "hold": 1.0, "out": 0.35, "center": Vector2(490, 365)},
 		# Sound Timeline (громкость — AudioSource)
-		"cues": [],
+		"cues": [[0.0, "Shudderblock_CustomSummon_Sound", 0.45]],
 		# CameraShaker2
 		"shakers": [[1.383, 1.617, 0.2, [[0, 1], [1, 0]], 0.163], [0.917, 1.217, 0.1, [[0, 0], [0.23, 0.55], [0.34, 1.01], [0.43, 1], [0.53, 0.62], [0.6, 0]], 0.177], [0, 0.333, 0.05, [[0, 0], [0.03, 0.55], [0.12, 1.01], [0.16, 1], [0.37, 0.32], [0.6, 0]], 0.177], [0.367, 0.767, 0.05, [[0, 0], [0.03, 0.55], [0.12, 1.01], [0.16, 1], [0.37, 0.32], [0.6, 0]], 0.177]]},
 	# Captain Crowley (CAP_106) — Wyvern: огненный вал слева накатывает на точку посадки, взрыв
@@ -1405,7 +1405,7 @@ const SCRIPTS := {
 		"burn_hue": 0.600,
 		"card": {"face": "mini", "reveal": 2.04, "sweep": 0.6, "hold": 1.0, "out": 0.35, "center": Vector2(490, 365)},
 		# Sound Timeline (громкость — AudioSource)
-		"cues": [],
+		"cues": [[0.0, "Overlord_Drakuru_Custom_Summon_Sound", 1.0]],
 		# CameraShaker2
 		"shakers": [[1.567, 2.817, 0.5, [[0, 0.4], [1, 0]], 0.129]]},
 	# Baroness Vashj (REV_788) — Chwinga: бирюзовая водяная воронка кольцом вокруг точки
@@ -1414,7 +1414,7 @@ const SCRIPTS := {
 	"baronessvashj": {"frames": "baronessvashj", "sounds": "baronessvashj",
 		"card": {"face": "mini", "reveal": 1.67, "sweep": 0.6, "hold": 1.0, "out": 0.35, "center": Vector2(490, 365)},
 		# Sound Timeline (громкость — AudioSource)
-		"cues": [],
+		"cues": [[0.0, "BaronessVashj_CustomSummon_Sound", 0.5]],
 		# CameraShaker2
 		"shakers": [[0.233, 1.2, 0.05, [[0, 0.16], [1, 1]], 0.075], [1.2, 1.967, 0.083, [[0, 1], [1, 0]], 0.075]]},
 	# Krog, Crater King (TLC_480) — Galeb Duhr: песчаная волна снизу, на удар — золотое солнце
@@ -1515,7 +1515,7 @@ const SCRIPTS := {
 	"maruutstonebinder": {"frames": "maruutstonebinder", "sounds": "maruutstonebinder",
 		"card": {"face": "mini", "reveal": 1.67, "sweep": 0.6, "hold": 1.0, "out": 0.35, "center": Vector2(490, 365)},
 		# Sound Timeline (громкость — AudioSource)
-		"cues": [],
+		"cues": [[0.0, "MaruutStonebinder_CustomSummon_Sound", 0.75]],
 		# CameraShaker2
 		"shakers": [[0.05, 0.317, 0.2, [[0, 0], [0.07, 0.64], [0.21, 1.64], [0.39, 0.96], [0.65, 0.6], [1, 0]], 0.195], [0.833, 1.367, 0.1, [[0, 0], [0.71, 0.64], [1, 1]], 0.189], [1.367, 1.633, 0.1, [[0, 0.5], [0.05, 1.31], [0.15, 1.64], [0.27, 1.45], [0.6, 0.67], [1, 0.35]], 0.217], [1.633, 2.317, 0.01, [[0, 1], [0.26, 0.41], [1, 0]], 0.061]]},
 	# Archwitch Willow (CORE_SCH_181) — Inquisitor of the Mind Fire: зелёно-фиолетовые вихри
@@ -1525,7 +1525,7 @@ const SCRIPTS := {
 		"burn_hue": 0.740,
 		"card": {"face": "mini", "reveal": 1.57, "sweep": 0.6, "hold": 1.0, "out": 0.35, "center": Vector2(490, 365)},
 		# Sound Timeline (громкость — AudioSource)
-		"cues": []},
+		"cues": [[0.0, "ArchwitchWillow_CustomSummon_Sound", 0.7]]},
 }
 ## Дымка розыгрыша (YoggFogg — эффект розыгрыша карты в HS, m_PlayEffectDef): кадры
 ## запечены с появлением (Intro), долгим средним куском и уходом (End с секунды end).
@@ -1541,6 +1541,8 @@ const FOGS := {
 static var fixed_dt := 0.0
 
 var board_area: Control
+## Shared card stage in host coordinates; standalone previews keep the baked position.
+var play_bottom := Vector2(-1, -1)
 var _queue: Array[Dictionary] = []
 ## Розыгрыш (основной эффект): карта, сценарий, его кадры.
 var _item: Dictionary = {}
@@ -1716,6 +1718,7 @@ func _process(delta: float) -> void:
 				_main.seek(target)
 	_clock += dt
 	if _main != null:
+		_place_main()
 		_main.step(dt)
 		_render_card()
 		var cs: Dictionary = _script["card"]
@@ -1751,6 +1754,7 @@ func _process(delta: float) -> void:
 ## Кадр розыгрыша в момент t (секунды от начала), без звуков — для снимков.
 func debug_seek(t: float) -> void:
 	if _main != null:
+		_place_main()
 		_main.seek(t)
 		_render_card()
 
@@ -1813,7 +1817,15 @@ func _card_rect() -> Rect2:
 	var face: Texture2D = _item["face"]
 	var s := (face.get_size() if face != null else CardView.PIXEL_SIZE) * k
 	var c := Vector2(_script["card"]["center"]) * k
+	if play_bottom.x >= 0.0:
+		c = Vector2(play_bottom.x, play_bottom.y - s.y * 0.5)
 	return Rect2((c - s * 0.5).round(), s.round())
+
+
+## Move the baked contour and its face together; fog and action targets stay independent.
+func _place_main() -> void:
+	var k := size / DESIGN
+	_main.offset = _card_rect().get_center() / k - Vector2(_script["card"]["center"])
 
 
 ## Точки тряски, как ShakerHelper.Initialize в Hearthstone: 30 направлений, каждое

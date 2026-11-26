@@ -171,11 +171,11 @@
 
 | Карта (id) | Легендарка HS (id) | Префаб эффекта | Статус |
 |---|---|---|---|
-| Doomwake Giant (49613) | Overlord Drakuru (RLK_913) | `RLKFX_Drakuru_CustomSummon.prefab` | СДЕЛАНО (HsFx-101): сохранённый клип с актуальной миниатюрой |
+| Doomwake Giant (49613) | Overlord Drakuru (RLK_913) | `RLKFX_Drakuru_CustomSummon.prefab` | СДЕЛАНО (HsFx-101): сохранённый клип с актуальной миниатюрой; HsFx-141: восстановлен родной звук Drakuru |
 | Hill Giant (49614) | Bearon Gla'shear (AV_257) | `AVFX_BearonGlashear_CustomSummon.prefab` | СДЕЛАНО (HsFx-79; владелец выбрал в HsBrowser 2026-10-27) |
 | Cloud Giant (49615) | Hodir, Father of Giants (TTN_752) | `TTNFX_HodirFatherGiants_CustomSummon.prefab` | СДЕЛАНО (HsFx-77; владелец выбрал в HsBrowser 2026-10-27) |
 | Remorhaz (49616) | Ras Frostwhisper (SCH_273) | `SCHFX_RasFrostwhisperer_CustomSummon.prefab` | СДЕЛАНО (HsFx-79; владелец выбрал в HsBrowser 2026-10-27) |
-| Mammoth (49617) | Kel'Thuzad (FP1_013) | `Kelthuzad_CustomSummon.prefab` | СДЕЛАНО (HsFx-101): сохранённый клип с актуальной миниатюрой |
+| Mammoth (49617) | Kel'Thuzad (FP1_013) | `Kelthuzad_CustomSummon.prefab` | СДЕЛАНО (HsFx-101): сохранённый клип с актуальной миниатюрой; HsFx-141: убран фиолетовый силуэт GlowQuad, дымка и кольцо сохранены |
 | Storm Giant (49618) | Thaddius, Monstrosity (NX2_033) | `NX2FX_ThaddiusFleshTitan_CustomSummon.prefab` | СДЕЛАНО (HsFx-79; владелец выбрал в HsBrowser 2026-10-27) |
 | Frost Giant (49620) | The Lich King (CORE_ICC_314) | `LichKing_CustomSummon.prefab` | СДЕЛАНО (HsFx-78; владелец выбрал в HsBrowser 2026-10-27) |
 | Oni (49634) | Irida Sinseeker (JAIL_719) | `JAIL_719_IridaSinseeker_CustomSummon_FX.prefab` | СДЕЛАНО (HsFx-76; владелец выбрал в HsBrowser 2026-10-27; готовый эффект другой карты перепечён с контуром этой) |
@@ -193,7 +193,7 @@
 | Efreeti (49715) | Kael'thas Sunstrider (BT_255) | `KaelthasSunstrider_CustomSummon.prefab` | СДЕЛАНО (HsFx-76; владелец выбрал в HsBrowser 2026-10-27; готовый эффект другой карты перепечён с контуром этой) |
 | Djinni (49716) | Velen, Leader of the Exiled (GDB_131) | `GDBFX_VelenLeader_CustomSummon.prefab` | СДЕЛАНО (HsFx-79; владелец выбрал в HsBrowser 2026-10-27) |
 | Gorgon (49717) | The Eternal Hold (TIME_446) | `TIME_EternalHold_CustomSummon.prefab` | СДЕЛАНО (HsFx-101): сохранённый клип с актуальной миниатюрой |
-| Ankheg (49718) | Gorm the Worldeater (GDB_842) | `GDBFX_GormtheWorldeater_CustomSummon.prefab` | СДЕЛАНО (HsFx-77; владелец выбрал в HsBrowser 2026-10-27) |
+| Ankheg (49718) | Gorm the Worldeater (GDB_842) | `GDBFX_GormtheWorldeater_CustomSummon.prefab` | СДЕЛАНО (HsFx-77; владелец выбрал в HsBrowser 2026-10-27); HsFx-141: модель скрывается после ухода под землю на 1.4 с |
 | Dust Mephit (49719) | Time Adm'ral Hooktail (TIME_713) | `TIMEFX_Timecap_nHooktail_CustomSummon.prefab` | СДЕЛАНО (HsFx-77; владелец выбрал в HsBrowser 2026-10-27) |
 | Dao (49720) | Chrono-Lord Deios (TIME_064) | `05_TIMEFX_ChronoLordDeios_CustomSummon.prefab` | СДЕЛАНО (HsFx-119; владелец выбрал в HsBrowser 2026-10-27); эффект Chrono-Lord Deios; жетон HS спрятан сетками; выжигание в цвет эффекта |
 
@@ -204,12 +204,12 @@
 | Biha Babir (49800) | Aranna, Thrill Seeker (VAC_501) | `VACFX_ArannatheExtreme_CustomSummon.prefab` | СДЕЛАНО (HsFx-77; владелец выбрал в HsBrowser 2026-10-27) |
 | Ancient of War (49801) | Chronikar (END_006) | `ENDFX_Chronikar_CustomSummon.prefab` | СДЕЛАНО (HsFx-101): сохранённый клип с актуальной миниатюрой |
 | Elemental Cataclysm (49803) | Mug'Zee (JAIL_800) | `JAILFX_MugZee_CustomSummon.prefab` | СДЕЛАНО (HsFx-101): сохранённый клип с актуальной миниатюрой |
-| Chwinga (49806) | Baroness Vashj (REV_788) | `REVFX_BaronessVashj_CustomSummon.prefab` | СДЕЛАНО (HsFx-79; владелец выбрал в HsBrowser 2026-10-27) |
+| Chwinga (49806) | Baroness Vashj (REV_788) | `REVFX_BaronessVashj_CustomSummon.prefab` | СДЕЛАНО (HsFx-79; владелец выбрал в HsBrowser 2026-10-27); HsFx-141: подключён родной звук Baroness Vashj вместо отключённого Inara |
 | Groff (49807) | Ulfar (CORE_CATA_006) | `09_CORE_CATA_006_Ulfar_CustomSummon.prefab` | СДЕЛАНО (HsFx-121; владелец выбрал в HsBrowser 2026-11-23); эффект Ulfar; жетон HS спрятан сетками; выжигание в цвет эффекта |
 | Zaratan (49811) | Anachronos (CORE_RLK_919) | `RLKFX_Anachronos_CustomSummon.prefab` | СДЕЛАНО (HsFx-101): сохранённый клип с актуальной миниатюрой |
 | Leviathan (49815) | Overseer Frigidara (LEG_RLK_224) | `RLKFX_Frigidara_CustomSummon.prefab` | СДЕЛАНО (HsFx-101): сохранённый клип с актуальной миниатюрой |
 | Spore of Moander (49820) | The Living Plague (JAIL_443) | `06_JAIL_443_TheLivingPlague_CustomSummon.prefab` | СДЕЛАНО (HsFx-122; владелец выбрал в HsBrowser 2026-11-24); эффект The Living Plague; жетон HS спрятан сетками; выжигание в цвет эффекта |
-| Ivana Boritsi (49821) | Archwitch Willow (CORE_SCH_181) | `SCHFX_ArchwitchWillow_CustomSummon.prefab` | СДЕЛАНО (HsFx-101): сохранённый клип с актуальной миниатюрой |
+| Ivana Boritsi (49821) | Archwitch Willow (CORE_SCH_181) | `SCHFX_ArchwitchWillow_CustomSummon.prefab` | СДЕЛАНО (HsFx-101): сохранённый клип с актуальной миниатюрой; HsFx-141: восстановлен родной звук Willow |
 | Galeb Duhr (49822) | Krog, Crater King (TLC_480) | `TLCFX_KrogCraterKing_Custom_Summon.prefab` | СДЕЛАНО (HsFx-79; владелец выбрал в HsBrowser 2026-10-27) |
 
 ### bandle
@@ -234,7 +234,7 @@
 | Zargon the Returner (50001) | Sargeras, the Destroyer (TTN_960) | `TTNFX_SargerasTheDestroyer_CustomSummon.prefab` | СДЕЛАНО (HsFx-101): сохранённый клип с актуальной миниатюрой |
 | Froghemoth Elder (50002) | The Exodar (GDB_120) | `GDBFX_TheExodar_CustomSummon.prefab` | СДЕЛАНО (HsFx-79; владелец выбрал в HsBrowser 2026-10-27) |
 | Feyr (50003) | Iso'rath (CATA_481) | `CATAFX_Iso'rath_CustomSummon.prefab` | СДЕЛАНО (HsFx-101): сохранённый клип с актуальной миниатюрой |
-| Cthulhu (50004) | Malygos the Spellweaver (LEG_CS3_034) | `06_EX1FX_Malygos_CustomSummon.prefab` | СДЕЛАНО (HsFx-126; владелец выбрал в HsBrowser 2026-11-24); эффект Malygos the Spellweaver; жетон HS спрятан сетками; выжигание в цвет эффекта |
+| Cthulhu (50004) | Malygos the Spellweaver (LEG_CS3_034) | `06_EX1FX_Malygos_CustomSummon.prefab` | СДЕЛАНО (HsFx-126; владелец выбрал в HsBrowser 2026-11-24); эффект Malygos the Spellweaver; жетон HS спрятан сетками; выжигание в цвет эффекта; HsFx-141: убраны крылья, сохранены вихрь и ленты |
 | Shoggoth (50005) | Galakrond, Azeroth's End (DRG_660t3) | `07_Hero_Galakrond_Priest_CustomSummon_FX.prefab` | СДЕЛАНО (HsFx-129; владелец выбрал в HsBrowser 2026-11-23); эффект Galakrond, Azeroth's End; жетон HS спрятан сетками; выжигание в цвет эффекта |
 | Qunbraxel (50006) | Tras'tath, Soul Parasite (JAIL_721) | `10_JAIL_721_TrastathSoulParasite_CustomSummon.prefab` | СДЕЛАНО (HsFx-128; владелец выбрал в HsBrowser 2026-11-23); эффект Tras'tath, Soul Parasite; жетон HS спрятан сетками; выжигание в цвет эффекта |
 | Hazlik (50007) | Nozdormu, Bronze Aspect (CATA_473) | `CATAFX_NozdormuBronzeAspect_CustomSummon.prefab` | СДЕЛАНО (HsFx-101): сохранённый клип с актуальной миниатюрой |
@@ -248,11 +248,11 @@
 | Displacer Beast (50101) | Beaststalker Tavish (AV_113) | `AVFX_TavishBeastStalker_CustomSummon_Super.prefab` | СДЕЛАНО (HsFx-101): сохранённый клип с актуальной миниатюрой |
 | Sarrukh Tyrant (50102) | Timethief Rafaam (TIME_005) | `TIMEFX_TimetheifRafaam_CustomSummon.prefab` | СДЕЛАНО (HsFx-79; владелец выбрал в HsBrowser 2026-10-27) |
 | Ironscale Hydra (50103) | Dirdra, Rebel Captain (GDB_117) | `09_GCBFX_Dirada_CustomSummon.prefab` | СДЕЛАНО (HsFx-130; владелец выбрал в HsBrowser 2026-11-24); эффект Dirdra, Rebel Captain; жетон HS спрятан сетками; выжигание в цвет эффекта |
-| Tarrasque (50104) | Maruut Stonebinder (DEEP_037) | `DEEPFX_MaruutStonebinder_CustomSummon.prefab` | СДЕЛАНО (HsFx-79; владелец выбрал в HsBrowser 2026-10-27) |
+| Tarrasque (50104) | Maruut Stonebinder (DEEP_037) | `DEEPFX_MaruutStonebinder_CustomSummon.prefab` | СДЕЛАНО (HsFx-79; владелец выбрал в HsBrowser 2026-10-27); HsFx-141: восстановлен родной звук Maruut |
 | Troglodyte (50105) | The Unknowable One (BE_725) | `BEFX_UnknowableOne_CustomSummon.prefab` | СДЕЛАНО (HsFx-79; владелец выбрал в HsBrowser 2026-10-27) |
 | Snapping Hydra (50106) | Kingsbane (LOOT_542) | `02_Kingsbane_CustomSpawn.prefab` | СДЕЛАНО (HsFx-132; владелец выбрал в HsBrowser 2026-11-24); эффект Kingsbane; жетон HS спрятан сетками; выжигание в цвет эффекта |
 | Kraken (50107) | Golganneth, the Thunderer (TTN_800) | `10_TTNFX_Golganneth_CustomSummon.prefab` | СДЕЛАНО (HsFx-131; владелец выбрал в HsBrowser 2026-11-24); эффект Golganneth, the Thunderer; жетон HS спрятан сетками; выжигание в цвет эффекта |
-| Troll (50108) | Shudderblock (TOY_501t) | `TOYFX_Shudderblock_CustomSummon.prefab` | СДЕЛАНО (HsFx-79; владелец выбрал в HsBrowser 2026-10-27) |
+| Troll (50108) | Shudderblock (TOY_501t) | `TOYFX_Shudderblock_CustomSummon.prefab` | СДЕЛАНО (HsFx-79; владелец выбрал в HsBrowser 2026-10-27); HsFx-141: восстановлен родной звук Shudderblock |
 
 ## Освобождённые эффекты
 
