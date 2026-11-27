@@ -1,5 +1,7 @@
 extends TextureRect
 
+signal docked
+
 const ENTER_TIME := 0.30
 const HOLD_TIME := 0.85
 const EXIT_TIME := 0.38
@@ -17,6 +19,10 @@ var _choice_owner := ""
 var _dock_start: Rect2
 var _dock_rect: Rect2
 var _dock_time := 0.0
+var _docked := false
+var _dock_target: Rect2
+var _target_candidate: Rect2
+var _target_stable_frames := 0
 
 
 func _init(cid: String, face: Texture2D) -> void:
@@ -65,8 +71,12 @@ func is_docking() -> bool:
 	return _find_choice_card.is_valid()
 
 
-## Во время посадки миниатюра остаётся в раскладке и принимает ввод.
-## В конце полёта её лицо подменяет спрайт в том же прямоугольнике.
+func is_docked() -> bool:
+	return _docked
+
+
+## Reserve the source thumbnail in the layout while the flight owns its face.
+## The question and its input open only after the docked signal.
 func dock_to(find_choice_card: Callable, owner: String) -> void:
 	_find_choice_card = find_choice_card
 	_choice_owner = owner
@@ -93,21 +103,42 @@ func _process(delta: float) -> void:
 		target.modulate.a = 0.0
 		visible = _arriving
 		return
+	if _docked:
+		_dock_rect = rect
+		target.modulate.a = 1.0
+		hide()
+		return
+	# Containers may take more than one sort to settle after a prompt change.
+	# Lock the endpoint once; text reflow must not bend or jerk the slide.
+	if not _dock_target.has_area():
+		if rect != _target_candidate:
+			_target_candidate = rect
+			_target_stable_frames = 0
+		elif delta > 0.0:
+			_target_stable_frames += 1
 	# Finish the shared play entrance before sliding to the question.
 	# The source thumbnail stays hidden throughout both parts.
 	if _arriving:
 		target.modulate.a = 0.0
 		show()
 		return
+	if not _dock_target.has_area():
+		if _target_stable_frames < 2:
+			target.modulate.a = 0.0
+			show()
+			return
+		_dock_target = rect
 	_dock_time = minf(ENTER_TIME, _dock_time + delta)
 	if _dock_time >= ENTER_TIME:
-		_dock_rect = rect
+		_dock_rect = _dock_target
 		target.modulate.a = 1.0
 		hide()
+		_docked = true
+		docked.emit()
 		return
 	var t := 1.0 - pow(1.0 - _dock_time / ENTER_TIME, 3.0)
-	_dock_rect = Rect2(_dock_start.position.lerp(rect.position, t).round(),
-		_dock_start.size.lerp(rect.size, t).round())
+	_dock_rect = Rect2(_dock_start.position.lerp(_dock_target.position, t).round(),
+		_dock_start.size.lerp(_dock_target.size, t).round())
 	size = _dock_rect.size
 	global_position = _dock_rect.position
 	target.modulate.a = 0.0

@@ -1099,6 +1099,10 @@ func _input(event: InputEvent) -> void:
 	# Отпускание пробела сбрасывает удержание при любом состоянии экрана.
 	if GameSettings.is_key(event, "end_turn") and not event.is_pressed():
 		_space_held = false
+	# The question is laid out invisibly until its source card reaches the left slot.
+	if _decision_intro_active() and not _pause_menu.visible:
+		get_viewport().set_input_as_handled()
+		return
 	# Окно BUG REPORT (открыто из меню Esc, оно остаётся под ним): клавиши — его
 	# полю текста, иначе ветка меню паузы ниже глотала всё и писать было нельзя.
 	if get_viewport().gui_get_focus_owner() is TextEdit:
@@ -1476,6 +1480,20 @@ func _play_choice_card(cid: String) -> CardView:
 	return card if card != null and card.card_id == cid else null
 
 
+func _decision_intro_active() -> bool:
+	return (is_instance_valid(_played_flight) and not _played_flight.is_queued_for_deletion()
+		and _played_flight.is_docking() and not _played_flight.is_docked()
+		and _play_has_choice(_played_flight.card_id)
+		and _play_choice_card(_played_flight.card_id) != null)
+
+
+func _sync_decision_intro() -> void:
+	var alpha := 0.0 if _decision_intro_active() else 1.0
+	_decision_dialog.modulate.a = alpha
+	_decision_dialog._dim.modulate.a = alpha
+	_piles_window.modulate.a = alpha
+
+
 func _apply_result(err: int, events: Array, view: Dictionary) -> void:
 	if err != GameServer.Error.OK:
 		_refuse("Not allowed: %s" % _error_name(err))
@@ -1555,6 +1573,7 @@ func _show_decision(view: Dictionary) -> void:
 		_piles_window.visible = false
 	else:
 		_piles_window.close()
+	_sync_decision_intro()
 
 
 # --- реплей ------------------------------------------------------------------
@@ -1906,7 +1925,11 @@ func _note_recap(events: Array, animate_plays: bool = false) -> void:
 					if _play_has_choice(cid):
 						# Над затемнением, как и сама карта внутри окна.
 						flight.z_index = 1002
+						flight.docked.connect(func():
+							if _played_flight == flight:
+								_sync_decision_intro())
 						flight.dock_to(_play_choice_card.bind(cid), pid)
+						_sync_decision_intro()
 					elif revealed:
 						flight.depart()
 					else:

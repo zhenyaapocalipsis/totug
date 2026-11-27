@@ -61,7 +61,7 @@ func _init() -> void:
 	_frame.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
 	_frame.mouse_filter = Control.MOUSE_FILTER_STOP
 	_frame.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
-	_frame.offset_left = 2
+	_frame.offset_left = DecisionDialog.SOURCE_INSET
 	_frame.offset_right = -2
 	_frame.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	_frame.grow_vertical = Control.GROW_DIRECTION_BEGIN
@@ -204,7 +204,7 @@ func _set_text(title: String, hint: String) -> void:
 func _fit_text() -> void:
 	var used := _body.get_combined_minimum_size().x + CARD.x * float(_asker.get_child_count()) \
 		+ DecisionDialog.HEAD_GAP * 2.0
-	var width := clampf(size.x - 4.0 - used, TEXT_MIN, TEXT_MAX) if size.x > 0.0 else TEXT_MAX
+	var width := clampf(size.x - DecisionDialog.SOURCE_INSET - 2.0 - used, TEXT_MIN, TEXT_MAX) if size.x > 0.0 else TEXT_MAX
 	for label: Label in [_who, _title, _hint]:
 		label.custom_minimum_size.x = width
 	_title.add_theme_font_size_override("font_size", PixelTheme.SIZE_BIG)

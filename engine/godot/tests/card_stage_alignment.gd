@@ -58,6 +58,8 @@ func _run() -> void:
 		var stage:=Rect2(Vector2(screen._hs_play.play_bottom.x-29,stage_y-84),CardView.MINI_SIZE)
 		var mover:=screen._launch_play("49617",stage if revealed else Rect2(),HsPlay.face_of("49617"),revealed)
 		mover.dock_to(screen._play_choice_card.bind("49617"),screen.viewer_id)
+		if revealed:
+			mover._process(0.001) # First settled layout frame before the slide.
 		if not revealed:
 			check(mover._arriving and source.modulate.a==0.0,"Ordinary dialog card completes the common entrance before sliding")
 			mover._process(0.15)
