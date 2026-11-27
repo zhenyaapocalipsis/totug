@@ -17,6 +17,7 @@ extends PanelContainer
 ## числу вариантов, без пустого места.
 
 signal option_chosen(answer: Variant)
+signal source_rebuilt
 
 const DecisionText := preload("res://scenes/decision_text.gd")
 const L10n := preload("res://scenes/localization.gd")
@@ -36,8 +37,6 @@ const ASKER_TEXT_MAX_WIDTH := 420.0
 const STAIRS_TEXT_MAX_WIDTH := 220.0
 ## Промежуток между частями полосы: карта | вопрос | карты-варианты.
 const HEAD_GAP := 6
-## Fixed source-card inset from the board; prompt width never moves the card.
-const SOURCE_INSET := 5.0
 
 ## Статический снимок доски (StateView.board_snapshot) — нужен, чтобы
 ## подписывать цели по-человечески: "Caer Sidi · space 2" вместо "c_n1:C4_0_1".
@@ -369,13 +368,13 @@ func update_from_view(view: Dictionary, viewer_id: String) -> void:
 	# Вопрос с переносом слов знает свою высоту только после раскладки по новой
 	# ширине: до неё окно карт-вариантов выходило вдвое выше содержимого.
 	_place.call_deferred(on_board or strip or decider != viewer_id)
+	source_rebuilt.emit()
 
 
-## Keep the source card at the board's fixed left inset, with the text beside it.
-## Without a source, the group stays centered. Stairs use the remaining width.
+## Center the compact source/question group; stairs use the remaining width.
 func _fit_strip() -> void:
 	var col := _who.get_parent() as Control
-	(col.get_parent() as HBoxContainer).alignment = BoxContainer.ALIGNMENT_BEGIN if _asker_slot.visible else BoxContainer.ALIGNMENT_CENTER
+	(col.get_parent() as HBoxContainer).alignment = BoxContainer.ALIGNMENT_CENTER
 	if _dim.visible or (not _asker_slot.visible and not _cards_slot.visible):
 		col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		_prompt.custom_minimum_size.x = 0
@@ -455,6 +454,7 @@ func _relayout_locale() -> void:
 		var cap := maxf(BoardSchematic.PROMPT_STRIP - _style.get_minimum_size().y - 4.0 - _who.get_combined_minimum_size().y - _prompt_height(), OPTION_HEIGHT)
 		_scroll.custom_minimum_size.y = minf(_options_box.get_combined_minimum_size().y, cap)
 	_place(at_top)
+	source_rebuilt.emit()
 
 
 func _reflow_button_rows() -> void:
@@ -547,10 +547,10 @@ func _place(top: bool) -> void:
 		offset_left = 2.0
 		offset_right = -2.0
 	else:
-		set_anchors_preset(Control.PRESET_BOTTOM_LEFT if has_source else Control.PRESET_CENTER)
+		set_anchors_preset(Control.PRESET_CENTER_BOTTOM if has_source else Control.PRESET_CENTER)
 		grow_vertical = Control.GROW_DIRECTION_BEGIN if has_source else Control.GROW_DIRECTION_BOTH
 		custom_minimum_size = Vector2(WIDTH, 0)
-	grow_horizontal = Control.GROW_DIRECTION_END if has_source else Control.GROW_DIRECTION_BOTH
+	grow_horizontal = Control.GROW_DIRECTION_BOTH
 	if at_top:
 		# Ширину задают якоря (во всю доску), высоту — содержимое. Нулевая
 		# высота в отступах: Godot растягивает плашку до минимума содержимого
@@ -566,8 +566,8 @@ func _place(top: bool) -> void:
 		# Размер считаем сами: reset_size() после полосы во всю ширину
 		# оставлял плашку смещённой влево (ловилось снимком экрана).
 		var wanted := get_combined_minimum_size()
-		offset_left = SOURCE_INSET - _style.content_margin_left if has_source else -wanted.x * 0.5
-		offset_right = offset_left + wanted.x
+		offset_left = -wanted.x * 0.5
+		offset_right = wanted.x * 0.5
 		offset_top = -strip_bottom - wanted.y if has_source else -wanted.y * 0.5
 		offset_bottom = -strip_bottom if has_source else wanted.y * 0.5
 	_align_source_card.call_deferred()

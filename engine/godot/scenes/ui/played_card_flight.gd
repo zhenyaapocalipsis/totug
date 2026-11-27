@@ -5,6 +5,7 @@ signal docked
 const ENTER_TIME := 0.30
 const HOLD_TIME := 0.85
 const EXIT_TIME := 0.38
+const REFLOW_TIME := 0.12
 
 var _motion: Tween
 var _dwell: Tween
@@ -19,10 +20,15 @@ var _choice_owner := ""
 var _dock_start: Rect2
 var _dock_rect: Rect2
 var _dock_time := 0.0
+var _dock_duration := ENTER_TIME
 var _docked := false
 var _dock_target: Rect2
 var _target_candidate: Rect2
 var _target_stable_frames := 0
+var _reflowing := false
+var _reflow_start: Rect2
+var _reflow_target: Rect2
+var _reflow_time := 0.0
 
 
 func _init(cid: String, face: Texture2D) -> void:
@@ -75,6 +81,59 @@ func is_docked() -> bool:
 	return _docked
 
 
+## A new question rebuilds the thumbnail before its containers have been sorted.
+## Keep the old face on screen until the new rectangle settles, then slide quickly.
+func refresh_dock() -> void:
+	if not is_docking() or not _docked:
+		return
+	var target: CardView = _find_choice_card.call()
+	if target == null:
+		return
+	target.modulate.a = 0.0
+	_reflowing = true
+	_reflow_start = _dock_rect
+	_reflow_target = Rect2()
+	_reflow_time = 0.0
+	_target_candidate = Rect2()
+	_target_stable_frames = 0
+	size = _dock_rect.size
+	global_position = _dock_rect.position
+	show()
+
+
+func _follow_dock(target: CardView, rect: Rect2, delta: float) -> void:
+	if not _reflowing and rect.is_equal_approx(_dock_rect):
+		target.modulate.a = 1.0
+		hide()
+		return
+	target.modulate.a = 0.0
+	show()
+	if rect != _target_candidate:
+		_target_candidate = rect
+		_target_stable_frames = 0
+		_reflow_start = _dock_rect
+		_reflow_target = Rect2()
+		_reflow_time = 0.0
+	elif delta > 0.0:
+		_target_stable_frames += 1
+	if _target_stable_frames < 2:
+		return
+	if not _reflow_target.has_area():
+		_reflow_target = rect
+	_reflowing = true
+	_reflow_time = minf(REFLOW_TIME, _reflow_time + delta)
+	var t := 1.0 - pow(1.0 - _reflow_time / REFLOW_TIME, 3.0)
+	_dock_rect = Rect2(_reflow_start.position.lerp(_reflow_target.position, t).round(),
+		_reflow_start.size.lerp(_reflow_target.size, t).round())
+	size = _dock_rect.size
+	global_position = _dock_rect.position
+	if _reflow_time >= REFLOW_TIME:
+		_dock_rect = rect
+		_reflowing = false
+		target.modulate.a = 1.0
+		hide()
+
+
 ## Reserve the source thumbnail in the layout while the flight owns its face.
 ## The question and its input open only after the docked signal.
 func dock_to(find_choice_card: Callable, owner: String) -> void:
@@ -104,18 +163,15 @@ func _process(delta: float) -> void:
 		visible = _arriving
 		return
 	if _docked:
-		_dock_rect = rect
-		target.modulate.a = 1.0
-		hide()
+		_follow_dock(target, rect, delta)
 		return
 	# Containers may take more than one sort to settle after a prompt change.
 	# Lock the endpoint once; text reflow must not bend or jerk the slide.
-	if not _dock_target.has_area():
-		if rect != _target_candidate:
-			_target_candidate = rect
-			_target_stable_frames = 0
-		elif delta > 0.0:
-			_target_stable_frames += 1
+	if rect != _target_candidate:
+		_target_candidate = rect
+		_target_stable_frames = 0
+	elif delta > 0.0:
+		_target_stable_frames += 1
 	# Finish the shared play entrance before sliding to the question.
 	# The source thumbnail stays hidden throughout both parts.
 	if _arriving:
@@ -128,15 +184,26 @@ func _process(delta: float) -> void:
 			show()
 			return
 		_dock_target = rect
-	_dock_time = minf(ENTER_TIME, _dock_time + delta)
-	if _dock_time >= ENTER_TIME:
+	elif _target_stable_frames >= 2 and rect != _dock_target:
+		_dock_start = _dock_rect
+		_dock_target = rect
+		_dock_time = 0.0
+		_dock_duration = REFLOW_TIME
+	_dock_time = minf(_dock_duration, _dock_time + delta)
+	if _dock_time >= _dock_duration:
 		_dock_rect = _dock_target
+		if rect != _dock_target:
+			size = _dock_rect.size
+			global_position = _dock_rect.position
+			target.modulate.a = 0.0
+			show()
+			return
 		target.modulate.a = 1.0
 		hide()
 		_docked = true
 		docked.emit()
 		return
-	var t := 1.0 - pow(1.0 - _dock_time / ENTER_TIME, 3.0)
+	var t := 1.0 - pow(1.0 - _dock_time / _dock_duration, 3.0)
 	_dock_rect = Rect2(_dock_start.position.lerp(_dock_target.position, t).round(),
 		_dock_start.size.lerp(_dock_target.size, t).round())
 	size = _dock_rect.size

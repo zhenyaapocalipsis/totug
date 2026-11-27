@@ -482,6 +482,7 @@ func _build_layout() -> void:
 	_decision_dialog = DecisionDialog.new()
 	_decision_dialog.board = board_data  # чтобы подписывать цели названиями локаций
 	_decision_dialog.option_chosen.connect(_on_decision_answer)
+	_decision_dialog.source_rebuilt.connect(_refresh_decision_dock)
 	_board_area.add_child(_decision_dialog)
 
 	# 6. Маркет.
@@ -1494,6 +1495,11 @@ func _sync_decision_intro() -> void:
 	_piles_window.modulate.a = alpha
 
 
+func _refresh_decision_dock() -> void:
+	if is_instance_valid(_played_flight) and _play_has_choice(_played_flight.card_id):
+		_played_flight.refresh_dock()
+
+
 func _apply_result(err: int, events: Array, view: Dictionary) -> void:
 	if err != GameServer.Error.OK:
 		_refuse("Not allowed: %s" % _error_name(err))
@@ -1573,6 +1579,7 @@ func _show_decision(view: Dictionary) -> void:
 		_piles_window.visible = false
 	else:
 		_piles_window.close()
+	_refresh_decision_dock()
 	_sync_decision_intro()
 
 
