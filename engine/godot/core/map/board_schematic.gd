@@ -156,9 +156,11 @@ const REPAIR_ROUNDS := 2
 ## доски на экране 960x540 (GameScreen), в пикселях схемы при 1:1; тест
 ## проверяет, что она совпадает с зоной доски на экране. С 2026-10-11 и на
 ## 2-3 игроков (сетка 5x3 с пустыми клетками, см. _grid_try).
-const ZONE := Vector2(655, 456)
+const ZONE := Vector2(639, 428)
 ## Native width of the Web canvas, leaving the UI panels outside its bounds.
-const WEB_BODY_WIDTH := 646.0
+const WEB_BODY_WIDTH := 632.0
+const FRAME_SIZE := Vector2(633,306)
+const EDGE_SNAP := 8.0
 ## Низ зоны занимают счётчик Power/Influence над рукой и над ним вопрос
 ## «X decides — click a gold site on the board» в две строки (DecisionDialog;
 ## владелец, 2026-10-04: доска на них не заходит; 2026-10-24: вопрос под доской).
@@ -226,26 +228,97 @@ var _fallback_routes := 0            # tunnels not found in the tile table
 ## (StateView.board_snapshot). The dedicated server prepares boards off the
 ## main thread (NetSession._start_room and BoardStock).
 static func build(state: GameState, polish := true, budget_ms := ROUTE_BUDGET_MS) -> Dictionary:
+	# Use the same deterministic work cap for normal games and server stock.
+	# A wall-clock cutoff otherwise repeats nearly finished passes and makes
+	# identical boards take much longer when another task uses the CPU.
+	if budget_ms == ROUTE_BUDGET_MS: budget_ms = NO_BUDGET
 	var result := _build_once(state, polish, budget_ms, false)
 	if result.is_empty():
 		return result
 	var quality := Quality.inspect(result, RING_R)
+	var layout_source := result
+	var alternate_source := {}
 	# Try a clean tile arrangement before repairing defects introduced by
 	# whole-board polishing, including foreign-node hits and overlaps.
 	# This preserves the same deal and avoids an expensive repair when the
 	# unpolished drawing is already valid.
 	if polish and _drawing_score(result, quality) > 0:
 		var clean := _build_once(state,false,budget_ms,false)
-		if _drawing_score(clean,Quality.inspect(clean,RING_R)) == 0:
+		layout_source = clean
+		var clean_quality := Quality.inspect(clean,RING_R)
+		if _drawing_score(clean,clean_quality) == 0:
 			clean["quality_rebuilt"] = true
-			return RouteCleanup.simplify(Spacing.optimise(clean))
+			return _finish(clean)
+		if _drawing_score(clean,clean_quality) < _drawing_score(result,quality):
+			alternate_source = result
+			result = clean
+			quality = clean_quality
+		else:
+			alternate_source = clean
+	# A wall-clock timeout leaves old tile roads behind. Finish one deterministic,
+	# work-capped routing pass before mistaking those leftovers for a bad layout.
+	if budget_ms < NO_BUDGET and not layout_source.get("grid_routed",true):
+		var completed := _build_once(state,false,NO_BUDGET,false)
+		var completed_quality := Quality.inspect(completed,RING_R)
+		if completed_quality["overlaps"] == 0:
+			completed = RouteRepair.repair(completed,true,false)
+			completed_quality = Quality.inspect(completed,RING_R)
+		if _drawing_score(completed,completed_quality) == 0:
+			completed["quality_rebuilt"] = true
+			return _finish(completed)
+		if _drawing_score(completed,completed_quality) < _drawing_score(layout_source,Quality.inspect(layout_source,RING_R)):
+			layout_source = completed
+		if _drawing_score(completed,completed_quality) < _drawing_score(result,quality):
+			result = completed
+			quality = completed_quality
+	# Fix wires and mandatory frame containment before trying alternative tiles.
+	# The few remaining blocked roads also identify the right hex to rearrange.
+	if result.get("grid",false) and _drawing_score(result,quality) > 0:
+		var wired := RouteRepair.repair(result,true,false)
+		var wired_quality := Quality.inspect(wired,RING_R)
+		if _drawing_score(wired,wired_quality) == 0:
+			wired["quality_rerouted"] = true
+			return _finish(wired)
+		if _drawing_score(wired,wired_quality) < _drawing_score(result,quality):
+			result = wired
+			quality = wired_quality
+			if layout_source.get("grid",false): layout_source = wired
+	# Hex-local alternatives cannot fix simultaneous contacts in several hexes.
+	# Resolve those contacts first instead of rebuilding every unrelated tile.
+	var local_faults: bool = quality.get("outside",0) == 0 and quality["bad_traces"].size() > 0 and quality["bad_traces"].size() <= 4
+	if result.get("grid",false) and layout_source.get("grid",false) and (quality["overlaps"] > 0 or not quality.get("close_nodes",[]).is_empty() or local_faults):
+		result = RouteRepair.repair(result)
+		quality = Quality.inspect(result,RING_R)
+		if _drawing_score(result,quality) == 0:
+			result["quality_rerouted"] = true
+			return _finish(result)
+		if layout_source.get("grid",false): layout_source = result
+	# Dense four-player boards can route cleanly in one of these two existing
+	# arrangements even when the other gets trapped. Try it before rebuilding
+	# every hex-local alternative, which delayed room startup unnecessarily.
+	if state.turn_order.size() == 4 and alternate_source.get("grid",false):
+		var touching_cities := false
+		for pair: Array in Quality.inspect(alternate_source,RING_R)["overlap_nodes"]:
+			if alternate_source["sites"].has(pair[0]) and alternate_source["sites"].has(pair[1]): touching_cities = true
+		# Ring contacts are resolved by containment. Search city positions here
+		# only for actual city contacts; blocked boundary roads need a new tile layout.
+		var alternate := RouteRepair.repair(alternate_source,true,touching_cities)
+		if _drawing_score(alternate,Quality.inspect(alternate,RING_R)) == 0:
+			alternate["quality_rebuilt"] = true
+			return _finish(alternate)
+	# A boundary city may enclose a road in the old hex-local arrangement.
+	# Try another arrangement of the same nodes before expensive wire repair.
+	if _drawing_score(layout_source,Quality.inspect(layout_source,RING_R)) > 0:
+		var alternative := _variant_layout(state, layout_source, NO_BUDGET)
+		if not alternative.is_empty():
+			return _finish(alternative)
 	if result.get("grid",false) and (not quality["bad_traces"].is_empty() or quality["overlaps"] > 0 or not quality.get("close_nodes",[]).is_empty()):
 		result = RouteRepair.repair(result)
 		quality = Quality.inspect(result, RING_R)
 		result["quality_rerouted"] = true
 	var best_score := _drawing_score(result,quality)
 	if best_score == 0:
-		return RouteCleanup.simplify(Spacing.optimise(result))
+		return _finish(result)
 	# Keep the same deal and graph. If local polishing or a time-limited
 	# route left a bad drawing, try the clean tile arrangement and then
 	# allow routing to finish. Never silently treat grid=true as validation.
@@ -258,7 +331,7 @@ static func build(state: GameState, polish := true, budget_ms := ROUTE_BUDGET_MS
 		var score := _drawing_score(candidate,candidate_quality)
 		if score == 0:
 			candidate["quality_rebuilt"] = true
-			return RouteCleanup.simplify(Spacing.optimise(candidate))
+			return _finish(candidate)
 		variants.append({"drawing":candidate,"score":score})
 	# Repair the least obstructed drawings first. An unpolished alternative
 	# can have many overlaps; exploring it first stalled otherwise usable deals.
@@ -273,11 +346,15 @@ static func build(state: GameState, polish := true, budget_ms := ROUTE_BUDGET_MS
 			best_score = score
 		if best_score == 0:
 			result["quality_rebuilt"] = true
-			return RouteCleanup.simplify(Spacing.optimise(result))
+			return _finish(result)
 	if not result.get("grid",false): quality["layout_grid"] = false
 	result["quality_issues"] = quality
 	push_error("Board geometry failed validation: %s" % quality)
 	return result
+
+
+static func _finish(drawing: Dictionary) -> Dictionary:
+	return RouteCleanup.simplify(Spacing.optimise(drawing))
 
 
 static func _drawing_score(drawing: Dictionary, quality: Dictionary) -> int:
@@ -285,10 +362,10 @@ static func _drawing_score(drawing: Dictionary, quality: Dictionary) -> int:
 
 
 static func _quality_score(quality: Dictionary) -> int:
-	return quality.get("layout_issues",[]).size() * 100000 + int(quality["crossings"]) * 10000 + int(quality["overlaps"]) * 1000 + int(quality["foreign_hits"]) + quality.get("close_nodes",[]).size()*100
+	return quality.get("layout_issues",[]).size() * 100000 + int(quality["crossings"]) * 10000 + int(quality["overlaps"]) * 1000 + int(quality["foreign_hits"]) + quality.get("close_nodes",[]).size()*100 + int(quality.get("outside",0))*100 + int(quality.get("diagonals",0))*100
 
 
-static func _build_once(state: GameState, polish: bool, budget_ms: int, repair_cross_hex := false) -> Dictionary:
+static func _build_once(state: GameState, polish: bool, budget_ms: int, repair_cross_hex := false, overrides: Dictionary = {}) -> Dictionary:
 	var hex_by_slot: Dictionary = state.layout.get("hex_by_slot", {})
 	if hex_by_slot.is_empty():
 		return {}
@@ -296,9 +373,11 @@ static func _build_once(state: GameState, polish: bool, budget_ms: int, repair_c
 	var players := int(state.layout.get("player_count", state.turn_order.size()))
 	var schematic := BoardSchematic.new()
 	schematic._budget_ms = budget_ms
+	# A free-form fallback cannot satisfy the fixed frame contract.
+	schematic._grid_only = true
 	schematic._collect(state.graph, layouts[str(players)], hex_by_slot)
 	schematic._index_neighbourhoods()
-	schematic._apply_tiles(_load_tiles(), hex_by_slot, state.layout.get("rotations", {}))
+	schematic._apply_tiles(_load_tiles(), hex_by_slot, state.layout.get("rotations", {}), overrides)
 	if polish:
 		schematic._optimise(POLISH_PASSES)
 	# Grid placement separates whole hex groups later. Repairing their
@@ -308,7 +387,146 @@ static func _build_once(state: GameState, polish: bool, budget_ms: int, repair_c
 	schematic._repair_hex_only = false
 	if SPREAD_PLAYERS.has(players):
 		schematic._spread(ZONE - Vector2(0, PROMPT_STRIP + BOTTOM_STRIP))
-	return schematic._export(state)
+	return _pin_frame_cities(schematic._export(state))
+
+
+static func _variant_layout(state: GameState, failed: Dictionary, budget_ms: int) -> Dictionary:
+	var table := _load_variants().get("tiles",{}) as Dictionary
+	var repairable := []
+	var hexes: Array = state.layout.get("hex_by_slot",{}).keys()
+	var priority := {}
+	for edge: int in Quality.inspect(failed,RING_R)["bad_traces"]:
+		for node: String in failed["trace_ends"][edge]:
+			var hex := node.get_slice(":",1) if node.begins_with("port:") else node.get_slice(":",0)
+			priority[hex] = int(priority.get(hex,0))+1
+	hexes.sort_custom(func(a,b): return int(priority.get(a,0)) > int(priority.get(b,0)) if priority.get(a,0) != priority.get(b,0) else String(a)<String(b))
+	# Roads from an unpacked drawing do not identify the packing obstruction.
+	if not failed.get("grid",false): hexes.sort()
+	var max_candidates := 0
+	for hex: String in hexes:
+		var tile: String = state.layout["hex_by_slot"][hex]
+		var rotation := rotation_key(float(state.layout.get("rotations",{}).get(hex,0)))
+		max_candidates = maxi(max_candidates,(table.get(tile,{}) as Dictionary).get(rotation,[]).size())
+	# Try the small perturbation for every hex before larger perturbations.
+	var jobs := []
+	for index in max_candidates:
+		for hex: String in hexes:
+			var tile: String = state.layout["hex_by_slot"][hex]
+			var rotation := rotation_key(float(state.layout.get("rotations",{}).get(hex,0)))
+			var candidates: Array = (table.get(tile,{}) as Dictionary).get(rotation,[])
+			if index >= candidates.size(): continue
+			jobs.append({"hex":hex,"tile":tile,"rotation":rotation,"index":index,"entry":candidates[index],"order":jobs.size()})
+	var focused := false
+	var focus_hex := ""
+	var first_fit := {}
+	var tried_first_fit := false
+	while not jobs.is_empty():
+		if focused and not first_fit.is_empty() and not tried_first_fit and jobs[0]["hex"] != focus_hex:
+			tried_first_fit = true
+			var repaired := _repair_layout_variant(first_fit)
+			if not repaired.is_empty(): return repaired
+		var job: Dictionary = jobs.pop_front()
+		var hex: String = job["hex"]
+		var candidate := _build_once(state,false,budget_ms,false,{hex:job["entry"]})
+		if not candidate.get("grid",false): continue
+		candidate = RouteRepair.repair(candidate,true,false)
+		var quality := Quality.inspect(candidate,RING_R)
+		var item := {"drawing":candidate,"score":_drawing_score(candidate,quality),"hex":hex,
+			"tile":job["tile"],"rotation":job["rotation"],"index":job["index"]}
+		if item["score"] == 0:
+			candidate["layout_variant"] = {"hex":hex,"tile":job["tile"],"rotation":job["rotation"],"index":job["index"]}
+			return candidate
+		# Finish a nearly routed arrangement before replacing more tiles. One
+		# local crossing is cheap to resolve but can mislead a wider tile search.
+		if state.turn_order.size() == 4 and quality["overlaps"] == 0 and quality["outside"] == 0 and quality["diagonals"] == 0 and quality["bad_traces"].size() <= 2:
+			var repaired := _repair_layout_variant(item)
+			if not repaired.is_empty(): return repaired
+		repairable.append(item)
+		if first_fit.is_empty() and not failed.get("grid",false) and quality["overlaps"] == 0:
+			# A few blocked roads often need an edge-city pair repacked; many
+			# faults are cheaper to solve by trying another hex arrangement.
+			first_fit = item
+			if state.turn_order.size() == 4 and quality["bad_traces"].size() <= 4:
+				tried_first_fit = true
+				var repaired := _repair_layout_variant(first_fit)
+				if not repaired.is_empty(): return repaired
+		if not focused and state.turn_order.size() == 4 and not failed.get("grid",false):
+			focused = true
+			# When the original cannot pack, the first feasible hex change is
+			# stronger evidence than road obstacles left in the old arrangement.
+			focus_hex = hex
+			jobs.sort_custom(func(a,b):
+				var af: bool = a["hex"] == focus_hex
+				var bf: bool = b["hex"] == focus_hex
+				return af if af != bf else a["order"] < b["order"])
+	if not first_fit.is_empty() and not tried_first_fit:
+		var repaired := _repair_layout_variant(first_fit)
+		if not repaired.is_empty(): return repaired
+	# A new tile arrangement may fit the frame but need its old roads rerouted.
+	# Try the least obstructed few, preserving the same graph and all troop IDs.
+	repairable.sort_custom(func(a,b): return a["score"] < b["score"])
+	for item: Dictionary in repairable.slice(0,3):
+		var repaired := _repair_layout_variant(item)
+		if not repaired.is_empty(): return repaired
+	return {}
+
+
+static func _repair_layout_variant(item: Dictionary) -> Dictionary:
+	var repaired := RouteRepair.repair(item["drawing"])
+	item["drawing"] = repaired
+	item["score"] = _drawing_score(repaired,Quality.inspect(repaired,RING_R))
+	if item["score"] != 0: return {}
+	repaired["layout_variant"] = {"hex":item["hex"],"tile":item["tile"],"rotation":item["rotation"],"index":item["index"]}
+	return repaired
+
+
+## Whole native pixels at every outer frame, including odd viewport dimensions.
+## Move the city, its hit targets and its route entries together.
+static func _pin_frame_cities(drawing: Dictionary) -> Dictionary:
+	var f: Array = drawing.get("frame_bounds",[])
+	if f.size() != 4: return drawing
+	var frame := Rect2(f[0],f[1],f[2],f[3])
+	var shifts := {}
+	for id: String in drawing["sites"]:
+		var r: Array = drawing["sites"][id]["rect"]
+		var box := Rect2(r[0],r[1],r[2],r[3])
+		var locked: Array = drawing["edge_sites"].get(id,[false,false])
+		locked[0] = locked[0] or minf(absf(box.position.x-frame.position.x),absf(frame.end.x-box.end.x)) <= EDGE_SNAP
+		locked[1] = locked[1] or minf(absf(box.position.y-frame.position.y),absf(frame.end.y-box.end.y)) <= EDGE_SNAP
+		if locked[0] or locked[1]: drawing["edge_sites"][id] = locked
+	for id: String in drawing.get("edge_sites",{}):
+		var locked: Array = drawing["edge_sites"][id]
+		var site: Dictionary = drawing["sites"][id]
+		var r: Array = site["rect"]
+		var box := Rect2(r[0],r[1],r[2],r[3])
+		var delta := Vector2.ZERO
+		if locked[0]: delta.x = frame.position.x-box.position.x if box.get_center().x < frame.get_center().x else frame.end.x-box.end.x
+		if locked[1]: delta.y = frame.position.y-box.position.y if box.get_center().y < frame.get_center().y else frame.end.y-box.end.y
+		if delta == Vector2.ZERO: continue
+		shifts[id] = delta
+		r[0] += delta.x;r[1] += delta.y
+		if site.has("icons_at"):
+			site["icons_at"][0] += delta.x;site["icons_at"][1] += delta.y
+		for slot: String in site["slots"]:
+			site["slots"][slot][0] += delta.x;site["slots"][slot][1] += delta.y
+			drawing["slots"][slot]["x"] += delta.x;drawing["slots"][slot]["y"] += delta.y
+	for edge in drawing["traces"].size():
+		var flat: Array = drawing["traces"][edge]
+		var ends: Array = drawing["trace_ends"][edge]
+		for endpoint in 2:
+			if not shifts.has(ends[endpoint]): continue
+			var at := 0 if endpoint == 0 else flat.size()-2
+			var adjacent := 2 if endpoint == 0 else flat.size()-4
+			var horizontal: bool = flat[at+1] == flat[adjacent+1]
+			var delta: Vector2 = shifts[ends[endpoint]]
+			flat[at] += delta.x;flat[at+1] += delta.y
+			if flat.size() > 4:
+				if horizontal: flat[adjacent+1] += delta.y
+				else: flat[adjacent] += delta.x
+		if flat.size() == 4 and flat[0] != flat[2] and flat[1] != flat[3]:
+			flat = [flat[0],flat[1],flat[2],flat[1],flat[2],flat[3]]
+			drawing["traces"][edge] = flat
+	return drawing
 
 
 ## Lays out one tile at one rotation on its own, with a tunnel to every edge
@@ -328,6 +546,10 @@ static func layout_tile(builder: BoardBuilder, tile: String, rotation: int) -> D
 		if cost < best_cost - 0.01:
 			best_cost = cost
 			schematic = candidate
+	return tile_entry(schematic)
+
+
+static func tile_entry(schematic: BoardSchematic) -> Dictionary:
 	var nodes := {}
 	for n in schematic._key.size():
 		if schematic._kind[n] != Kind.PORT:
@@ -347,7 +569,7 @@ static func layout_tile(builder: BoardBuilder, tile: String, rotation: int) -> D
 	return {"nodes": nodes, "routes": routes}
 
 
-static func _tile_attempt(builder: BoardBuilder, graph: MapGraph, tile: String, rotation: int, attempt: int) -> BoardSchematic:
+static func _tile_attempt(builder: BoardBuilder, graph: MapGraph, tile: String, rotation: int, attempt: int, jitter_scale := 1.0) -> BoardSchematic:
 	var schematic := BoardSchematic.new()
 	# Keep the offline seed arrangements diverse; final whole-board repair
 	# and validation enforce the stronger city-clearance rule.
@@ -364,7 +586,7 @@ static func _tile_attempt(builder: BoardBuilder, graph: MapGraph, tile: String, 
 		rng.seed = hash("%s/%d/%d" % [tile, rotation, attempt])
 		for n in schematic._key.size():
 			if schematic._kind[n] != Kind.PORT:
-				var jitter := Vector2(rng.randi_range(-K / 5, K / 5), rng.randi_range(-K / 8, K / 8))
+				var jitter := Vector2(rng.randi_range(-K / 5, K / 5), rng.randi_range(-K / 8, K / 8)) * jitter_scale
 				var p := _snap(schematic._pos[n] + jitter)
 				if Geometry2D.is_point_in_polygon(p, hex_polygon(Vector2.ZERO)):
 					schematic._pos[n] = p
@@ -385,7 +607,9 @@ func _total_cost() -> float:
 	return cost
 
 const TILES_PATH := "res://data/board/schematic_tiles.json"
+const VARIANTS_PATH := "res://data/board/schematic_variants.json"
 static var _tiles_cache: Dictionary = {}
+static var _variants_cache: Dictionary = {}
 
 
 ## Загрузить общие таблицы, которые build только читает. Выделенный сервер
@@ -393,6 +617,7 @@ static var _tiles_cache: Dictionary = {}
 ## загрузка из двух потоков сразу — гонка; поэтому грузим в основном.
 static func warm_up(state: GameState) -> void:
 	_load_tiles()
+	_load_variants()
 	ControlMarkers.marked_sites(state)
 
 
@@ -404,6 +629,13 @@ static func _load_tiles() -> Dictionary:
 		else:
 			push_warning("schematic: no tile table at %s, laying out from scratch" % TILES_PATH)
 	return _tiles_cache
+
+
+static func _load_variants() -> Dictionary:
+	if _variants_cache.is_empty() and FileAccess.file_exists(VARIANTS_PATH):
+		var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(VARIANTS_PATH))
+		if parsed is Dictionary: _variants_cache = parsed
+	return _variants_cache
 
 
 static func rotation_key(rotation: float) -> String:
@@ -629,12 +861,13 @@ func _side_port(hex: String, world_dir: String) -> int:
 
 ## Positions and routes from the precomputed tile table; anything missing
 ## there (a tile added later) is routed here.
-func _apply_tiles(table: Dictionary, hex_by_slot: Dictionary, rotations: Dictionary) -> void:
+func _apply_tiles(table: Dictionary, hex_by_slot: Dictionary, rotations: Dictionary, overrides: Dictionary = {}) -> void:
 	var tiles: Dictionary = table.get("tiles", {})
 	var entries := {}
 	for hex: String in hex_by_slot.keys():
 		entries[hex] = ((tiles.get(hex_by_slot[hex], {}) as Dictionary)
 			.get(rotation_key(float(rotations.get(hex, 0.0))), {}))
+		if overrides.has(hex): entries[hex] = overrides[hex]
 	for n in _key.size():
 		if _kind[n] == Kind.PORT:
 			continue
@@ -1723,6 +1956,9 @@ func _spread_offsets(ports: Array, zone: Vector2) -> Dictionary:
 	if _grid_try(cell):
 		_grid_ok = true
 		return _sp_off
+	# Strict frame search rejects every non-grid drawing. Do not spend time
+	# on a legacy free-form fallback that cannot be accepted there.
+	if _grid_only: return {}
 	# раздвигание мостиками-ступеньками сделано под 15 гексов четверых; на 2-3
 	# игроков без сетки доска остаётся собранной
 	if hexes.size() != 15:
@@ -1997,14 +2233,29 @@ const GRID_MIN_GAP := 8.0   # щель между рядами под трасс
 const GRID_MIN_GAP_X := 2.0
 ## Полоса вдоль верха и низа доски: стык трассы у края, смотрящий наружу,
 ## выходит в неё и обходит свой гекс.
-const ROUTE_EDGE := 8.0
+const ROUTE_EDGE := 0.0
 
 var _column_axes: Array[float] = []
 var _column_by_hex := {}
+var _edge_sites := {}
 
 
 ## The full 15-hex Web uses common column axes. Partial boards and other central tiles keep their existing packing.
 func _grid_try(cell: Dictionary) -> bool:
+	if _grid_try_packed(cell): return true
+	# Boundary cities cannot leave a corridor outside the frame. A tunnel ring
+	# can be placed elsewhere on its road, so do not reserve its old tile-local
+	# footprint when that would prevent the city rows from fitting at all.
+	for hex: String in cell:
+		var box := Rect2()
+		for n in _key.size():
+			if _hex[n] != hex or _kind[n] == Kind.PORT or _kind[n] == Kind.RING: continue
+			box = _node_rect(n,1.0) if box.size == Vector2.ZERO else box.merge(_node_rect(n,1.0))
+		if box.size != Vector2.ZERO: _sp_box[hex] = box
+	return _grid_try_packed(cell)
+
+
+func _grid_try_packed(cell: Dictionary) -> bool:
 	if _fixed_sites.is_empty() or cell.size() != 15: return _grid_try_legacy(cell)
 	_grid_paths = {}
 	_grid_full = {}
@@ -2047,8 +2298,13 @@ func _grid_try(cell: Dictionary) -> bool:
 	_column_by_hex.clear()
 	for col in 5: _column_axes.append(column_centre+(col-2)*step)
 	for key: Vector2i in slot:
-		strict[slot[key]] = _column_axes[key.x]
-		_column_by_hex[slot[key]] = key.x
+		var hex: String = slot[key]
+		strict[hex] = _column_axes[key.x]
+		if key.x == 0:
+			strict[hex] = r.position.x + _sp_edge(hex,4) - _sp_edge(hex,0)
+		elif key.x == 4:
+			strict[hex] = r.end.x - (_sp_edge(hex,1) - _sp_edge(hex,4))
+		_column_by_hex[hex] = key.x
 	var choices: Array[Dictionary] = [strict]
 
 	# по y: верх и низ — к краям, средний ряд — где самая узкая щель шире всего
@@ -2060,9 +2316,9 @@ func _grid_try(cell: Dictionary) -> bool:
 		ykey[hex] = _sp_edge(hex, 2 if key.y < 0 else (3 if key.y > 0 else 5))
 		var box: Rect2 = _sp_box[hex]
 		if key.y < 0:
-			top_line = maxf(top_line, r.position.y + ROUTE_EDGE + float(ykey[hex]) - box.position.y)
+			top_line = r.position.y
 		elif key.y > 0:
-			bottom_line = minf(bottom_line, r.end.y - ROUTE_EDGE - (box.end.y - float(ykey[hex])))
+			bottom_line = r.end.y
 	var min_a := INF   # щель над средним рядом = M + a
 	var min_b := INF   # щель под ним = b - M
 	for c in 5:
@@ -2083,7 +2339,9 @@ func _grid_try(cell: Dictionary) -> bool:
 	if (min_a + min_b) / 2.0 >= GRID_MIN_GAP:
 		var mid_line := (min_b - min_a) / 2.0
 		for key: Vector2i in slot:
-			py[slot[key]] = top_line if key.y < 0 else (bottom_line if key.y > 0 else mid_line)
+			var hex: String = slot[key]
+			var line := top_line if key.y < 0 else (bottom_line if key.y > 0 else mid_line)
+			py[hex] = line
 	else:
 		# мягкие ряды: ось — ряд (key.y), линия — колонка; города верхнего и
 		# нижнего ряда (углы и середина) — строго на одной линии
@@ -2110,6 +2368,7 @@ func _grid_try(cell: Dictionary) -> bool:
 			var o := Vector2(float(px[hex]) - float(xkey[hex]), float(py[hex]) - float(ykey[hex]))
 			_sp_off[hex] = (o / 2.0).round() * 2.0
 		_grid_nudge(slot)
+		_lock_edge_sites(slot)
 		if placed.is_empty(): placed = _sp_off.duplicate()
 		if _grid_route(r):
 			return true
@@ -2188,7 +2447,8 @@ func _grid_try_legacy(cell: Dictionary) -> bool:
 	if gap_x >= GRID_MIN_GAP_X:
 		var strict := {}
 		for key: Vector2i in slot:
-			strict[slot[key]] = lines_x[key.x]
+			var hex: String = slot[key]
+			strict[hex] = r.position.x if key.x == 0 else (r.end.x if key.x == 4 else lines_x[key.x])
 		choices.append(strict)
 	var corners := {}   # угловые города (верх и низ крайних колонок) — строго на одной линии
 	for key: Vector2i in slot:
@@ -2209,9 +2469,9 @@ func _grid_try_legacy(cell: Dictionary) -> bool:
 		ykey[hex] = _sp_edge(hex, 2 if key.y < 0 else (3 if key.y > 0 else 5))
 		var box: Rect2 = _sp_box[hex]
 		if key.y < 0:
-			top_line = maxf(top_line, r.position.y + ROUTE_EDGE + float(ykey[hex]) - box.position.y)
+			top_line = r.position.y
 		elif key.y > 0:
-			bottom_line = minf(bottom_line, r.end.y - ROUTE_EDGE - (box.end.y - float(ykey[hex])))
+			bottom_line = r.end.y
 	var min_a := INF   # щель над средним рядом = M + a
 	var min_b := INF   # щель под ним = b - M
 	for c in 5:
@@ -2232,7 +2492,9 @@ func _grid_try_legacy(cell: Dictionary) -> bool:
 	if (min_a + min_b) / 2.0 >= GRID_MIN_GAP:
 		var mid_line := (min_b - min_a) / 2.0
 		for key: Vector2i in slot:
-			py[slot[key]] = top_line if key.y < 0 else (bottom_line if key.y > 0 else mid_line)
+			var hex: String = slot[key]
+			var line := top_line if key.y < 0 else (bottom_line if key.y > 0 else mid_line)
+			py[hex] = line
 	else:
 		# мягкие ряды: ось — ряд (key.y), линия — колонка; города верхнего и
 		# нижнего ряда (углы и середина) — строго на одной линии
@@ -2259,6 +2521,7 @@ func _grid_try_legacy(cell: Dictionary) -> bool:
 			var o := Vector2(float(px[hex]) - float(xkey[hex]), float(py[hex]) - float(ykey[hex]))
 			_sp_off[hex] = (o / 2.0).round() * 2.0   # чётный сдвиг: стыки трасс на сетке 2 px
 		_grid_nudge(slot)
+		_lock_edge_sites(slot)
 		if placed.is_empty(): placed = _sp_off.duplicate()
 		if _grid_route(r):
 			return true
@@ -2348,6 +2611,22 @@ func _grid_soft_paths(hexes: Array, edges: Array, reverse: bool) -> Dictionary:
 ## NUDGE_MAX; содержимое гексов не сходится. Жадно: гекс за гексом, где больше
 ## стыков встаёт ровно.
 const NUDGE_MAX := 8.0
+
+## Outer frames use the board edge as their alignment axis; keep their slots rigid.
+func _lock_edge_sites(slot: Dictionary) -> void:
+	_edge_sites.clear()
+	for key: Vector2i in slot:
+		var hex: String = slot[key]
+		var frames := _sp_frames(hex)
+		for n in _key.size():
+			if _kind[n] != Kind.SITE or _hex[n] != hex:
+				continue
+			var box := _node_rect(n)
+			box.position += _sp_off[hex]
+			var x := (key.x == 0 and is_equal_approx(box.position.x,frames.position.x)) or (key.x == 4 and is_equal_approx(box.end.x,frames.end.x))
+			var y := (key.y < 0 and is_equal_approx(box.position.y,frames.position.y)) or (key.y > 0 and is_equal_approx(box.end.y,frames.end.y))
+			if x or y:
+				_edge_sites[_key[n]] = [x,y]
 
 func _grid_nudge(slot: Dictionary) -> void:
 	var base := _sp_off.duplicate()
@@ -2769,6 +3048,7 @@ var _route_started := -1           # one budget for all packing/routing variants
 var _route_work := 0
 const ROUTE_WORK_LIMIT := 500000     # deterministic cap for server searches
 var _grid_ok := false   # tile groups packed into 5x3; wires are validated separately
+var _grid_only := false
 
 ## Прокладывает мостики по порядку; ответ — порт, что не лёг, или -1.
 func _rt_route_all(order: Array, ends: Dictionary) -> int:
@@ -3113,6 +3393,11 @@ func _rt_find(i: int) -> PackedVector2Array:
 		return PackedVector2Array()
 	var ca := Vector2i(((((port["p"] as Vector2) + (_sp_off[port["a"]] as Vector2)) - _rt_origin) / GRID).round())
 	var cb := Vector2i(((((port["p"] as Vector2) + (_sp_off[port["b"]] as Vector2)) - _rt_origin) / GRID).round())
+	# A compact alternative can leave an old hex port outside the routing grid.
+	# Reject this partial route; exported-node repair can join its actual endpoints.
+	var grid_bounds := Rect2i(Vector2i.ZERO,_rt_size)
+	if not grid_bounds.has_point(ca) or not grid_bounds.has_point(cb):
+		return PackedVector2Array()
 	var su := Vector2i(u)
 	var a_lo := ca
 	var a_hi := ca
@@ -4402,9 +4687,16 @@ func _export(state: GameState) -> Dictionary:
 	var pad := float(IMAGE_MARGIN)
 	var shift := (-lo + Vector2(pad, pad)).round()
 	var size := (extent.size + Vector2(pad, pad) * 2).ceil()
+	if _grid_ok:
+		var city_lo := Vector2(INF,INF)
+		for n in _key.size():
+			if _kind[n] == Kind.SITE:
+				city_lo = city_lo.min(_node_rect(n).position)
+		shift = Vector2(pad,pad) - city_lo
+		size = FRAME_SIZE + Vector2.ONE * pad * 2.0
 	if _grid_ok and not _column_axes.is_empty():
 		shift.x = pad+WEB_BODY_WIDTH*0.5-_column_axes[2]
-		size.x = WEB_BODY_WIDTH+pad*2.0
+		size.x = FRAME_SIZE.x+pad*2.0
 
 	var starting := GameSetup.STARTING_SITE_NAMES
 	var marked := ControlMarkers.marked_sites(state)
@@ -4479,6 +4771,10 @@ func _export(state: GameState) -> Dictionary:
 		"grid": _grid_ok,
 		"column_axes": _column_axes.map(func(x): return x+shift.x),
 		"column_by_hex": _column_by_hex,
+		"edge_sites": _edge_sites,
+		"frame_margin": IMAGE_MARGIN,
+		"edge_snap": EDGE_SNAP,
+		"frame_bounds": [pad,pad,FRAME_SIZE.x,FRAME_SIZE.y] if _grid_ok else [],
 		"grid_routed": not _grid_paths.is_empty(),
 		"fixed_sites": _fixed_sites.keys().map(func(n): return _key[n]),
 		# табличка ярусов бонуса A2 [x, y, w, h]; пусто, если гекса A2 нет

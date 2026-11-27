@@ -7,14 +7,21 @@ const STEPS := [Vector2i.RIGHT, Vector2i.DOWN, Vector2i.LEFT, Vector2i.UP]
 
 ## Last pass on the exported pixels: reroute edges and, when necessary, move
 ## drawing nodes. Their IDs, troop slots and game graph remain unchanged.
-static func repair(s: Dictionary, allow_flatten := true) -> Dictionary:
+static func repair(s: Dictionary, allow_flatten := true, allow_move := true, work_budget: Dictionary = {}) -> Dictionary:
+	# Node proposals and recursive repair share one deterministic search budget.
+	# Mandatory containment and ordinary wire repair still run when it is spent.
+	if work_budget.is_empty(): work_budget = {"left":10000000}
 	var result := _flatten_ports(s) if allow_flatten and (_buried_port(s) or (s.get("grid",false) and not s.get("grid_routed",true))) else s.duplicate(true)
-	for _round in 24:
+	# Frame containment is mandatory; allow_move controls the optional search
+	# over alternative node positions after this inexpensive placement pass.
+	result = _contain_rings(result)
+	result = _contain_ports(result)
+	for _round in maxi(24,result["traces"].size()):
 		var quality := Quality.inspect(result)
-		if quality["overlaps"] > 0 or not quality.get("close_nodes",[]).is_empty():
+		if allow_move and (quality["overlaps"] > 0 or not quality.get("close_nodes",[]).is_empty()):
 			var contacts := quality.duplicate(true)
 			contacts["overlap_nodes"].append_array(quality.get("close_nodes",[]))
-			var separated := _separate_nodes(result, contacts)
+			var separated := _separate_nodes(result, contacts,false,work_budget)
 			if not separated.is_empty():
 				result = separated
 				continue
@@ -64,38 +71,132 @@ static func repair(s: Dictionary, allow_flatten := true) -> Dictionary:
 					improved = true
 					break
 			if not improved:
-				var swapped := _swap_ring_order(result, quality)
-				if not swapped.is_empty():
-					result = swapped
+				if not allow_move or work_budget["left"] <= 0: break
+				var repacked := _open_crossing(result,quality,true,work_budget)
+				if not repacked.is_empty():
+					result = repacked
 					improved = true
 				else:
-					var opened := _open_crossing(result,quality)
-					if opened.is_empty(): break
-					result = opened
+					var swapped := _swap_ring_order(result, quality,work_budget)
+					if not swapped.is_empty():
+						result = swapped
+						improved = true
+					else:
+						var opened := _open_crossing(result,quality,false,work_budget)
+						if opened.is_empty(): break
+						result = opened
 	if allow_flatten and _score(Quality.inspect(result)) > 0:
 		var flattened := _flatten_ports(result)
 		if flattened["ports"].size() < result["ports"].size():
-			flattened = repair(flattened,false)
+			flattened = repair(flattened,false,allow_move,work_budget)
 			if _score(Quality.inspect(flattened)) < _score(Quality.inspect(result)): result = flattened
 	return result
 
 
+## An outward-facing tunnel ring must move inside the fixed viewport as a node,
+## not lose half of its troop space to clipping. Reroute its incident roads too.
+static func _contain_rings(s: Dictionary) -> Dictionary:
+	var frame: Array = s.get("frame_bounds",[])
+	if frame.size() != 4: return s
+	var bounds := Rect2(frame[0],frame[1],frame[2],frame[3])
+	var result := s
+	for id: String in s["rings"]:
+		var rect := _node_rect(result,id)
+		var clear_at_start := bounds.encloses(rect)
+		for other: String in result["sites"].keys()+result["rings"].keys():
+			if other != id and rect.grow(2).intersects(_node_rect(result,other)):
+				clear_at_start = false;break
+		if clear_at_start: continue
+		var old: Array = result["rings"][id]
+		var centre := Vector2(old[0],old[1])
+		var base := centre.clamp(bounds.position+Vector2.ONE*Metrics.RADIUS,
+			bounds.end-Vector2.ONE*(Metrics.RADIUS+1))
+		var found := false
+		for distance in range(0,98,2):
+			for direction: Vector2 in [Vector2.ZERO,Vector2.LEFT,Vector2.RIGHT,Vector2.UP,Vector2.DOWN,Vector2(-1,-1),Vector2(1,-1),Vector2(-1,1),Vector2(1,1)]:
+				if distance > 0 and direction == Vector2.ZERO: continue
+				var at := base+direction*distance
+				var box := Rect2(at-Vector2.ONE*Metrics.RADIUS,Vector2.ONE*Metrics.DIAMETER)
+				if not bounds.encloses(box): continue
+				var clear := true
+				for other: String in result["sites"].keys()+result["rings"].keys():
+					if other != id and box.grow(2).intersects(_node_rect(result,other)):
+						clear = false;break
+				if not clear: continue
+				var candidate := result.duplicate(true)
+				candidate["rings"][id] = [at.x,at.y]
+				candidate["slots"][id]["x"] = at.x
+				candidate["slots"][id]["y"] = at.y
+				for edge in candidate["trace_ends"].size():
+					for endpoint in 2:
+						if candidate["trace_ends"][edge][endpoint] != id: continue
+						var flat: Array = candidate["traces"][edge]
+						var index := 0 if endpoint == 0 else flat.size()-2
+						flat[index] = at.x
+						flat[index+1] = at.y
+				# Let the normal repair pass reroute the moved endpoints together
+				# with other faulty roads, rather than trapping each one in the old routes.
+				result = candidate;found=true;break
+			if found: break
+	return result
+
+
+## Artificial road junctions have no troop slot. Keep their shared endpoint
+## inside the frame too; an outside junction makes all incident routes impossible.
+static func _contain_ports(s: Dictionary) -> Dictionary:
+	var frame: Array = s.get("frame_bounds",[])
+	if frame.size() != 4: return s
+	var bounds := Rect2(frame[0],frame[1],frame[2],frame[3]).grow(-2)
+	for id: String in s["ports"]:
+		var old: Array = s["ports"][id]
+		var centre := Vector2(old[0],old[1])
+		var valid := bounds.has_point(centre)
+		for other: String in s["sites"].keys()+s["rings"].keys():
+			if _node_rect(s,other).grow(1).has_point(centre): valid=false;break
+		if valid: continue
+		var base := centre.clamp(bounds.position,bounds.end-Vector2.ONE)
+		var found := false
+		for distance in range(0,98,2):
+			for direction: Vector2 in [Vector2.ZERO,Vector2.LEFT,Vector2.RIGHT,Vector2.UP,Vector2.DOWN,Vector2(-1,-1),Vector2(1,-1),Vector2(-1,1),Vector2(1,1)]:
+				if distance > 0 and direction == Vector2.ZERO: continue
+				var at := base+direction*distance
+				if not bounds.has_point(at): continue
+				var clear := true
+				for other: String in s["sites"].keys()+s["rings"].keys():
+					if _node_rect(s,other).grow(2).has_point(at): clear=false;break
+				if not clear: continue
+				s["ports"][id] = [at.x,at.y]
+				for edge in s["trace_ends"].size():
+					for endpoint in 2:
+						if s["trace_ends"][edge][endpoint] != id: continue
+						var flat: Array = s["traces"][edge]
+						var index := 0 if endpoint == 0 else flat.size()-2
+						flat[index] = at.x;flat[index+1] = at.y
+				found=true;break
+			if found: break
+	return s
+
+
 ## A crossing can be trapped by valid but tightly packed endpoint positions.
 ## Open that corridor by moving an endpoint and its incident roads together.
-static func _open_crossing(s: Dictionary, quality: Dictionary) -> Dictionary:
+static func _open_crossing(s: Dictionary, quality: Dictionary, repack_only := false, work_budget: Dictionary = {}) -> Dictionary:
+	if work_budget.is_empty(): work_budget = {"left":10000000}
 	if int(quality["crossings"]) == 0 and int(quality["foreign_hits"]) == 0: return {}
 	var probe := quality.duplicate(true)
 	probe["overlap_nodes"] = []
 	var seen := {}
+	# Open a blocked city's corridor before searching distant ring positions.
+	for id: String in _blocking_sites(s,quality):
+		probe["overlap_nodes"].append([id])
+		seen[id] = true
 	for edge: int in quality["bad_traces"]:
 		for id: String in s["trace_ends"][edge]:
 			if (s["rings"].has(id) or s["sites"].has(id)) and not seen.has(id):
 				probe["overlap_nodes"].append([id])
 				seen[id] = true
-	# Include the city obstructing a road, with all its incident roads.
-	for id: String in _blocking_sites(s,quality):
-		if not seen.has(id): probe["overlap_nodes"].append([id])
-	return _separate_nodes(s,probe)
+	var repacked := _separate_nodes(s,probe,true,work_budget)
+	if not repacked.is_empty() or repack_only: return repacked
+	return _separate_nodes(s,probe,false,work_budget)
 
 
 static func _blocking_sites(s: Dictionary, quality: Dictionary) -> Array:
@@ -175,7 +276,10 @@ static func _reverse_path(path: Array) -> Array:
 
 ## Fixed ring order can force two paths to cross. Exchange two ring positions
 ## within the same hex and reroute every incident edge, preserving their IDs.
-static func _swap_ring_order(s: Dictionary, quality: Dictionary) -> Dictionary:
+static func _swap_ring_order(s: Dictionary, quality: Dictionary, work_budget: Dictionary = {}) -> Dictionary:
+	if work_budget.is_empty(): work_budget = {"left":1000000}
+	var initial_work: int = work_budget["left"]
+	var proposals := 0
 	var rings := []
 	for edge: int in quality["bad_traces"]:
 		for id: String in s["trace_ends"][edge]:
@@ -195,6 +299,8 @@ static func _swap_ring_order(s: Dictionary, quality: Dictionary) -> Dictionary:
 			if a.get_slice(":", 0) != b.get_slice(":", 0):
 				continue
 			for reverse_order in [false, true]:
+				if work_budget["left"] <= 0 or initial_work-int(work_budget["left"]) >= 1000000 or proposals >= 128: return {}
+				proposals += 1
 				var candidate := s.duplicate(true)
 				candidate["rings"][a] = s["rings"][b].duplicate()
 				candidate["rings"][b] = s["rings"][a].duplicate()
@@ -220,7 +326,7 @@ static func _swap_ring_order(s: Dictionary, quality: Dictionary) -> Dictionary:
 				var remaining := group.duplicate()
 				var complete := true
 				for edge: int in group:
-					var path := _route(candidate,edge,remaining,2,1,50000,0,true)
+					var path := _route(candidate,edge,remaining,2,1,50000,0,true,work_budget)
 					if path.is_empty():
 						complete = false
 						break
@@ -232,7 +338,7 @@ static func _swap_ring_order(s: Dictionary, quality: Dictionary) -> Dictionary:
 
 
 static func _score(q: Dictionary) -> int:
-	return q.get("layout_issues",[]).size()*100000 + int(q["crossings"]) * 10000 + int(q["overlaps"]) * 1000 + int(q["foreign_hits"]) + q.get("close_nodes",[]).size()*100
+	return q.get("layout_issues",[]).size()*100000 + int(q["crossings"]) * 10000 + int(q["overlaps"]) * 1000 + int(q["foreign_hits"]) + q.get("close_nodes",[]).size()*100 + int(q.get("outside",0))*100 + int(q.get("diagonals",0))*100
 
 
 static func _node_rect(s: Dictionary, id: String) -> Rect2:
@@ -243,7 +349,8 @@ static func _node_rect(s: Dictionary, id: String) -> Rect2:
 	return Rect2(p[0] - Metrics.RADIUS, p[1] - Metrics.RADIUS, Metrics.DIAMETER, Metrics.DIAMETER)
 
 
-static func _separate_nodes(s: Dictionary, quality: Dictionary) -> Dictionary:
+static func _separate_nodes(s: Dictionary, quality: Dictionary, repack_edge := false, work_budget: Dictionary = {}) -> Dictionary:
+	if work_budget.is_empty(): work_budget = {"left":10000000}
 	var all: Array = s["sites"].keys() + s["rings"].keys()
 	var best := {}
 	var best_score := _score(quality)
@@ -251,14 +358,32 @@ static func _separate_nodes(s: Dictionary, quality: Dictionary) -> Dictionary:
 	for pair: Array in quality["overlap_nodes"]:
 		for id: String in pair:
 			if s.get("fixed_sites",[]).has(id): continue
+			if repack_edge and not s["sites"].has(id): continue
 			var rect := _node_rect(s, id)
+			var original_axes: Array = s.get("edge_sites",{}).get(id,[false,false])
+			var pinned_axes := original_axes.duplicate()
+			if repack_edge and pinned_axes[1] and s["sites"].has(id):
+				# Several cities can share a tile's outer row. Keeping all of them
+				# on the boundary may force interleaved roads to cross. Repack one
+				# inward while another city of that tile still anchors the edge.
+				for other: String in s["sites"]:
+					if other == id or other.get_slice(":",0) != id.get_slice(":",0): continue
+					var other_rect := _node_rect(s,other)
+					if (is_equal_approx(other_rect.position.y,rect.position.y) or is_equal_approx(other_rect.end.y,rect.end.y)) and s.get("edge_sites",{}).get(other,[false,false])[1]:
+						pinned_axes[1]=false;break
+			if repack_edge and pinned_axes == original_axes: continue
 			for distance in range(2, 66 if Metrics.DIAMETER >= 13 else 26, 2):
 				for direction in [Vector2.RIGHT, Vector2.LEFT, Vector2.DOWN, Vector2.UP, Vector2(1,1), Vector2(-1,1), Vector2(1,-1), Vector2(-1,-1)]:
+					if work_budget["left"] <= 0: return best
 					var shift: Vector2 = direction * distance
+					if (pinned_axes[0] and not is_zero_approx(shift.x)) or (pinned_axes[1] and not is_zero_approx(shift.y)): continue
+					if original_axes[1] and not pinned_axes[1] and absf(shift.y) <= float(s.get("edge_snap",8)): continue
 					if not s.get("column_axes",[]).is_empty() and s["sites"].has(id) and not is_zero_approx(shift.x): continue
 					var moved := Rect2(rect.position + shift, rect.size)
 					if not Rect2(0, 0, s["size"][0], s["size"][1]).encloses(moved):
 						continue
+					var frame: Array = s.get("frame_bounds",[])
+					if frame.size() == 4 and not Rect2(frame[0],frame[1],frame[2],frame[3]).encloses(moved): continue
 					var free := true
 					for other: String in all:
 						if other != id and moved.grow(2).intersects(_node_rect(s, other)):
@@ -266,6 +391,7 @@ static func _separate_nodes(s: Dictionary, quality: Dictionary) -> Dictionary:
 					if not free:
 						continue
 					var candidate := s.duplicate(true)
+					if repack_edge and original_axes != pinned_axes: candidate["edge_sites"][id] = pinned_axes
 					if candidate["sites"].has(id):
 						var site: Dictionary = candidate["sites"][id]
 						site["rect"][0] += shift.x
@@ -297,7 +423,7 @@ static func _separate_nodes(s: Dictionary, quality: Dictionary) -> Dictionary:
 					var remaining := group.duplicate()
 					var complete := true
 					for edge: int in group:
-						var path := _route(candidate, edge, remaining,2,1,50000,0,true)
+						var path := _route(candidate, edge, remaining,2,1,50000,0,true,work_budget)
 						if path.is_empty():
 							complete = false
 							break
@@ -308,8 +434,7 @@ static func _separate_nodes(s: Dictionary, quality: Dictionary) -> Dictionary:
 						if score < best_score:
 							best_score = score
 							best = candidate
-							if score == 0:
-								return candidate
+							if score == 0 or quality["overlaps"] > 0: return candidate
 	return best
 
 
@@ -325,6 +450,11 @@ static func _route(s: Dictionary, edge: int, ignore: Array = [], node_gap := 2, 
 	var hard_grid := Image.create(size.x,size.y,false,Image.FORMAT_L8)
 	var trace_grid := Image.create(size.x,size.y,false,Image.FORMAT_L8)
 	hard_grid.fill(Color.BLACK)
+	var frame: Array = s.get("frame_bounds",[])
+	if frame.size() == 4:
+		bounds = Rect2i(int(frame[0]),int(frame[1]),int(frame[2]),int(frame[3]))
+		hard_grid.fill(Color.WHITE)
+		hard_grid.fill_rect(bounds,Color.BLACK)
 	trace_grid.fill(Color.BLACK)
 	var entry_grid: Image = null
 	var hidden_grid: Image = null

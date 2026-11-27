@@ -1113,11 +1113,24 @@ func _zoom_limits() -> Vector2:
 
 func _board_rect() -> Rect2:
 	if _schematic_on():
-		# Без пустых полей картинки (IMAGE_MARGIN): доска на четверых бывает на
-		# пару пикселей шире зоны, и из-за полей её ужимало бы вдвое. Поля же
-		# пусть лучше уйдут за край — зона доски их обрезает.
-		return Rect2(Vector2.ZERO, _schematic_texture.get_size()) \
-			.grow(-float(BoardSchematic.IMAGE_MARGIN))
+		# Optimisation may move a frame into the image's original padding.
+		# Centre actual geometry, never crop by an assumed padding rectangle.
+		var drawing: Dictionary = _board.get("schematic", {})
+		var frame: Array = drawing.get("frame_bounds",[])
+		if frame.size() == 4:
+			return Rect2(frame[0],frame[1],frame[2],frame[3])
+		var bounds := Rect2()
+		for site: Dictionary in drawing.get("sites", {}).values():
+			var r: Array = site["rect"]
+			var box := Rect2(r[0], r[1], r[2], r[3])
+			bounds = bounds.merge(box) if bounds.has_area() else box
+		for at: Array in drawing.get("rings", {}).values():
+			var radius := float(BoardSchematic.RING_R)
+			bounds = bounds.merge(Rect2(Vector2(at[0], at[1]) - Vector2.ONE * radius, Vector2.ONE * (radius * 2.0 + 1.0)))
+		for path: Array in drawing.get("traces", []):
+			for i in range(0, path.size(), 2):
+				bounds = bounds.merge(Rect2(path[i], path[i+1], 1, 1))
+		return bounds
 	var tiles: Array = _board.get("tiles", [])
 	if tiles.is_empty():
 		return Rect2()
@@ -1154,9 +1167,9 @@ func _board_centre() -> Vector2:
 	return _board_rect().get_center()
 
 
-## Keep the native board and its six-pixel spy clearance inside the clip.
+## Native height for diagnostics. The UI itself owns a fixed viewport.
 func minimum_native_height() -> float:
-	return _board_rect().size.y + 6.0 if _schematic_on() else 0.0
+	return _board_rect().size.y if _schematic_on() else 0.0
 
 
 func _ensure_view() -> void:
@@ -1164,13 +1177,12 @@ func _ensure_view() -> void:
 		_zoom = _fit_zoom()
 		# Центр обзора — в целых мировых пикселях: тогда и войска, и рамки
 		# локаций ложатся на ту же сетку, что и сама картинка схемы.
-		_pan = _board_centre().round()
+		_pan = _board_centre() if _schematic_on() else _board_centre().round()
 
 
 ## Centre of the fixed board rectangle.
 func _view_centre() -> Vector2:
-	# Reserve six pixels above the schematic for spies; keep the lower edge fixed.
-	var centre := size * 0.5 + Vector2(0, 3.0)
+	var centre := size * 0.5
 	# Центр кладём на сетку ЭКРАННЫХ пикселей: иначе схема съезжает на треть
 	# пикселя и nearest рисует соседние ряды разной толщины.
 	var scale := window_scale()
@@ -1760,6 +1772,8 @@ func _spy_spot(site_id: String, i: int, count: int) -> Variant:
 	if rect != null:
 		# on the box's top edge, never wider than the box: many spies overlap
 		pos = _to_screen(Vector2((rect as Rect2).get_center().x, (rect as Rect2).position.y))
+		if pos.y < d:
+			pos.y = _to_screen((rect as Rect2).end).y + d
 		var room: float = (rect as Rect2).size.x * _zoom - d * 2.0
 		var step: float = d * 2.4 if count < 2 else minf(d * 2.4, room / (count - 1))
 		return pos + Vector2((i - (count - 1) * 0.5) * step, 0)

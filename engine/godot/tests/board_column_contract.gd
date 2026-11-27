@@ -14,7 +14,7 @@ func _initialize() -> void:
 			verify(drawing.column_axes.size() == 5,"five explicit column axes")
 			verify(Quality.layout_issues(drawing).is_empty(),"uniform columns and centred Web")
 			var web: Array = drawing.sites["a:A3_site6"].rect
-			verify(web[0]+web[2]*0.5 == drawing.size[0]*0.5,"Web has the exact board centre")
+			verify(absf(web[0]+web[2]*0.5-drawing.size[0]*0.5) <= 0.5,"Web is centred on the nearest native pixel")
 			verify(drawing.size[0]-8 <= 647 and drawing.size[1]-8 <= 316,"native 1:1 drawing fits the fixed UI")
 			var drift := drawing.duplicate(true)
 			drift.column_axes[1] += 2

@@ -157,12 +157,14 @@ static func optimise(s: Dictionary) -> Dictionary:
 
 static func _valid(s: Dictionary) -> bool:
 	var q := Quality.inspect(s)
-	return q.get("layout_issues",[]).is_empty() and q["crossings"] == 0 and q["overlaps"] == 0 and q["foreign_hits"] == 0 and q.get("close_nodes",[]).is_empty()
+	return q.get("layout_issues",[]).is_empty() and q["crossings"] == 0 and q["overlaps"] == 0 and q["foreign_hits"] == 0 and q.get("close_nodes",[]).is_empty() and q.get("outside",0) == 0 and q.get("diagonals",0) == 0
 
 
 static func _fits(s: Dictionary, id: String, rect: Rect2) -> bool:
 	if not Rect2(2,2,s["size"][0]-4,s["size"][1]-4).encloses(rect):
 		return false
+	var frame: Array = s.get("frame_bounds",[])
+	if frame.size() == 4 and not Rect2(frame[0],frame[1],frame[2],frame[3]).encloses(rect): return false
 	var legend: Array = s.get("a2_legend",[])
 	if legend.size() == 4 and rect.grow(2).intersects(Rect2(legend[0],legend[1],legend[2],legend[3])):
 		return false
@@ -176,6 +178,8 @@ static func _fits(s: Dictionary, id: String, rect: Rect2) -> bool:
 ## Along the axis, an individual ring may move to increase its spacing.
 static func _move(s: Dictionary, id: String, shift: Vector2) -> Array:
 	if s.get("fixed_sites",[]).has(id): return []
+	var pinned_axes: Array = s.get("edge_sites",{}).get(id,[false,false])
+	if (pinned_axes[0] and not is_zero_approx(shift.x)) or (pinned_axes[1] and not is_zero_approx(shift.y)): return []
 	if not s.get("column_axes",[]).is_empty() and s["sites"].has(id) and not is_zero_approx(shift.x): return []
 	s.erase("__spacing_metrics")
 	var shifts := {id:shift}

@@ -98,7 +98,8 @@ const TURN_EMBLEM_SIZE := float(PlayerProfile.SIZE)
 ## Высота нижнего ряда: мелкое лицо карты (76) плюс отступы подложки руки.
 const BOTTOM_H := 80.0
 ## Permanent space for the source card, prompt and buttons, even between plays.
-const DECISION_H := 88.0
+const DECISION_H := 86.0
+const BOARD_GAP := 8.0
 const DEPLOY_H := 13.0
 ## Цвета ресурсов хода — те же, что и на картах.
 const POWER_COLOR := Color(0.95, 0.45, 0.35)
@@ -1217,16 +1218,16 @@ func _layout() -> void:
 	# Ширины сводки доске не жалко: масштаб схемы от неё не падает ни на
 	# двоих, ни на четверых.
 	var turn_bar_y := top_y
-	var board_y := turn_bar_y + TURN_BAR_H + GAP * 2.0
+	var board_y := turn_bar_y + TURN_BAR_H + BOARD_GAP
 	var board_h := bottom_y - GAP - board_y
 	_place(_feed, a_x, top_y, TurnFeed.WIDTH, h - MARGIN - top_y)
 	var tracker_x := a_x + TurnFeed.WIDTH + GAP
 	_place(_deck_tracker, tracker_x, top_y, TRACKER_W, piles_y - GAP - top_y)
 	_place(_piles_column, tracker_x, piles_y, TRACKER_W, PILES_H)
-	var board_x := tracker_x + TRACKER_W + 1.0
-	_place(_board_area, board_x, board_y, d_x - 1.0 - board_x, board_h)
+	var board_x := tracker_x + TRACKER_W + BOARD_GAP
+	_place(_board_area, board_x, board_y, d_x - BOARD_GAP - board_x, board_h)
 	if _god_panel != null:
-		_place(_god_panel, a_x, top_y, board_x - GAP - a_x, h - MARGIN - top_y)
+		_place(_god_panel, a_x, top_y, board_x - BOARD_GAP - a_x, h - MARGIN - top_y)
 
 	# Рука — под доской, без подложки; запас сверху нужен карте под
 	# курсором — она выдвигается выше края ряда.
@@ -1274,8 +1275,7 @@ func _place_res_frame() -> void:
 	if _hs_play != null:
 		_hs_play.play_bottom = Vector2(_board_area.position.x + _board_area.size.x * 0.5, strip_y) - _hs_play.position
 	_place(_board_panel, 0, 0, _board_area.size.x,
-		maxf(_board_panel.minimum_native_height(), maxf(120.0,
-			strip_y - DECISION_H - GAP - _board_area.position.y)))
+		maxf(120.0, strip_y - DECISION_H - BOARD_GAP - _board_area.position.y))
 	_decision_dialog.set_strip_bottom(_board_area.position.y + _board_area.size.y - strip_y)
 	_piles_window.set_strip_bottom(_board_area.position.y + _board_area.size.y - strip_y)
 	if replay_bar != null and replay_bar.is_inside_tree():
