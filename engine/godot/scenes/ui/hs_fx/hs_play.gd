@@ -836,6 +836,7 @@ const SCRIPTS := {
 	# разверзается, на 1.3 с выброс песка. Сетки жетона HS спрятаны, весь эффект под картой.
 	# Выжигание песочное. Владелец выбрал в HsBrowser 2026-10-27.
 	"gormtheworldeater": {"frames": "gormtheworldeater", "sounds": "gormtheworldeater",
+		"fade_out": [2.4, 2.9],
 		"card": {"face": "mini", "reveal": 1.77, "sweep": 0.6, "hold": 1.0, "out": 0.35, "center": Vector2(490, 365)},
 		# Sound Timeline (громкость — AudioSource)
 		"cues": [[0, "GormtheWorldeater_CustomSummon_Sound", 0.5]],
@@ -1508,7 +1509,8 @@ const SCRIPTS := {
 	"arisenonyxia": {"frames": "arisenonyxia", "sounds": "arisenonyxia",
 		"card": {"face": "mini", "reveal": 1.87, "sweep": 0.6, "hold": 1.0, "out": 0.35, "center": Vector2(490, 365)},
 		# Sound Timeline (громкость — AudioSource)
-		"cues": []},
+		"cues": [[0.0, "CATAFX_ArisenOnyxia_CustomSummon_Sound", 0.8],
+			[1.417, "CATAFX_ArisenOnyxia_CustomSummon_ImpactSound", 0.8]]},
 	# Maruut Stonebinder (DEEP_037) — Tarrasque: каменные шипы и песок вырастают в точке
 	# посадки. Сетки жетона HS и виньетки спрятаны, весь эффект под картой; выжигание в цвет
 	# эффекта. Владелец выбрал в HsBrowser 2026-10-27.
@@ -1692,6 +1694,7 @@ func _next() -> void:
 	_script = SCRIPTS[RECIPES[_item["cid"]]]
 	_main = _Clip.new(self, String(_script["frames"]), String(_script["sounds"]), bool(_item["quiet"]), true)
 	_main.cues = _script["cues"]
+	_main.fade_out = _script.get("fade_out", [])
 	_main.set_shakers(_script.get("shakers", []))
 	if _script.has("suppress_baked_card"):
 		_main.suppress_baked_card = _script["suppress_baked_card"]
@@ -1952,6 +1955,7 @@ class _Clip:
 	var delay := 0.0
 	var offset := Vector2.ZERO
 	var cues: Array = []
+	var fade_out: Array = []
 	var shakers: Array = []
 	var shake_points: Array = []
 	var over := _FrameLayer.new()
@@ -2034,9 +2038,12 @@ class _Clip:
 			l._mat.set_shader_parameter("canvas_width", frames.canvas.size.x)
 		if i != _shown:
 			_shown = i
-			over.show_frame(frames.texture("f", i))
-			under_layer.show_frame(frames.texture("u", i))
+			over.show_frame(frames.texture("f", i), tail_alpha())
+			under_layer.show_frame(frames.texture("u", i), tail_alpha())
 			frames.keep([i])
+
+	func tail_alpha() -> float:
+		return 1.0 - smoothstep(float(fade_out[0]), float(fade_out[1]), t) if fade_out.size() == 2 else 1.0
 
 	func _cues() -> void:
 		for c: Array in cues:

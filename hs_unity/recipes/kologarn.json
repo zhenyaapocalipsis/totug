@@ -26,6 +26,7 @@
           "end": 3.767
         }
       ],
+      "grow": [{"node": "Root/BeginningFx_Root", "by": 1.2}],
       "measure": [
         "Root"
       ],
