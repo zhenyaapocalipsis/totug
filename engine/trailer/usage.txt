@@ -1,0 +1,26 @@
+Tyrants of the Underdark presentation trailer
+
+Deliverable: output/tyrants_presentation_ru_1080p.mp4
+90 seconds, 1920x1080, 30 fps, H.264/AAC, Russian captions.
+Footage: real Godot UI, scripted demonstration setups and a bot-generated replay.
+Audio: the game's own music5.ogg and sounds recorded by Godot Movie Maker.
+No 2v2 footage or captions are included.
+
+Run from the repository root with the bundled Python runtime:
+  python engine/trailer/bootstrap.py
+  python engine/trailer/record.py
+  python engine/trailer/build.py
+  python engine/trailer/qa.py
+
+To replace selected recordings:
+  python engine/trailer/record.py --force online tutorial collection
+
+Edit SCENES in build.py to change the titles, timing and source clips.
+The recording script is checked before Movie Maker starts. Do not edit it
+while a batch is running. Recorded footage, temporary user data, FFmpeg,
+rendered segments and final videos stay outside Git via .gitignore.
+
+QA writes output/verification.json, output/trailer_contact.jpg and the
+full decode/audio-analysis log. check_project.py runs the project's core
+suite with APPDATA redirected to this workspace so the owner's profile
+and settings are not used for test writes.

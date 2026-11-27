@@ -1,0 +1,10 @@
+vendor/
+raw/
+work/
+logs/
+stills/
+plates/
+segments/
+output/
+__pycache__/
+finalize.py
