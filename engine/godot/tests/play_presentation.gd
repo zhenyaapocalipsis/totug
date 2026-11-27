@@ -62,9 +62,10 @@ func _run() -> void:
 		var cid := String(screen.server.state.players[mover].deck.hand[0])
 		var face := CardView.mini_texture(cid)
 		var flight := screen._launch_play(cid, Rect2(), face, false)
-		var emblem := screen._turn_emblem.get_global_rect().get_center()
-		check(flight.get_global_rect().get_center().distance_to(emblem) < 1.0, "Opponent card starts at emblem")
+		var appearance := flight.get_global_rect()
 		flight._motion.custom_step(1.0)
+		check(appearance.size == Vector2(9,13) and appearance.end.distance_to(flight.get_global_rect().end) <= 1.0,
+			"Opponent card grows at the played-card stage")
 		if window_size.x == 960:
 			await RenderingServer.frame_post_draw
 			for arg in OS.get_cmdline_user_args():

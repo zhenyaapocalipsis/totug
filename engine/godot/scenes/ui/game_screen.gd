@@ -1417,7 +1417,7 @@ func _hs_start(evt: Dictionary, view: Dictionary) -> void:
 	var pid := String(evt.get("player_id", ""))
 	var cid := String(evt.get("card_id", ""))
 	if is_instance_valid(_played_flight):
-		_played_flight.depart()
+		_played_flight.finish_immediately()
 	_play_origin(pid, cid)  # скрыть сыгранную миниатюру при обновлении руки
 	if pid == viewer_id:
 		_hand_panel.update_from_view(view, viewer_id)
@@ -1446,7 +1446,7 @@ func _launch_play(cid: String, from: Rect2, face: Texture2D, revealed: bool) -> 
 	if face == null or not is_inside_tree():
 		return null
 	if is_instance_valid(_played_flight):
-		_played_flight.depart()
+		_played_flight.finish_immediately()
 	var flight := PlayedCardFlight.new(cid, face)
 	flight.z_index = 939
 	add_child(flight)
@@ -1459,9 +1459,7 @@ func _launch_play(cid: String, from: Rect2, face: Texture2D, revealed: bool) -> 
 		var x := board.get_center().x - card_size.x * 0.5
 		var stage := Rect2(Vector2(x, board.end.y - _decision_dialog.strip_bottom - card_size.y), card_size)
 		if not from.has_area():
-			var badge := _turn_emblem.get_global_rect().get_center()
-			var launch_size := Vector2(9, 13)
-			from = Rect2(badge - launch_size * 0.5, launch_size)
+			from = Rect2(stage.end - Vector2(9, 13), Vector2(9, 13))
 		stage.position -= global_position
 		flight.enter(from, stage)
 	_played_flight = flight
@@ -1537,9 +1535,12 @@ func _show_looks(events: Array, view: Dictionary) -> void:
 ## покажет сигнал CardShowcase.finished. В реплее окна нет: оно закрывало бы
 ## доску, а ответ всё равно придёт следующим шагом.
 func _show_decision(view: Dictionary) -> void:
-	if (is_instance_valid(_played_flight) and _played_flight.is_docking()
-			and not _play_has_choice(_played_flight.card_id)):
-		_played_flight.depart()
+	var source := String(view.get("pending_decision", {}).get("source_card", ""))
+	if is_instance_valid(_played_flight) and source != _played_flight.card_id:
+		if source != "":
+			_played_flight.finish_immediately()
+		elif _played_flight.is_docking():
+			_played_flight.depart()
 	_decision_dialog.update_from_view(view, viewer_id)
 	var busy := _showcase.is_busy() or _hs_play.is_busy() or replay_bar != null or watching
 	if busy:

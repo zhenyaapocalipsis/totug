@@ -122,16 +122,19 @@ func _init() -> void:
 	_strip_scroll = ScrollContainer.new()
 	_strip_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	add_child(_strip_scroll)
+	_strip_scroll.resized.connect(func(): _align_source_card.call_deferred())
 	var head := HBoxContainer.new()
 	_strip_head = head
 	head.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	head.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	head.size_flags_vertical = Control.SIZE_FILL
 	head.add_theme_constant_override("separation", HEAD_GAP)
 	_strip_scroll.add_child(head)
 	head.minimum_size_changed.connect(_fit_strip_height, CONNECT_DEFERRED)
 	_asker_slot = HBoxContainer.new()
 	_asker_slot.visible = false
 	head.add_child(_asker_slot)
+	_asker_slot.sort_children.connect(func(): _align_source_card.call_deferred())
+	_strip_scroll.get_v_scroll_bar().value_changed.connect(func(_value): _align_source_card.call_deferred())
 
 	var col := VBoxContainer.new()
 	col.add_theme_constant_override("separation", 2)
@@ -313,7 +316,7 @@ func update_from_view(view: Dictionary, viewer_id: String) -> void:
 			_add_strip_buttons([["Show", toggle_cards]])
 		else:
 			_add_asker(pd, decider)
-			_asker_slot.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+			_asker_slot.size_flags_vertical = Control.SIZE_SHRINK_END
 			_add_option_cards(pd)
 			var hide := Button.new()
 			DecisionText.bind(hide, "Hide")
@@ -529,6 +532,10 @@ func _fit_strip_height() -> void:
 
 func _place(top: bool) -> void:
 	at_top = top
+	var has_source := _asker_slot.visible and _asker_slot.get_child_count() > 0
+	# The source card shares the played-card bottom, including full option dialogs.
+	_style.content_margin_bottom = 0.0 if has_source else 2.0
+	_asker_slot.size_flags_vertical = Control.SIZE_SHRINK_END
 	_strip_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO if top else ScrollContainer.SCROLL_MODE_DISABLED
 	_fit_strip_height()
 	if at_top:
@@ -540,8 +547,8 @@ func _place(top: bool) -> void:
 		offset_left = 2.0
 		offset_right = -2.0
 	else:
-		set_anchors_preset(Control.PRESET_CENTER)
-		grow_vertical = Control.GROW_DIRECTION_BOTH
+		set_anchors_preset(Control.PRESET_CENTER_BOTTOM if has_source else Control.PRESET_CENTER)
+		grow_vertical = Control.GROW_DIRECTION_BEGIN if has_source else Control.GROW_DIRECTION_BOTH
 		custom_minimum_size = Vector2(WIDTH, 0)
 	grow_horizontal = Control.GROW_DIRECTION_BOTH
 	if at_top:
@@ -561,8 +568,16 @@ func _place(top: bool) -> void:
 		var wanted := get_combined_minimum_size()
 		offset_left = -wanted.x * 0.5
 		offset_right = wanted.x * 0.5
-		offset_top = -wanted.y * 0.5
-		offset_bottom = wanted.y * 0.5
+		offset_top = -strip_bottom - wanted.y if has_source else -wanted.y * 0.5
+		offset_bottom = -strip_bottom if has_source else wanted.y * 0.5
+	_align_source_card.call_deferred()
+
+
+## Long prompts may scroll; the source card stays at the shared stage bottom.
+func _align_source_card() -> void:
+	var card := source_card()
+	if card != null:
+		card.global_position.y += _strip_scroll.get_global_rect().end.y - card.get_global_rect().end.y
 
 
 func _add_note(text: String) -> void:
@@ -606,7 +621,7 @@ func _add_asker(pd: Dictionary, decider: String, yes_on_click: bool = false) -> 
 	var card := CardView.new(asker, int(CARD_SIZE.x), int(CARD_SIZE.y))
 	card.set_card_owner(decider)
 	card.highlight = false
-	card.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	card.size_flags_vertical = Control.SIZE_SHRINK_END
 	if yes_on_click:
 		card.set_clickable(true)
 		card.pressed.connect(func(_id): option_chosen.emit(true))

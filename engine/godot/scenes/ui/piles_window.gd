@@ -66,18 +66,22 @@ func _init() -> void:
 	_frame.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	_frame.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	add_child(_frame)
+	_frame.resized.connect(func(): _align_source_card.call_deferred())
 	var scroll := ScrollContainer.new()
 	_frame.add_child(scroll)
+	scroll.resized.connect(func(): _align_source_card.call_deferred())
 	var row := HBoxContainer.new()
 	row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	row.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	row.size_flags_vertical = Control.SIZE_FILL
 	row.add_theme_constant_override("separation", DecisionDialog.HEAD_GAP)
 	scroll.add_child(row)
 	row.minimum_size_changed.connect(func():
 		scroll.custom_minimum_size.y = minf(row.get_combined_minimum_size().y, GameScreen.DECISION_H), CONNECT_DEFERRED)
 	_asker = HBoxContainer.new()
-	_asker.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	_asker.size_flags_vertical = Control.SIZE_SHRINK_END
 	row.add_child(_asker)
+	_asker.sort_children.connect(func(): _align_source_card.call_deferred())
+	scroll.get_v_scroll_bar().value_changed.connect(func(_value): _align_source_card.call_deferred())
 	_text = VBoxContainer.new()
 	_text.add_theme_constant_override("separation", 1)
 	row.add_child(_text)
@@ -127,6 +131,7 @@ func show_decision(pd: Dictionary, viewer_id: String) -> void:
 		var card := CardView.new(asker, int(CARD.x), int(CARD.y))
 		card.set_card_owner(decider)
 		card.highlight = false
+		card.size_flags_vertical = Control.SIZE_SHRINK_END
 		_asker.add_child(card)
 	if String(pd.get("tag", "")) == "explore":
 		_cards = (_data.get("cards", []) as Array).duplicate()
@@ -151,6 +156,12 @@ func source_card() -> CardView:
 	if is_visible_in_tree() and _asker.get_child_count() > 0:
 		return _asker.get_child(0) as CardView
 	return null
+
+
+func _align_source_card() -> void:
+	var card := source_card()
+	if card != null:
+		card.global_position.y += _frame.get_global_rect().end.y - card.get_global_rect().end.y
 
 
 func _clear() -> void:

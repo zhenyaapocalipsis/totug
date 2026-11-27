@@ -9,6 +9,7 @@ var _dwell: Tween
 var _slot: CardView
 var _feed: TurnFeed
 var _departing := false
+var _arriving := false
 var card_id: String
 var _find_choice_card: Callable
 var _choice_card: CardView
@@ -31,6 +32,7 @@ func _ready() -> void:
 
 ## Старт в координатах экрана, посадка в координатах слоя карты.
 func enter(from: Rect2, stage: Rect2) -> void:
+	_arriving = true
 	global_position = from.position
 	size = from.size
 	var start := get_rect()
@@ -40,6 +42,10 @@ func enter(from: Rect2, stage: Rect2) -> void:
 		position = (start.get_center().lerp(stage.get_center(), t) - size * 0.5
 			- Vector2(0, 14.0 * sin(t * PI))).round(),
 		0.0, 1.0, ENTER_TIME).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	_motion.tween_callback(func():
+		_arriving = false
+		_dock_start = get_global_rect()
+		_dock_rect = _dock_start)
 
 
 func park_at(slot: CardView, feed: TurnFeed) -> void:
@@ -62,8 +68,6 @@ func is_docking() -> bool:
 ## Во время посадки миниатюра остаётся в раскладке и принимает ввод.
 ## В конце полёта её лицо подменяет спрайт в том же прямоугольнике.
 func dock_to(find_choice_card: Callable, owner: String) -> void:
-	if _motion != null:
-		_motion.kill()
 	_find_choice_card = find_choice_card
 	_choice_owner = owner
 	_dock_start = get_global_rect()
@@ -82,12 +86,18 @@ func _process(delta: float) -> void:
 		if target != null and target.owner_seat != _choice_owner:
 			target.set_card_owner(_choice_owner)
 	if target == null:
-		hide()
+		visible = _arriving
 		return
 	var rect := target.get_global_rect()
 	if not rect.has_area():
 		target.modulate.a = 0.0
-		hide()
+		visible = _arriving
+		return
+	# Finish the shared play entrance before sliding to the question.
+	# The source thumbnail stays hidden throughout both parts.
+	if _arriving:
+		target.modulate.a = 0.0
+		show()
 		return
 	_dock_time = minf(ENTER_TIME, _dock_time + delta)
 	if _dock_time >= ENTER_TIME:
@@ -98,7 +108,6 @@ func _process(delta: float) -> void:
 	var t := 1.0 - pow(1.0 - _dock_time / ENTER_TIME, 3.0)
 	_dock_rect = Rect2(_dock_start.position.lerp(rect.position, t).round(),
 		_dock_start.size.lerp(rect.size, t).round())
-	_dock_rect.position.y -= roundf(14.0 * sin(t * PI))
 	size = _dock_rect.size
 	global_position = _dock_rect.position
 	target.modulate.a = 0.0
@@ -108,6 +117,22 @@ func _process(delta: float) -> void:
 func _show_choice_card() -> void:
 	if is_instance_valid(_choice_card):
 		_choice_card.modulate.a = 1.0
+
+
+## A newer play owns the stage immediately, even if this card was still exiting.
+func finish_immediately() -> void:
+	if _motion != null:
+		_motion.kill()
+	if _dwell != null:
+		_dwell.kill()
+	_find_choice_card = Callable()
+	set_process(false)
+	_show_choice_card()
+	if is_instance_valid(_slot):
+		_slot.modulate.a = 1.0
+		_slot.mouse_filter = Control.MOUSE_FILTER_PASS
+	hide()
+	queue_free()
 
 
 func depart() -> void:
