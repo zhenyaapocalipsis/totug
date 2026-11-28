@@ -10,7 +10,7 @@
     "marker_positions": {
       "c_s2:C1_route2": [
         413.0,
-        182.0
+        193.0
       ],
       "c_s3:C6_route3": [
         413.0,
@@ -49,6 +49,41 @@
       320.0,
       448.0,
       576.0
-    ]
+    ],
+    "approved_reference": {
+      "same_game_graph": true,
+      "slot_ids_preserved": true,
+      "visible_pixels_match_first_user_image": true,
+      "before": {
+        "bad_entries": 1,
+        "bends": 25,
+        "cost": 1905.31,
+        "detour": 12.0,
+        "length": 3531.0
+      },
+      "after": {
+        "bad_entries": 1,
+        "bends": 24,
+        "cost": 1874.96,
+        "detour": 12.0,
+        "length": 3496.0
+      },
+      "city_frame_changes": {
+        "c_s3:C3_site1": {
+          "before": [
+            437.0,
+            231.0,
+            55.0,
+            40.0
+          ],
+          "after": [
+            437.0,
+            237.0,
+            55.0,
+            40.0
+          ]
+        }
+      }
+    }
   }
 ]

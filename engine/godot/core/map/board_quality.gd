@@ -94,13 +94,12 @@ static func inspect(s: Dictionary, ring_radius := Metrics.RADIUS) -> Dictionary:
 				if faces.has(face): bad_traces[faces[face]] = true
 				ring_entries.append([id,edge,faces.get(face,-1),face])
 			else: faces[face] = edge
+	var intersecting:=_intersecting_segments(segments)
 	for i in segments.size():
-		for j in range(i + 1, segments.size()):
+		for j: int in intersecting[i]:
 			var a: Array = segments[i]
 			var b: Array = segments[j]
 			if a[1] == b[1] and absi(a[2] - b[2]) <= 1:
-				continue
-			if not (a[0] as Rect2).intersects(b[0]):
 				continue
 			var intersection := (a[0] as Rect2).intersection(b[0])
 			var hidden := false
@@ -127,6 +126,22 @@ static func inspect(s: Dictionary, ring_radius := Metrics.RADIUS) -> Dictionary:
 	return {"overlaps": overlaps, "crossings": crossings, "foreign_hits": foreign_hits, "outside":outside, "diagonals":diagonals,
 		"layout_issues": layout_issues(s), "bad_traces": bad_traces.keys(), "overlap_nodes": overlap_nodes,"close_nodes":close_nodes,
 		"ring_hits":ring_hits,"ring_entries":ring_entries}
+
+
+## Sweep x intervals, then preserve the original i/j order. Routing uses
+## bad_traces insertion order, so spatial pruning must not reorder faults.
+static func _intersecting_segments(segments: Array) -> Array:
+	var order:=[];var result:=[]
+	for i in segments.size():order.append(i);result.append([])
+	order.sort_custom(func(a,b):return (segments[a][0] as Rect2).position.x<(segments[b][0] as Rect2).position.x)
+	for k in order.size():
+		var i: int=order[k];var a: Rect2=segments[i][0]
+		for l in range(k+1,order.size()):
+			var j: int=order[l];var b: Rect2=segments[j][0]
+			if b.position.x>a.end.x:break
+			if a.intersects(b):result[mini(i,j)].append(maxi(i,j))
+	for entries: Array in result:entries.sort()
+	return result
 
 
 ## Identify the face where the road actually leaves the visible marker.

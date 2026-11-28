@@ -13,6 +13,10 @@ func _init() -> void:
 	var simple_stairs := Cleanup.simplify(stairs)
 	verify(simple_stairs.traces[0].size() == 6,"a monotone staircase is simplified even with zero excess length")
 	verify(Spacing._valid(simple_stairs),"simplified staircase preserves legal geometry")
+	var marker_stairs:={"size":[130,85],"sites":{"a":{"rect":[10,5,30,24],"slots":{}},"b":{"rect":[85,45,30,24],"slots":{}}},"rings":{"m":[50,35]},"ports":{},"slots":{"m":{"x":50,"y":35}},"trace_ends":[["a","m"],["m","b"]],"traces":[[37,28,37,35,50,35],[50,35,50,50,86,50]]}
+	var fewer_marker_bends:=Cleanup.simplify(marker_stairs)
+	verify(Cleanup.inspect(fewer_marker_bends).bends<Cleanup.inspect(marker_stairs).bends,"zero-excess marker staircases still lose unnecessary bends")
+	verify(Spacing._valid(fewer_marker_bends) and fewer_marker_bends.trace_ends==marker_stairs.trace_ends,"marker staircase cleanup preserves its graph and geometry")
 	var u := {"size":[120,100],"sites":{},"rings":{},"slots":{},
 		"ports":{"a":[20,20],"b":[80,20]},"trace_ends":[["a","b"]],
 		"traces":[[20,20,20,60,60,60,60,20,80,20]]}

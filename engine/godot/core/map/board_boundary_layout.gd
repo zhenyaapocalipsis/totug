@@ -1,6 +1,8 @@
 extends RefCounted
 
 const CITY_GAP := 10
+const Chains=preload("res://core/map/board_chain_layout.gd")
+const Quality=preload("res://core/map/board_quality.gd")
 
 
 ## A multi-city hub in the centre boundary column is anchored by its largest
@@ -31,17 +33,19 @@ static func pack(s: Dictionary, side := -1, gap := CITY_GAP) -> Dictionary:
 		var top := is_equal_approx(float(r[1]),float(frame[1]))
 		var bottom := is_equal_approx(float(r[1]+r[3]),float(frame[1]+frame[3]))
 		if not top and not bottom: continue
-		var main_x := float(axes[2])-floorf(float(r[2])*0.5)
+		# side=0 aligns the row without changing any x coordinate. This is a
+		# separate placement candidate when horizontal repacking cannot fit.
+		var main_x := float(r[0]) if side==0 else float(axes[2])-floorf(float(r[2])*0.5)
 		shifts[main]=Vector2(main_x-float(r[0]),0)
 		var cursor := main_x-gap if side<0 else main_x+float(r[2])+gap
 		for id: String in ids.slice(1):
 			var box: Array=s["sites"][id]["rect"]
-			var at := Vector2(cursor-float(box[2]) if side<0 else cursor,float(frame[1]) if top else float(frame[1]+frame[3]-box[3]))
+			var at := Vector2(float(box[0]) if side==0 else (cursor-float(box[2]) if side<0 else cursor),float(frame[1]) if top else float(frame[1]+frame[3]-box[3]))
 			shifts[id]=at-Vector2(box[0],box[1])
 			cursor=at.x-gap if side<0 else at.x+float(box[2])+gap
 			var locked: Array=s.get("edge_sites",{}).get(id,[false,false])
 			locked[1]=true;s["edge_sites"][id]=locked
-		anchors[hex]=main
+		if side!=0:anchors[hex]=main
 		rows[hex]="top" if top else "bottom"
 	_translate(s,shifts)
 	s["column_anchors"]=anchors;s["boundary_rows"]=rows
@@ -59,6 +63,68 @@ static func frames_fit(s: Dictionary) -> bool:
 			if box.intersects(other):return false
 		boxes.append(box)
 	return true
+
+
+## Release one co-pinned city together with the complete roads occupying
+## its proposed position. Testing the city against immovable old markers
+## would reject a feasible joint relocation before routing even starts.
+static func open_chain_corridor(s: Dictionary,main: Dictionary,work: Dictionary) -> Dictionary:
+	var frame: Array=s.get("frame_bounds",[])
+	if frame.size()!=4:return {}
+	var all:=Chains.chains(s);var quality:=Quality.inspect(s)
+	var cities:=Chains.Repair._blocking_sites(s,quality)
+	for city: String in s["sites"]:
+		if not cities.has(city):cities.append(city)
+	for city: String in cities:
+		if s.get("fixed_sites",[]).has(city):continue
+		var axes: Array=s.get("edge_sites",{}).get(city,[false,false])
+		var box:=Chains.Repair._node_rect(s,city)
+		for axis in 2:
+			if not axes[axis]:continue
+			var direction:=1 if is_equal_approx(box.position[axis],float(frame[axis])) else -1
+			var shared:=false
+			for other: String in s["sites"]:
+				if other==city or other.get_slice(":",0)!=city.get_slice(":",0):continue
+				var locks: Array=s.get("edge_sites",{}).get(other,[false,false])
+				var other_box:=Chains.Repair._node_rect(s,other)
+				if locks[axis] and (is_equal_approx(box.position[axis],other_box.position[axis]) if direction>0 else is_equal_approx(box.end[axis],other_box.end[axis])):shared=true
+			if not shared:continue
+			for distance in range(maxi(10,int(s.get("edge_snap",8))+2),66,2):
+				if int(work["left"])<=0:return {}
+				var shift:=Vector2.ZERO;shift[axis]=direction*distance
+				var moved:=s.duplicate(true);_translate(moved,{city:shift})
+				var locks: Array=axes.duplicate();locks[axis]=false;moved["edge_sites"][city]=locks
+				if moved.has("boundary_rows"):moved["boundary_rows"].erase(city.get_slice(":",0))
+				if not frames_fit(moved) or not Quality.layout_issues(moved).is_empty():continue
+				var target:=Chains.Repair._node_rect(moved,city).grow(2)
+				var plan:=[main]
+				for chain: Dictionary in all:
+					if chain==main:continue
+					var affected: bool=chain["nodes"].has(city)
+					for id: String in chain["nodes"]:
+						if moved["rings"].has(id) and target.intersects(Chains.Repair._node_rect(moved,id)):affected=true
+					for edge: int in chain["edges"]:
+						var path: Array=moved["traces"][edge]
+						for k in range(0,path.size()-2,2):
+							if target.intersects(Rect2(Vector2(path[k],path[k+1]),Vector2.ZERO).expand(Vector2(path[k+2],path[k+3])).grow(0.01)):affected=true
+					if affected:plan.append(chain)
+				if plan.size()>10:continue
+				for reverse_order in [false,true]:
+					var order: Array=plan.slice(1)
+					if reverse_order:order.reverse()
+					order.push_front(main)
+					var view:=moved.duplicate(true)
+					for chain: Dictionary in plan:Chains._hide(view,chain)
+					if Quality.inspect(view)["overlaps"]>0:continue
+					var complete:=true
+					for chain: Dictionary in order:
+						Chains._restore(view,moved,chain)
+						var routed:=Chains.straight(view,chain)
+						if routed.is_empty():routed=Chains.reroute(view,chain,work)
+						if routed.is_empty():complete=false;break
+						view=routed
+					if complete and Chains._valid(view):return view
+	return {}
 
 
 static func _translate(s: Dictionary, shifts: Dictionary) -> void:

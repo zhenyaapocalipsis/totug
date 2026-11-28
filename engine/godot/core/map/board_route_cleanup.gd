@@ -13,13 +13,15 @@ const WORK_LIMIT := 40000
 
 ## Remove geometric backtracking without deleting troop spaces or links.
 ## A degree-two ring is a movable marker on its road, not a required detour.
-static func simplify(s: Dictionary) -> Dictionary:
-	var work_budget := {"left":WORK_LIMIT}
+static func simplify(s: Dictionary, work_limit := WORK_LIMIT, settled_input := false) -> Dictionary:
+	var work_budget := {"left":work_limit}
 	var result := s.duplicate(true)
 	var before := inspect(result)
 	var shape := before
 	var clearance: int = _spacing(result)["score"]
-	result = straighten(result)
+	# A boundary candidate already ran straighten. If that pass changed
+	# nothing, repeating it on identical geometry cannot improve the result.
+	if not settled_input or int(result.get("chain_cleanup_changes",0))>0:result = straighten(result)
 	shape=inspect(result);clearance=_spacing(result)["score"]
 	var changed: int = result.get("chain_cleanup_changes",0)
 	var failed_cities := {}
@@ -58,8 +60,11 @@ static func simplify(s: Dictionary) -> Dictionary:
 			if protected.has(id): continue
 			var incident := _incident(result,id)
 			if incident.size() != 2: continue
-			var excess := _excess(_joined(result,id,incident))
-			if excess > 0: rings.append([id,excess])
+			var joined:=Repair._simplify_path(_joined(result,id,incident))
+			var excess := _excess(joined)
+			# A monotone staircase has no excess Manhattan length. It still
+			# needs cleanup when moving the marker can remove visible bends.
+			if excess > 0 or joined.size()>=8:rings.append([id,excess*100+joined.size()])
 		rings.sort_custom(func(a,b): return a[1] > b[1])
 		for entry: Array in rings.slice(0,MAX_RINGS):
 			var id: String = entry[0]
@@ -97,7 +102,19 @@ static func simplify(s: Dictionary) -> Dictionary:
 		var opened := _few_bend_route(result,entry[0])
 		if opened.is_empty(): continue
 		result=opened;shape=inspect(result);clearance=_spacing(result)["score"];changed+=1
-	result["route_cleanup"] = {"before":before,"after":shape,"changed":changed,"work":WORK_LIMIT-int(work_budget["left"]),"budget_exhausted":int(work_budget["left"]) <= 0}
+	# Zero-excess staircases must not compete with long detours for MAX_RINGS.
+	# Try their two minimal L paths only; a zero budget disables pixel search.
+	for id: String in result["rings"]:
+		var incident:=_incident(result,id)
+		if incident.size()!=2:continue
+		var joined:=Repair._simplify_path(_joined(result,id,incident))
+		if joined.size()<8 or not is_zero_approx(_excess(joined)):continue
+		var candidate:=_place_ring(result,id,{"left":0})
+		if candidate.is_empty():continue
+		var next:=inspect(candidate)
+		if _route_improves(shape,next) and _acceptable(candidate,clearance,result):
+			result=candidate;shape=next;clearance=_spacing(result)["score"];changed+=1
+	result["route_cleanup"] = {"before":before,"after":shape,"changed":changed,"work":work_limit-int(work_budget["left"]),"budget_exhausted":int(work_budget["left"]) <= 0}
 	if result.has("spacing"): result["spacing"]["after"] = clearance
 	result.erase("__spacing_metrics")
 	result.erase("__chain_repair_signature")
@@ -123,6 +140,45 @@ static func straighten(s: Dictionary) -> Dictionary:
 
 static func _chain_is_straight(s: Dictionary,chain: Dictionary) -> bool:
 	return Chains.is_straight(s,chain)
+
+
+## After a boundary-row move, reconsider complete roads of that hub. Their
+## old city-face pins and marker positions are no longer compulsory bends.
+static func relax_boundary_routes(s: Dictionary) -> Dictionary:
+	var result:=s;var work:={"left":40000};var changed:=0
+	var groups: Dictionary=s.get("boundary_rows",{})
+	for chain: Dictionary in Chains.chains(result):
+		if _chain_is_straight(result,chain):continue
+		var adjacent:=false
+		for id: String in [chain["nodes"][0],chain["nodes"][-1]]:
+			if groups.has(id.get_slice(":",0)):adjacent=true
+		if not adjacent:continue
+		var path:=_chain_visible_path(result,chain)
+		# Global straighten already tested zero-bend corridors. A simple
+		# monotone L road needs no new multi-lane search for the same pins.
+		if path.size()<=6 and is_zero_approx(_excess(path)):continue
+		var candidate:=Chains.reroute(result,chain,work)
+		if not candidate.is_empty() and _route_improves(inspect(result),inspect(candidate)) and _acceptable(candidate,_spacing(result)["score"],result):result=candidate;changed+=1
+	if result.has("route_cleanup"):
+		result["route_cleanup"]["after"]=inspect(result)
+		result["route_cleanup"]["changed"]+=changed
+	if result.has("spacing"):result["spacing"]["after"]=_spacing(result)["score"]
+	return result
+
+
+static func _chain_visible_path(s: Dictionary,chain: Dictionary) -> Array:
+	var path:=[]
+	for k in chain["edges"].size():
+		var edge: int=chain["edges"][k];var part: Array=s["traces"][edge]
+		if s["trace_ends"][edge][0]!=chain["nodes"][k]:part=_reverse(part)
+		path.append_array(part if path.is_empty() else part.slice(2))
+	for end in 2:
+		var city: String=chain["nodes"][0] if end==0 else chain["nodes"][-1]
+		if not s["sites"].has(city):continue
+		if end==1:path=_reverse(path)
+		path=_trim_city(path,Repair._node_rect(s,city))
+		if end==1:path=_reverse(path)
+	return Repair._simplify_path(path)
 
 
 static func inspect(s: Dictionary) -> Dictionary:

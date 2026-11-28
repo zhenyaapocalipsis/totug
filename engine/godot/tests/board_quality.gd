@@ -4,6 +4,20 @@ const Quality = preload("res://core/map/board_quality.gd")
 var failed := 0
 var passed := 0
 func _init() -> void:
+	var segments:=[];var rng:=RandomNumberGenerator.new();rng.seed=149150
+	for i in 100:
+		var a:=Vector2(rng.randi_range(0,80),rng.randi_range(0,80))
+		var b:=a+Vector2(rng.randi_range(-40,40),0) if i%2==0 else a+Vector2(0,rng.randi_range(-40,40))
+		segments.append([Rect2(a,Vector2.ZERO).expand(b).grow(0.01)])
+	var expected:=[];var actual:=[];var candidates:=Quality._intersecting_segments(segments)
+	for i in segments.size():
+		for j in range(i+1,segments.size()):
+			if (segments[i][0] as Rect2).intersects(segments[j][0]):expected.append(Vector2i(i,j))
+		for j: int in candidates[i]:actual.append(Vector2i(i,j))
+	verify(actual==expected,"spatial pruning preserves exactly the quadratic overlap pairs and their order")
+	if OS.get_cmdline_user_args().has("--pruning-only"):
+		print("spatial pruning: passed=",passed,", failed=",failed)
+		quit(1 if failed>0 else 0);return
 	var base := {"sites":{},"rings":{},"ports":{"p":[0,0]},"traces":[[0,0,30,0],[0,0,0,30]],"trace_ends":[["p","a"],["p","b"]]}
 	verify(Quality.inspect(base)["crossings"] == 0,"legal shared junction")
 	base["traces"] = [[0,0,30,0,30,30],[0,0,10,0,10,40]]
@@ -33,16 +47,24 @@ func _init() -> void:
 	var index := board._add_node("odd",BoardSchematic.Kind.SITE,"a",Vector2(20,20),Vector2(22,12))
 	board._node_size[index] = Vector2(45,25)
 	verify(board._node_rect(index).size == Vector2(45,25),"full odd-sized pixel bounds")
-	for pair in [[4,1795524757],[4,1795524668],[4,1795524744],[4,23],[4,34],[4,61],[4,69],[4,83],[4,94],[4,130],[4,139],[4,156],[4,158],[4,226],[4,286],[4,1],[4,9],[4,108],[4,203],[4,205],[4,257],[4,96],[4,147],[4,300],[4,220],[2,30],[2,9],[2,13],[2,25],[3,25],[2,42]]:
+	for pair in [[4,1795524757],[4,1795524668],[4,1795524744],[4,23],[4,34],[4,61],[4,69],[4,83],[4,94],[4,130],[4,139],[4,156],[4,158],[4,226],[4,286],[4,1],[4,9],[4,108],[4,203],[4,205],[4,257],[4,96],[4,147],[4,300],[4,220],[2,30],[2,9],[2,13],[2,25],[3,25],[2,42],[4,3221895556],[4,3968790003]]:
 		var ids: Array[String] = []
 		ids.assign(["red","blue","green","purple"].slice(0,pair[0]))
 		print("REGRESSION ",pair)
+		var began:=Time.get_ticks_msec()
 		var state := GameSetup.new_game(ids,pair[1])
 		var drawing := BoardSchematic.build(state)
+		var elapsed:=Time.get_ticks_msec()-began
 		var quality := Quality.inspect(drawing)
 		verify(BoardSchematic._drawing_score(drawing,quality) == 0 and not drawing.has("quality_issues"),"regression %s: %s" % [pair,quality])
 		verify(_slots_match(drawing,state),"slot identities and coordinates %s" % [pair])
 		verify(_links_match(drawing,state),"drawing preserves every actual game link %s" % [pair])
+		if pair[1]==3968790003 and OS.get_cmdline_user_args().has("--export-proof"):
+			var output:=ProjectSettings.globalize_path("res://../../hs_unity/render/board_frame/regression_4_3968790003")
+			var evidence:=FileAccess.open(output+".json",FileAccess.WRITE)
+			evidence.store_string(JSON.stringify(drawing));evidence.close()
+			SchematicPainter.paint(drawing).save_png(output+".png")
+			print("REGRESSION_ELAPSED 3968790003 ",elapsed)
 	print("board quality: passed=",passed,", failed=",failed)
 	quit(1 if failed > 0 else 0)
 

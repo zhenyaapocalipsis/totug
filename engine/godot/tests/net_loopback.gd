@@ -37,10 +37,12 @@ const ABUSE_PORT := 7795
 ## "server" — самый длинный сценарий: раздача, чат, переподключение и
 ## «перезапуск» сервера (этап 7) в одном TIMEOUT-окне без сброса _elapsed.
 const TIMEOUT := 30.0
+const BOARD_TIMEOUT := 300.0
 
 var passed := 0
 var failed := 0
 var _elapsed := 0.0
+var _board_elapsed := 0.0
 var _scenario := ""
 var _step := "init"
 var _branches := 0
@@ -127,7 +129,17 @@ func _initialize() -> void:
 
 
 func _process(delta: float) -> bool:
-	_elapsed += delta
+	# Board geometry runs asynchronously and has its own bounded wait. A
+	# difficult layout must not consume the protocol's 30-second watchdog.
+	var building:=false
+	if server!=null:
+		for room: GameRoom in server.rooms.values():
+			if room.board_task>=0:building=true
+	if building:_board_elapsed+=delta
+	else:_elapsed+=delta
+	if _board_elapsed>BOARD_TIMEOUT:
+		check(false,"[%s] board generation exceeded %d s"%[_scenario,int(BOARD_TIMEOUT)])
+		return _finish()
 	if _elapsed > TIMEOUT:
 		check(false, "[%s] шаг «%s» не завершился за %d с" % [_scenario, _step, int(TIMEOUT)])
 		return _finish()
@@ -944,6 +956,7 @@ func _start_server() -> void:
 
 func _reset() -> void:
 	_elapsed = 0.0
+	_board_elapsed = 0.0
 	_answered_at = -1
 	_spoof_sent = false
 	views.clear()
@@ -973,6 +986,9 @@ func _session() -> NetSession:
 	net.bugs_dir = BUGS_DIR
 	net.bug_outbox = BUG_OUTBOX + "%d/" % _branches
 	branch.add_child(net)
+	# Replay a stable deal in protocol tests. Geometry regression tests cover
+	# their own explicit seed set instead of changing this scenario each run.
+	net._rng.seed = 0x545952414e5453 + _branches
 	return net
 
 

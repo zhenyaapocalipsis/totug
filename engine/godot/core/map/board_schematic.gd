@@ -236,7 +236,7 @@ static func build(state: GameState, polish := true, budget_ms := ROUTE_BUDGET_MS
 	if _drawing_score(drawing,quality) > 0 or not topology.is_empty():
 		drawing["quality_issues"] = quality
 		push_error("Final board audit failed: %s" % quality)
-	drawing["geometry_rules_version"] = 3
+	drawing["geometry_rules_version"] = 4
 	return drawing
 
 
@@ -350,6 +350,14 @@ static func _build(state: GameState, polish: bool, budget_ms: int) -> Dictionary
 	if quality["overlaps"] == 0 and quality["bad_traces"].size() <= 4:
 		var chained := _repair_chain_routes(result)
 		if _drawing_score(chained,Quality.inspect(chained,RING_R)) == 0:return _finish(chained)
+	# Preserve successful ordinary/alternate arrangements. Joint boundary
+	# relocation is a fallback before replacing tiles, not an earlier reason
+	# to discard an already available, better-routed arrangement.
+	if quality["overlaps"]==0 and quality["outside"]>0 and quality["bad_traces"].size()<=2:
+		var joint:=_repair_chain_routes(result,true)
+		if _drawing_score(joint,Quality.inspect(joint,RING_R))==0:
+			joint["quality_rerouted"]=true
+			return _finish(joint)
 	if _drawing_score(layout_source,Quality.inspect(layout_source,RING_R)) > 0:
 		var alternative := _variant_layout(state, layout_source, NO_BUDGET)
 		if not alternative.is_empty():
@@ -397,11 +405,14 @@ static func _build(state: GameState, polish: bool, budget_ms: int) -> Dictionary
 
 static func _finish(drawing: Dictionary) -> Dictionary:
 	drawing.erase("__chain_repair_signature")
+	# Global clearance placement precedes local boundary repairs. Running it
+	# afterwards could replace the newly simplified roads with longer stairs.
+	drawing=RouteCleanup.simplify(Spacing.optimise(drawing))
 	# Boundary compaction is a placement candidate, not permission to break
 	# an otherwise valid board or to start an unbounded template search.
 	var best := {};var best_shape := {};var boundary_budget := {"left":100000}
 	var best_gap := -1
-	for parameters: Array in [[-1,10],[1,10],[-1,6],[1,6],[-1,3],[1,3]]:
+	for parameters: Array in [[0,0],[-1,10],[1,10],[-1,6],[1,6],[-1,3],[1,3]]:
 		if not best.is_empty() and int(parameters[1])<best_gap:break
 		var packed := preload("res://core/map/board_boundary_layout.gd").pack(drawing.duplicate(true),parameters[0],parameters[1])
 		if packed["sites"] == drawing["sites"]:continue
@@ -409,20 +420,31 @@ static func _finish(drawing: Dictionary) -> Dictionary:
 		packed = RouteRepair.repair(packed,true,false,boundary_budget,true)
 		packed = _repair_chain_routes(packed)
 		if _drawing_score(packed,Quality.inspect(packed,RING_R)) != 0:continue
+		packed = RouteCleanup.relax_boundary_routes(packed)
 		packed = RouteCleanup.straighten(packed)
+		# Finish road cleanup without another global clearance placement.
+		if int(parameters[0])==0:return _finish_boundary(packed)
 		var shape := RouteCleanup.inspect(packed)
 		if best.is_empty() or shape["bends"] < best_shape["bends"] or (shape["bends"] == best_shape["bends"] and shape["length"] < best_shape["length"]):best=packed;best_shape=shape;best_gap=int(parameters[1])
-	if not best.is_empty():drawing=best
-	return RouteCleanup.simplify(Spacing.optimise(drawing))
+	if not best.is_empty():return _finish_boundary(best)
+	return drawing
 
 
-static func _repair_chain_routes(drawing: Dictionary) -> Dictionary:
+static func _finish_boundary(candidate: Dictionary) -> Dictionary:
+	var refined:=RouteCleanup.simplify(candidate,RouteCleanup.WORK_LIMIT,true)
+	# relax_boundary_routes already ran before straighten. Without any node
+	# or road change, repeating the same deterministic search is redundant.
+	if int(candidate.get("chain_cleanup_changes",0))==0 and refined["sites"]==candidate["sites"] and refined["rings"]==candidate["rings"] and refined["ports"]==candidate["ports"] and refined["traces"]==candidate["traces"]:return refined
+	return RouteCleanup.relax_boundary_routes(refined)
+
+
+static func _repair_chain_routes(drawing: Dictionary, allow_boundary_repack := false) -> Dictionary:
 	var quality := Quality.inspect(drawing,RING_R)
 	if quality["bad_traces"].is_empty():return drawing
 	# Repeated pipeline passes often present the identical failed geometry.
 	# Use exact serialized equality, not a collision-prone hash, for this
 	# negative cache. Any node/road change makes the next attempt eligible.
-	var signature:=JSON.stringify([drawing["sites"],drawing["rings"],drawing["ports"],drawing["traces"],drawing["trace_ends"]])
+	var signature:=JSON.stringify([allow_boundary_repack,drawing["sites"],drawing["rings"],drawing["ports"],drawing["traces"],drawing["trace_ends"]])
 	if drawing.get("__chain_repair_signature","")==signature:return drawing
 	var chains:=RouteCleanup.Chains.chains(drawing)
 	for chain: Dictionary in chains:
@@ -437,6 +459,8 @@ static func _repair_chain_routes(drawing: Dictionary) -> Dictionary:
 		# repeatedly routing one edge around a marker kept in the wrong lane.
 		if candidate.is_empty() and quality["outside"]>0 and quality["bad_traces"].size()<=2:
 			candidate=RouteCleanup.Chains.straighten_cluster(drawing,chain,chains,false)
+			if candidate.is_empty() and allow_boundary_repack and quality["overlaps"]==0:
+				candidate=preload("res://core/map/board_boundary_layout.gd").open_chain_corridor(drawing,chain,{"left":100000})
 		if not candidate.is_empty():return candidate
 	drawing["__chain_repair_signature"]=signature
 	return drawing

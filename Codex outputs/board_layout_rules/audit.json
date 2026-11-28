@@ -13,7 +13,7 @@
     ],
     "drawing_slots": 134,
     "game_slots": 134,
-    "geometry_rules_version": 3,
+    "geometry_rules_version": 4,
     "markers": 41,
     "players": 4,
     "quality": {
@@ -33,7 +33,9 @@
     "topology_issues": []
   },
   {
-    "boundary_rows": {},
+    "boundary_rows": {
+      "corner0": "bottom"
+    },
     "cities": 29,
     "column_axes": [
       64.0,
@@ -44,7 +46,7 @@
     ],
     "drawing_slots": 136,
     "game_slots": 136,
-    "geometry_rules_version": 3,
+    "geometry_rules_version": 4,
     "markers": 43,
     "players": 4,
     "quality": {

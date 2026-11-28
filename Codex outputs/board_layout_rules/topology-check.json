@@ -652,5 +652,476 @@
       ]
     }
   },
-  "method": "Add a fresh apex adjacent to all selected boundary cities and check planarity. Sizes and boundary order impose additional constraints."
+  "method": "Add a fresh apex adjacent to all selected boundary cities and check planarity. Sizes and boundary order impose additional constraints.",
+  "additional_cases": [
+    {
+      "seed": 3968790003,
+      "players": 4,
+      "graph_planar": true,
+      "initial_boundary_set_cofacial": false,
+      "repacked_boundary_set_cofacial": true,
+      "same_game_graph": true,
+      "single_city_removals_restoring_cofaciality": {
+        "c_n3:C5_site1": "Ath-Qua"
+      },
+      "changed_city_positions": {
+        "c7:C7_site1": {
+          "name": "Thanatos Gate",
+          "before": [
+            73.0,
+            155.0,
+            55.0,
+            40.0
+          ],
+          "after": [
+            85.0,
+            143.0,
+            55.0,
+            40.0
+          ]
+        },
+        "c_n2:C3_site0": {
+          "name": "Red Forest",
+          "before": [
+            209.0,
+            194.0,
+            55.0,
+            26.0
+          ],
+          "after": [
+            209.0,
+            206.0,
+            55.0,
+            26.0
+          ]
+        },
+        "c_n3:C5_site1": {
+          "name": "Ath-Qua",
+          "before": [
+            197.0,
+            270.0,
+            55.0,
+            40.0
+          ],
+          "after": [
+            197.0,
+            252.0,
+            55.0,
+            40.0
+          ]
+        },
+        "c_s3:C4_site0": {
+          "name": "Red Gate",
+          "before": [
+            462.0,
+            242.0,
+            45.0,
+            26.0
+          ],
+          "after": [
+            462.0,
+            254.0,
+            45.0,
+            26.0
+          ]
+        },
+        "c_s3:C4_site3": {
+          "name": "Caer Sidi",
+          "before": [
+            385.0,
+            234.0,
+            55.0,
+            26.0
+          ],
+          "after": [
+            385.0,
+            228.0,
+            55.0,
+            26.0
+          ]
+        },
+        "corner0:B2_site0": {
+          "name": "Lolth Shrine",
+          "before": [
+            267.0,
+            270.0,
+            66.0,
+            40.0
+          ],
+          "after": [
+            287.0,
+            270.0,
+            66.0,
+            40.0
+          ]
+        },
+        "corner0:B2_site1": {
+          "name": "Vrith",
+          "before": [
+            340.0,
+            284.0,
+            33.0,
+            26.0
+          ],
+          "after": [
+            363.0,
+            284.0,
+            33.0,
+            26.0
+          ]
+        }
+      },
+      "logical_game_edges": [
+        [
+          "a:A3_site0",
+          "a:A3_site6"
+        ],
+        [
+          "a:A3_site0",
+          "c_s3:C4_route3"
+        ],
+        [
+          "a:A3_site1",
+          "a:A3_site6"
+        ],
+        [
+          "a:A3_site1",
+          "c_n3:C5_site1"
+        ],
+        [
+          "a:A3_site2",
+          "a:A3_site6"
+        ],
+        [
+          "a:A3_site2",
+          "c_s2:C6_route0"
+        ],
+        [
+          "a:A3_site3",
+          "a:A3_site6"
+        ],
+        [
+          "a:A3_site3",
+          "c_s1:C1_site2"
+        ],
+        [
+          "a:A3_site4",
+          "a:A3_site6"
+        ],
+        [
+          "a:A3_site4",
+          "c_n2:C3_site0"
+        ],
+        [
+          "a:A3_site5",
+          "a:A3_site6"
+        ],
+        [
+          "a:A3_site5",
+          "c_n1:C2_site1"
+        ],
+        [
+          "b1:B1_route0",
+          "b1:B1_site0"
+        ],
+        [
+          "b1:B1_route0",
+          "c_s1:C1_site0"
+        ],
+        [
+          "b1:B1_route1",
+          "b1:B1_site0"
+        ],
+        [
+          "b1:B1_route1",
+          "c8:C8_site0"
+        ],
+        [
+          "b1:B1_route2",
+          "b1:B1_site0"
+        ],
+        [
+          "b1:B1_route2",
+          "c_s2:C6_site0"
+        ],
+        [
+          "c7:C7_route0",
+          "c7:C7_site0"
+        ],
+        [
+          "c7:C7_route0",
+          "c7:C7_site1"
+        ],
+        [
+          "c7:C7_route1",
+          "c7:C7_site1"
+        ],
+        [
+          "c7:C7_route1",
+          "corner300:B3_route3"
+        ],
+        [
+          "c7:C7_route2",
+          "c7:C7_site1"
+        ],
+        [
+          "c7:C7_route2",
+          "corner240:B6_route0"
+        ],
+        [
+          "c7:C7_site1",
+          "c_n2:C3_site2"
+        ],
+        [
+          "c8:C8_route0",
+          "c8:C8_site2"
+        ],
+        [
+          "c8:C8_route0",
+          "corner60:B4_route0"
+        ],
+        [
+          "c8:C8_route1",
+          "c8:C8_site0"
+        ],
+        [
+          "c8:C8_route1",
+          "c8:C8_site1"
+        ],
+        [
+          "c8:C8_route1",
+          "c8:C8_site2"
+        ],
+        [
+          "c8:C8_site2",
+          "c_s2:C6_route3"
+        ],
+        [
+          "c_n1:C2_route0",
+          "c_n1:C2_site0"
+        ],
+        [
+          "c_n1:C2_route0",
+          "corner240:B6_route1"
+        ],
+        [
+          "c_n1:C2_route1",
+          "c_n1:C2_site0"
+        ],
+        [
+          "c_n1:C2_route1",
+          "c_n1:C2_site1"
+        ],
+        [
+          "c_n1:C2_route2",
+          "c_n1:C2_site1"
+        ],
+        [
+          "c_n1:C2_route2",
+          "c_s1:C1_route2"
+        ],
+        [
+          "c_n1:C2_site0",
+          "corner180:B5_route3"
+        ],
+        [
+          "c_n1:C2_site1",
+          "c_n2:C3_site0"
+        ],
+        [
+          "c_n2:C3_route0",
+          "c_n2:C3_site1"
+        ],
+        [
+          "c_n2:C3_route0",
+          "c_n3:C5_route0"
+        ],
+        [
+          "c_n2:C3_route1",
+          "c_n2:C3_site1"
+        ],
+        [
+          "c_n2:C3_route1",
+          "corner240:B6_route2"
+        ],
+        [
+          "c_n2:C3_site0",
+          "c_n2:C3_site1"
+        ],
+        [
+          "c_n2:C3_site1",
+          "c_n2:C3_site2"
+        ],
+        [
+          "c_n2:C3_site2",
+          "corner300:B3_route4"
+        ],
+        [
+          "c_n3:C5_route0",
+          "c_n3:C5_site0"
+        ],
+        [
+          "c_n3:C5_route1",
+          "c_n3:C5_site0"
+        ],
+        [
+          "c_n3:C5_route1",
+          "corner0:B2_route3"
+        ],
+        [
+          "c_n3:C5_site1",
+          "c_s3:C4_route2"
+        ],
+        [
+          "c_s1:C1_route0",
+          "c_s1:C1_site0"
+        ],
+        [
+          "c_s1:C1_route0",
+          "c_s1:C1_site1"
+        ],
+        [
+          "c_s1:C1_route1",
+          "c_s1:C1_site1"
+        ],
+        [
+          "c_s1:C1_route1",
+          "c_s1:C1_site2"
+        ],
+        [
+          "c_s1:C1_route2",
+          "c_s1:C1_site1"
+        ],
+        [
+          "c_s1:C1_route3",
+          "c_s1:C1_site0"
+        ],
+        [
+          "c_s1:C1_route3",
+          "c_s1:C1_site2"
+        ],
+        [
+          "c_s1:C1_route3",
+          "c_s2:C6_route1"
+        ],
+        [
+          "c_s2:C6_route0",
+          "c_s2:C6_route4"
+        ],
+        [
+          "c_s2:C6_route1",
+          "c_s2:C6_site0"
+        ],
+        [
+          "c_s2:C6_route2",
+          "c_s2:C6_route4"
+        ],
+        [
+          "c_s2:C6_route2",
+          "corner60:B4_route2"
+        ],
+        [
+          "c_s2:C6_route3",
+          "c_s2:C6_site0"
+        ],
+        [
+          "c_s2:C6_route4",
+          "c_s2:C6_site0"
+        ],
+        [
+          "c_s2:C6_route4",
+          "c_s2:C6_site1"
+        ],
+        [
+          "c_s3:C4_route0",
+          "c_s3:C4_site0"
+        ],
+        [
+          "c_s3:C4_route0",
+          "c_s3:C4_site3"
+        ],
+        [
+          "c_s3:C4_route1",
+          "c_s3:C4_site1"
+        ],
+        [
+          "c_s3:C4_route1",
+          "c_s3:C4_site3"
+        ],
+        [
+          "c_s3:C4_route2",
+          "c_s3:C4_site3"
+        ],
+        [
+          "c_s3:C4_route3",
+          "c_s3:C4_site3"
+        ],
+        [
+          "c_s3:C4_site0",
+          "c_s3:C4_site2"
+        ],
+        [
+          "c_s3:C4_site0",
+          "corner60:B4_route1"
+        ],
+        [
+          "c_s3:C4_site1",
+          "c_s3:C4_site2"
+        ],
+        [
+          "c_s3:C4_site1",
+          "corner0:B2_route1"
+        ],
+        [
+          "corner0:B2_route1",
+          "corner0:B2_site0"
+        ],
+        [
+          "corner0:B2_route3",
+          "corner0:B2_site0"
+        ],
+        [
+          "corner0:B2_site0",
+          "corner0:B2_site1"
+        ],
+        [
+          "corner180:B5_route3",
+          "corner180:B5_site0"
+        ],
+        [
+          "corner240:B6_route0",
+          "corner240:B6_site0"
+        ],
+        [
+          "corner240:B6_route1",
+          "corner240:B6_site0"
+        ],
+        [
+          "corner240:B6_route2",
+          "corner240:B6_site0"
+        ],
+        [
+          "corner300:B3_route3",
+          "corner300:B3_site0"
+        ],
+        [
+          "corner300:B3_route4",
+          "corner300:B3_site0"
+        ],
+        [
+          "corner60:B4_route0",
+          "corner60:B4_site0"
+        ],
+        [
+          "corner60:B4_route1",
+          "corner60:B4_site0"
+        ],
+        [
+          "corner60:B4_route2",
+          "corner60:B4_site0"
+        ]
+      ],
+      "measured_elapsed_ms": 75371
+    }
+  ]
 }

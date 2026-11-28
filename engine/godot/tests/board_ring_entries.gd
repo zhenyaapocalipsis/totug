@@ -47,6 +47,8 @@ func _initialize():
 			for k in range(1,ring_trace.size(),2):
 				if ring_trace[k]!=common:horizontal=false
 	check(horizontal,"reported Spiral--Lolth chain and both markers share one horizontal axis")
+	var vrith: Array=drawing.sites["corner0:B2_site1"].rect
+	check(vrith[1]+vrith[3]==drawing.frame_bounds[1]+drawing.frame_bounds[3],"reported Vrith shares the bottom board boundary")
 	var broken := drawing.duplicate(true)
 	broken.traces.remove_at(0);broken.trace_ends.remove_at(0)
 	check(not Quality.topology_issues(broken,state.graph).is_empty(),"The final audit rejects a missing game connection")
