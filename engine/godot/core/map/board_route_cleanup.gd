@@ -78,6 +78,18 @@ static func simplify(s: Dictionary) -> Dictionary:
 			changed += 1
 			accepted = true
 		if not accepted: break
+	# Marker moves and entry repairs may have freed a lane that was blocked
+	# earlier. Finish with a bounded search for simpler three-segment roads.
+	var detours := []
+	for edge in result["traces"].size():
+		var path := _visible_route(result,edge)
+		var excess := _excess(path)
+		if path.size() >= 10 and excess >= 12: detours.append([edge,excess])
+	detours.sort_custom(func(a,b): return a[1]>b[1])
+	for entry: Array in detours.slice(0,3):
+		var opened := _few_bend_route(result,entry[0])
+		if opened.is_empty(): continue
+		result=opened;shape=inspect(result);clearance=_spacing(result)["score"];changed+=1
 	result["route_cleanup"] = {"before":before,"after":shape,"changed":changed,"work":WORK_LIMIT-int(work_budget["left"]),"budget_exhausted":int(work_budget["left"]) <= 0}
 	if result.has("spacing"): result["spacing"]["after"] = clearance
 	result.erase("__spacing_metrics")
@@ -104,6 +116,80 @@ static func inspect(s: Dictionary) -> Dictionary:
 			detour += _excess(_joined(s,id,incident))
 	return {"bends":bends,"length":length,"detour":detour,"bad_entries":bad_entries,
 		"cost":bad_entries*1000.0+detour*10.0+bends*30.0+length*0.01}
+
+
+## Enumerate simple orthogonal lanes explicitly. Weighted path search favours
+## shorter staircases even when a slightly longer three-segment road is clear.
+static func _few_bend_route(s: Dictionary, edge: int) -> Dictionary:
+	var old: Array = s["traces"][edge]
+	var start := Vector2(old[0],old[1])
+	var finish := Vector2(old[-2],old[-1])
+	for endpoint in 2:
+		var id: String = s["trace_ends"][edge][endpoint]
+		if not s["sites"].has(id): continue
+		var at := Repair._node_rect(s,id).get_center().floor()
+		if endpoint == 0: start=at
+		else: finish=at
+	var xs := {};var ys := {}
+	xs[start.x]=true;xs[finish.x]=true;ys[start.y]=true;ys[finish.y]=true
+	for id: String in s["sites"].keys()+s["rings"].keys():
+		var box := Repair._node_rect(s,id)
+		for gap in [3,7]:
+			xs[box.position.x-gap]=true;xs[box.end.x+gap]=true
+			ys[box.position.y-gap]=true;ys[box.end.y+gap]=true
+	for path: Array in s["traces"]:
+		for k in range(0,path.size(),2):
+			xs[path[k]-5]=true;xs[path[k]+5]=true
+			ys[path[k+1]-5]=true;ys[path[k+1]+5]=true
+	var options := []
+	for x: float in xs:
+		var path := Repair._simplify_path([start.x,start.y,x,start.y,x,finish.y,finish.x,finish.y])
+		options.append([path,_excess(path)*10+path.size()*15+_path_length(path)*0.01])
+	for y: float in ys:
+		var path := Repair._simplify_path([start.x,start.y,start.x,y,finish.x,y,finish.x,finish.y])
+		options.append([path,_excess(path)*10+path.size()*15+_path_length(path)*0.01])
+	options.sort_custom(func(a,b): return a[1]<b[1])
+	var attempts := 0
+	for option: Array in options:
+		if not _lane_clear(s,edge,option[0]): continue
+		var candidate := s.duplicate(true)
+		candidate["traces"][edge]=option[0];candidate.erase("__spacing_metrics")
+		if _bad_entries(candidate,edge) > _bad_entries(s,edge): continue
+		if _improves(inspect(s),inspect(candidate)) and _acceptable(candidate,_spacing(s)["score"],s): return candidate
+		attempts+=1
+		if attempts >= 6: break
+	return {}
+
+
+static func _path_length(path: Array) -> float:
+	var length := 0.0
+	for k in range(0,path.size()-2,2): length+=absf(path[k+2]-path[k])+absf(path[k+3]-path[k+1])
+	return length
+
+
+static func _lane_clear(s: Dictionary, edge: int, path: Array) -> bool:
+	var frame: Array = s.get("frame_bounds",[0,0,s["size"][0],s["size"][1]])
+	var bounds := Rect2(frame[0],frame[1],frame[2],frame[3])
+	for k in range(0,path.size(),2):
+		if not bounds.has_point(Vector2(path[k],path[k+1])): return false
+	for k in range(0,path.size()-2,2):
+		var line := Rect2(Vector2(path[k],path[k+1]),Vector2.ZERO).expand(Vector2(path[k+2],path[k+3])).grow(0.01)
+		var legend: Array = s.get("a2_legend",[])
+		if legend.size() == 4 and line.intersects(Rect2(legend[0],legend[1],legend[2],legend[3]).grow(2)): return false
+		for id: String in s["sites"].keys()+s["rings"].keys():
+			if not s["trace_ends"][edge].has(id) and line.intersects(Repair._node_rect(s,id).grow(2)): return false
+		for other in s["traces"].size():
+			if other == edge: continue
+			var f: Array = s["traces"][other]
+			for j in range(0,f.size()-2,2):
+				var segment := Rect2(Vector2(f[j],f[j+1]),Vector2.ZERO).expand(Vector2(f[j+2],f[j+3])).grow(0.01)
+				if not line.grow(Spacing.TRACE_GAP).intersects(segment): continue
+				var contact := line.grow(Spacing.TRACE_GAP).intersection(segment)
+				var shared := false
+				for id: String in s["trace_ends"][edge]:
+					if s["trace_ends"][other].has(id) and (s["sites"].has(id) or s["rings"].has(id)) and Repair._node_rect(s,id).grow(Spacing.TRACE_GAP).encloses(contact): shared=true
+				if not shared: return false
+	return true
 
 
 static func _acceptable(s: Dictionary, _clearance: int, before: Dictionary = {}) -> bool:

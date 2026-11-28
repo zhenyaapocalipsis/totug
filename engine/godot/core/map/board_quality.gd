@@ -14,6 +14,16 @@ static func inspect(s: Dictionary, ring_radius := Metrics.RADIUS) -> Dictionary:
 		var p: Array = s["rings"][id]
 		nodes[id] = Rect2(p[0] - ring_radius, p[1] - ring_radius,
 			ring_radius * 2 + 1, ring_radius * 2 + 1)
+	var margins := {}
+	for id: String in nodes:
+		var margin: Rect2 = (nodes[id] as Rect2).grow(1)
+		margin.position-=Vector2(0.5,0.5)
+		margins[id]=margin
+	var incident := {}
+	for edge in s["trace_ends"].size():
+		for id: String in s["trace_ends"][edge]:
+			if not incident.has(id): incident[id]=[]
+			incident[id].append(edge)
 	var overlaps := 0
 	var overlap_nodes := []
 	var ids: Array = nodes.keys()
@@ -28,6 +38,7 @@ static func inspect(s: Dictionary, ring_radius := Metrics.RADIUS) -> Dictionary:
 			if not (nodes[ring] as Rect2).intersects(sites[city]) and (nodes[ring] as Rect2).grow(2).intersects(sites[city]): close_nodes.append([ring,city])
 	var segments := []
 	var foreign_hits := 0
+	var ring_hits := []
 	var bad_traces := {}
 	var outside := 0
 	var diagonals := 0
@@ -38,6 +49,8 @@ static func inspect(s: Dictionary, ring_radius := Metrics.RADIUS) -> Dictionary:
 			if not bounds.encloses(rect): outside += 1
 	for t in s["traces"].size():
 		var f: Array = s["traces"][t]
+		var line_segments: Array[Rect2] = []
+		var trace_bounds := Rect2()
 		if bounds.has_area():
 			for k in range(0,f.size(),2):
 				if not bounds.has_point(Vector2(f[k],f[k+1])):
@@ -50,26 +63,37 @@ static func inspect(s: Dictionary, ring_radius := Metrics.RADIUS) -> Dictionary:
 			if a.x != b.x and a.y != b.y:
 				diagonals += 1
 				bad_traces[t] = true
-			segments.append([Rect2(a, Vector2.ZERO).expand(b).grow(0.01), t, k / 2])
-		for id: String in sites:
+			var segment := Rect2(a,Vector2.ZERO).expand(b).grow(0.01)
+			segments.append([segment,t,k/2])
+			line_segments.append(segment)
+			trace_bounds=trace_bounds.merge(segment) if trace_bounds.has_area() else segment
+		for id: String in nodes:
 			if (s["trace_ends"][t] as Array).has(id):
 				continue
-			var rect: Rect2 = sites[id]
 			# One empty raster pixel between a 1px trace and the city frame.
 			# Rect2.end is exclusive, so offset the pixel envelope by half a pixel.
-			var margin := rect.grow(1)
-			margin.position -= Vector2(0.5, 0.5)
-			for k in range(0, f.size() - 2, 2):
-				var a := Vector2(f[k], f[k + 1])
-				var b := Vector2(f[k + 2], f[k + 3])
-				var segment := Rect2(a, Vector2.ZERO).expand(b).grow(0.01)
+			var margin: Rect2 = margins[id]
+			if not trace_bounds.intersects(margin): continue
+			for segment: Rect2 in line_segments:
 				if segment.intersects(margin):
-					if _port_contact(s, t, id, segment.intersection(margin)):
+					if sites.has(id) and _port_contact(s, t, id, segment.intersection(margin)):
 						continue
 					foreign_hits += 1
+					if s["rings"].has(id): ring_hits.append([t,id])
 					bad_traces[t] = true
 					break
 	var crossings := 0
+	var ring_entries := []
+	for id: String in s["rings"]:
+		var faces := {}
+		for edge: int in incident.get(id,[]):
+			var face := ring_exit_side(s,edge,id,ring_radius)
+			if face < 0 or faces.has(face):
+				crossings += 1
+				bad_traces[edge] = true
+				if faces.has(face): bad_traces[faces[face]] = true
+				ring_entries.append([id,edge,faces.get(face,-1),face])
+			else: faces[face] = edge
 	for i in segments.size():
 		for j in range(i + 1, segments.size()):
 			var a: Array = segments[i]
@@ -101,7 +125,26 @@ static func inspect(s: Dictionary, ring_radius := Metrics.RADIUS) -> Dictionary:
 				bad_traces[a[1]] = true
 				bad_traces[b[1]] = true
 	return {"overlaps": overlaps, "crossings": crossings, "foreign_hits": foreign_hits, "outside":outside, "diagonals":diagonals,
-		"layout_issues": layout_issues(s), "bad_traces": bad_traces.keys(), "overlap_nodes": overlap_nodes,"close_nodes":close_nodes}
+		"layout_issues": layout_issues(s), "bad_traces": bad_traces.keys(), "overlap_nodes": overlap_nodes,"close_nodes":close_nodes,
+		"ring_hits":ring_hits,"ring_entries":ring_entries}
+
+
+## Identify the face where the road actually leaves the visible marker.
+## A bend hidden inside the circle must not disguise two exits on one face.
+static func ring_exit_side(s: Dictionary, edge: int, id: String, radius := Metrics.RADIUS) -> int:
+	var path: Array = s["traces"][edge]
+	var reverse: bool = s["trace_ends"][edge][1] == id
+	var at: Array = s["rings"][id]
+	var centre := Vector2(at[0],at[1])
+	for step in range(0,path.size()-2,2):
+		var k: int = path.size()-2-step if reverse else step
+		var next: int = k-2 if reverse else k+2
+		var a := Vector2(path[k],path[k+1])
+		var b := Vector2(path[next],path[next+1])
+		if b.distance_squared_to(centre) < radius*radius: continue
+		var direction := (b-a).normalized()
+		return [Vector2.RIGHT,Vector2.DOWN,Vector2.LEFT,Vector2.UP].find(direction)
+	return -1
 
 
 ## A city-to-city connection is split at a hex port. The second half may
@@ -120,7 +163,61 @@ static func _port_contact(s: Dictionary, edge: int, city: String, contact: Rect2
 	return false
 
 
-## A3 layout is a contract: routing and spacing must preserve its axes.
+## The drawing must preserve the exact game graph and all clickable spaces.
+static func topology_issues(s: Dictionary, graph: MapGraph) -> Array:
+	var issues := []
+	if s["sites"].size() != graph.sites.size(): issues.append("city_count")
+	for id: String in graph.sites:
+		if not s["sites"].has(id): issues.append("missing_city:"+id)
+	if s["slots"].size() != graph.slots.size(): issues.append("slot_count")
+	for id: String in graph.slots:
+		if not s["slots"].has(id): issues.append("missing_slot:"+id)
+	for id: String in s["rings"]:
+		var slot: Dictionary = s["slots"].get(id,{})
+		if slot.get("x",INF) != s["rings"][id][0] or slot.get("y",INF) != s["rings"][id][1]: issues.append("marker_hit_target:"+id)
+	for city: Dictionary in s["sites"].values():
+		for id: String in city.get("slots",{}):
+			var slot: Dictionary = s["slots"].get(id,{})
+			if slot.get("x",INF) != city["slots"][id][0] or slot.get("y",INF) != city["slots"][id][1]: issues.append("city_hit_target:"+id)
+	var expected := {}
+	for slot: String in graph.slots:
+		var a: String = graph.site_of_slot(slot)
+		if a.is_empty(): a=slot
+		for neighbour: String in graph.adjacent_slots(slot):
+			var b: String = graph.site_of_slot(neighbour)
+			if b.is_empty(): b=neighbour
+			if a != b: expected[_link_key(a,b)]=true
+	for site: String in graph.sites:
+		for neighbour: String in graph.adjacent_sites(site): expected[_link_key(site,neighbour)]=true
+	var adjacency := {}
+	for ends: Array in s["trace_ends"]:
+		for end in 2:
+			if not adjacency.has(ends[end]): adjacency[ends[end]]={}
+			adjacency[ends[end]][ends[1-end]]=true
+	for port: String in s["ports"]:
+		if not adjacency.has(port): continue
+		var neighbours: Array = adjacency[port].keys()
+		if neighbours.size() != 2: issues.append("port_degree:"+port)
+		for a: String in neighbours:
+			adjacency[a].erase(port)
+			for b: String in neighbours:
+				if a != b: adjacency[a][b]=true
+		adjacency.erase(port)
+	var actual := {}
+	for a: String in adjacency:
+		for b: String in adjacency[a]: actual[_link_key(a,b)]=true
+	for key: String in expected:
+		if not actual.has(key): issues.append("missing_link:"+key)
+	for key: String in actual:
+		if not expected.has(key): issues.append("extra_link:"+key)
+	return issues
+
+
+static func _link_key(a: String,b: String) -> String:
+	return a+"|"+b if a<b else b+"|"+a
+
+
+## The fixed A3 column template and outer city frames must survive routing.
 static func layout_issues(s: Dictionary) -> Array:
 	var issues := []
 	var f: Array = s.get("frame_bounds",[])

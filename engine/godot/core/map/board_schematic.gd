@@ -228,6 +228,19 @@ var _fallback_routes := 0            # tunnels not found in the tile table
 ## (StateView.board_snapshot). The dedicated server prepares boards off the
 ## main thread (NetSession._start_room and BoardStock).
 static func build(state: GameState, polish := true, budget_ms := ROUTE_BUDGET_MS) -> Dictionary:
+	var drawing := _build(state,polish,budget_ms)
+	if drawing.is_empty(): return drawing
+	var topology := Quality.topology_issues(drawing,state.graph)
+	var quality := Quality.inspect(drawing,RING_R)
+	if not topology.is_empty(): quality["topology_issues"] = topology
+	if _drawing_score(drawing,quality) > 0 or not topology.is_empty():
+		drawing["quality_issues"] = quality
+		push_error("Final board audit failed: %s" % quality)
+	drawing["geometry_rules_version"] = 2
+	return drawing
+
+
+static func _build(state: GameState, polish: bool, budget_ms: int) -> Dictionary:
 	# Use the same deterministic work cap for normal games and server stock.
 	# A wall-clock cutoff otherwise repeats nearly finished passes and makes
 	# identical boards take much longer when another task uses the CPU.
@@ -392,6 +405,7 @@ static func _build_once(state: GameState, polish: bool, budget_ms: int, repair_c
 
 static func _variant_layout(state: GameState, failed: Dictionary, budget_ms: int) -> Dictionary:
 	var table := _load_variants().get("tiles",{}) as Dictionary
+	var players := int(state.layout.get("player_count",state.turn_order.size()))
 	var repairable := []
 	var hexes: Array = state.layout.get("hex_by_slot",{}).keys()
 	var priority := {}
@@ -403,18 +417,33 @@ static func _variant_layout(state: GameState, failed: Dictionary, budget_ms: int
 	# Roads from an unpacked drawing do not identify the packing obstruction.
 	if not failed.get("grid",false): hexes.sort()
 	var max_candidates := 0
+	var ranked := {}
+	var places: Dictionary = BoardData.load_all()["layouts"][str(players)]["slots"]
 	for hex: String in hexes:
 		var tile: String = state.layout["hex_by_slot"][hex]
 		var rotation := rotation_key(float(state.layout.get("rotations",{}).get(hex,0)))
-		max_candidates = maxi(max_candidates,(table.get(tile,{}) as Dictionary).get(rotation,[]).size())
+		var candidates: Array = (table.get(tile,{}) as Dictionary).get(rotation,[])
+		max_candidates = maxi(max_candidates,candidates.size())
+		var sizes := {}
+		for id: String in state.graph.sites:
+			if id.get_slice(":",0) != hex: continue
+			var site: Dictionary = state.graph.sites[id]
+			var box := site_box(site["name"],state.graph.slots_of_site(id).size(),ControlMarkers.is_marked(site["hex"],site["name"]))
+			sizes[id.get_slice(":",1)]=Vector2(box["w"],box["h"])
+		var order := []
+		var row := signf(float(places[hex]["x"])) if players < 4 else 0.0
+		for index in candidates.size(): order.append([index,_vertical_overhang(candidates[index],sizes,row)])
+		order.sort_custom(func(a,b): return a[1]<b[1] if a[1] != b[1] else a[0]<b[0])
+		ranked[hex]=order
 	# Try the small perturbation for every hex before larger perturbations.
 	var jobs := []
-	for index in max_candidates:
+	for rank_index in max_candidates:
 		for hex: String in hexes:
 			var tile: String = state.layout["hex_by_slot"][hex]
 			var rotation := rotation_key(float(state.layout.get("rotations",{}).get(hex,0)))
 			var candidates: Array = (table.get(tile,{}) as Dictionary).get(rotation,[])
-			if index >= candidates.size(): continue
+			if rank_index >= candidates.size(): continue
+			var index: int = ranked[hex][rank_index][0]
 			jobs.append({"hex":hex,"tile":tile,"rotation":rotation,"index":index,"entry":candidates[index],"order":jobs.size()})
 	var focused := false
 	var focus_hex := ""
@@ -450,10 +479,20 @@ static func _variant_layout(state: GameState, failed: Dictionary, budget_ms: int
 				tried_first_fit = true
 				var repaired := _repair_layout_variant(first_fit)
 				if not repaired.is_empty(): return repaired
-		if not focused and state.turn_order.size() == 4 and not failed.get("grid",false):
+		var local_marker_fault: bool = players < 4 and not quality.get("ring_hits",[]).is_empty()
+		var hit_edges := {}
+		for hit: Array in quality.get("ring_hits",[]):
+			hit_edges[hit[0]]=true
+			if String(hit[1]).get_slice(":",0) != hex: local_marker_fault=false
+		for bad: int in quality["bad_traces"]:
+			if not hit_edges.has(bad): local_marker_fault=false
+			for node: String in candidate["trace_ends"][bad]:
+				var owner := node.get_slice(":",1) if node.begins_with("port:") else node.get_slice(":",0)
+				if owner != hex: local_marker_fault=false
+		if not focused and ((state.turn_order.size() == 4 and not failed.get("grid",false)) or local_marker_fault):
 			focused = true
-			# When the original cannot pack, the first feasible hex change is
-			# stronger evidence than road obstacles left in the old arrangement.
+			# A failed packing identifies the first feasible hex change; a
+			# collision confined to one tile identifies that tile directly.
 			focus_hex = hex
 			jobs.sort_custom(func(a,b):
 				var af: bool = a["hex"] == focus_hex
@@ -469,6 +508,25 @@ static func _variant_layout(state: GameState, failed: Dictionary, budget_ms: int
 		var repaired := _repair_layout_variant(item)
 		if not repaired.is_empty(): return repaired
 	return {}
+
+
+## Prefer templates whose outer city frame already contains their markers.
+## Otherwise pinning that frame moves its roads across an unmoved circle.
+static func _vertical_overhang(entry: Dictionary, sizes: Dictionary, row: float) -> float:
+	if is_zero_approx(row): return 0.0
+	var city_edge := -INF if row > 0 else INF
+	var marker_edge := -INF if row > 0 else INF
+	for id: String in entry["nodes"]:
+		var p: Array = entry["nodes"][id]
+		if sizes.has(id):
+			var size: Vector2 = sizes[id]
+			var edge := float(p[1])-floorf(size.y*0.5)+(size.y if row > 0 else 0.0)
+			city_edge=maxf(city_edge,edge) if row>0 else minf(city_edge,edge)
+		else:
+			var edge := float(p[1])+(RING_R+1 if row>0 else -RING_R)
+			marker_edge=maxf(marker_edge,edge) if row>0 else minf(marker_edge,edge)
+	if is_inf(city_edge) or is_inf(marker_edge): return 0.0
+	return maxf(0.0,(marker_edge-city_edge)*row)
 
 
 static func _repair_layout_variant(item: Dictionary) -> Dictionary:

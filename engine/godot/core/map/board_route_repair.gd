@@ -72,6 +72,10 @@ static func repair(s: Dictionary, allow_flatten := true, allow_move := true, wor
 					break
 			if not improved:
 				if not allow_move or work_budget["left"] <= 0: break
+				var cleared := _clear_marker_hit(result,quality,work_budget)
+				if not cleared.is_empty():
+					result = cleared
+					continue
 				var repacked := _open_crossing(result,quality,true,work_budget)
 				if not repacked.is_empty():
 					result = repacked
@@ -203,7 +207,7 @@ static func _blocking_sites(s: Dictionary, quality: Dictionary) -> Array:
 	var blocked := {}
 	for edge: int in quality["bad_traces"]:
 		var path: Array = s["traces"][edge]
-		for id: String in s["sites"]:
+		for id: String in s["sites"].keys()+s["rings"].keys():
 			if blocked.has(id) or s["trace_ends"][edge].has(id): continue
 			var margin := _node_rect(s,id).grow(1)
 			margin.position -= Vector2(0.5,0.5)
@@ -215,12 +219,62 @@ static func _blocking_sites(s: Dictionary, quality: Dictionary) -> Array:
 	return blocked.keys()
 
 
+## A marker may slide along its logical road. Open a crowded cluster jointly
+## instead of searching for a non-existent lane between two fixed circles.
+static func _clear_marker_hit(s: Dictionary, quality: Dictionary, work_budget: Dictionary) -> Dictionary:
+	for hit: Array in quality.get("ring_hits",[]):
+		var id: String = hit[1]
+		var old := _node_rect(s,id)
+		var frame: Array = s.get("frame_bounds",[0,0,s["size"][0],s["size"][1]])
+		var bounds := Rect2(frame[0],frame[1],frame[2],frame[3])
+		for distance in [12,24,36,48]:
+			for direction: Vector2 in [Vector2.RIGHT,Vector2.LEFT,Vector2.UP,Vector2.DOWN]:
+				if work_budget["left"] <= 0: return {}
+				var shift: Vector2 = direction*distance
+				var box := Rect2(old.position+shift,old.size)
+				if not bounds.encloses(box): continue
+				var legend: Array = s.get("a2_legend",[])
+				if legend.size() == 4 and box.grow(2).intersects(Rect2(legend[0],legend[1],legend[2],legend[3])): continue
+				var free := true
+				for other: String in s["sites"].keys()+s["rings"].keys():
+					if other != id and box.grow(2).intersects(_node_rect(s,other)): free=false;break
+				if not free: continue
+				var moved := s.duplicate(true)
+				moved["rings"][id] = [s["rings"][id][0]+shift.x,s["rings"][id][1]+shift.y]
+				moved["slots"][id]["x"] = moved["rings"][id][0]
+				moved["slots"][id]["y"] = moved["rings"][id][1]
+				var incident := []
+				for edge in moved["trace_ends"].size():
+					for endpoint in 2:
+						if moved["trace_ends"][edge][endpoint] != id: continue
+						incident.append(edge)
+						var path: Array = moved["traces"][edge]
+						var k := 0 if endpoint == 0 else path.size()-2
+						path[k]+=shift.x;path[k+1]+=shift.y
+				for reverse_order in [false,true]:
+					var candidate := moved.duplicate(true)
+					var order := incident.duplicate()
+					if reverse_order: order.reverse()
+					order.push_front(hit[0])
+					var pending := order.duplicate()
+					var complete := true
+					for edge: int in order:
+						var path := _route(candidate,edge,pending,2,1,50000,0,true,work_budget)
+						if path.is_empty(): complete=false;break
+						candidate["traces"][edge]=path;pending.erase(edge)
+					if complete:
+						var next := Quality.inspect(candidate)
+						if _score(next) < _score(quality) and next["crossings"] <= quality["crossings"] and next["foreign_hits"] < quality["foreign_hits"]:
+							return candidate
+	return {}
+
+
 static func _buried_port(s: Dictionary) -> bool:
 	for edge in s["trace_ends"].size():
 		for port: String in s["trace_ends"][edge]:
 			if not s["ports"].has(port): continue
 			var p: Array = s["ports"][port]
-			for city: String in s["sites"]:
+			for city: String in s["sites"].keys()+s["rings"].keys():
 				if not s["trace_ends"][edge].has(city) and _node_rect(s,city).has_point(Vector2(p[0],p[1])): return true
 	return false
 
@@ -458,12 +512,15 @@ static func _route(s: Dictionary, edge: int, ignore: Array = [], node_gap := 2, 
 	trace_grid.fill(Color.BLACK)
 	var entry_grid: Image = null
 	var hidden_grid: Image = null
-	if entry_gap > 0:
+	var ends: Array = s["trace_ends"][edge]
+	var ring_endpoint := false
+	for id: String in ends:
+		if s["rings"].has(id): ring_endpoint = true
+	if entry_gap > 0 or ring_endpoint:
 		entry_grid = Image.create(size.x,size.y,false,Image.FORMAT_L8)
 		hidden_grid = Image.create(size.x,size.y,false,Image.FORMAT_L8)
 		entry_grid.fill(Color.BLACK)
 		hidden_grid.fill(Color.BLACK)
-	var ends: Array = s["trace_ends"][edge]
 	var own: Array[Rect2] = []
 	for id: String in s["sites"]:
 		var r: Array = s["sites"][id]["rect"]
@@ -490,6 +547,7 @@ static func _route(s: Dictionary, edge: int, ignore: Array = [], node_gap := 2, 
 		var box := Rect2(p[0] - Metrics.RADIUS, p[1] - Metrics.RADIUS, Metrics.DIAMETER, Metrics.DIAMETER)
 		if ends.has(id):
 			own.append(box.grow(trace_gap))
+			_ring_gates(entry_grid,size,s,edge,id,ignore)
 		else:
 			_mark(hard_grid, size, box.grow(node_gap))
 	for id: String in ends:
@@ -507,8 +565,8 @@ static func _route(s: Dictionary, edge: int, ignore: Array = [], node_gap := 2, 
 		_mark(trace_grid, size, rect, 0)
 	var hard := hard_grid.get_data()
 	var traces := trace_grid.get_data()
-	var entries := entry_grid.get_data() if entry_gap > 0 else PackedByteArray()
-	var hidden := hidden_grid.get_data() if entry_gap > 0 else PackedByteArray()
+	var entries := entry_grid.get_data() if entry_grid != null else PackedByteArray()
+	var hidden := hidden_grid.get_data() if hidden_grid != null else PackedByteArray()
 	var start := Vector2i(a)
 	var goal := Vector2i(b)
 	var goal_box := Rect2i()
@@ -519,7 +577,7 @@ static func _route(s: Dictionary, edge: int, ignore: Array = [], node_gap := 2, 
 		return []
 	var start_cell := start.y*size.x+start.x
 	var goal_cell := goal.y*size.x+goal.x
-	if entry_gap > 0 and (entries[start_cell] != 0 or entries[goal_cell] != 0):
+	if not entries.is_empty() and (entries[start_cell] != 0 or entries[goal_cell] != 0):
 		return []
 	# A point goal inside an obstacle cannot be reached. Avoid exhausting
 	# the search budget on rejected entry/marker proposals.
@@ -534,13 +592,13 @@ static func _route(s: Dictionary, edge: int, ignore: Array = [], node_gap := 2, 
 		var first_step: Vector2i = start+STEPS[first_dir]
 		if not bounds.has_point(first_step): return []
 		reach_start = first_step.y*size.x+first_step.x
-		if hard[reach_start] != 0 or traces[reach_start] != 0 or (entry_gap > 0 and entries[reach_start] != 0): return []
+		if hard[reach_start] != 0 or traces[reach_start] != 0 or (not entries.is_empty() and entries[reach_start] != 0): return []
 		excluded = start_cell
 	if last_dir >= 0:
 		var final_step: Vector2i = goal-STEPS[last_dir]
 		if not bounds.has_point(final_step): return []
 		reach_goal = final_step.y*size.x+final_step.x
-		if reach_goal != start_cell and (hard[reach_goal] != 0 or traces[reach_goal] != 0 or (entry_gap > 0 and entries[reach_goal] != 0)): return []
+		if reach_goal != start_cell and (hard[reach_goal] != 0 or traces[reach_goal] != 0 or (not entries.is_empty() and entries[reach_goal] != 0)): return []
 	var direct := reach_start == goal_cell and (last_dir < 0 or last_dir == first_dir)
 	var reach_checked := direct
 	if max_pops > 20000 and not direct:
@@ -588,7 +646,7 @@ static func _route(s: Dictionary, edge: int, ignore: Array = [], node_gap := 2, 
 			if not bounds.has_point(next):
 				continue
 			var index: int = next.y * size.x + next.x
-			if hard[index] != 0 or traces[index] != 0 or (entry_gap > 0 and entries[index] != 0):
+			if hard[index] != 0 or traces[index] != 0 or (not entries.is_empty() and entries[index] != 0):
 				continue
 			var ns: int = index * 4 + nd
 			var cost := costs[state] + 1.0 + (20.0 if d != nd and (entry_gap == 0 or hidden[cell] == 0) else 0.0)
@@ -630,6 +688,23 @@ static func _route(s: Dictionary, edge: int, ignore: Array = [], node_gap := 2, 
 	for p in simple:
 		flat.append_array([p.x, p.y])
 	return flat
+
+
+static func _ring_gates(grid: Image, size: Vector2i, s: Dictionary, edge: int, id: String, pending: Array) -> void:
+	var p: Array = s["rings"][id]
+	var radius := Metrics.RADIUS+2
+	_mark(grid,size,Rect2(p[0]-radius,p[1]-radius,radius*2,radius*2))
+	var used := {}
+	for other in s["trace_ends"].size():
+		if other == edge or pending.has(other) or not s["trace_ends"][other].has(id): continue
+		var face := Quality.ring_exit_side(s,other,id)
+		if face >= 0: used[face] = true
+	for face in 4:
+		if used.has(face): continue
+		var direction: Vector2i = STEPS[face]
+		var start := Vector2(p[0],p[1])
+		var finish := start+Vector2(direction)*radius
+		_mark(grid,size,Rect2(start.min(finish),(finish-start).abs()),0)
 
 
 static func _port_direction(s: Dictionary, edge: int, id: String, at_start: bool, pending: Array = []) -> int:
