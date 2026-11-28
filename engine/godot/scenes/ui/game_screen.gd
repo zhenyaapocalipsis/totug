@@ -262,6 +262,10 @@ var _time_left := TURN_SECONDS
 var _timed_player := ""
 ## Для добавки времени: сколько карт ходящего уже учтено в played_pile.
 var _timed_played := 0
+## Добавки, уже выданные до обновления стопки (щелчок / ответ сервера до HS).
+var _early_played := 0
+var _bonus_request := ""
+var _bonus_request_seconds := 0.0
 var _auto_ending := false
 ## Таймер ответа: какой вопрос отсчитываем (смена вопроса перезапускает) и
 ## сколько секунд на него осталось.
@@ -1399,6 +1403,7 @@ var _hs_pending: Array = []
 ## вопросы, действия карты) применяется после него — как в Hearthstone (владелец,
 ## 2026-10-19). Ответы, пришедшие во время эффекта, ждут в очереди по порядку.
 func _on_result(err: int, events: Array, view: Dictionary) -> void:
+	_credit_play_time(err, events)
 	if _hs_play.is_busy() or not _hs_pending.is_empty():
 		_hs_pending.append([err, events, view])
 		return
@@ -2366,6 +2371,8 @@ func _process(delta: float) -> void:
 		_timed_player = current
 		_time_left = TURN_SECONDS
 		_timed_played = _played_count(current)
+		_early_played = 0
+		_bonus_request = ""
 		_auto_answered = false
 	_add_turn_bonus(current)
 	# Пока на вопрос карты отвечает другой игрок (например, сбрасывает карту
@@ -2417,17 +2424,47 @@ func _tick_space_hold(delta: float) -> void:
 	_space_fill.size = Vector2(floorf(_end_turn_button.size.x * part), _end_turn_button.size.y)
 
 
-## Добавка ко времени хода: +TURN_BONUS_SECONDS за каждую новую карту в
-## played_pile ходящего. Считается
-## только по открытому виду, поэтому у всех игроков сети совпадает.
+## Стопка подтверждает добавки, выданные до анимации. Карты, сыгранные
+## из других зон эффектом, по-прежнему получают свою добавку здесь.
 func _add_turn_bonus(current: String) -> void:
 	var bonus := 0
 	var played := _played_count(current)
 	if played > _timed_played:
 		bonus += played - _timed_played
 	_timed_played = played
+	var credited := mini(bonus, _early_played)
+	_early_played -= credited
+	bonus -= credited
 	if bonus > 0:
 		_time_left = minf(TURN_MAX_SECONDS, _time_left + TURN_BONUS_SECONDS * bonus)
+
+
+func _advance_play_time() -> float:
+	var before := _time_left
+	_time_left = minf(TURN_MAX_SECONDS, _time_left + TURN_BONUS_SECONDS)
+	_early_played += 1
+	if _timer_label != null:
+		_show_time(_time_left)
+	return _time_left - before
+
+
+## Ответ учитывается до очереди анимаций: соперник тоже видит добавку сразу.
+func _credit_play_time(err: int, events: Array) -> void:
+	if replay_bar != null or watching or god or _view.is_empty():
+		return
+	if err != GameServer.Error.OK:
+		if _bonus_request != "":
+			_time_left = maxf(0.0, _time_left - _bonus_request_seconds)
+			_early_played = maxi(0, _early_played - 1)
+			_bonus_request = ""
+		return
+	for evt: Dictionary in events:
+		if evt.get("type") != "play_card" or String(evt.get("player_id", "")) != _timed_player:
+			continue
+		if _bonus_request != "" and String(evt.get("card_id", "")) == _bonus_request:
+			_bonus_request = ""
+		else:
+			_advance_play_time()
 
 
 func _played_count(player_id: String) -> int:
@@ -2810,6 +2847,17 @@ func _on_action_requested(kind: String) -> void:
 func _on_hand_card_clicked(card_id: String) -> void:
 	if hand_owner() != viewer_id:
 		return  # рука союзника — только смотреть
+	if _bonus_request != "":
+		return  # ждём подтверждения, повторный щелчок не даёт времени
+	var playable: Array = (_view.get("legal", {}) as Dictionary).get("play_card", [])
+	if not god and replay_bar == null and not watching and playable.has(card_id):
+		if _timed_player != acting_player(_view):
+			_timed_player = acting_player(_view)
+			_time_left = TURN_SECONDS
+			_timed_played = _played_count(_timed_player)
+			_early_played = 0
+		_bonus_request = card_id
+		_bonus_request_seconds = _advance_play_time()
 	send(Intent.play_card(viewer_id, card_id))
 
 
