@@ -6,6 +6,13 @@ var passed := 0
 var failed := 0
 
 func _init() -> void:
+	verify(Cleanup._route_improves({"bad_entries":0,"bends":4,"length":60},{"bad_entries":0,"bends":2,"length":70}),"fewer bends take precedence over a shorter staircase")
+	verify(Cleanup._route_improves({"bad_entries":0,"bends":2,"length":70},{"bad_entries":0,"bends":2,"length":60}),"equal bend counts prefer the shorter route")
+	verify(not Cleanup._route_improves({"bad_entries":0,"bends":2,"length":70},{"bad_entries":1,"bends":0,"length":20}),"normal entry is never traded for route length")
+	var stairs := {"size":[120,100],"sites":{},"rings":{},"slots":{},"ports":{"a":[20,20],"b":[80,70]},"trace_ends":[["a","b"]],"traces":[[20,20,40,20,40,40,60,40,60,70,80,70]]}
+	var simple_stairs := Cleanup.simplify(stairs)
+	verify(simple_stairs.traces[0].size() == 6,"a monotone staircase is simplified even with zero excess length")
+	verify(Spacing._valid(simple_stairs),"simplified staircase preserves legal geometry")
 	var u := {"size":[120,100],"sites":{},"rings":{},"slots":{},
 		"ports":{"a":[20,20],"b":[80,20]},"trace_ends":[["a","b"]],
 		"traces":[[20,20,20,60,60,60,60,20,80,20]]}

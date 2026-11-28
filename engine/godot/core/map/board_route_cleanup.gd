@@ -4,10 +4,11 @@ const Metrics = preload("res://core/map/board_metrics.gd")
 
 const Repair = preload("res://core/map/board_route_repair.gd")
 const Spacing = preload("res://core/map/board_spacing.gd")
+const Chains = preload("res://core/map/board_chain_layout.gd")
 const SEARCH_LIMIT := 20000
-const MAX_EDGES := 12
+const MAX_EDGES := 8
 const MAX_RINGS := 8
-const WORK_LIMIT := 1000000
+const WORK_LIMIT := 40000
 
 
 ## Remove geometric backtracking without deleting troop spaces or links.
@@ -18,7 +19,9 @@ static func simplify(s: Dictionary) -> Dictionary:
 	var before := inspect(result)
 	var shape := before
 	var clearance: int = _spacing(result)["score"]
-	var changed := 0
+	result = straighten(result)
+	shape=inspect(result);clearance=_spacing(result)["score"]
+	var changed: int = result.get("chain_cleanup_changes",0)
 	var failed_cities := {}
 	var edges := []
 	for edge in result["traces"].size():
@@ -59,7 +62,6 @@ static func simplify(s: Dictionary) -> Dictionary:
 			if excess > 0: rings.append([id,excess])
 		rings.sort_custom(func(a,b): return a[1] > b[1])
 		for entry: Array in rings.slice(0,MAX_RINGS):
-			if int(work_budget["left"]) <= 0: break
 			var id: String = entry[0]
 			if _pass > 0:
 				var affected := false
@@ -67,7 +69,12 @@ static func simplify(s: Dictionary) -> Dictionary:
 					if failed_regions.has(id) and (failed_regions[id] as Rect2).intersects(region): affected = true
 				if not affected: continue
 			failed_regions[id] = _path_bounds(_joined(result,id,_incident(result,id))).grow(16)
-			var candidate := _shorten_ring(result,entry[0],work_budget)
+			# A blocked junction must not spend the whole cleanup budget.
+			# Direct L-shaped candidates remain available even after it is spent.
+			var allowance := maxi(0,mini(4000,int(work_budget["left"])))
+			var local_budget := {"left":allowance}
+			var candidate := _shorten_ring(result,entry[0],local_budget)
+			work_budget["left"] = maxi(0,int(work_budget["left"])-allowance+int(local_budget["left"]))
 			if candidate.is_empty(): continue
 			# _shorten_ring returns only an improving, validated candidate.
 			dirty_regions.append(_changed_bounds(result,candidate).grow(6))
@@ -84,7 +91,7 @@ static func simplify(s: Dictionary) -> Dictionary:
 	for edge in result["traces"].size():
 		var path := _visible_route(result,edge)
 		var excess := _excess(path)
-		if path.size() >= 10 and excess >= 12: detours.append([edge,excess])
+		if path.size() >= 8: detours.append([edge,path.size()*100+excess])
 	detours.sort_custom(func(a,b): return a[1]>b[1])
 	for entry: Array in detours.slice(0,3):
 		var opened := _few_bend_route(result,entry[0])
@@ -93,7 +100,29 @@ static func simplify(s: Dictionary) -> Dictionary:
 	result["route_cleanup"] = {"before":before,"after":shape,"changed":changed,"work":WORK_LIMIT-int(work_budget["left"]),"budget_exhausted":int(work_budget["left"]) <= 0}
 	if result.has("spacing"): result["spacing"]["after"] = clearance
 	result.erase("__spacing_metrics")
+	result.erase("__chain_repair_signature")
 	return result
+
+
+static func straighten(s: Dictionary) -> Dictionary:
+	var result:=s;var shape:=inspect(result);var clearance: int=_spacing(result)["score"]
+	var changed:=0;var chains:=Chains.chains(result)
+	for chain: Dictionary in chains:
+		# A collinear complete chain already attains the zero-bend and direct
+		# length lower bounds. Re-searching its marker pins cannot improve it.
+		if _chain_is_straight(result,chain):continue
+		var candidate:=Chains.straight(result,chain)
+		if candidate.is_empty():candidate=Chains.straighten_cluster(result,chain,chains)
+		if candidate.is_empty():continue
+		var next:=inspect(candidate)
+		if _route_improves(shape,next) and _acceptable(candidate,clearance,result):
+			result=candidate;shape=next;clearance=_spacing(result)["score"];changed+=1
+	result["chain_cleanup_changes"]=changed
+	return result
+
+
+static func _chain_is_straight(s: Dictionary,chain: Dictionary) -> bool:
+	return Chains.is_straight(s,chain)
 
 
 static func inspect(s: Dictionary) -> Dictionary:
@@ -142,20 +171,30 @@ static func _few_bend_route(s: Dictionary, edge: int) -> Dictionary:
 			xs[path[k]-5]=true;xs[path[k]+5]=true
 			ys[path[k+1]-5]=true;ys[path[k+1]+5]=true
 	var options := []
-	for x: float in xs:
-		var path := Repair._simplify_path([start.x,start.y,x,start.y,x,finish.y,finish.x,finish.y])
-		options.append([path,_excess(path)*10+path.size()*15+_path_length(path)*0.01])
-	for y: float in ys:
-		var path := Repair._simplify_path([start.x,start.y,start.x,y,finish.x,y,finish.x,finish.y])
-		options.append([path,_excess(path)*10+path.size()*15+_path_length(path)*0.01])
-	options.sort_custom(func(a,b): return a[1]<b[1])
+	var endpoints := [[start,finish]]
+	# A city centre is not its only legal entry pin. Keep the current visible
+	# face pins as another candidate: forcing a new central entry can create
+	# a staircase around an unrelated road beside the destination city.
+	var visible := _visible_route(s,edge)
+	if visible.size()>=4:
+		var pins := [Vector2(visible[0],visible[1]),Vector2(visible[-2],visible[-1])]
+		if pins!=endpoints[0]:endpoints.append(pins)
+	for pins: Array in endpoints:
+		var a: Vector2=pins[0];var b: Vector2=pins[1]
+		for x: float in xs:
+			var path := Repair._simplify_path([a.x,a.y,x,a.y,x,b.y,b.x,b.y])
+			options.append([path,path.size(),_path_length(path)])
+		for y: float in ys:
+			var path := Repair._simplify_path([a.x,a.y,a.x,y,b.x,y,b.x,b.y])
+			options.append([path,path.size(),_path_length(path)])
+	options.sort_custom(func(a,b): return a[1]<b[1] if a[1]!=b[1] else a[2]<b[2])
 	var attempts := 0
 	for option: Array in options:
 		if not _lane_clear(s,edge,option[0]): continue
 		var candidate := s.duplicate(true)
 		candidate["traces"][edge]=option[0];candidate.erase("__spacing_metrics")
 		if _bad_entries(candidate,edge) > _bad_entries(s,edge): continue
-		if _improves(inspect(s),inspect(candidate)) and _acceptable(candidate,_spacing(s)["score"],s): return candidate
+		if _route_improves(inspect(s),inspect(candidate)) and _acceptable(candidate,_spacing(s)["score"],s): return candidate
 		attempts+=1
 		if attempts >= 6: break
 	return {}
@@ -183,8 +222,11 @@ static func _lane_clear(s: Dictionary, edge: int, path: Array) -> bool:
 			var f: Array = s["traces"][other]
 			for j in range(0,f.size()-2,2):
 				var segment := Rect2(Vector2(f[j],f[j+1]),Vector2.ZERO).expand(Vector2(f[j+2],f[j+3])).grow(0.01)
-				if not line.grow(Spacing.TRACE_GAP).intersects(segment): continue
-				var contact := line.grow(Spacing.TRACE_GAP).intersection(segment)
+				# Reject hard contacts here. Preferred TRACE_GAP clearance is
+				# compared per road pair by _acceptable; demanding it here would
+				# reject a cleaner lane in an existing, equally narrow corridor.
+				if not line.grow(1).intersects(segment): continue
+				var contact := line.grow(1).intersection(segment)
 				var shared := false
 				for id: String in s["trace_ends"][edge]:
 					if s["trace_ends"][other].has(id) and (s["sites"].has(id) or s["rings"].has(id)) and Repair._node_rect(s,id).grow(Spacing.TRACE_GAP).encloses(contact): shared=true
@@ -274,6 +316,16 @@ static func _improves(before: Dictionary, after: Dictionary) -> bool:
 	return int(after["bad_entries"]) <= int(before["bad_entries"]) and (int(after["bad_entries"]) < int(before["bad_entries"]) or float(after["detour"]) <= float(before["detour"])) and float(after["cost"]) < float(before["cost"])-0.01
 
 
+## Compare complete simple-lane candidates lexicographically. Hard geometry
+## and unchanged city-entry quality are checked separately by _acceptable.
+static func _route_improves(before: Dictionary, after: Dictionary) -> bool:
+	if after["bad_entries"] > before["bad_entries"]: return false
+	for key: String in ["bends","length"]:
+		if not is_equal_approx(float(after[key]),float(before[key])):
+			return float(after[key]) < float(before[key])
+	return false
+
+
 static func _place_ring(s: Dictionary, id: String, work_budget: Dictionary = {}) -> Dictionary:
 	var incident := _incident(s,id)
 	if incident.size() != 2:
@@ -355,7 +407,8 @@ static func _split_ring_path(s: Dictionary, id: String, e: int, other: int, ends
 			continue
 		var candidate := s.duplicate(true)
 		candidate["rings"][id] = [p.x,p.y]
-		candidate["slots"][id] = {"x":p.x,"y":p.y}
+		candidate["slots"][id]["x"] = p.x
+		candidate["slots"][id]["y"] = p.y
 		if ends_a[0] == id:
 			left = _reverse(left)
 		if ends_b[1] == id:
@@ -506,6 +559,19 @@ static func _bad_entries(s: Dictionary, edge: int) -> int:
 
 static func _fix_entry(s: Dictionary, edge: int, clearance: int, failed_cities: Dictionary = {}, work_budget: Dictionary = {}) -> Dictionary:
 	if _bad_entries(s,edge) == 0: return {}
+	# Reroute the complete fan of a branching marker, starting with the
+	# constrained city entry so a cheap earlier road cannot occupy its face.
+	for ring: String in s["trace_ends"][edge]:
+		if not s["rings"].has(ring) or _incident(s,ring).size() < 3: continue
+		for shift: Vector2 in [Vector2(0,12),Vector2(12,0),Vector2(0,-12),Vector2(-12,0)]:
+			var rect := Repair._node_rect(s,ring)
+			if not Spacing._fits(s,ring,Rect2(rect.position+shift,rect.size)): continue
+			var candidate := s.duplicate(true)
+			var group := Spacing._move(candidate,ring,shift)
+			if group.is_empty(): continue
+			Spacing._add_affected(candidate,ring,group,s)
+			group.erase(edge);group.push_front(edge)
+			if Spacing._reroute(candidate,group,true,work_budget) and _improves(inspect(s),inspect(candidate)) and _acceptable(candidate,clearance,s): return candidate
 	for city: String in s["trace_ends"][edge]:
 		if not s["sites"].has(city): continue
 		if failed_cities.has(city): continue

@@ -7,7 +7,7 @@ const STEPS := [Vector2i.RIGHT, Vector2i.DOWN, Vector2i.LEFT, Vector2i.UP]
 
 ## Last pass on the exported pixels: reroute edges and, when necessary, move
 ## drawing nodes. Their IDs, troop slots and game graph remain unchanged.
-static func repair(s: Dictionary, allow_flatten := true, allow_move := true, work_budget: Dictionary = {}) -> Dictionary:
+static func repair(s: Dictionary, allow_flatten := true, allow_move := true, work_budget: Dictionary = {}, bounded := false) -> Dictionary:
 	# Node proposals and recursive repair share one deterministic search budget.
 	# Mandatory containment and ordinary wire repair still run when it is spent.
 	if work_budget.is_empty(): work_budget = {"left":10000000}
@@ -16,7 +16,9 @@ static func repair(s: Dictionary, allow_flatten := true, allow_move := true, wor
 	# over alternative node positions after this inexpensive placement pass.
 	result = _contain_rings(result)
 	result = _contain_ports(result)
+	result = _centre_marker_entries(result)
 	for _round in maxi(24,result["traces"].size()):
+		if bounded and int(work_budget["left"]) <= 0: break
 		var quality := Quality.inspect(result)
 		if allow_move and (quality["overlaps"] > 0 or not quality.get("close_nodes",[]).is_empty()):
 			var contacts := quality.duplicate(true)
@@ -30,7 +32,7 @@ static func repair(s: Dictionary, allow_flatten := true, allow_move := true, wor
 		var before := _score(quality)
 		var improved := false
 		for edge: int in quality["bad_traces"]:
-			var path := _route(result,edge,[],2,1,50000,0,true)
+			var path := _route(result,edge,[],2,1,50000,0,true,work_budget if bounded else {})
 			if path.is_empty():
 				continue
 			var old: Array = result["traces"][edge]
@@ -60,7 +62,7 @@ static func repair(s: Dictionary, allow_flatten := true, allow_move := true, wor
 				var remaining := order.duplicate()
 				var complete := true
 				for edge: int in order:
-					var path := _route(candidate,edge,remaining,2,1,50000,0,true)
+					var path := _route(candidate,edge,remaining,2,1,50000,0,true,work_budget if bounded else {})
 					if path.is_empty():
 						complete = false
 						break
@@ -92,8 +94,96 @@ static func repair(s: Dictionary, allow_flatten := true, allow_move := true, wor
 	if allow_flatten and _score(Quality.inspect(result)) > 0:
 		var flattened := _flatten_ports(result)
 		if flattened["ports"].size() < result["ports"].size():
-			flattened = repair(flattened,false,allow_move,work_budget)
+			flattened = repair(flattened,false,allow_move,work_budget,bounded)
 			if _score(Quality.inspect(flattened)) < _score(Quality.inspect(result)): result = flattened
+	return result
+
+
+## Project an off-axis visible stub onto its marker's diameter before using
+## the pixel router. Keep the far endpoint fixed and validate the whole road.
+static func _centre_marker_entries(s: Dictionary) -> Dictionary:
+	var result := _align_marker_centres(s)
+	var quality := Quality.inspect(result)
+	for issue: Array in quality.get("ring_entries",[]):
+		var id: String = issue[0]
+		var edge: int = issue[1]
+		if Quality.ring_exit_side(result,edge,id) >= 0: continue
+		var ends: Array = result["trace_ends"][edge]
+		var original: Array = result["traces"][edge]
+		var reversed: bool = ends[1] == id
+		var path := []
+		if reversed:
+			for k in range(original.size()-2,-1,-2): path.append_array([original[k],original[k+1]])
+		else: path=original.duplicate()
+		var p: Array = result["rings"][id]
+		var centre := Vector2(p[0],p[1])
+		for k in range(0,path.size()-2,2):
+			var a := Vector2(path[k],path[k+1])
+			var b := Vector2(path[k+2],path[k+3])
+			if b.distance_squared_to(centre) < Metrics.RADIUS*Metrics.RADIUS: continue
+			var corner := Vector2(b.x,centre.y) if a.y == b.y else Vector2(centre.x,b.y)
+			var corrected: Array = [centre.x,centre.y,corner.x,corner.y]
+			corrected.append_array(path.slice(k+2))
+			corrected = _simplify_path(corrected)
+			if reversed:
+				path=[]
+				for j in range(corrected.size()-2,-1,-2): path.append_array([corrected[j],corrected[j+1]])
+				corrected=path
+			var candidate := result.duplicate(true)
+			candidate["traces"][edge]=corrected
+			var keeps_ports := true
+			for end in 2:
+				var required := _port_direction(result,edge,ends[end],end==0,[])
+				if required < 0:continue
+				var direction := Vector2(corrected[2]-corrected[0],corrected[3]-corrected[1]) if end==0 else Vector2(corrected[-2]-corrected[-4],corrected[-1]-corrected[-3])
+				if Vector2i(direction.normalized()) != STEPS[required]:keeps_ports=false
+			var next := Quality.inspect(candidate)
+			if keeps_ports and _score(next) < _score(quality) and next["foreign_hits"] <= quality["foreign_hits"] and next["outside"] <= quality["outside"]:
+				result=candidate;quality=next
+			break
+	return result
+
+
+## Incident visible support lines determine a marker centre by intersection.
+## Prefer that small exact correction over preserving a displaced marker and
+## adding a dogleg to each of its roads. Conflicting line constraints are left
+## to the whole-chain router; they are never averaged into off-axis entries.
+static func _align_marker_centres(s: Dictionary) -> Dictionary:
+	var result:=s
+	var quality:=Quality.inspect(result)
+	var pending:={}
+	for issue: Array in quality.get("ring_entries",[]):pending[issue[0]]=true
+	for id: String in pending:
+		var p: Array=result["rings"][id];var old:=Vector2(p[0],p[1]);var target:=old
+		var values:={};var paths:={};var consistent:=true
+		for edge in result["trace_ends"].size():
+			var ends: Array=result["trace_ends"][edge]
+			if not ends.has(id):continue
+			var raw: Array=result["traces"][edge];var path:=[]
+			if ends[0]==id:path=raw.duplicate()
+			else:
+				for k in range(raw.size()-2,-1,-2):path.append_array([raw[k],raw[k+1]])
+			for k in range(0,path.size()-2,2):
+				var a:=Vector2(path[k],path[k+1]);var b:=Vector2(path[k+2],path[k+3])
+				if b.distance_squared_to(old)<Metrics.RADIUS*Metrics.RADIUS:continue
+				var axis:=1 if a.y==b.y else 0
+				if a.x!=b.x and a.y!=b.y:consistent=false;break
+				if values.has(axis) and not is_equal_approx(float(values[axis]),a[axis]):consistent=false;break
+				values[axis]=a[axis];target[axis]=a[axis];paths[edge]=path.slice(k+2)
+				break
+			if not consistent:break
+		if not consistent or paths.is_empty() or target==old or target.distance_to(old)>Metrics.RADIUS:continue
+		var candidate:=result.duplicate(true)
+		candidate["rings"][id]=[target.x,target.y];candidate["slots"][id]["x"]=target.x;candidate["slots"][id]["y"]=target.y
+		for edge: int in paths:
+			var path: Array=[target.x,target.y];path.append_array(paths[edge]);path=_simplify_path(path)
+			if candidate["trace_ends"][edge][0]!=id:
+				var reverse:=[]
+				for k in range(path.size()-2,-1,-2):reverse.append_array([path[k],path[k+1]])
+				path=reverse
+			candidate["traces"][edge]=path
+		var next:=Quality.inspect(candidate)
+		if _score(next)<_score(quality) and next["foreign_hits"]<=quality["foreign_hits"] and next["overlaps"]<=quality["overlaps"] and next["outside"]<=quality["outside"]:result=candidate;quality=next
 	return result
 
 
@@ -185,7 +275,7 @@ static func _contain_ports(s: Dictionary) -> Dictionary:
 ## Open that corridor by moving an endpoint and its incident roads together.
 static func _open_crossing(s: Dictionary, quality: Dictionary, repack_only := false, work_budget: Dictionary = {}) -> Dictionary:
 	if work_budget.is_empty(): work_budget = {"left":10000000}
-	if int(quality["crossings"]) == 0 and int(quality["foreign_hits"]) == 0: return {}
+	if int(quality["crossings"]) == 0 and int(quality["foreign_hits"]) == 0 and int(quality.get("outside",0)) == 0: return {}
 	var probe := quality.duplicate(true)
 	probe["overlap_nodes"] = []
 	var seen := {}
@@ -198,7 +288,36 @@ static func _open_crossing(s: Dictionary, quality: Dictionary, repack_only := fa
 			if (s["rings"].has(id) or s["sites"].has(id)) and not seen.has(id):
 				probe["overlap_nodes"].append([id])
 				seen[id] = true
-	var repacked := _separate_nodes(s,probe,true,work_budget)
+	if repack_only:
+		# A city can be a topological blocker without intersecting the current
+		# failed detour. Consider co-pinned cities too: one may move inward
+		# while another city of the same hex continues to anchor that edge.
+		var boundary := []
+		for id: String in s["sites"]:
+			if seen.has(id):continue
+			var axes: Array=s.get("edge_sites",{}).get(id,[false,false])
+			if not axes[0] and not axes[1]:continue
+			var rect:=_node_rect(s,id);var shared:=false
+			for other: String in s["sites"]:
+				if other==id or other.get_slice(":",0)!=id.get_slice(":",0):continue
+				var locks: Array=s.get("edge_sites",{}).get(other,[false,false]);var box:=_node_rect(s,other)
+				for axis in 2:
+					if axes[axis] and locks[axis] and (is_equal_approx(rect.position[axis],box.position[axis]) or is_equal_approx(rect.end[axis],box.end[axis])):shared=true
+			if not shared:continue
+			var distance:=INF
+			for edge: int in quality["bad_traces"]:
+				var path: Array=s["traces"][edge]
+				for k in [0,path.size()-2]:distance=minf(distance,rect.get_center().distance_squared_to(Vector2(path[k],path[k+1])))
+			boundary.append([id,distance])
+		boundary.sort_custom(func(a,b):return a[1]<b[1])
+		for candidate: Array in boundary:probe["overlap_nodes"].append([candidate[0]])
+	# Full fifteen-tile boards need the complete shared relocation budget;
+	# partial boards can try their inexpensive tile alternatives sooner.
+	var limited_repack: bool=repack_only and s.get("hexes",{}).size()<15
+	var allowance:=mini(50000,int(work_budget["left"])) if limited_repack else int(work_budget["left"])
+	var local_budget: Dictionary={"left":allowance} if limited_repack else work_budget
+	var repacked := _separate_nodes(s,probe,true,local_budget)
+	if limited_repack:work_budget["left"]=maxi(0,int(work_budget["left"])-allowance+int(local_budget["left"]))
 	if not repacked.is_empty() or repack_only: return repacked
 	return _separate_nodes(s,probe,false,work_budget)
 
@@ -416,23 +535,28 @@ static func _separate_nodes(s: Dictionary, quality: Dictionary, repack_edge := f
 			var rect := _node_rect(s, id)
 			var original_axes: Array = s.get("edge_sites",{}).get(id,[false,false])
 			var pinned_axes := original_axes.duplicate()
-			if repack_edge and pinned_axes[1] and s["sites"].has(id):
+			if repack_edge and s["sites"].has(id):
 				# Several cities can share a tile's outer row. Keeping all of them
 				# on the boundary may force interleaved roads to cross. Repack one
 				# inward while another city of that tile still anchors the edge.
 				for other: String in s["sites"]:
 					if other == id or other.get_slice(":",0) != id.get_slice(":",0): continue
 					var other_rect := _node_rect(s,other)
-					if (is_equal_approx(other_rect.position.y,rect.position.y) or is_equal_approx(other_rect.end.y,rect.end.y)) and s.get("edge_sites",{}).get(other,[false,false])[1]:
-						pinned_axes[1]=false;break
+					var locks: Array=s.get("edge_sites",{}).get(other,[false,false])
+					for axis in 2:
+						if pinned_axes[axis] and locks[axis] and (is_equal_approx(other_rect.position[axis],rect.position[axis]) or is_equal_approx(other_rect.end[axis],rect.end[axis])):pinned_axes[axis]=false
 			if repack_edge and pinned_axes == original_axes: continue
 			for distance in range(2, 66 if Metrics.DIAMETER >= 13 else 26, 2):
 				for direction in [Vector2.RIGHT, Vector2.LEFT, Vector2.DOWN, Vector2.UP, Vector2(1,1), Vector2(-1,1), Vector2(1,-1), Vector2(-1,-1)]:
 					if work_budget["left"] <= 0: return best
 					var shift: Vector2 = direction * distance
 					if (pinned_axes[0] and not is_zero_approx(shift.x)) or (pinned_axes[1] and not is_zero_approx(shift.y)): continue
-					if original_axes[1] and not pinned_axes[1] and absf(shift.y) <= float(s.get("edge_snap",8)): continue
-					if not s.get("column_axes",[]).is_empty() and s["sites"].has(id) and not is_zero_approx(shift.x): continue
+					var near_edge:=false
+					for axis in 2:
+						if original_axes[axis] and not pinned_axes[axis] and not is_zero_approx(shift[axis]) and absf(shift[axis]) <= float(s.get("edge_snap",8)):near_edge=true
+					if near_edge:continue
+					var column: int = s.get("column_by_hex",{}).get(id.get_slice(":",0),-1)
+					if not s.get("column_axes",[]).is_empty() and s["sites"].has(id) and column > 0 and column < 4 and not is_zero_approx(shift.x): continue
 					var moved := Rect2(rect.position + shift, rect.size)
 					if not Rect2(0, 0, s["size"][0], s["size"][1]).encloses(moved):
 						continue
@@ -445,7 +569,11 @@ static func _separate_nodes(s: Dictionary, quality: Dictionary, repack_edge := f
 					if not free:
 						continue
 					var candidate := s.duplicate(true)
-					if repack_edge and original_axes != pinned_axes: candidate["edge_sites"][id] = pinned_axes
+					if repack_edge and original_axes != pinned_axes:
+						var next_axes:=pinned_axes.duplicate()
+						for axis in 2:
+							if is_zero_approx(shift[axis]):next_axes[axis]=original_axes[axis]
+						candidate["edge_sites"][id] = next_axes
 					if candidate["sites"].has(id):
 						var site: Dictionary = candidate["sites"][id]
 						site["rect"][0] += shift.x
@@ -464,7 +592,7 @@ static func _separate_nodes(s: Dictionary, quality: Dictionary, repack_edge := f
 						candidate["slots"][id]["x"] += shift.x
 						candidate["slots"][id]["y"] += shift.y
 					var group := []
-					if blockers.has(id): group.append_array(quality["bad_traces"])
+					if blockers.has(id) or repack_edge: group.append_array(quality["bad_traces"])
 					for edge in candidate["trace_ends"].size():
 						for endpoint in 2:
 							if candidate["trace_ends"][edge][endpoint] != id:

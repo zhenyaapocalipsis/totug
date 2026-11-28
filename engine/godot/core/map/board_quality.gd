@@ -143,6 +143,9 @@ static func ring_exit_side(s: Dictionary, edge: int, id: String, radius := Metri
 		var b := Vector2(path[next],path[next+1])
 		if b.distance_squared_to(centre) < radius*radius: continue
 		var direction := (b-a).normalized()
+		# The visible segment must lie on a central diameter, not merely
+		# leave through the correct quadrant after a hidden bend.
+		if (not is_zero_approx(direction.x) and not is_equal_approx(a.y,centre.y)) or (not is_zero_approx(direction.y) and not is_equal_approx(a.x,centre.x)): return -1
 		return [Vector2.RIGHT,Vector2.DOWN,Vector2.LEFT,Vector2.UP].find(direction)
 	return -1
 
@@ -231,7 +234,9 @@ static func layout_issues(s: Dictionary) -> Array:
 			if dx > 0.01 and dx <= snap: issues.append("unpinned_x:"+id)
 			if dy > 0.01 and dy <= snap: issues.append("unpinned_y:"+id)
 	var axes: Array = s.get("column_axes",[])
-	if axes.is_empty(): return issues
+	if axes.is_empty():
+		if s.get("grid",false): issues.append("missing_column_axes")
+		return issues
 	if axes.size() != 5: return ["column_count"]
 	var step := float(axes[1])-float(axes[0])
 	for i in 5:
@@ -258,6 +263,22 @@ static func layout_issues(s: Dictionary) -> Array:
 			var margin := float(s.get("frame_margin",4.0))
 			var expected := margin if col == 0 else float(s["size"][0])-margin
 			if absf(edge-expected) > 2.0: issues.append("edge_drift:"+hex)
-		elif absf(floorf((frames[hex] as Rect2).get_center().x)-float(axes[col])) > 1:
-			issues.append("column_drift:"+hex)
+		else:
+			var anchor: String = s.get("column_anchors",{}).get(hex,"")
+			var box: Rect2 = frames[hex]
+			if not anchor.is_empty():
+				if not s["sites"].has(anchor) or anchor.get_slice(":",0) != hex:
+					issues.append("invalid_anchor:"+hex)
+					continue
+				var r: Array=s["sites"][anchor]["rect"]
+				box=Rect2(r[0],r[1],r[2],r[3])
+			if absf(floorf(box.get_center().x)-float(axes[col])) > 1: issues.append("column_drift:"+hex)
+	for hex: String in s.get("boundary_rows",{}):
+		var row: String = s["boundary_rows"][hex]
+		for id: String in s["sites"]:
+			if id.get_slice(":",0) != hex: continue
+			var r: Array=s["sites"][id]["rect"]
+			var edge: float=float(r[1]) if row=="top" else float(r[1]+r[3])
+			var expected: float=float(f[1]) if row=="top" else float(f[1]+f[3])
+			if not is_equal_approx(edge,expected):issues.append("boundary_row:"+id)
 	return issues

@@ -4,6 +4,7 @@ const Metrics = preload("res://core/map/board_metrics.gd")
 
 const Quality = preload("res://core/map/board_quality.gd")
 const Repair = preload("res://core/map/board_route_repair.gd")
+const Chains = preload("res://core/map/board_chain_layout.gd")
 ## Clearance targets in board pixels (the 1920x1080 view uses scale 2).
 const NODE_GAP := 6
 const TRACE_GAP := 4
@@ -144,7 +145,7 @@ static func optimise(s: Dictionary) -> Dictionary:
 				if not _reroute(candidate,[edge]):
 					continue
 				var next := inspect(candidate)
-				if next["score"] < metric["score"] and _valid(candidate):
+				if next["score"] < metric["score"] and _valid(candidate) and _keeps_straight_links(result,candidate):
 					result = candidate
 					metric = next
 					improved = true
@@ -180,7 +181,8 @@ static func _move(s: Dictionary, id: String, shift: Vector2) -> Array:
 	if s.get("fixed_sites",[]).has(id): return []
 	var pinned_axes: Array = s.get("edge_sites",{}).get(id,[false,false])
 	if (pinned_axes[0] and not is_zero_approx(shift.x)) or (pinned_axes[1] and not is_zero_approx(shift.y)): return []
-	if not s.get("column_axes",[]).is_empty() and s["sites"].has(id) and not is_zero_approx(shift.x): return []
+	var column: int = s.get("column_by_hex",{}).get(id.get_slice(":",0),-1)
+	if not s.get("column_axes",[]).is_empty() and s["sites"].has(id) and column > 0 and column < 4 and not is_zero_approx(shift.x): return []
 	s.erase("__spacing_metrics")
 	var shifts := {id:shift}
 	var links := _straight_links(s)
@@ -277,6 +279,14 @@ static func _straight_links(s: Dictionary) -> Array:
 
 
 static func _keeps_straight_links(before: Dictionary, after: Dictionary) -> bool:
+	# Reserve a complete straight multi-marker corridor, including chains
+	# whose artificial ports have already been removed. Later local/fan moves
+	# may slide it as a whole but cannot reintroduce a staircase.
+	for chain: Dictionary in Chains.chains(before):
+		var markers:=0
+		for id: String in chain["nodes"]:
+			if before["rings"].has(id):markers+=1
+		if markers>=2 and Chains.is_straight(before,chain) and not Chains.is_straight(after,chain):return false
 	for link: Dictionary in _straight_links(before):
 		var axis: int = link["axis"]
 		var coordinate: float = after["rings"][link["rings"][0]][axis]

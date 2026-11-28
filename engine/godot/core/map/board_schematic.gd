@@ -236,7 +236,7 @@ static func build(state: GameState, polish := true, budget_ms := ROUTE_BUDGET_MS
 	if _drawing_score(drawing,quality) > 0 or not topology.is_empty():
 		drawing["quality_issues"] = quality
 		push_error("Final board audit failed: %s" % quality)
-	drawing["geometry_rules_version"] = 2
+	drawing["geometry_rules_version"] = 3
 	return drawing
 
 
@@ -245,19 +245,25 @@ static func _build(state: GameState, polish: bool, budget_ms: int) -> Dictionary
 	# A wall-clock cutoff otherwise repeats nearly finished passes and makes
 	# identical boards take much longer when another task uses the CPU.
 	if budget_ms == ROUTE_BUDGET_MS: budget_ms = NO_BUDGET
-	var result := _build_once(state, polish, budget_ms, false)
+	# Satisfy the fixed grid first. Tile polishing is an alternative placement,
+	# while spacing and whole-chain cleanup run after legal routing is found.
+	var result := _build_once(state, false, budget_ms, false)
 	if result.is_empty():
 		return result
 	var quality := Quality.inspect(result, RING_R)
+	if _drawing_score(result,quality) == 0:return _finish(result)
+	if quality["overlaps"] == 0 and quality["outside"] == 0 and quality["bad_traces"].size() <= 4:
+		var wired := RouteRepair.repair(result)
+		wired = _repair_chain_routes(wired)
+		var wired_quality := Quality.inspect(wired,RING_R)
+		if _drawing_score(wired,wired_quality) == 0:return _finish(wired)
+		if _drawing_score(wired,wired_quality) < _drawing_score(result,quality):result=wired;quality=wired_quality
 	var layout_source := result
 	var alternate_source := {}
-	# Try a clean tile arrangement before repairing defects introduced by
-	# whole-board polishing, including foreign-node hits and overlaps.
-	# This preserves the same deal and avoids an expensive repair when the
-	# unpolished drawing is already valid.
+	# Compare the polished alternative only when clean assembly needs more
+	# than a small local repair. Normalise its marker centres before ranking.
 	if polish and _drawing_score(result, quality) > 0:
-		var clean := _build_once(state,false,budget_ms,false)
-		layout_source = clean
+		var clean := RouteRepair._centre_marker_entries(_build_once(state,true,budget_ms,false))
 		var clean_quality := Quality.inspect(clean,RING_R)
 		if _drawing_score(clean,clean_quality) == 0:
 			clean["quality_rebuilt"] = true
@@ -268,6 +274,7 @@ static func _build(state: GameState, polish: bool, budget_ms: int) -> Dictionary
 			quality = clean_quality
 		else:
 			alternate_source = clean
+		layout_source = result
 	# A wall-clock timeout leaves old tile roads behind. Finish one deterministic,
 	# work-capped routing pass before mistaking those leftovers for a bad layout.
 	if budget_ms < NO_BUDGET and not layout_source.get("grid_routed",true):
@@ -296,11 +303,22 @@ static func _build(state: GameState, polish: bool, budget_ms: int) -> Dictionary
 			result = wired
 			quality = wired_quality
 			if layout_source.get("grid",false): layout_source = wired
+	if quality["overlaps"] == 0 and quality["bad_traces"].size() <= 4:
+		var chained := _repair_chain_routes(result)
+		if _drawing_score(chained,Quality.inspect(chained,RING_R)) == 0:return _finish(chained)
 	# Hex-local alternatives cannot fix simultaneous contacts in several hexes.
 	# Resolve those contacts first instead of rebuilding every unrelated tile.
-	var local_faults: bool = quality.get("outside",0) == 0 and quality["bad_traces"].size() > 0 and quality["bad_traces"].size() <= 4
+	# On partial boards a fitting tile alternative is cheaper than relocating
+	# outside wires among fixed endpoints. Keep the full repair as a fallback.
+	var local_faults: bool = quality["bad_traces"].size() > 0 and quality["bad_traces"].size() <= 4 and (quality.get("outside",0)==0 or state.turn_order.size()==4)
 	if result.get("grid",false) and layout_source.get("grid",false) and (quality["overlaps"] > 0 or not quality.get("close_nodes",[]).is_empty() or local_faults):
-		result = RouteRepair.repair(result)
+		# A leftover outside detour may need another tile arrangement. Give
+		# local relocation a short deterministic attempt before that search.
+		if quality.get("outside",0)>0 and quality["overlaps"]==0 and state.turn_order.size()<4:
+			# Partial boards have inexpensive tile alternatives; dense boards
+			# benefit from a longer local attempt before replacing a tile.
+			result = RouteRepair.repair(result,true,true,{"left":50000},true)
+		else:result = RouteRepair.repair(result)
 		quality = Quality.inspect(result,RING_R)
 		if _drawing_score(result,quality) == 0:
 			result["quality_rerouted"] = true
@@ -319,8 +337,19 @@ static func _build(state: GameState, polish: bool, budget_ms: int) -> Dictionary
 		if _drawing_score(alternate,Quality.inspect(alternate,RING_R)) == 0:
 			alternate["quality_rebuilt"] = true
 			return _finish(alternate)
+		var alternate_quality := Quality.inspect(alternate,RING_R)
+		if alternate_quality["overlaps"] == 0 and alternate_quality["bad_traces"].size() <= 8:
+			alternate = _repair_chain_routes(alternate)
+			if _drawing_score(alternate,Quality.inspect(alternate,RING_R)) != 0:
+				alternate = RouteRepair.repair(alternate,true,true,{"left":10000000},true)
+			if _drawing_score(alternate,Quality.inspect(alternate,RING_R)) == 0:
+				alternate["quality_rebuilt"] = true
+				return _finish(alternate)
 	# A boundary city may enclose a road in the old hex-local arrangement.
 	# Try another arrangement of the same nodes before expensive wire repair.
+	if quality["overlaps"] == 0 and quality["bad_traces"].size() <= 4:
+		var chained := _repair_chain_routes(result)
+		if _drawing_score(chained,Quality.inspect(chained,RING_R)) == 0:return _finish(chained)
 	if _drawing_score(layout_source,Quality.inspect(layout_source,RING_R)) > 0:
 		var alternative := _variant_layout(state, layout_source, NO_BUDGET)
 		if not alternative.is_empty():
@@ -367,7 +396,50 @@ static func _build(state: GameState, polish: bool, budget_ms: int) -> Dictionary
 
 
 static func _finish(drawing: Dictionary) -> Dictionary:
+	drawing.erase("__chain_repair_signature")
+	# Boundary compaction is a placement candidate, not permission to break
+	# an otherwise valid board or to start an unbounded template search.
+	var best := {};var best_shape := {};var boundary_budget := {"left":100000}
+	var best_gap := -1
+	for parameters: Array in [[-1,10],[1,10],[-1,6],[1,6],[-1,3],[1,3]]:
+		if not best.is_empty() and int(parameters[1])<best_gap:break
+		var packed := preload("res://core/map/board_boundary_layout.gd").pack(drawing.duplicate(true),parameters[0],parameters[1])
+		if packed["sites"] == drawing["sites"]:continue
+		if not preload("res://core/map/board_boundary_layout.gd").frames_fit(packed) or not Quality.layout_issues(packed).is_empty():continue
+		packed = RouteRepair.repair(packed,true,false,boundary_budget,true)
+		packed = _repair_chain_routes(packed)
+		if _drawing_score(packed,Quality.inspect(packed,RING_R)) != 0:continue
+		packed = RouteCleanup.straighten(packed)
+		var shape := RouteCleanup.inspect(packed)
+		if best.is_empty() or shape["bends"] < best_shape["bends"] or (shape["bends"] == best_shape["bends"] and shape["length"] < best_shape["length"]):best=packed;best_shape=shape;best_gap=int(parameters[1])
+	if not best.is_empty():drawing=best
 	return RouteCleanup.simplify(Spacing.optimise(drawing))
+
+
+static func _repair_chain_routes(drawing: Dictionary) -> Dictionary:
+	var quality := Quality.inspect(drawing,RING_R)
+	if quality["bad_traces"].is_empty():return drawing
+	# Repeated pipeline passes often present the identical failed geometry.
+	# Use exact serialized equality, not a collision-prone hash, for this
+	# negative cache. Any node/road change makes the next attempt eligible.
+	var signature:=JSON.stringify([drawing["sites"],drawing["rings"],drawing["ports"],drawing["traces"],drawing["trace_ends"]])
+	if drawing.get("__chain_repair_signature","")==signature:return drawing
+	var chains:=RouteCleanup.Chains.chains(drawing)
+	for chain: Dictionary in chains:
+		var relevant := false
+		for edge: int in quality["bad_traces"]:
+			if chain["edges"].has(edge):relevant=true
+		if not relevant:continue
+		var candidate := RouteCleanup.Chains.straight(drawing,chain)
+		if candidate.is_empty():candidate=RouteCleanup.Chains.reroute(drawing,chain,{"left":40000})
+		# A boundary detour can be trapped by a neighbouring movable marker.
+		# Negotiate the complete fan instead of moving the boundary city or
+		# repeatedly routing one edge around a marker kept in the wrong lane.
+		if candidate.is_empty() and quality["outside"]>0 and quality["bad_traces"].size()<=2:
+			candidate=RouteCleanup.Chains.straighten_cluster(drawing,chain,chains,false)
+		if not candidate.is_empty():return candidate
+	drawing["__chain_repair_signature"]=signature
+	return drawing
 
 
 static func _drawing_score(drawing: Dictionary, quality: Dictionary) -> int:
@@ -400,7 +472,10 @@ static func _build_once(state: GameState, polish: bool, budget_ms: int, repair_c
 	schematic._repair_hex_only = false
 	if SPREAD_PLAYERS.has(players):
 		schematic._spread(ZONE - Vector2(0, PROMPT_STRIP + BOTTOM_STRIP))
-	return _pin_frame_cities(schematic._export(state))
+	var drawing := _pin_frame_cities(schematic._export(state))
+	# A polished proposal with many crossings is normally discarded in favour
+	# of the clean tile assembly. Do not spend per-marker repair on it twice.
+	return drawing if polish else RouteRepair._centre_marker_entries(drawing)
 
 
 static func _variant_layout(state: GameState, failed: Dictionary, budget_ms: int) -> Dictionary:
@@ -2298,7 +2373,7 @@ var _column_by_hex := {}
 var _edge_sites := {}
 
 
-## The full 15-hex Web uses common column axes. Partial boards and other central tiles keep their existing packing.
+## Every central tile uses the same five column axes.
 func _grid_try(cell: Dictionary) -> bool:
 	if _grid_try_packed(cell): return true
 	# Boundary cities cannot leave a corridor outside the frame. A tunnel ring
@@ -2314,7 +2389,6 @@ func _grid_try(cell: Dictionary) -> bool:
 
 
 func _grid_try_packed(cell: Dictionary) -> bool:
-	if _fixed_sites.is_empty() or cell.size() != 15: return _grid_try_legacy(cell)
 	_grid_paths = {}
 	_grid_full = {}
 	var slot := {}   # Vector2i(колонка, ряд) -> hex
@@ -2348,6 +2422,8 @@ func _grid_try_packed(cell: Dictionary) -> bool:
 		rw[hex] = (_sp_box[hex] as Rect2).end.x-float(xkey[hex])
 		if key.x == 0: first = maxf(first,lw[hex])
 		if key.x == 4: last = maxf(last,rw[hex])
+	# Pick one common pitch for the whole board; no individual row/column
+	# may shrink its gap to accommodate a secondary city.
 	var step := floorf(minf((column_centre-r.position.x-first)*0.5,
 		(r.end.x-column_centre-last)*0.5)/2.0)*2.0
 	if step <= 0: return false
