@@ -165,7 +165,8 @@ static func _restore(s: Dictionary,before: Dictionary,chain: Dictionary) -> void
 	for edge: int in chain["edges"]:s["traces"][edge]=before["traces"][edge].duplicate();s["trace_ends"][edge]=before["trace_ends"][edge].duplicate()
 
 
-static func reroute(s: Dictionary,chain: Dictionary,work: Dictionary) -> Dictionary:
+static func reroute(s: Dictionary,chain: Dictionary,work: Dictionary, require_turns := false) -> Dictionary:
+	var placement_masks:={}
 	var view:=s.duplicate(true);_hide(view,chain)
 	var nodes: Array=chain["nodes"];var edge: int=chain["edges"][0]
 	var a:=Repair._node_rect(s,nodes[0]).get_center().floor()
@@ -175,7 +176,7 @@ static func reroute(s: Dictionary,chain: Dictionary,work: Dictionary) -> Diction
 	for corner: Vector2 in [Vector2(a.x,b.y),Vector2(b.x,a.y)]:
 		var path:=Repair._simplify_path([a.x,a.y,corner.x,corner.y,b.x,b.y])
 		if not _has_capacity(s,chain,path) or not _polyline_clear(s,chain,path):continue
-		var placed:=_place_path(s,chain,path)
+		var placed:=_place_path(s,chain,path,require_turns,placement_masks)
 		if not placed.is_empty():return placed
 	# A shortest wire through a narrow gap may have no room for its troop
 	# marker. Enumerate two-bend corridors with full marker-width clearance.
@@ -187,6 +188,22 @@ static func reroute(s: Dictionary,chain: Dictionary,work: Dictionary) -> Diction
 			ys[box.position.y-gap]=true;ys[box.end.y+gap]=true
 	var options:=[]
 	var ar:=Repair._node_rect(s,nodes[0]);var br:=Repair._node_rect(s,nodes[-1])
+	if require_turns:
+		# A city face is an interval, not just its centre and one clamped pin.
+		# Enumerate integer face pins so neighbouring roads can use distinct
+		# normal exits while their circles occupy the actual corners.
+		for x: int in range(int(ar.position.x)+3,int(ar.end.x)-3):
+			if s["rings"].has(nodes[0]) and x!=int(a.x):continue
+			for y: int in range(int(br.position.y)+3,int(br.end.y)-3):
+				if s["rings"].has(nodes[-1]) and y!=int(b.y):continue
+				var lane:=Repair._simplify_path([x,a.y,x,y,b.x,y])
+				options.append([lane,_length(lane)])
+		for y: int in range(int(ar.position.y)+3,int(ar.end.y)-3):
+			if s["rings"].has(nodes[0]) and y!=int(a.y):continue
+			for x: int in range(int(br.position.x)+3,int(br.end.x)-3):
+				if s["rings"].has(nodes[-1]) and x!=int(b.x):continue
+				var lane:=Repair._simplify_path([a.x,y,x,y,x,b.y])
+				options.append([lane,_length(lane)])
 	var ax:=[a.x,clampf(b.x,ar.position.x+3,ar.end.x-4)]
 	var bx:=[b.x,clampf(a.x,br.position.x+3,br.end.x-4)]
 	var ay:=[a.y,clampf(b.y,ar.position.y+3,ar.end.y-4)]
@@ -208,13 +225,13 @@ static func reroute(s: Dictionary,chain: Dictionary,work: Dictionary) -> Diction
 		if seen.has(key):continue
 		seen[key]=true
 		if not _has_capacity(s,chain,option[0]) or not _polyline_clear(s,chain,option[0]):continue
-		var placed:=_place_path(s,chain,option[0])
+		var placed:=_place_path(s,chain,option[0],require_turns,placement_masks)
 		if not placed.is_empty():return placed
 		tested+=1
 		if tested>=128:break
 	var path:=Repair._route(view,edge,[],GAP,4,20000,6,true,work)
 	if path.is_empty():return {}
-	return _place_path(s,chain,path)
+	return _place_path(s,chain,path,require_turns,placement_masks)
 
 
 static func _length(path: Array) -> float:
@@ -269,7 +286,7 @@ static func _polyline_clear(s: Dictionary,chain: Dictionary,path: Array) -> bool
 ## Ordered placement on a fixed polyline. Prefix minima solve
 ## min sum_i |p(t_i)-old_i|^2 subject to t_(i+1)-t_i >= separation_i,
 ## forbidden obstacle intervals and no off-centre turns inside a marker.
-static func _place_path(s: Dictionary,chain: Dictionary,path: Array) -> Dictionary:
+static func _place_path(s: Dictionary,chain: Dictionary,path: Array, require_turns := false, masks: Dictionary = {}) -> Dictionary:
 	var points:=[];var turns:=[]
 	for j in range(0,path.size()-2,2):
 		var a:=Vector2i(path[j],path[j+1]);var b:=Vector2i(path[j+2],path[j+3])
@@ -280,6 +297,12 @@ static func _place_path(s: Dictionary,chain: Dictionary,path: Array) -> Dictiona
 	if points.is_empty():return {}
 	points.append(Vector2i(path[-2],path[-1]));turns.pop_back()
 	var nodes: Array=chain["nodes"];var edges: Array=chain["edges"]
+	var visible_turns:=[]
+	for turn: int in turns:
+		var hidden:=false
+		for id: String in [nodes[0],nodes[-1]]:
+			if s["sites"].has(id) and Repair._node_rect(s,id).has_point(Vector2(points[turn])):hidden=true
+		if not hidden:visible_turns.append(turn)
 	var count:=points.size();var number:=nodes.size()-2
 	if number==0:
 		var candidate:=s.duplicate(true);var flat:=path.duplicate();var edge: int=edges[0]
@@ -288,7 +311,8 @@ static func _place_path(s: Dictionary,chain: Dictionary,path: Array) -> Dictiona
 			for j in range(path.size()-2,-1,-2):flat.append_array([path[j],path[j+1]])
 		candidate["traces"][edge]=flat;candidate.erase("__spacing_metrics")
 		return candidate if _valid(candidate) else {}
-	var masks:={};var parents:=[];var previous:=PackedFloat64Array();var previous_radius:=0
+	var parents:=[];var previous:=PackedFloat64Array();var previous_radius:=0
+	var previous_turns:=PackedInt32Array()
 	var dimensions:=Vector2i(s["size"][0],s["size"][1])
 	for k in number:
 		var id: String=nodes[k+1];var radius:=Metrics.RADIUS if s["rings"].has(id) else 0
@@ -305,11 +329,21 @@ static func _place_path(s: Dictionary,chain: Dictionary,path: Array) -> Dictiona
 				for j in range(0,flat.size()-2,2):Repair._mark(grid,dimensions,Rect2(Vector2(flat[j],flat[j+1]),Vector2.ZERO).expand(Vector2(flat[j+2],flat[j+3])).grow(radius+4))
 			masks[radius]=grid.get_data()
 		var mask: PackedByteArray=masks[radius]
+		if require_turns and radius>0:
+			var available:=0;var ring_count:=0
+			for id_in_chain: String in nodes.slice(1,-1):
+				if s["rings"].has(id_in_chain):ring_count+=1
+			for turn: int in visible_turns:
+				var corner: Vector2i=points[turn]
+				if corner.x>=0 and corner.y>=0 and corner.x<dimensions.x and corner.y<dimensions.y and mask[corner.y*dimensions.x+corner.x]==0:available+=1
+			if available<mini(ring_count,visible_turns.size()):return {}
 		var current:=PackedFloat64Array();current.resize(count);current.fill(INF)
+		var current_turns:=PackedInt32Array();current_turns.resize(count);current_turns.fill(-1)
 		var parent:=PackedInt32Array();parent.resize(count);parent.fill(-1)
-		var best:=INF;var best_at:=-1;var gap:=previous_radius+radius+GAP+1
+		var best:=INF;var best_at:=-1;var best_turns:=-1;var gap:=previous_radius+radius+GAP+1
 		for t in count:
-			if k>0 and t-gap>=0 and previous[t-gap]<best:best=previous[t-gap];best_at=t-gap
+			if k>0 and t-gap>=0 and (previous_turns[t-gap]>best_turns or (previous_turns[t-gap]==best_turns and previous[t-gap]<best)):
+				best=previous[t-gap];best_at=t-gap;best_turns=previous_turns[t-gap]
 			var p: Vector2i=points[t]
 			if p.x<0 or p.y<0 or p.x>=dimensions.x or p.y>=dimensions.y or mask[p.y*dimensions.x+p.x]!=0:continue
 			var near_turn:=false
@@ -317,13 +351,19 @@ static func _place_path(s: Dictionary,chain: Dictionary,path: Array) -> Dictiona
 				if (radius==0 and absi(t-turn)<=1) or (radius>0 and t!=turn and absi(t-turn)<radius+GAP+1):near_turn=true
 			if near_turn:continue
 			var cost:=Vector2(p).distance_squared_to(_at(s,id))
-			if k==0:current[t]=cost
-			elif best_at>=0:current[t]=best+cost;parent[t]=best_at
-		parents.append(parent);previous=current;previous_radius=radius
-	var best:=INF;var at:=-1
+			var covered:=1 if require_turns and radius>0 and visible_turns.has(t) else 0
+			if k==0:current[t]=cost;current_turns[t]=covered
+			elif best_at>=0:current[t]=best+cost;parent[t]=best_at;current_turns[t]=best_turns+covered
+		parents.append(parent);previous=current;previous_radius=radius;previous_turns=current_turns
+	var best:=INF;var at:=-1;var best_turns:=-1
 	for t in count:
-		if previous[t]<best:best=previous[t];at=t
+		if previous_turns[t]>best_turns or (previous_turns[t]==best_turns and previous[t]<best):best=previous[t];at=t;best_turns=previous_turns[t]
 	if at<0:return {}
+	if require_turns:
+		var ring_count:=0
+		for id: String in nodes.slice(1,-1):
+			if s["rings"].has(id):ring_count+=1
+		if best_turns<mini(ring_count,visible_turns.size()):return {}
 	var indices:=[0];indices.resize(nodes.size());indices[-1]=count-1
 	for k in range(number-1,-1,-1):indices[k+1]=at;at=parents[k][at]
 	var candidate:=s.duplicate(true)

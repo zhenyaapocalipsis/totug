@@ -83,6 +83,12 @@ static func inspect(s: Dictionary, ring_radius := Metrics.RADIUS) -> Dictionary:
 					bad_traces[t] = true
 					break
 	var crossings := 0
+	var city_entries := []
+	for id: String in (sites.keys() if s.get("normal_city_entries",false) else []):
+		for edge: int in incident.get(id,[]):
+			if city_exit_side(s,edge,id)<0:
+				city_entries.append([id,edge])
+				if s.get("normal_city_entries",false):crossings+=1;bad_traces[edge]=true
 	var ring_entries := []
 	for id: String in s["rings"]:
 		var faces := {}
@@ -125,7 +131,42 @@ static func inspect(s: Dictionary, ring_radius := Metrics.RADIUS) -> Dictionary:
 				bad_traces[b[1]] = true
 	return {"overlaps": overlaps, "crossings": crossings, "foreign_hits": foreign_hits, "outside":outside, "diagonals":diagonals,
 		"layout_issues": layout_issues(s), "bad_traces": bad_traces.keys(), "overlap_nodes": overlap_nodes,"close_nodes":close_nodes,
-		"ring_hits":ring_hits,"ring_entries":ring_entries}
+		"ring_hits":ring_hits,"ring_entries":ring_entries,"city_entries":city_entries}
+
+
+## The visible pixel frame has four open faces; corners and tangential
+## approaches are not entry pins. Follow degree-two technical joins when
+## the city half-edge ends before it reaches the frame.
+static func city_exit_side(s: Dictionary,edge: int,id: String) -> int:
+	var r: Array=s["sites"][id]["rect"]
+	var lo:=Vector2(r[0],r[1]);var hi:=lo+Vector2(r[2]-1,r[3]-1)
+	var at:=id;var seen:={}
+	while not seen.has(edge):
+		seen[edge]=true
+		var ends: Array=s["trace_ends"][edge];var flat: Array=s["traces"][edge]
+		var reverse: bool=ends[1]==at
+		for step in range(0,flat.size()-2,2):
+			var k: int=flat.size()-2-step if reverse else step
+			var next: int=k-2 if reverse else k+2
+			var a:=Vector2(flat[k],flat[k+1]);var b:=Vector2(flat[next],flat[next+1])
+			if b.x>=lo.x and b.x<=hi.x and b.y>=lo.y and b.y<=hi.y:continue
+			if a.y==b.y and a.y>lo.y and a.y<hi.y:
+				if b.x>hi.x and a.x<=hi.x:return 0
+				if b.x<lo.x and a.x>=lo.x:return 2
+			if a.x==b.x and a.x>lo.x and a.x<hi.x:
+				if b.y>hi.y and a.y<=hi.y:return 1
+				if b.y<lo.y and a.y>=lo.y:return 3
+			return -1
+		at=ends[0] if reverse else ends[1]
+		if not s["ports"].has(at):return -1
+		var onward:=-1
+		for other in s["trace_ends"].size():
+			if not seen.has(other) and s["trace_ends"][other].has(at):
+				if onward>=0:return -1
+				onward=other
+		if onward<0:return -1
+		edge=onward
+	return -1
 
 
 ## Sweep x intervals, then preserve the original i/j order. Routing uses

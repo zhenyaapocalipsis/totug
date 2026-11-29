@@ -1,0 +1,73 @@
+{
+  "status": "experimental_not_connected_to_game",
+  "source_sha256": {
+    "board_boundary_layout.gd": "cf3d8991dcd48ad24a57391dfba97399a6f3264c84e4dd984ad35dda8bc3581d",
+    "board_builder.gd": "72f037c7c6cce016bdc7b11c7b3a921df172c655789d562679ded243e01da179",
+    "board_chain_layout.gd": "35072ecfe4a7144a7714e64090c86f220f8e8297c821318e3b27675a7344755d",
+    "board_data.gd": "279116eb2e83c0df634301b88813f947afcf10f67ac2bbee087e2d6384e3688b",
+    "board_geometry.gd": "651fb70051454564399fa4b76756ea789880e45cec782be46cd6e68a28e1762a",
+    "board_metrics.gd": "608341be7610e188e92991bb930101d04fe656f9f0f6ebb6b575a09878b46ae1",
+    "board_quality.gd": "e4fb8fd9d6fdd3182be4d9349756e75038471536ed72f6c1ded01f336808fe43",
+    "board_route_cleanup.gd": "b2fd6833b7c099ce68f6159f6ccb2174ff5ea7912fb0f2bcba8883a67d1dacec",
+    "board_route_optimiser.gd": "d066d366773dcf6a9f23fa95f19c6c70eb5c4d74682357fb95bc524bc46b4e11",
+    "board_route_repair.gd": "f0fcc4878c95c9d881b9d630b1b253b40981f81f67e344131dd99bb759182392",
+    "board_schematic.gd": "9533a7c420b992f78fe3f6ed123d94c67a4d437e5dd2dafd892b2dc6064dd658",
+    "board_spacing.gd": "0a6333d286334a8eef2c7bcdb6d59ade6aac151bd25666e5cdd1f0811ff00d98"
+  },
+  "example": {
+    "seed": 1821098108,
+    "new_city_entry_errors": [],
+    "optimiser_metrics": {
+      "after": {
+        "length": 3047.0,
+        "marker_turn_issues": [],
+        "turns": 33,
+        "unoccupied_turns": 0
+      },
+      "before": {
+        "length": 3047.0,
+        "marker_turn_issues": [],
+        "turns": 33,
+        "unoccupied_turns": 0
+      },
+      "changes": 0
+    }
+  },
+  "known_failures": [
+    {
+      "players": 3,
+      "seed": 9,
+      "unoccupied_turns": 2
+    },
+    {
+      "players": 4,
+      "seed": 3,
+      "unoccupied_turns": 3
+    }
+  ],
+  "runtime_regression": "The experimental integration failed the unchanged 6000 ms startup checks. It was removed from BoardSchematic.build.",
+  "rules": {
+    "city_entries": "normal to the open frame face; corner/tangent entries forbidden",
+    "ring_entries": "central cardinal diameters and distinct sides",
+    "corner_placement": "preserve marker identities/order; maximise covered bends before minimising displacement",
+    "global_objective": "hard geometry and topology; marker-covered turns; fewest turns; shortest visible Manhattan length; smallest node displacement"
+  },
+  "checks": [
+    {
+      "check": "board_route_optimiser",
+      "last_summary": "route optimiser: passed=6, failed=0"
+    },
+    {
+      "check": "board_chain_layout",
+      "last_summary": "board chains: passed=16, failed=0"
+    },
+    {
+      "check": "board_ring_entries",
+      "last_summary": "ring entries: passed 25, failed 0"
+    },
+    {
+      "check": "rules",
+      "last_summary": "=== пройдено: 3210, провалено: 0 ==="
+    }
+  ]
+}
