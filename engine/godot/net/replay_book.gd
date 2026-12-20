@@ -58,6 +58,7 @@ static func header_for(state: GameState, ids: Array[String], game_seed: int, mod
 		"mode": mode,
 		"teams": state.is_team_game(),
 		"seed": game_seed,
+		"board_seed": state.layout.get("seed") if state.layout.get("independent_board_seed",false) else null,
 		"mulligan": mulligan,
 		"profiles": names,
 		"half_decks": Array(state.half_decks),
@@ -166,7 +167,7 @@ static func same_version(replay: Dictionary) -> bool:
 ## 41: лобби банов до змейки — забаненные карты в записи, раздача та же;
 ## 42: до кнопки BUG REPORT — правила те же; 44: до +1 VP за supplant без войск —
 ## реплей с таким supplant может разойтись, остальные ложатся так же).
-const SAME_RULES := [17, 19, 20, 21, 22, 27, 28, 29, 41, 42, 44, 47]
+const SAME_RULES := [17, 19, 20, 21, 22, 27, 28, 29, 41, 42, 44, 47, 48]
 ## С этой версии в 2v2 общие бараки, трофеи и внутренний круг (этап Team-6):
 ## реплеи 2v2 раньше неё — OLD, обычные партии она не меняет.
 const TEAM_STOCK := 23
@@ -200,7 +201,7 @@ static func start(replay: Dictionary) -> GameServer:
 	var state := GameSetup.new_game(ids, int(header.get("seed", 0)), [], false, true, true,
 		String(header.get("mode", GameSetup.MODE_STANDARD)), bool(header.get("teams", false)),
 		header.get("banned", []) as Array, header.get("card_bans", []) as Array,
-		header.get("turn_order", []) as Array)
+		header.get("turn_order", []) as Array, header.get("board_seed",null))
 	var server := GameServer.new(state, bool(header.get("mulligan", true)), true, false)
 	# Срезы собирает тот, кто смотрит (StateView), и только для своего зрителя.
 	server.build_views = false

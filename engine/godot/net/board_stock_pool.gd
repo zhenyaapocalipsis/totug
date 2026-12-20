@@ -1,0 +1,110 @@
+extends RefCounted
+const Store=preload("res://net/board_stock_store.gd")
+const Builder=preload("res://net/board_stock_builder.gd")
+const HOT_SIZE=2
+var store:RefCounted
+var ready:Array=[]
+var epoch:String
+var target:int
+var budget_ms:int
+var pause_ms:int
+var rest_ms:int
+var generating:bool=true
+var task:int=-1
+var result:Dictionary={}
+var building:Dictionary={}
+var retry_after:int=0
+var failures:int=0
+var last_error:String=""
+var blocked:Dictionary={}
+var rng:=RandomNumberGenerator.new()
+var cancel_mutex:=Mutex.new()
+var closing:bool=false
+var next_yield:int=0
+var options:Dictionary={}
+
+func _init(directory:String,settings:Dictionary={}):
+	options=settings;store=Store.new(directory);rng.randomize()
+	epoch=String(settings.fingerprint) if settings.has("fingerprint") else Builder.fingerprint()
+	target=clampi(int(settings.get("target",ProjectSettings.get_setting("board/stock_target",32))),2,Store.MAX_ENTRIES)
+	budget_ms=maxi(1,int(settings.get("budget_ms",ProjectSettings.get_setting("board/stock_budget_ms",180000))))
+	pause_ms=maxi(0,int(settings.get("pause_ms",ProjectSettings.get_setting("board/stock_pause_ms",10000))))
+	rest_ms=maxi(0,int(settings.get("rest_ms",4)))
+	generating=bool(settings.get("generate",true))
+
+func count()->int:return ready.size()
+func stored_count()->int:return store.entries.size()
+
+func take()->Dictionary:
+	if ready.is_empty():return {}
+	var entry:Dictionary=ready.pop_front();store.touch(int(entry.seed));return entry.duplicate(true)
+
+func cancelled()->bool:
+	cancel_mutex.lock();var stopped:bool=closing;cancel_mutex.unlock()
+	if stopped:return true
+	var now:int=Time.get_ticks_msec()
+	if rest_ms>0 and now>=next_yield:OS.delay_msec(rest_ms);next_yield=Time.get_ticks_msec()+8
+	return false
+
+func tick():
+	if closing:return
+	if task>=0:
+		if not WorkerThreadPool.is_task_completed(task):return
+		WorkerThreadPool.wait_for_task_completion(task);task=-1;finish()
+	var now:int=Time.get_ticks_msec()
+	if now<retry_after:return
+	# Warm an existing disk entry before generating anything new. On every
+	# restart and every change of epoch it passes the current whole-board
+	# verifier in this single background worker, never in the server frame.
+	var candidates:Array=store.entries.duplicate()
+	candidates.sort_custom(func(a,b):return int(a.get("uses",0))<int(b.get("uses",0)))
+	if ready.size()<HOT_SIZE:
+		for item:Dictionary in candidates:
+			if ready.any(func(old):return int(old.seed)==int(item.seed)) or now<int(blocked.get(item.seed,0)):continue
+			start({"descriptor":item,"draft":false});return
+	if not generating:return
+	if not store.draft.is_empty():start({"descriptor":store.draft,"draft":true});return
+	if store.entries.size()>=target:return
+	var seed_value:int=rng.randi()
+	while store.entries.any(func(item):return int(item.seed)==seed_value):seed_value=rng.randi()
+	start({"seed":seed_value})
+
+func start(job:Dictionary):
+	var seed_value:int=int(job.get("seed",job.get("descriptor",{}).get("seed",0)))
+	var ids:Array[String]=["red","blue","green","purple"]
+	var state:=GameSetup.new_game(ids,seed_value)
+	building=job.duplicate(true);building.seed=seed_value
+	next_yield=Time.get_ticks_msec()+8
+	task=WorkerThreadPool.add_task(work.bind(state,job),false)
+
+func work(state:GameState,job:Dictionary):
+	var entry:Dictionary={}
+	if job.has("descriptor"):
+		entry=store.load_entry(job.descriptor,bool(job.get("draft",false)))
+		if entry.is_empty():result={"error":"damaged_disk_entry"};return
+	if options.get("builder") is Callable:result=options.builder.call(state,entry,budget_ms,cancelled,epoch)
+	else:result=Builder.build(state,entry,budget_ms,cancelled,epoch)
+
+func finish():
+	var now:int=Time.get_ticks_msec();var entry:Dictionary=result.get("entry",{})
+	if not entry.is_empty() and store.save_entry(entry,bool(result.get("ready",false))):
+		failures=0;last_error=""
+		if result.get("ready",false):
+			if ready.size()<HOT_SIZE and not ready.any(func(old):return old.seed==entry.seed):ready.append(entry)
+			blocked.erase(entry.seed)
+		else:blocked[entry.seed]=now+maxi(1000,pause_ms)
+		retry_after=now+(0 if ready.size()<HOT_SIZE and result.get("ready",false) else pause_ms)
+	else:
+		failures=mini(7,failures+1);retry_after=now+mini(60000,1000*(1<<failures))
+		last_error=String(result.get("error",store.error if store.error!="" else "empty_build_result"))
+		if (last_error=="damaged_disk_entry" or result.get("invalid_source",false)) and building.has("descriptor"):store.discard(int(building.seed),bool(building.get("draft",false)))
+		if building.has("descriptor"):blocked[building.seed]=retry_after
+	result={};building={}
+
+func close():
+	cancel_mutex.lock();closing=true;cancel_mutex.unlock()
+	if task>=0:
+		WorkerThreadPool.wait_for_task_completion(task);task=-1
+		if result.get("draft") is Dictionary:store.save_entry(result.draft,false)
+		elif not result.get("entry",{}).is_empty():store.save_entry(result.entry,bool(result.get("ready",false)))
+	result={};building={}

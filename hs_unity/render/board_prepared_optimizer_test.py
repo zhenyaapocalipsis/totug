@@ -2,6 +2,7 @@
 import argparse
 import ctypes
 import subprocess
+import re
 from uuid import uuid4
 from board_connector_requirements import OUT, ROOT, read, digest
 from board_connector_tensor_validation import write
@@ -27,14 +28,14 @@ def run(seed, mode, pictures, budget_ms, group='', baseline=False, seeds=None):
         assert len(fixtures) >= 158
         payload['fixtures'] = fixtures
     try:
-        script = {'contract':'board_prepared_optimizer_contract.gd', 'corpus':'board_prepared_optimizer_corpus.gd','pair_corpus':'board_prepared_optimizer_corpus.gd','zones':'board_prepared_zone_probe.gd','embedding':'board_prepared_embedding_probe.gd','runtime':'board_prepared_runtime_probe.gd','stock':'board_prepared_stock_contract.gd'}.get(mode,'board_prepared_optimizer_test.gd')
+        script = {'contract':'board_prepared_optimizer_contract.gd', 'corpus':'board_prepared_optimizer_corpus.gd','pair_corpus':'board_prepared_optimizer_corpus.gd','zones':'board_prepared_zone_probe.gd','embedding':'board_prepared_embedding_probe.gd','runtime':'board_prepared_runtime_probe.gd','stock':'board_prepared_stock_contract.gd','persistent_stock':'board_persistent_stock_contract.gd','seed_regression':'board_persistent_seed_regression.gd','persistent_net':'board_persistent_net_contract.gd'}.get(mode,'board_prepared_optimizer_test.gd')
         sources = script_closure(ROOT/'hs_unity/render'/script)
         sources.add(ROOT/'hs_unity/render/board_prepared_optimizer_test.py')
         payload['source_sha256']={path.relative_to(ROOT).as_posix():digest(path) for path in sorted(sources)}
         write(packet, payload)
         code = subprocess.run([
             'C:/godot/Godot_v4.7.2-stable_win64_console.exe', '--headless',
-            '--quit-after', '1', '--path', str(ROOT / 'engine/godot'),
+            *([] if mode=='persistent_net' else ['--quit-after','1']), '--path', str(ROOT / 'engine/godot'),
             '--log-file', str(folder / 'engine.log'), '--script',
             'res://../../hs_unity/render/' + script, '--',
             packet.relative_to(OUT).as_posix(), reply.relative_to(OUT).as_posix()
@@ -48,7 +49,7 @@ def run(seed, mode, pictures, budget_ms, group='', baseline=False, seeds=None):
         proof['source_sha256']=payload['source_sha256']
         checkpoint = OUT / 'sector_inputs/c8_rebound/current_checkpoint.json'
         data = read(checkpoint)
-        checks=mode in ('contract','corpus','pair_corpus','zones','runtime','stock','embedding')
+        checks=mode in ('contract','corpus','pair_corpus','zones','runtime','stock','embedding','persistent_stock','seed_regression','persistent_net')
         record = {
             **proof, 'report': reply.relative_to(OUT).as_posix(), 'report_sha256': digest(reply)
         }
@@ -67,13 +68,21 @@ def run(seed, mode, pictures, budget_ms, group='', baseline=False, seeds=None):
         for name in ('engine.log','runtime_cache4.bin','runtime_cache4.bin.pending'):
             path = folder / name
             if path.is_file(): path.unlink()
+        stock = folder/'persistent_stock'
+        if stock.is_dir():
+            assert stock.resolve().parent==folder.resolve() and folder.resolve().is_relative_to(OUT.resolve())
+            for path in stock.iterdir():
+                if path.is_file() and (path.name in ('index.bin','index.bin.pending','draft.bin','draft.bin.pending','WAIT.json') or re.fullmatch(r'4_\d+\.bin(?:\.pending)?',path.name)):
+                    assert path.resolve().parent==stock.resolve()
+                    path.unlink()
+            if not any(stock.iterdir()):stock.rmdir()
         if not list(folder.iterdir()): folder.rmdir()
 
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser()
     parser.add_argument('--seed', type=int, default=2026122007)
-    parser.add_argument('--mode', choices=['inspect', 'tensor', 'fan', 'pairs', 'cities', 'quick', 'full', 'contract', 'corpus','pair_corpus','zones','runtime','stock','embedding'], default='inspect')
+    parser.add_argument('--mode', choices=['inspect', 'tensor', 'fan', 'pairs', 'cities', 'quick', 'full', 'contract', 'corpus','pair_corpus','zones','runtime','stock','embedding','persistent_stock','seed_regression','persistent_net'], default='inspect')
     parser.add_argument('--budget-ms', type=int, default=600000)
     parser.add_argument('--pictures', action='store_true')
     parser.add_argument('--group',default='')

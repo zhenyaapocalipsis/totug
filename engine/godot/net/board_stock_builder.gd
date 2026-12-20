@@ -1,0 +1,75 @@
+extends RefCounted
+const Prepared=preload("res://core/map/prepared/constructor.gd")
+const Factory=preload("res://core/map/constructor/factory.gd")
+const VERSION=1
+
+static func fingerprint()->String:
+	var sources:Dictionary=Prepared.Packets.geometry_sources()
+	var manifest=JSON.parse_string(FileAccess.get_file_as_string("res://data/board/prepared_manifest4.json"))
+	if not manifest is Dictionary:return ""
+	for path:String in manifest.files:
+		var resource:String="res://"+path.trim_prefix("engine/godot/")
+		if FileAccess.file_exists(resource):sources[resource]=FileAccess.get_sha256(resource)
+	for path:String in Prepared.Packets.data().get("data_sources",{}):sources[path]=FileAccess.get_sha256("res://"+path)
+	return JSON.stringify([VERSION,Prepared.Optimizer.MOVES_REVISION,sources],"",true,true).sha256_text()
+
+static func layout_key(layout:Dictionary)->String:
+	return JSON.stringify([layout.get("player_count"),layout.get("hex_by_slot",{}),layout.get("rotations",{})],"",true,true)
+
+static func reference_for(builder:RefCounted,state:GameState,drawing:Dictionary)->Dictionary:
+	for optimized:bool in [true,false]:
+		var source:Dictionary=builder.seed_drawing(state,optimized)
+		if not source.is_empty() and builder.valid(drawing,source,state):return {"drawing":source,"optimized":optimized}
+	return {}
+
+static func validate(state:GameState,drawing:Dictionary)->bool:
+	if drawing.is_empty() or int(state.layout.get("player_count",0))!=4:return false
+	Factory.prepared_mutex.lock()
+	var builder:=Prepared.new();var reference:Dictionary=reference_for(builder,state,drawing)
+	var good:bool=not reference.is_empty() and Prepared.Zones.issues(drawing).is_empty() and Prepared.Strict.Rules.Rendering.inspect(drawing).is_empty() and Prepared.Strict.Rules.Rendering.entry_issues(drawing).is_empty()
+	Factory.prepared_mutex.unlock();return good
+
+static func qualified(drawing:Dictionary)->bool:
+	var proof:Dictionary=drawing.get("prepared_optimization",{})
+	return bool(proof.get("settled",false)) and int(proof.get("moves_revision",0))==Prepared.Optimizer.MOVES_REVISION and int(proof.get("rejected_amendments",0))==0 and proof.get("after",[])==Prepared.Strict.Rules.score(drawing)
+
+static func build(state:GameState,entry:Dictionary,budget_ms:int,cancelled:Callable,epoch:String)->Dictionary:
+	Factory.prepared_mutex.lock()
+	var result:Dictionary=build_locked(state,entry,budget_ms,cancelled,epoch)
+	Factory.prepared_mutex.unlock();return result
+
+static func build_locked(state:GameState,entry:Dictionary,budget_ms:int,cancelled:Callable,epoch:String)->Dictionary:
+	var started:int=Time.get_ticks_msec();var builder:=Prepared.new();var drawing:Dictionary=entry.get("schematic",{})
+	var reference:Dictionary={}
+	if not drawing.is_empty() and layout_key(state.layout)==entry.get("layout",""):reference=reference_for(builder,state,drawing)
+	if reference.is_empty():
+		drawing={}
+		if cancelled.call():return {}
+		var initial:Dictionary=builder.build(state,10000,false,false)
+		if not initial.get("complete",false):return {"error":initial.get("reason","construction"),"invalid_source":not entry.is_empty()}
+		drawing=initial.drawing;reference={"drawing":builder.seed_drawing(state,bool(initial.optimized_body)),"optimized":initial.optimized_body}
+	if cancelled.call():return {}
+	# A matching epoch still gets the full current geometry audit before
+	# entering the two-item hot cache. Stale epochs additionally re-optimise.
+	if entry.get("fingerprint","")!=epoch or not qualified(drawing):
+		var optimizer:=Prepared.Optimizer.new()
+		# A difficult unchanged neighbourhood must not restart forever with
+		# the same too-small share. Resume its best drawing and increase the
+		# next cancellable slice, with a bounded 30-minute ceiling.
+		var allowance:int=mini(1800000,budget_ms*(1<<mini(3,int(entry.get("optimization_attempts",0)))))
+		var proof:Dictionary=optimizer.optimise(drawing,func(value):return builder.valid(value,reference.drawing,state),allowance,cancelled)
+		drawing=proof.drawing;proof.erase("drawing");drawing.prepared_optimization=proof
+		entry=entry.duplicate(false);entry.optimization_attempts=int(entry.get("optimization_attempts",0))+1
+	if cancelled.call():
+		var draft:Dictionary=entry_for(state,drawing,epoch);draft.optimization_attempts=entry.get("optimization_attempts",0)
+		return {"cancelled":true,"draft":draft}
+	var ready:bool=qualified(drawing)
+	var built:Dictionary={"complete":true,"drawing":drawing,"optimized_body":reference.optimized,"ms":Time.get_ticks_msec()-started,"optimization_settled":ready}
+	drawing=builder.for_game(built,state)
+	if drawing.is_empty():return {"error":"full_publication_audit"}
+	drawing.constructor_generation.time_limit_ms=budget_ms;drawing.constructor_generation.background=true
+	var saved:Dictionary=entry_for(state,drawing,epoch);saved.optimization_attempts=entry.get("optimization_attempts",0)
+	return {"ready":ready,"entry":saved,"ms":Time.get_ticks_msec()-started}
+
+static func entry_for(state:GameState,drawing:Dictionary,epoch:String)->Dictionary:
+	return {"players":4,"seed":int(state.layout.seed),"layout":layout_key(state.layout),"fingerprint":epoch,"independent_deal":true,"schematic":drawing}

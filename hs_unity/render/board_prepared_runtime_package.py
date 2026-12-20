@@ -97,6 +97,8 @@ def stage():
         for old,new in mapping.items():text=text.replace(old,new)
         text=text.replace('res://../../Codex outputs/board_constructor/connector_bank/','res://data/board/')
         text=text.replace('res://../../hs_unity/render/board_connector_style_bank.gd','res://core/map/prepared/packets.gd')
+        text=text.replace('bank.rules_sha256!=FileAccess.get_sha256(', 'bank.rules_sha256!=Runtime.Prepared.source_digest(')
+        text=text.replace('bank.renderer_sha256!=FileAccess.get_sha256(', 'bank.renderer_sha256!=Runtime.Prepared.source_digest(')
         assert 'res://../../' not in text, [line for line in text.splitlines() if 'res://../../' in line]
         return text
 
@@ -143,6 +145,7 @@ def stage():
     sources[provider_source.relative_to(ROOT).as_posix()] = sha(provider_source)
     manifest=dict(schema=1,players=4,families=len(families),packet_count=len(packets),catalogue_sha256=sha(DATA/'prepared_catalogue4.json'),
                   raw_packets_byte_identical=True,source_sha256=sources,files=files,
+                  runtime_geometry_source_sha256={'core/map/board_trace_rendering.gd':sha(PROJECT/'core/map/board_trace_rendering.gd')},
                   runtime_enabled=False,ten_second_full_optimization_certified=False)
     write(DATA/'prepared_manifest4.json',json.dumps(manifest,ensure_ascii=False,indent=2)+'\n')
     # Earlier staging used a nested directory omitted by the existing

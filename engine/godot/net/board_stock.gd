@@ -12,6 +12,8 @@ extends RefCounted
 const SIZE := 2                  # чертежей в запасе на каждое число игроков
 const COUNTS: Array[int] = [2, 3, 4]
 const BUDGET_MS := BoardSchematic.NO_BUDGET   # на один чертёж в запас — без спешки
+const Persistent=preload("res://net/board_stock_pool.gd")
+var persistent:RefCounted=null
 
 var _ready := {}       # число игроков -> [{"seed", "layout", "schematic"}]
 var _task := -1
@@ -22,30 +24,35 @@ var _failures:Dictionary={}
 var _retry_after:Dictionary={}
 
 
-func _init() -> void:
+func _init(directory:String="",options:Dictionary={}) -> void:
 	_rng.randomize()
 	for n: int in COUNTS:
 		_ready[n] = []
+	if directory!="":persistent=Persistent.new(directory,options)
 
 
 ## Готовый чертёж на players игроков: {"seed", "layout", "schematic"} или пусто.
 func take(players: int) -> Dictionary:
+	if persistent!=null:return persistent.take() if players==4 else {}
 	var list: Array = _ready.get(players, [])
 	return list.pop_front() if not list.is_empty() else {}
 
 
 func count(players: int) -> int:
+	if persistent!=null:return persistent.count() if players==4 else 0
 	return (_ready.get(players, []) as Array).size()
 
 
 ## Раскладка партии та же, что у чертежа из запаса.
 static func same_layout(entry: Dictionary, state: GameState) -> bool:
+	if entry.get("independent_deal",false):return String(entry.get("layout",""))==Persistent.Builder.layout_key(state.layout)
 	return String(entry.get("layout", "")) == JSON.stringify(state.layout)
 
 
 ## Каждый кадр сервера: забрать достроенный чертёж, начать следующий.
 ## Строится по одному за раз — ядро одно.
 func tick() -> void:
+	if persistent!=null:persistent.tick();return
 	if _task >= 0:
 		if not WorkerThreadPool.is_task_completed(_task):
 			return
@@ -90,6 +97,7 @@ func _build(state: GameState) -> void:
 
 ## Сервер закрывается: фоновую задачу дождаться (бросить поток нельзя).
 func close() -> void:
+	if persistent!=null:persistent.close();return
 	if _task >= 0:
 		WorkerThreadPool.wait_for_task_completion(_task)
 		_task = -1

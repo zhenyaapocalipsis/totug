@@ -163,7 +163,7 @@ static func new_game(player_ids: Array[String], seed_value: int = 0,
 		half_decks: Array[String] = [], with_x_hexes: bool = false,
 		interactive_start: bool = false, random_first_player: bool = false,
 		mode: String = MODE_STANDARD, team_game: bool = false, banned: Array = [],
-		card_bans: Array = [], turn_order: Array = []) -> GameState:
+		card_bans: Array = [], turn_order: Array = [], board_seed: Variant = null) -> GameState:
 	# A malformed cached ID must not turn into physical blank market cards.
 	# Reload the source before dealing, also restoring the missing real copies.
 	if _has_invalid_card_ids(_load_half_decks()):
@@ -175,19 +175,26 @@ static func new_game(player_ids: Array[String], seed_value: int = 0,
 
 	var players := player_ids.size()
 	var data := BoardData.load_all()
-	var hex_by_slot := pick_hexes(players, rng, with_x_hexes)
+	# Omitted board_seed preserves the exact legacy random stream/replays.
+	# A stocked board gets its own stream; cards and turn order continue
+	# to depend on seed_value, independently of the reused map.
+	var board_rng:RandomNumberGenerator=rng
+	if board_seed!=null:
+		board_rng=RandomNumberGenerator.new();board_rng.seed=int(board_seed)
+	var hex_by_slot := pick_hexes(players, board_rng, with_x_hexes)
 	var layout: Dictionary = (data["layouts"] as Dictionary)[str(players)]
 	var rotations := RotationOptimizer.optimize(
-		hex_by_slot, layout["adjacency"], {}, data["edges"], rng)
+		hex_by_slot, layout["adjacency"], {}, data["edges"], board_rng)
 	var graph: MapGraph = BoardData.make_builder().build(players, hex_by_slot, rotations)
 
 	var state := GameState.new(graph, seed_value)
 	state.layout = {
-		"seed": seed_value,
+		"seed": seed_value if board_seed==null else int(board_seed),
 		"player_count": players,
 		"hex_by_slot": hex_by_slot,
 		"rotations": rotations,
 	}
+	if board_seed!=null:state.layout.independent_board_seed=true
 
 	# 1-2. колода маркета: полуколоды по режиму, перетасованные ВМЕСТЕ (не стопкой)
 	var chosen: Array[String] = half_decks.duplicate()

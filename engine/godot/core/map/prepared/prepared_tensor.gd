@@ -16,7 +16,7 @@ static func record(key:String,value:int):profile[key]=int(profile.get(key,0))+va
 static func select(source:Dictionary,abort:Callable=Callable())->Dictionary:
 	if bank.is_empty():bank=JSON.parse_string(FileAccess.get_file_as_string(Runtime.Prepared.ROOT+"prepared_road_tensor.json"))
 	if not bank.get("complete",false) or int(bank.size[0])!=int(source.size[0]) or int(bank.size[1])!=int(source.size[1]):return source
-	if bank.rules_sha256!=FileAccess.get_sha256("res://core/map/prepared/drawing_rules.gd") or bank.renderer_sha256!=FileAccess.get_sha256("res://core/map/board_trace_rendering.gd"):return source
+	if bank.rules_sha256!=Runtime.Prepared.source_digest("res://core/map/prepared/drawing_rules.gd") or bank.renderer_sha256!=Runtime.Prepared.source_digest("res://core/map/board_trace_rendering.gd"):return source
 	var result:Dictionary=source.duplicate(true);var before:Array=Rules.score(source);var changed:bool=true;var accepted:int=0;var started:int=Time.get_ticks_msec()
 	while changed:
 		changed=false;var chains:Array=Cells.topology(result).duplicate()

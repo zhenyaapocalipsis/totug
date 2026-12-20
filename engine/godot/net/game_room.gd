@@ -74,6 +74,7 @@ var board_task := -1
 ## для восстановления партии тем же сидом — см. restore()).
 var ids: Array[String] = []
 var game_seed: int = 0
+var board_seed: Variant = null
 ## Ключ профиля (PlayerProfile.key(), приходит с _profile_up) для каждого
 ## цвета — по нему переподключившийся игрок находит своё старое место
 ## (см. claim()). Хранится независимо от рейтинга: host-по-IP не считает
@@ -234,15 +235,16 @@ static func has_bans(room_mode: String) -> bool:
 ## последнему (владелец, 2026-11-03: банят в той очереди, в какой будут
 ## ходить), второй — обратно; в каждом круге в полуколоде можно забанить
 ## только одну карту (locked_decks).
-func begin_bans(seed_value: int) -> void:
+func begin_bans(seed_value: int, layout_seed:Variant=null) -> void:
 	ban_phase = true
 	ban_seed = seed_value
+	board_seed = layout_seed
 	card_bans = []
 	ban_log = []
 	var order: Array[String] = []
 	for pid in joined():
 		order.append(String(pid))
-	var preview := GameSetup.new_game(order, seed_value, [], false, true, true, mode, teams, banned)
+	var preview := GameSetup.new_game(order, seed_value, [], false, true, true, mode, teams, banned, [], [], board_seed)
 	ban_decks = preview.half_decks.duplicate()
 	turn_order = preview.turn_order.duplicate()
 	ban_order = []
@@ -427,7 +429,7 @@ func deal(seed_value: int) -> Dictionary:
 	ids = []
 	for pid in joined():
 		ids.append(String(pid))
-	var state := GameSetup.new_game(ids, game_seed, [], false, true, true, mode, teams, banned, card_bans, turn_order)
+	var state := GameSetup.new_game(ids, game_seed, [], false, true, true, mode, teams, banned, card_bans, turn_order, board_seed)
 	server = GameServer.new(state)
 	var views: Dictionary = {}
 	for pid: String in ids:
@@ -487,6 +489,7 @@ static func restore(header: Dictionary, intents: Array) -> GameRoom:
 		String(header.get("mode", GameSetup.MODE_STANDARD)), bool(header.get("teams", false)))
 	room.ids = room_ids
 	room.game_seed = int(header.get("seed", 0))
+	room.board_seed = header.get("board_seed",null)
 	room.profiles = (header.get("profiles", {}) as Dictionary).duplicate(true)
 	room.accounts = (header.get("accounts", {}) as Dictionary).duplicate(true)
 	room.keys = (header.get("keys", {}) as Dictionary).duplicate(true)
@@ -498,7 +501,7 @@ static func restore(header: Dictionary, intents: Array) -> GameRoom:
 	for pid in (header.get("turn_order", []) as Array):
 		room.turn_order.append(String(pid))
 	var state := GameSetup.new_game(room.ids, room.game_seed, [], false, true, true, room.mode, room.teams, room.banned,
-		room.card_bans, room.turn_order)
+		room.card_bans, room.turn_order, room.board_seed)
 	# Партии, начатые до муллигана рынка (в заголовке нет "mulligan"),
 	# переигрываются без него — иначе их ходы лягут не на те вопросы.
 	room.server = GameServer.new(state, bool(header.get("mulligan", false)))
@@ -507,7 +510,12 @@ static func restore(header: Dictionary, intents: Array) -> GameRoom:
 		room.server.apply_recorded_intent(Intent.from_dict(d as Dictionary))
 		room.log.append(d)
 	# только выделенный сервер: доска без лимита времени — та же, что до перезапуска
-	room.cached_board = StateView.board_snapshot(state, {}, BoardSchematic.NO_BUDGET)
+	var saved:Dictionary=header.get("board_schematic",{})
+	if not saved.is_empty():
+		var verifier=preload("res://net/board_stock_builder.gd")
+		if not verifier.validate(state,saved):saved={}
+		else:saved=verifier.Prepared.Zones.attach(saved,false)
+	room.cached_board = StateView.board_snapshot(state, saved, BoardSchematic.NO_BUDGET)
 	# Никто ещё не вернулся: партия стоит, пока не соберутся все (время
 	# отсутствия пойдёт, когда за столом появится первый — tick_pause).
 	for pid: String in room.ids:

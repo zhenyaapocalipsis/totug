@@ -88,7 +88,7 @@ const SERVER_PORT := 7780
 const DEFAULT_SERVER := "129.101.123.70"
 ## Меняется при любой несовместимой правке сети или правил: сервер и игроки
 ## должны играть одной версией.
-const PROTOCOL := 48  # 48: full 13x13 emblems; legacy 9x9 profiles migrate on read
+const PROTOCOL := 49  # 49: reusable stocked maps have an independent deal seed
 ## Режим партий, собранных поиском игры: зависит от размера стола
 ## (2 — STANDARD, 3 — RANDOM 3, 4 — RANDOM 4).
 static func match_mode(player_count: int) -> String:
@@ -187,6 +187,7 @@ var rooms: Dictionary = {}      # code -> GameRoom
 ## Выделенный сервер: запас готовых чертежей доски (ставит launcher; в тестах
 ## по желанию). close() его дожидается и убирает.
 var board_stock: BoardStock = null
+var _waiting_for_stock:Dictionary={}
 var peer_room: Dictionary = {}  # peer id -> code
 ## Поиск игры: число игроков -> очередь peer id (по порядку прихода) и кто
 ## стоит в очереди: peer id -> {needed, name, emblem, key}.
@@ -280,6 +281,7 @@ func _process(delta: float) -> void:
 		return
 	if board_stock != null and dedicated:
 		board_stock.tick()
+		_tick_stock_waiters()
 	if not _dropping.is_empty():
 		_drop_refused()
 	if Time.get_ticks_msec() >= _next_sweep:
@@ -485,6 +487,7 @@ func close() -> void:
 			WorkerThreadPool.wait_for_task_completion(room.board_task)
 			room.board_task = -1
 	rooms.clear()
+	_waiting_for_stock.clear()
 	peer_room.clear()
 	queues.clear()
 	queued.clear()
@@ -817,7 +820,8 @@ func _match(needed: int) -> void:
 ## сида зависят полуколоды, которые игроки видят и банят.
 func _begin_bans(room: GameRoom) -> void:
 	room.stocked = board_stock.take(room.needed) if board_stock != null else {}
-	room.begin_bans(int(room.stocked["seed"]) if not room.stocked.is_empty() else _rng.randi())
+	var independent:bool=room.stocked.get("independent_deal",false) or board_stock!=null and board_stock.persistent!=null and room.needed==4
+	room.begin_bans(int(room.stocked["seed"]) if not room.stocked.is_empty() and not independent else _rng.randi(),room.stocked.get("seed",0) if independent else null)
 	_log("room %s bans: %s" % [room.code, room.ban_decks])
 	_broadcast_bans(room)
 
@@ -1118,11 +1122,20 @@ func _start_request() -> void:
 		_start_room(room, _rng.randi())
 
 
+func _tick_stock_waiters()->void:
+	if board_stock==null:return
+	for code:String in _waiting_for_stock.keys():
+		var pending:GameRoom=rooms.get(code)
+		if pending==null or pending.started or not pending.is_full():_waiting_for_stock.erase(code);continue
+		if board_stock.count(pending.needed)>0:_start_room(pending,int(_waiting_for_stock[code]))
+
+
 func _start_room(room: GameRoom, game_seed: int) -> void:
 	if room.started or not room.is_full():
 		return
 	if room.ban_phase:
 		return  # START в фазе банов не раздаёт: сначала баны
+	if not room.ban_order.is_empty():game_seed=room.ban_seed
 	if not dedicated:
 		var dealt: Dictionary = room.start(game_seed)
 		_deliver(room, dealt["board"], dealt["views"])
@@ -1137,8 +1150,17 @@ func _start_room(room: GameRoom, game_seed: int) -> void:
 	# Стол поиска: запас доски взят ещё к лобби банов — его сид и раздаём.
 	var stocked: Dictionary = room.stocked if not room.ban_order.is_empty() \
 		else (board_stock.take(room.needed) if board_stock != null else {})
+	if stocked.is_empty() and board_stock!=null and board_stock.persistent!=null and room.needed==4:
+		stocked=board_stock.take(4)
+		if stocked.is_empty():
+			if not _waiting_for_stock.has(room.code):
+				_waiting_for_stock[room.code]=game_seed
+				for peer:int in room.seats:_send(peer,"_dealing",[])
+			return
+	_waiting_for_stock.erase(room.code)
 	if not stocked.is_empty():
-		game_seed = int(stocked["seed"])
+		if stocked.get("independent_deal",false):room.board_seed=int(stocked.seed)
+		else:game_seed = int(stocked["seed"])
 	var views := room.deal(game_seed)
 	var state := room.server.state
 	if not stocked.is_empty() and BoardStock.same_layout(stocked, state):
@@ -1185,6 +1207,8 @@ func _save_room(room: GameRoom) -> void:
 		"mode": room.mode,
 		"teams": room.teams,
 		"seed": room.game_seed,
+		"board_seed": room.board_seed,
+		"board_schematic": room.cached_board.get("schematic",{}) if room.board_seed!=null else {},
 		"profiles": room.profiles,
 		"accounts": room.accounts,
 		"keys": room.keys,

@@ -125,7 +125,7 @@ func valid(drawing:Dictionary,source:Dictionary,state:GameState)->bool:
 		and Native.matches_drawing(drawing,profiles) and Search.Quality.topology_issues(drawing,state.graph).is_empty() \
 		and Identity.identity_entry_issues(drawing).is_empty() and Strict.valid(drawing) and Strict.no_shoulders(drawing)
 
-func build(state:GameState,budget_ms:int=10000,use_cache:bool=true)->Dictionary:
+func build(state:GameState,budget_ms:int=10000,use_cache:bool=true,persist_cache:bool=true)->Dictionary:
 	var started:int=Time.get_ticks_msec()
 	var until:int=started+budget_ms
 	if OS.has_feature("editor"):assert(FileAccess.get_sha256("res://core/map/board_frame_router.gd")==Search.PARENT_SHA,"Prepared search must be reviewed after parent search changes")
@@ -153,7 +153,7 @@ func build(state:GameState,budget_ms:int=10000,use_cache:bool=true)->Dictionary:
 				var score:Array=Strict.Rules.score(old)
 				if (retained.is_empty() or Search.System.better(score,retained_score)) and valid(old,candidate.source,state):retained={"drawing":old,"key":candidate.key,"optimized":candidate.optimized};retained_score=score
 		if not retained.is_empty():
-			store(cache,retained.key,retained.drawing)
+			if persist_cache:store(cache,retained.key,retained.drawing)
 			var proof:Dictionary=retained.drawing.get("prepared_optimization",{})
 			return {"complete":true,"drawing":retained.drawing,"cache_hit":true,"ms":Time.get_ticks_msec()-started,"key":retained.key,"optimized_body":retained.optimized,"optimization_settled":int(proof.get("moves_revision",0))==Optimizer.MOVES_REVISION and proof.get("settled",false)}
 	for candidate:Dictionary in candidates:
@@ -184,7 +184,7 @@ func build(state:GameState,budget_ms:int=10000,use_cache:bool=true)->Dictionary:
 				selected={"drawing":trial.drawing,"source":candidate.source,"key":candidate.key,"optimized":candidate.optimized}
 				break
 		var drawing:Dictionary=refine(selected.drawing,selected.source,state,until)
-		store(cache,selected.key,drawing)
+		if persist_cache:store(cache,selected.key,drawing)
 		return {"complete":true,"drawing":drawing,"cache_hit":false,"ms":Time.get_ticks_msec()-started,
 			"key":selected.key,"optimized_body":selected.optimized,"routing_strategy":"validated_prepared_composition_with_seed_refinement","seed_attempts":seed_attempts,"optimization_settled":drawing.get("prepared_optimization",{}).get("settled",false)}
 	var attempts:Array=[];var result:Dictionary={}
@@ -198,7 +198,7 @@ func build(state:GameState,budget_ms:int=10000,use_cache:bool=true)->Dictionary:
 		result.phase_ms=solver.timings;result.prepared_ms=prepared_ms
 		if result.complete and valid(result.drawing,candidate.source,state):
 			result.drawing=refine(result.drawing,candidate.source,state,until)
-			store(cache,candidate.key,result.drawing)
+			if persist_cache:store(cache,candidate.key,result.drawing)
 			result.cache_hit=false;result.key=candidate.key;result.optimized_body=candidate.optimized;result.ms=Time.get_ticks_msec()-started
 			return result
 		var audit:Dictionary={}

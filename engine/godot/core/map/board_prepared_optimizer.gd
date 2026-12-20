@@ -14,11 +14,11 @@ var stage_reports:Array=[]
 # Roads, branch fans and balanced city moves share one strict objective.
 # No tile names, seed numbers or coordinates select special-case repairs.
 # A deadline only interrupts exploration; incomplete drafts never escape.
-func optimise(source:Dictionary,validator:Callable,budget_ms:int=600000)->Dictionary:
+func optimise(source:Dictionary,validator:Callable,budget_ms:int=600000,cancelled:Callable=Callable())->Dictionary:
 	operations=[];rejected_amendments=0;stage_reports=[]
 	if not validator.call(source):return {"drawing":source,"settled":false,"invalid_input":true,"operations":[]}
 	var began:int=Time.get_ticks_msec();var until:int=began+budget_ms
-	var abort:Callable=func():return Time.get_ticks_msec()>=until
+	var abort:Callable=func():return Time.get_ticks_msec()>=until or cancelled.is_valid() and cancelled.call()
 	var result:Dictionary=source;var settled:bool=false;var passes:int=0
 	while not abort.call():
 		passes+=1;var changed:bool=false;var interrupted:bool=false
@@ -35,7 +35,7 @@ func optimise(source:Dictionary,validator:Callable,budget_ms:int=600000)->Dictio
 			var remaining_weight:int=0
 			for weight:int in weights.slice(index):remaining_weight+=weight
 			var stage_until:int=mini(until,started+maxi(1,(until-started)*int(weights[index])/remaining_weight))
-			var stage_abort:Callable=func():return Time.get_ticks_msec()>=stage_until
+			var stage_abort:Callable=func():return Time.get_ticks_msec()>=stage_until or cancelled.is_valid() and cancelled.call()
 			if stage=="roads":candidate=Tensor.select(result,stage_abort)
 			elif stage=="connected_fans":candidate=Pair.improve(result,stage_abort)
 			elif stage=="city_translation":candidate=Alignment.quick_improve(result,Policy.zones(source),stage_abort)
@@ -51,7 +51,7 @@ func optimise(source:Dictionary,validator:Callable,budget_ms:int=600000)->Dictio
 					var group:String=ordered_groups[group_index]
 					var group_began:int=Time.get_ticks_msec()
 					var group_until:int=mini(stage_until,group_began+maxi(1,(stage_until-group_began)/(ordered_groups.size()-group_index)))
-					var group_abort:Callable=func():return Time.get_ticks_msec()>=group_until
+					var group_abort:Callable=func():return Time.get_ticks_msec()>=group_until or cancelled.is_valid() and cancelled.call()
 					while not group_abort.call():
 						var amendment:Dictionary=Alignment.improve(sweep,Policy.zones(source),group,group_abort)
 						if amendment.is_empty() or not System.better(Rules.score(amendment),Rules.score(sweep)):break

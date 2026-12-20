@@ -4,6 +4,15 @@ static var snapshot:Dictionary={}
 static var loaded:Dictionary={}
 static var error:String=""
 
+# Exported PCKs contain compiled scripts. Raw-source digests are bound by
+# the packager's manifest there, while editor probes check the real files.
+static func source_digest(path:String)->String:
+	if FileAccess.file_exists(path):return FileAccess.get_sha256(path)
+	var manifest=JSON.parse_string(FileAccess.get_file_as_string(ROOT+"prepared_manifest4.json"))
+	if not manifest is Dictionary:return ""
+	var relative:String=path.trim_prefix("res://")
+	return manifest.get("files",{}).get("engine/godot/"+relative,manifest.get("runtime_geometry_source_sha256",{}).get(relative,""))
+
 # The packaging step verifies the original audit proofs and preserves
 # every packet byte for byte. Runtime needs neither workbench scripts nor
 # original PNG source bytes, which are not present in an exported PCK.

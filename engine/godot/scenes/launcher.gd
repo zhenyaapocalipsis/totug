@@ -74,4 +74,4 @@ func _start_server(port: int) -> void:
 		net.ratings.profiles.save()
 		print("Tyrants server: %d recorded games added to player profiles" % added)
 	# запас готовых досок: партия стартует сразу, доска всегда в сетке
-	net.board_stock = BoardStock.new()
+	net.board_stock = BoardStock.new("user://board_stock/")
