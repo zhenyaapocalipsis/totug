@@ -208,6 +208,7 @@ static func straight_marker_domain(source:Dictionary,main:Dictionary,node:String
 	return result
 
 static func place(source:Dictionary,chain:Dictionary,path:Array,work:Dictionary)->Dictionary:
+	if not work.get("adapters",{}).is_empty():return place_adapter(source,chain,path,work)
 	work.stats.calls+=1;var started:int=Time.get_ticks_msec()
 	if not marker_space_clear(source,chain,path,work):work.stats.empty+=1;return {}
 	if int(work.stats.calls)%500==0:print("TENSOR CELL PROGRESS ",chain.nodes," ",work.stats)
@@ -220,6 +221,7 @@ static func place(source:Dictionary,chain:Dictionary,path:Array,work:Dictionary)
 	for node:String in chain.nodes.slice(1,-1):
 		candidate.rings[node]=partial.rings[node];candidate.slots[node]=partial.slots[node]
 	for edge:int in chain.edges:candidate.traces[edge]=partial.traces[edge]
+	if not Runtime.EntryPolicy.straight_lead_issues(candidate,chain.edges).is_empty():return {}
 	var nodes:Dictionary={};var edges:Dictionary={}
 	for node:String in chain.nodes.slice(1,-1):nodes[node]=true
 	for edge:int in chain.edges:edges[edge]=true
@@ -241,6 +243,30 @@ static func place(source:Dictionary,chain:Dictionary,path:Array,work:Dictionary)
 	if work.get("intermediate",false):return {}
 	if not work.stats.has("first_pixel_rejection"):work.stats.first_pixel_rejection={"score":Rules.score(candidate),"entries":Rules.Rendering.entry_issues(candidate),"pixels":Rules.Rendering.inspect(candidate).slice(0,4)}
 	started=Time.get_ticks_msec();var rebound:Dictionary=rebind_blockers(source,candidate,chain);work.stats.rebind_ms+=Time.get_ticks_msec()-started;return rebound
+
+static func place_adapter(source:Dictionary,chain:Dictionary,path:Array,work:Dictionary)->Dictionary:
+	# Marker DP receives an orthogonal path only. Its temporary endpoint is
+	# the radial anchor; no temporary node or edge escapes this function.
+	var partial:Dictionary=work.partial.duplicate(true)
+	for end:int in work.adapters:
+		var adapter:Dictionary=work.adapters[end];var node:String=adapter.node
+		partial.rings[node]=adapter.anchor.duplicate()
+		partial.slots[node]=partial.slots[node].duplicate();partial.slots[node].x=adapter.anchor[0];partial.slots[node].y=adapter.anchor[1]
+	var assigned:Dictionary=Chains._place_path(partial,chain,path,true,work.masks,false,true)
+	if assigned.is_empty():return {}
+	var candidate:Dictionary=source.duplicate(true)
+	for node:String in chain.nodes.slice(1,-1):
+		candidate.rings[node]=assigned.rings[node];candidate.slots[node]=assigned.slots[node]
+	for edge:int in chain.edges:candidate.traces[edge]=assigned.traces[edge]
+	for end:int in work.adapters:
+		var adapter:Dictionary=work.adapters[end];var edge:int=chain.edges[0] if end==0 else chain.edges[-1]
+		var flat:Array=candidate.traces[edge]
+		if candidate.trace_ends[edge][0]!=adapter.node:flat=Chains.Repair._reverse_path(flat)
+		flat=adapter.radial.slice(0,-2)+flat
+		candidate.traces[edge]=flat if candidate.trace_ends[edge][0]==adapter.node else Chains.Repair._reverse_path(flat)
+	var reference:Dictionary=work.get("painted_reference",{})
+	if not Runtime.EntryPolicy.straight_lead_issues(candidate,chain.edges).is_empty():return {}
+	return candidate if (intermediate_valid(candidate,chain,reference) if work.get("intermediate",false) else Runtime.admissible(candidate,source)) else {}
 
 static func intermediate_valid(view:Dictionary,chain:Dictionary,painted_reference:Dictionary={},raw_addition:bool=false)->bool:
 	# Hiding unfinished fan arms can temporarily turn a real junction into

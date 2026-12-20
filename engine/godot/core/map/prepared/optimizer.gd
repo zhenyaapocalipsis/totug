@@ -3,7 +3,7 @@ const Tensor=preload("res://core/map/prepared/prepared_tensor.gd")
 const Alignment=preload("res://core/map/prepared/city_alignment.gd")
 const Fan=Alignment.Fan
 const Pair=preload("res://core/map/prepared/joint_pair_optimizer.gd")
-const MOVES_REVISION=2
+const MOVES_REVISION=3
 const Policy=Alignment.Policy
 const Rules=Tensor.Rules
 const System=Rules.Router.System
@@ -19,11 +19,11 @@ func optimise(source:Dictionary,validator:Callable,budget_ms:int=600000,cancelle
 	if not validator.call(source):return {"drawing":source,"settled":false,"invalid_input":true,"operations":[]}
 	var began:int=Time.get_ticks_msec();var until:int=began+budget_ms
 	var abort:Callable=func():return Time.get_ticks_msec()>=until or cancelled.is_valid() and cancelled.call()
-	var result:Dictionary=source;var settled:bool=false;var passes:int=0
+	var result:Dictionary=Tensor.repair_leads(source,abort);var settled:bool=false;var passes:int=0
 	while not abort.call():
 		passes+=1;var changed:bool=false;var interrupted:bool=false
-		var stages:Array=["roads","city_translation","cities","junctions","connected_fans"]
-		var weights:Array=[15,10,35,15,25]
+		var stages:Array=["roads","clearance","junction_clearance","city_translation","cities","junctions","connected_fans"]
+		var weights:Array=[10,10,15,5,30,10,20]
 		for index:int in stages.size():
 			var stage:String=stages[index]
 			if abort.call():break
@@ -37,6 +37,8 @@ func optimise(source:Dictionary,validator:Callable,budget_ms:int=600000,cancelle
 			var stage_until:int=mini(until,started+maxi(1,(until-started)*int(weights[index])/remaining_weight))
 			var stage_abort:Callable=func():return Time.get_ticks_msec()>=stage_until or cancelled.is_valid() and cancelled.call()
 			if stage=="roads":candidate=Tensor.select(result,stage_abort)
+			elif stage=="clearance":candidate=Alignment.clearance_improve(result,Policy.zones(source),stage_abort)
+			elif stage=="junction_clearance":candidate=Alignment.junction_clearance(result,Policy.zones(source),stage_abort)
 			elif stage=="connected_fans":candidate=Pair.improve(result,stage_abort)
 			elif stage=="city_translation":candidate=Alignment.quick_improve(result,Policy.zones(source),stage_abort)
 			elif stage=="cities":
@@ -50,7 +52,10 @@ func optimise(source:Dictionary,validator:Callable,budget_ms:int=600000,cancelle
 				for group_index:int in ordered_groups.size():
 					var group:String=ordered_groups[group_index]
 					var group_began:int=Time.get_ticks_msec()
-					var group_until:int=mini(stage_until,group_began+maxi(1,(stage_until-group_began)/(ordered_groups.size()-group_index)))
+					# Complete one unchanged neighbourhood before slicing the
+					# next one. Equal per-group shares restarted slow groups
+					# indefinitely even after increasing the offline budget.
+					var group_until:int=stage_until
 					var group_abort:Callable=func():return Time.get_ticks_msec()>=group_until or cancelled.is_valid() and cancelled.call()
 					while not group_abort.call():
 						var amendment:Dictionary=Alignment.improve(sweep,Policy.zones(source),group,group_abort)
@@ -74,4 +79,4 @@ func optimise(source:Dictionary,validator:Callable,budget_ms:int=600000,cancelle
 		var a:Array=source.sites[node].rect;var b:Array=result.sites[node].rect
 		if a[0]!=b[0] or a[1]!=b[1]:moves.append({"city":node,"delta":[b[0]-a[0],b[1]-a[1]]})
 	return {"drawing":result,"before":Rules.score(source),"after":Rules.score(result),"ms":Time.get_ticks_msec()-began,
-		"settled":settled and rejected_amendments==0,"moves_revision":MOVES_REVISION,"global_optimum_proven":false,"passes":passes,"operations":operations.duplicate(true),"stage_reports":stage_reports,"city_moves":moves,"rejected_amendments":rejected_amendments}
+		"settled":settled and rejected_amendments==0 and Tensor.Runtime.EntryPolicy.straight_lead_issues(result).is_empty(),"moves_revision":MOVES_REVISION,"global_optimum_proven":false,"passes":passes,"operations":operations.duplicate(true),"stage_reports":stage_reports,"city_moves":moves,"rejected_amendments":rejected_amendments}

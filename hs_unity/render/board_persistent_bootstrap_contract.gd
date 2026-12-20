@@ -4,7 +4,7 @@ const Builder=preload("res://net/board_stock_builder.gd")
 const ROOT=Original.Packets.ROOT
 
 func _initialize():
-	var args:=OS.get_cmdline_user_args()
+	var args:=OS.get_cmdline_user_args();var job:Dictionary=JSON.parse_string(FileAccess.get_file_as_string(ROOT+args[0]))
 	var cache:Dictionary=FileAccess.open(Original.CACHE,FileAccess.READ).get_var(false)
 	var entries:Array=[]
 	for players:int in [2,4]:
@@ -13,10 +13,16 @@ func _initialize():
 		var builder:=Original.new();var source:Dictionary=builder.seed_drawing(state,true)
 		var selected:Dictionary={};var score:Array=[]
 		for drawing in cache.values():
-			if not drawing is Dictionary or drawing.get("trace_ends",[])!=source.trace_ends or not Builder.qualified(drawing):continue
-			var candidate:Array=Original.Strict.Rules.score(drawing)
+			if not drawing is Dictionary or drawing.get("trace_ends",[])!=source.trace_ends:continue
+			var candidate:Array=[Original.Strict.EntryPolicy.straight_lead_issues(drawing).size()]+Original.Strict.Rules.score(drawing)
 			if (selected.is_empty() or Original.Search.System.better(candidate,score)) and builder.valid(drawing,source,state):selected=drawing;score=candidate
-		assert(not selected.is_empty() and Builder.validate(state,selected),"A genuinely ready native board is required")
+		assert(not selected.is_empty() and builder.valid(selected,source,state),"A genuinely native board is required")
+		var pending:Dictionary=Builder.entry_for(state,selected,"")
+		if not Builder.qualified(selected):
+			var rebuilt:Dictionary=Builder.build(state,pending,int(job.get("budget_ms",180000)),func():return false,Builder.fingerprint())
+			if not rebuilt.get("entry",{}).is_empty():Original.store(cache,"persistent-qualified/"+str(players)+"/"+str(seed_value),rebuilt.entry.schematic)
+			assert(rebuilt.get("ready",false),"Updated bootstrap optimisation has not completed; its draft was saved")
+			selected=rebuilt.entry.schematic
 		var entry:Dictionary=Builder.entry_for(state,selected,"");entry.erase("fingerprint")
 		var decoded:Dictionary=JSON.parse_string(JSON.stringify(entry,"",true,true))
 		print("BOOTSTRAP ROUNDTRIP players=",players," qualified=",Builder.qualified(decoded.schematic)," validate=",Builder.validate(state,decoded.schematic)," after=",decoded.schematic.prepared_optimization.after," score=",Original.Strict.Rules.score(decoded.schematic)," zones=",Original.Zones.issues(decoded.schematic))

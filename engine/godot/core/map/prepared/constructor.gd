@@ -32,7 +32,7 @@ func for_game(result:Dictionary,state:GameState)->Dictionary:
 	if not valid(drawing,reference,state) or not Zones.issues(drawing).is_empty():return {}
 	# Publication uses the original full raster audit, independently of
 	# incremental caches used to reject thousands of search candidates.
-	if not Strict.Rules.Rendering.inspect(drawing).is_empty() or not Strict.Rules.Rendering.entry_issues(drawing).is_empty():return {}
+	if not Strict.Rules.Rendering.inspect(drawing).is_empty() or not Strict.Rules.Rendering.entry_issues(drawing).is_empty() or not Strict.EntryPolicy.straight_lead_issues(drawing).is_empty():return {}
 	return drawing
 
 func seed_drawing(state:GameState,optimized:bool=true)->Dictionary:

@@ -54,7 +54,7 @@ func _initialize():
 	for saved in cache.values():
 		if not saved is Dictionary or saved.get("trace_ends",[])!=reference.trace_ends:continue
 		var score:Array=Original.Strict.Rules.score(saved)
-		if (drawing.is_empty() or Original.Search.System.better(score,initial_score)) and constructor.valid(saved,reference,board):drawing=saved;initial_score=score
+		if (drawing.is_empty() or Original.Search.System.better(score,initial_score) or Original.same_value(score,initial_score) and Builder.qualified(saved) and not Builder.qualified(drawing)) and constructor.valid(saved,reference,board):drawing=saved;initial_score=score
 	verify(not drawing.is_empty(),"Missing real four-player fixture")
 	var epoch:String=Builder.fingerprint();var entry:Dictionary=Builder.entry_for(board,drawing,epoch)
 	# A real native graph is optimised to a completed local fixed point;

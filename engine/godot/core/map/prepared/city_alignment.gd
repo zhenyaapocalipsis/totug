@@ -6,6 +6,7 @@ const Chains=Fan.Chains
 const Policy=preload("res://core/map/prepared/city_policy.gd")
 static var stats:Dictionary={}
 static var bound_cache:Dictionary={}
+static var atomic_stats:Dictionary={}
 
 static func timed(key:String,started:int):stats[key]=int(stats.get(key,0))+Time.get_ticks_usec()-started
 
@@ -201,6 +202,132 @@ static func quick_improve(source:Dictionary,zones:Dictionary,abort:Callable=Call
 						var candidate:Dictionary=translate_roads(source,movement,plan,abort)
 						if candidate.is_empty() or not Rules.Router.System.better(Rules.score(candidate),original):continue
 						if Policy.valid(source,candidate,zones) and Tensor.Runtime.valid(candidate) and Tensor.Runtime.no_shoulders(candidate):return extend_translation(source,candidate,zones,abort)
+	return {}
+
+# A city's best immediate move can be neutral or slightly longer while it
+# opens the only legal marker cell for a FOREIGN road. Evaluate that move
+# and all resulting road shortenings atomically; publish strict descent only.
+static func clearance_improve(source:Dictionary,zones:Dictionary,abort:Callable=Callable())->Dictionary:
+	var roads:Array=Chains.chains(source);var groups:Dictionary={};var targets:Dictionary={}
+	for node:String in source.sites:
+		var group:String=node.get_slice(":",0)
+		if not groups.has(group):groups[group]=[]
+		groups[group].append(node)
+	for chain:Dictionary in roads:
+		var path:Array=Chains.Repair._simplify_path(Rules.Router.System.Entries.joined(source,chain))
+		if path.size()<8:continue
+		for endpoint:int in [0,path.size()-2]:
+			var next:int=2 if endpoint==0 else path.size()-4
+			if Vector2(path[endpoint],path[endpoint+1]).distance_to(Vector2(path[next],path[next+1]))>Rules.Router.Quality.TraceGeometry.CITY_BEND_LEAD:continue
+			for k:int in range(2,path.size()-2,2):
+				var area:=Rect2(Vector2(path[k],path[k+1]),Vector2.ZERO).grow(2*Chains.Metrics.RADIUS+int(source.ring_city_gap)+Rules.Router.Quality.TraceGeometry.ENTRY_LEAD)
+				for node:String in source.sites:
+					if chain.nodes.has(node):continue
+					if area.intersects(Chains.Repair._node_rect(source,node)):
+						var group:String=node.get_slice(":",0)
+						if not targets.has(group):targets[group]=[]
+						if not targets[group].has(chain):targets[group].append(chain)
+	var before:Array=Rules.score(source)
+	for group:String in targets:
+		if group=="a" or not zones.has(group) or groups[group].size()<2:continue
+		var cities:Array=groups[group];var box:Rect2=group_box(source,cities)
+		# Try the clearance-sized displacement first: sub-clearance nudges
+		# cannot release a circle cell and used to exhaust the whole slice.
+		for distance:int in range(Chains.Metrics.RADIUS+int(source.ring_trace_gap),0,-1):
+			for axis:int in 2:
+				for direction:int in [-1,1]:
+					for i:int in cities.size():
+						for j:int in range(-1,cities.size()):
+							if abort.is_valid() and abort.call():return {}
+							if i==j:continue
+							var delta:=Vector2i.ZERO;delta[axis]=distance*direction
+							var movement:Dictionary={cities[i]:delta}
+							if j>=0:movement[cities[j]]=-delta
+							var moved:Dictionary=move(source,movement)
+							if not placement_valid(source,moved,cities,box,zones[group]):continue
+							var plan:Array=roads.filter(func(chain):return movement.has(chain.nodes[0]) or movement.has(chain.nodes[-1]))
+							for foreign:Dictionary in targets[group]:
+								if not plan.has(foreign):plan.append(foreign)
+							var candidate:Dictionary=atomic_plan(source,movement,plan,abort)
+							if candidate.is_empty() or not Tensor.Runtime.valid(candidate):continue
+							candidate=Tensor.select(candidate,abort)
+							if Policy.valid(source,candidate,zones) and Rules.Router.System.better(Rules.score(candidate),before) and Tensor.Runtime.valid(candidate) and Tensor.Runtime.no_shoulders(candidate):return candidate
+	return {}
+
+static func atomic_plan(source:Dictionary,movement:Dictionary,plan:Array,abort:Callable)->Dictionary:
+	atomic_stats={}
+	var moved:Dictionary=move(source,movement);var opened:Dictionary=moved.duplicate(true)
+	for chain:Dictionary in plan:Chains._hide(opened,chain)
+	opened._offline_native_degrees=Fan.native_degrees(source)
+	if not Tensor.Runtime.raw_valid(opened):atomic_stats.raw=Rules.Router.Quality.inspect(opened);return {}
+	for first:int in plan.size():
+		if abort.is_valid() and abort.call():return {}
+		var view:Dictionary=opened.duplicate(true);var good:bool=true
+		for chain:Dictionary in plan.slice(first)+plan.slice(0,first):
+			var physical:Dictionary=view.duplicate(true)
+			Chains._restore(view,moved,chain)
+			var next:Dictionary=Tensor.best_choice(view,chain,[0,3,INF],true,abort,physical)
+			if next.is_empty():atomic_stats.empty=chain.nodes;atomic_stats.cells=Tensor.Cells.last_stats.duplicate(true);good=false;break
+			view=next
+		if good:
+			view.erase("_offline_native_degrees")
+			if Tensor.Runtime.valid(view) and Tensor.Runtime.no_shoulders(view):return view
+			atomic_stats.complete_invalid=Rules.Router.Quality.inspect(view)
+	return {}
+
+# Opening a corridor beside a multi-arm junction can require moving one
+# city to the next visibility-critical coordinate, then changing sibling
+# entry faces together. It need not improve either arm in isolation.
+static func junction_clearance(source:Dictionary,zones:Dictionary,abort:Callable=Callable())->Dictionary:
+	var roads:Array=Chains.chains(source);var fans:Dictionary={};var groups:Dictionary={}
+	for node:String in source.sites:
+		var group:String=node.get_slice(":",0)
+		if not groups.has(group):groups[group]=[]
+		groups[group].append(node)
+	for chain:Dictionary in roads:
+		for node:String in [chain.nodes[0],chain.nodes[-1]]:
+			if not source.rings.has(node):continue
+			if not fans.has(node):fans[node]=[]
+			fans[node].append(chain)
+	for node:String in fans:
+		var fan:Array=fans[node]
+		if fan.size()<3 or fan.size()>5:continue
+		if not fan.any(func(chain):return Rules.local_score(source,chain)[1]>=3):continue
+		for chain:Dictionary in fan:
+			var city:String=chain.nodes[-1] if chain.nodes[0]==node else chain.nodes[0]
+			if not source.sites.has(city):continue
+			var group:String=city.get_slice(":",0)
+			if group=="a" or not zones.has(group):continue
+			var cities:Array=groups[group];var box:Rect2=group_box(source,cities);var r:Array=source.sites[city].rect
+			for axis:int in 2:
+				var coordinates:Dictionary={}
+				var centre:int=int(source.rings[node][axis]);var gap:int=int(source.city_trace_gap)+1
+				for delta:int in [centre-int(r[axis]+r[axis+2])-gap,centre-int(r[axis])+gap]:coordinates[delta]=true
+				for value:int in coordinates:
+					if value==0:continue
+					if abort.is_valid() and abort.call():return {}
+					var delta:=Vector2i.ZERO;delta[axis]=value
+					var movement:Dictionary={city:delta}
+					# A nearby sibling city may itself leave less than the
+					# established three-pixel painted lead. Open that clearance
+					# in the same amendment, rather than locking an invalid arm.
+					var lead:int=Rules.Router.Quality.TraceGeometry.CITY_BEND_LEAD
+					for sibling:String in cities:
+						if sibling==city:continue
+						var bounds:Array=source.sites[sibling].rect;var shift:=Vector2i.ZERO
+						for coordinate:int in 2:
+							var point:int=int(source.rings[node][coordinate])
+							var lo:int=int(bounds[coordinate]);var hi:int=int(bounds[coordinate]+bounds[coordinate+2]-1)
+							if point>hi and point-hi<lead:shift[coordinate]=point-hi-lead
+							elif point<lo and lo-point<lead:shift[coordinate]=lead-(lo-point)
+						if shift!=Vector2i.ZERO:movement[sibling]=shift
+					var moved:Dictionary=move(source,movement)
+					if not placement_valid(source,moved,cities,box,zones[group]):continue
+					var plan:Array=roads.filter(func(road):return movement.has(road.nodes[0]) or movement.has(road.nodes[-1]) or road.nodes[0]==node or road.nodes[-1]==node)
+					var candidate:Dictionary=atomic_plan(source,movement,plan,abort)
+					if candidate.is_empty():continue
+					candidate=Tensor.select(candidate,abort)
+					if Policy.valid(source,candidate,zones) and Rules.Router.System.better(Rules.score(candidate),Rules.score(source)) and Tensor.Runtime.valid(candidate) and Tensor.Runtime.no_shoulders(candidate):return candidate
 	return {}
 
 # A successful small translation often lies on a long straight interval

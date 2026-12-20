@@ -3173,8 +3173,8 @@
       "boards": 158,
       "complete": true,
       "failures": [],
-      "improved": 3,
-      "packet_sha256": "06ec9603db75c92a53f3efc9558985e9d5b47e66639ddd04b82027190200f192",
+      "improved": 4,
+      "packet_sha256": "abc2d2a0d782381e23b0d374f2e1bac7a54d5da4dc59dd2bd6715c46cb7b0ddd",
       "trials": [
         {
           "after": [
@@ -3191,7 +3191,7 @@
             29,
             2947.0
           ],
-          "ms": 1144,
+          "ms": 1133,
           "path": "tensor_runtime/4_1.json",
           "seed": 1.0,
           "settled": false
@@ -3211,7 +3211,7 @@
             31,
             3046.0
           ],
-          "ms": 1783,
+          "ms": 1823,
           "path": "tensor_runtime/4_1064514036.json",
           "seed": 1064514036.0,
           "settled": false
@@ -3231,7 +3231,7 @@
             31,
             3127.0
           ],
-          "ms": 1052,
+          "ms": 1058,
           "path": "tensor_runtime/4_108.json",
           "seed": 108.0,
           "settled": false
@@ -3251,7 +3251,7 @@
             26,
             3154.0
           ],
-          "ms": 1750,
+          "ms": 1795,
           "path": "tensor_runtime/4_11.json",
           "seed": 11.0,
           "settled": false
@@ -3271,7 +3271,7 @@
             28,
             3086.0
           ],
-          "ms": 1372,
+          "ms": 1432,
           "path": "tensor_runtime/4_1124458851.json",
           "seed": 1124458851.0,
           "settled": false
@@ -3291,7 +3291,7 @@
             31,
             2885.0
           ],
-          "ms": 1097,
+          "ms": 1102,
           "path": "tensor_runtime/4_1140373748.json",
           "seed": 1140373748.0,
           "settled": false
@@ -3331,7 +3331,7 @@
             25,
             3029.0
           ],
-          "ms": 1251,
+          "ms": 1229,
           "path": "tensor_runtime/4_1190468602.json",
           "seed": 1190468602.0,
           "settled": false
@@ -3351,7 +3351,7 @@
             28,
             3023.0
           ],
-          "ms": 1063,
+          "ms": 1066,
           "path": "tensor_runtime/4_1195821131.json",
           "seed": 1195821131.0,
           "settled": false
@@ -3371,7 +3371,7 @@
             38,
             3195.0
           ],
-          "ms": 1045,
+          "ms": 1029,
           "path": "tensor_runtime/4_1207431087.json",
           "seed": 1207431087.0,
           "settled": false
@@ -3391,7 +3391,7 @@
             27,
             2955.0
           ],
-          "ms": 1586,
+          "ms": 1577,
           "path": "tensor_runtime/4_12091143.json",
           "seed": 12091143.0,
           "settled": false
@@ -3411,7 +3411,7 @@
             32,
             3103.0
           ],
-          "ms": 1039,
+          "ms": 1025,
           "path": "tensor_runtime/4_122053254.json",
           "seed": 122053254.0,
           "settled": false
@@ -3431,7 +3431,7 @@
             42,
             3460.0
           ],
-          "ms": 1488,
+          "ms": 1551,
           "path": "tensor_runtime/4_1245277792.json",
           "seed": 1245277792.0,
           "settled": false
@@ -3451,7 +3451,7 @@
             33,
             3250.0
           ],
-          "ms": 1036,
+          "ms": 1117,
           "path": "tensor_runtime/4_1257878398.json",
           "seed": 1257878398.0,
           "settled": false
@@ -3471,7 +3471,7 @@
             28,
             3121.0
           ],
-          "ms": 1283,
+          "ms": 1251,
           "path": "tensor_runtime/4_1272779533.json",
           "seed": 1272779533.0,
           "settled": false
@@ -3491,7 +3491,7 @@
             30,
             3027.0
           ],
-          "ms": 1156,
+          "ms": 1237,
           "path": "tensor_runtime/4_1280390930.json",
           "seed": 1280390930.0,
           "settled": false
@@ -3511,7 +3511,7 @@
             33,
             3018.0
           ],
-          "ms": 1190,
+          "ms": 1174,
           "path": "tensor_runtime/4_130.json",
           "seed": 130.0,
           "settled": false
@@ -3531,7 +3531,7 @@
             23,
             2872.0
           ],
-          "ms": 1120,
+          "ms": 1129,
           "path": "tensor_runtime/4_1319607463.json",
           "seed": 1319607463.0,
           "settled": false
@@ -3551,7 +3551,7 @@
             34,
             3378.0
           ],
-          "ms": 1026,
+          "ms": 1055,
           "path": "tensor_runtime/4_1330349940.json",
           "seed": 1330349940.0,
           "settled": false
@@ -3571,7 +3571,7 @@
             32,
             3079.0
           ],
-          "ms": 1046,
+          "ms": 1045,
           "path": "tensor_runtime/4_1348240819.json",
           "seed": 1348240819.0,
           "settled": false
@@ -3591,7 +3591,7 @@
             36,
             3303.0
           ],
-          "ms": 1066,
+          "ms": 1078,
           "path": "tensor_runtime/4_1369887941.json",
           "seed": 1369887941.0,
           "settled": false
@@ -3611,7 +3611,7 @@
             29,
             2900.0
           ],
-          "ms": 1040,
+          "ms": 1037,
           "path": "tensor_runtime/4_139.json",
           "seed": 139.0,
           "settled": false
@@ -3631,7 +3631,7 @@
             34,
             3254.0
           ],
-          "ms": 1800,
+          "ms": 1907,
           "path": "tensor_runtime/4_1433049660.json",
           "seed": 1433049660.0,
           "settled": false
@@ -3651,7 +3651,7 @@
             31,
             3106.0
           ],
-          "ms": 1585,
+          "ms": 1565,
           "path": "tensor_runtime/4_1444143541.json",
           "seed": 1444143541.0,
           "settled": false
@@ -3671,7 +3671,7 @@
             25,
             3068.0
           ],
-          "ms": 1143,
+          "ms": 1167,
           "path": "tensor_runtime/4_147.json",
           "seed": 147.0,
           "settled": false
@@ -3691,7 +3691,7 @@
             28,
             2779.0
           ],
-          "ms": 1114,
+          "ms": 1118,
           "path": "tensor_runtime/4_1501385694.json",
           "seed": 1501385694.0,
           "settled": false
@@ -3711,7 +3711,7 @@
             24,
             2791.0
           ],
-          "ms": 1152,
+          "ms": 1150,
           "path": "tensor_runtime/4_1503521148.json",
           "seed": 1503521148.0,
           "settled": false
@@ -3731,7 +3731,7 @@
             29,
             3159.0
           ],
-          "ms": 1061,
+          "ms": 1047,
           "path": "tensor_runtime/4_1512171392.json",
           "seed": 1512171392.0,
           "settled": false
@@ -3751,7 +3751,7 @@
             20,
             2870.0
           ],
-          "ms": 1041,
+          "ms": 1120,
           "path": "tensor_runtime/4_1529941694.json",
           "seed": 1529941694.0,
           "settled": false
@@ -3771,7 +3771,7 @@
             41,
             3371.0
           ],
-          "ms": 1125,
+          "ms": 1195,
           "path": "tensor_runtime/4_1554739545.json",
           "seed": 1554739545.0,
           "settled": false
@@ -3791,7 +3791,7 @@
             36,
             3200.0
           ],
-          "ms": 1150,
+          "ms": 1208,
           "path": "tensor_runtime/4_156.json",
           "seed": 156.0,
           "settled": false
@@ -3811,7 +3811,7 @@
             40,
             3164.0
           ],
-          "ms": 1683,
+          "ms": 1724,
           "path": "tensor_runtime/4_158.json",
           "seed": 158.0,
           "settled": false
@@ -3831,7 +3831,7 @@
             35,
             3237.0
           ],
-          "ms": 1053,
+          "ms": 1030,
           "path": "tensor_runtime/4_1595799180.json",
           "seed": 1595799180.0,
           "settled": false
@@ -3851,7 +3851,7 @@
             37,
             3263.0
           ],
-          "ms": 1079,
+          "ms": 1143,
           "path": "tensor_runtime/4_1601611851.json",
           "seed": 1601611851.0,
           "settled": false
@@ -3871,7 +3871,7 @@
             24,
             2826.0
           ],
-          "ms": 1232,
+          "ms": 1269,
           "path": "tensor_runtime/4_1616260842.json",
           "seed": 1616260842.0,
           "settled": false
@@ -3891,7 +3891,7 @@
             26,
             2999.0
           ],
-          "ms": 1043,
+          "ms": 1114,
           "path": "tensor_runtime/4_1631424435.json",
           "seed": 1631424435.0,
           "settled": false
@@ -3911,7 +3911,7 @@
             39,
             3372.0
           ],
-          "ms": 1288,
+          "ms": 1345,
           "path": "tensor_runtime/4_1651691590.json",
           "seed": 1651691590.0,
           "settled": false
@@ -3931,7 +3931,7 @@
             32,
             3056.0
           ],
-          "ms": 1304,
+          "ms": 1294,
           "path": "tensor_runtime/4_1664873529.json",
           "seed": 1664873529.0,
           "settled": false
@@ -3942,7 +3942,7 @@
             0,
             0,
             31,
-            3079.0
+            3078.0
           ],
           "before": [
             0,
@@ -3951,7 +3951,7 @@
             31,
             3079.0
           ],
-          "ms": 1021,
+          "ms": 1023,
           "path": "tensor_runtime/4_1671819869.json",
           "seed": 1671819869.0,
           "settled": false
@@ -3971,7 +3971,7 @@
             32,
             3295.0
           ],
-          "ms": 1056,
+          "ms": 1044,
           "path": "tensor_runtime/4_17053697.json",
           "seed": 17053697.0,
           "settled": false
@@ -3991,7 +3991,7 @@
             37,
             3175.0
           ],
-          "ms": 1023,
+          "ms": 1029,
           "path": "tensor_runtime/4_1719736992.json",
           "seed": 1719736992.0,
           "settled": false
@@ -4011,7 +4011,7 @@
             37,
             3141.0
           ],
-          "ms": 1268,
+          "ms": 1318,
           "path": "tensor_runtime/4_1756679841.json",
           "seed": 1756679841.0,
           "settled": false
@@ -4031,7 +4031,7 @@
             31,
             3274.0
           ],
-          "ms": 1689,
+          "ms": 1654,
           "path": "tensor_runtime/4_1777927532.json",
           "seed": 1777927532.0,
           "settled": false
@@ -4051,7 +4051,7 @@
             32,
             3028.0
           ],
-          "ms": 1427,
+          "ms": 1519,
           "path": "tensor_runtime/4_1784445806.json",
           "seed": 1784445806.0,
           "settled": false
@@ -4071,7 +4071,7 @@
             34,
             3191.0
           ],
-          "ms": 1201,
+          "ms": 1184,
           "path": "tensor_runtime/4_1795524668.json",
           "seed": 1795524668.0,
           "settled": false
@@ -4111,7 +4111,7 @@
             33,
             3235.0
           ],
-          "ms": 1053,
+          "ms": 1029,
           "path": "tensor_runtime/4_1795524757.json",
           "seed": 1795524757.0,
           "settled": false
@@ -4131,7 +4131,7 @@
             30,
             2998.0
           ],
-          "ms": 1255,
+          "ms": 1337,
           "path": "tensor_runtime/4_1830502144.json",
           "seed": 1830502144.0,
           "settled": false
@@ -4151,7 +4151,7 @@
             26,
             3124.0
           ],
-          "ms": 1725,
+          "ms": 1740,
           "path": "tensor_runtime/4_1839778308.json",
           "seed": 1839778308.0,
           "settled": false
@@ -4171,7 +4171,7 @@
             36,
             3352.0
           ],
-          "ms": 1183,
+          "ms": 1162,
           "path": "tensor_runtime/4_1850233129.json",
           "seed": 1850233129.0,
           "settled": false
@@ -4191,7 +4191,7 @@
             21,
             2816.0
           ],
-          "ms": 1098,
+          "ms": 1099,
           "path": "tensor_runtime/4_1897923741.json",
           "seed": 1897923741.0,
           "settled": false
@@ -4211,7 +4211,7 @@
             35,
             3261.0
           ],
-          "ms": 1059,
+          "ms": 1089,
           "path": "tensor_runtime/4_1924267648.json",
           "seed": 1924267648.0,
           "settled": false
@@ -4231,7 +4231,7 @@
             39,
             3313.0
           ],
-          "ms": 1604,
+          "ms": 1620,
           "path": "tensor_runtime/4_1924505737.json",
           "seed": 1924505737.0,
           "settled": false
@@ -4251,7 +4251,7 @@
             32,
             3034.0
           ],
-          "ms": 1299,
+          "ms": 1398,
           "path": "tensor_runtime/4_1925215368.json",
           "seed": 1925215368.0,
           "settled": false
@@ -4271,7 +4271,7 @@
             36,
             3212.0
           ],
-          "ms": 1298,
+          "ms": 1350,
           "path": "tensor_runtime/4_1938090238.json",
           "seed": 1938090238.0,
           "settled": false
@@ -4291,7 +4291,7 @@
             24,
             3006.0
           ],
-          "ms": 1634,
+          "ms": 1624,
           "path": "tensor_runtime/4_1940416460.json",
           "seed": 1940416460.0,
           "settled": false
@@ -4311,7 +4311,7 @@
             33,
             2956.0
           ],
-          "ms": 1440,
+          "ms": 1427,
           "path": "tensor_runtime/4_1983082539.json",
           "seed": 1983082539.0,
           "settled": false
@@ -4331,7 +4331,7 @@
             33,
             3302.0
           ],
-          "ms": 1677,
+          "ms": 1695,
           "path": "tensor_runtime/4_203.json",
           "seed": 203.0,
           "settled": false
@@ -4351,7 +4351,7 @@
             31,
             3087.0
           ],
-          "ms": 1034,
+          "ms": 1046,
           "path": "tensor_runtime/4_2034443480.json",
           "seed": 2034443480.0,
           "settled": false
@@ -4371,7 +4371,7 @@
             30,
             3052.0
           ],
-          "ms": 1677,
+          "ms": 1674,
           "path": "tensor_runtime/4_2036222512.json",
           "seed": 2036222512.0,
           "settled": false
@@ -4411,7 +4411,7 @@
             33,
             3114.0
           ],
-          "ms": 1579,
+          "ms": 1571,
           "path": "tensor_runtime/4_2057668817.json",
           "seed": 2057668817.0,
           "settled": false
@@ -4431,7 +4431,7 @@
             29,
             2928.0
           ],
-          "ms": 1248,
+          "ms": 1228,
           "path": "tensor_runtime/4_2058344230.json",
           "seed": 2058344230.0,
           "settled": false
@@ -4451,7 +4451,7 @@
             40,
             3397.0
           ],
-          "ms": 1193,
+          "ms": 1225,
           "path": "tensor_runtime/4_2060011767.json",
           "seed": 2060011767.0,
           "settled": false
@@ -4471,7 +4471,7 @@
             32,
             3255.0
           ],
-          "ms": 1023,
+          "ms": 1030,
           "path": "tensor_runtime/4_2063320885.json",
           "seed": 2063320885.0,
           "settled": false
@@ -4491,7 +4491,7 @@
             32,
             3216.0
           ],
-          "ms": 1048,
+          "ms": 1026,
           "path": "tensor_runtime/4_2068648298.json",
           "seed": 2068648298.0,
           "settled": false
@@ -4511,7 +4511,7 @@
             33,
             3123.0
           ],
-          "ms": 1588,
+          "ms": 1583,
           "path": "tensor_runtime/4_2121402029.json",
           "seed": 2121402029.0,
           "settled": false
@@ -4531,7 +4531,7 @@
             40,
             3370.0
           ],
-          "ms": 1030,
+          "ms": 1051,
           "path": "tensor_runtime/4_2130320203.json",
           "seed": 2130320203.0,
           "settled": false
@@ -4551,7 +4551,7 @@
             30,
             2913.0
           ],
-          "ms": 1176,
+          "ms": 1197,
           "path": "tensor_runtime/4_2132941961.json",
           "seed": 2132941961.0,
           "settled": false
@@ -4571,7 +4571,7 @@
             37,
             3367.0
           ],
-          "ms": 1089,
+          "ms": 1165,
           "path": "tensor_runtime/4_2140387756.json",
           "seed": 2140387756.0,
           "settled": false
@@ -4591,7 +4591,7 @@
             31,
             2988.0
           ],
-          "ms": 1702,
+          "ms": 1630,
           "path": "tensor_runtime/4_220.json",
           "seed": 220.0,
           "settled": false
@@ -4611,7 +4611,7 @@
             35,
             3216.0
           ],
-          "ms": 1029,
+          "ms": 1042,
           "path": "tensor_runtime/4_226.json",
           "seed": 226.0,
           "settled": false
@@ -4631,7 +4631,7 @@
             33,
             3180.0
           ],
-          "ms": 1184,
+          "ms": 1171,
           "path": "tensor_runtime/4_23.json",
           "seed": 23.0,
           "settled": false
@@ -4651,7 +4651,7 @@
             26,
             3081.0
           ],
-          "ms": 1039,
+          "ms": 1021,
           "path": "tensor_runtime/4_244035842.json",
           "seed": 244035842.0,
           "settled": false
@@ -4671,7 +4671,7 @@
             31,
             3019.0
           ],
-          "ms": 1056,
+          "ms": 1044,
           "path": "tensor_runtime/4_257.json",
           "seed": 257.0,
           "settled": false
@@ -4691,7 +4691,7 @@
             24,
             3017.0
           ],
-          "ms": 1225,
+          "ms": 1252,
           "path": "tensor_runtime/4_257023576.json",
           "seed": 257023576.0,
           "settled": false
@@ -4711,7 +4711,7 @@
             32,
             3075.0
           ],
-          "ms": 1035,
+          "ms": 1028,
           "path": "tensor_runtime/4_260909491.json",
           "seed": 260909491.0,
           "settled": false
@@ -4731,7 +4731,7 @@
             32,
             3199.0
           ],
-          "ms": 1187,
+          "ms": 1185,
           "path": "tensor_runtime/4_275167877.json",
           "seed": 275167877.0,
           "settled": false
@@ -4751,7 +4751,7 @@
             37,
             3314.0
           ],
-          "ms": 1207,
+          "ms": 1280,
           "path": "tensor_runtime/4_286.json",
           "seed": 286.0,
           "settled": false
@@ -4771,7 +4771,7 @@
             28,
             3031.0
           ],
-          "ms": 1214,
+          "ms": 1265,
           "path": "tensor_runtime/4_3.json",
           "seed": 3.0,
           "settled": false
@@ -4802,7 +4802,7 @@
             0,
             0,
             24,
-            3055.0
+            3054.0
           ],
           "before": [
             0,
@@ -4811,7 +4811,7 @@
             24,
             3055.0
           ],
-          "ms": 1196,
+          "ms": 1231,
           "path": "tensor_runtime/4_30447327.json",
           "seed": 30447327.0,
           "settled": false
@@ -4831,7 +4831,7 @@
             31,
             3139.0
           ],
-          "ms": 1495,
+          "ms": 1473,
           "path": "tensor_runtime/4_3221895556.json",
           "seed": 3221895556.0,
           "settled": false
@@ -4851,7 +4851,7 @@
             27,
             2873.0
           ],
-          "ms": 1126,
+          "ms": 1124,
           "path": "tensor_runtime/4_327537519.json",
           "seed": 327537519.0,
           "settled": false
@@ -4871,7 +4871,7 @@
             39,
             3262.0
           ],
-          "ms": 1672,
+          "ms": 1777,
           "path": "tensor_runtime/4_34.json",
           "seed": 34.0,
           "settled": false
@@ -4891,7 +4891,7 @@
             28,
             2913.0
           ],
-          "ms": 1524,
+          "ms": 1541,
           "path": "tensor_runtime/4_379074490.json",
           "seed": 379074490.0,
           "settled": false
@@ -4911,7 +4911,7 @@
             39,
             3376.0
           ],
-          "ms": 1050,
+          "ms": 1119,
           "path": "tensor_runtime/4_395209669.json",
           "seed": 395209669.0,
           "settled": false
@@ -4931,7 +4931,7 @@
             36,
             3182.0
           ],
-          "ms": 2135,
+          "ms": 2168,
           "path": "tensor_runtime/4_3968790003.json",
           "seed": 3968790003.0,
           "settled": false
@@ -4951,7 +4951,7 @@
             31,
             3112.0
           ],
-          "ms": 1044,
+          "ms": 1041,
           "path": "tensor_runtime/4_398545028.json",
           "seed": 398545028.0,
           "settled": false
@@ -4971,7 +4971,7 @@
             29,
             3028.0
           ],
-          "ms": 1297,
+          "ms": 1264,
           "path": "tensor_runtime/4_404467185.json",
           "seed": 404467185.0,
           "settled": false
@@ -4991,7 +4991,7 @@
             29,
             2908.0
           ],
-          "ms": 1211,
+          "ms": 1278,
           "path": "tensor_runtime/4_443381055.json",
           "seed": 443381055.0,
           "settled": false
@@ -5011,7 +5011,7 @@
             29,
             3048.0
           ],
-          "ms": 1751,
+          "ms": 1787,
           "path": "tensor_runtime/4_495333586.json",
           "seed": 495333586.0,
           "settled": false
@@ -5031,7 +5031,7 @@
             32,
             3058.0
           ],
-          "ms": 1113,
+          "ms": 1101,
           "path": "tensor_runtime/4_5.json",
           "seed": 5.0,
           "settled": false
@@ -5051,7 +5051,7 @@
             32,
             3159.0
           ],
-          "ms": 1132,
+          "ms": 1054,
           "path": "tensor_runtime/4_515718514.json",
           "seed": 515718514.0,
           "settled": false
@@ -5071,7 +5071,7 @@
             28,
             2942.0
           ],
-          "ms": 1312,
+          "ms": 1313,
           "path": "tensor_runtime/4_550651538.json",
           "seed": 550651538.0,
           "settled": false
@@ -5091,7 +5091,7 @@
             37,
             3192.0
           ],
-          "ms": 1298,
+          "ms": 1285,
           "path": "tensor_runtime/4_583479367.json",
           "seed": 583479367.0,
           "settled": false
@@ -5111,7 +5111,7 @@
             29,
             3055.0
           ],
-          "ms": 1045,
+          "ms": 1028,
           "path": "tensor_runtime/4_61.json",
           "seed": 61.0,
           "settled": false
@@ -5131,7 +5131,7 @@
             31,
             3197.0
           ],
-          "ms": 1191,
+          "ms": 1314,
           "path": "tensor_runtime/4_620939550.json",
           "seed": 620939550.0,
           "settled": false
@@ -5151,7 +5151,7 @@
             27,
             2885.0
           ],
-          "ms": 1025,
+          "ms": 1026,
           "path": "tensor_runtime/4_623351527.json",
           "seed": 623351527.0,
           "settled": false
@@ -5171,7 +5171,7 @@
             30,
             3061.0
           ],
-          "ms": 1029,
+          "ms": 1037,
           "path": "tensor_runtime/4_653439467.json",
           "seed": 653439467.0,
           "settled": false
@@ -5191,7 +5191,7 @@
             28,
             2940.0
           ],
-          "ms": 1625,
+          "ms": 1659,
           "path": "tensor_runtime/4_657395603.json",
           "seed": 657395603.0,
           "settled": false
@@ -5211,7 +5211,7 @@
             41,
             3347.0
           ],
-          "ms": 1457,
+          "ms": 1499,
           "path": "tensor_runtime/4_69.json",
           "seed": 69.0,
           "settled": false
@@ -5231,7 +5231,7 @@
             35,
             3115.0
           ],
-          "ms": 1036,
+          "ms": 1025,
           "path": "tensor_runtime/4_692577245.json",
           "seed": 692577245.0,
           "settled": false
@@ -5251,7 +5251,7 @@
             27,
             3082.0
           ],
-          "ms": 1048,
+          "ms": 1045,
           "path": "tensor_runtime/4_694625089.json",
           "seed": 694625089.0,
           "settled": false
@@ -5271,7 +5271,7 @@
             30,
             2888.0
           ],
-          "ms": 1249,
+          "ms": 1364,
           "path": "tensor_runtime/4_704172003.json",
           "seed": 704172003.0,
           "settled": false
@@ -5291,7 +5291,7 @@
             28,
             3090.0
           ],
-          "ms": 1042,
+          "ms": 1114,
           "path": "tensor_runtime/4_708409186.json",
           "seed": 708409186.0,
           "settled": false
@@ -5311,7 +5311,7 @@
             27,
             2956.0
           ],
-          "ms": 1176,
+          "ms": 1180,
           "path": "tensor_runtime/4_712314950.json",
           "seed": 712314950.0,
           "settled": false
@@ -5331,7 +5331,7 @@
             30,
             3206.0
           ],
-          "ms": 1037,
+          "ms": 1036,
           "path": "tensor_runtime/4_735994898.json",
           "seed": 735994898.0,
           "settled": false
@@ -5351,7 +5351,7 @@
             25,
             2925.0
           ],
-          "ms": 1037,
+          "ms": 1034,
           "path": "tensor_runtime/4_764015609.json",
           "seed": 764015609.0,
           "settled": false
@@ -5362,7 +5362,7 @@
             0,
             0,
             39,
-            3239.0
+            3240.0
           ],
           "before": [
             0,
@@ -5371,7 +5371,7 @@
             39,
             3240.0
           ],
-          "ms": 1644,
+          "ms": 1626,
           "path": "tensor_runtime/4_796129922.json",
           "seed": 796129922.0,
           "settled": false
@@ -5411,7 +5411,7 @@
             35,
             3399.0
           ],
-          "ms": 1042,
+          "ms": 1072,
           "path": "tensor_runtime/4_832470876.json",
           "seed": 832470876.0,
           "settled": false
@@ -5431,7 +5431,7 @@
             30,
             3119.0
           ],
-          "ms": 1024,
+          "ms": 1025,
           "path": "tensor_runtime/4_840490200.json",
           "seed": 840490200.0,
           "settled": false
@@ -5451,7 +5451,7 @@
             35,
             3265.0
           ],
-          "ms": 1024,
+          "ms": 1032,
           "path": "tensor_runtime/4_843530308.json",
           "seed": 843530308.0,
           "settled": false
@@ -5471,7 +5471,7 @@
             32,
             3292.0
           ],
-          "ms": 1393,
+          "ms": 1503,
           "path": "tensor_runtime/4_892018159.json",
           "seed": 892018159.0,
           "settled": false
@@ -5491,7 +5491,7 @@
             36,
             3262.0
           ],
-          "ms": 1163,
+          "ms": 1177,
           "path": "tensor_runtime/4_893546578.json",
           "seed": 893546578.0,
           "settled": false
@@ -5511,7 +5511,7 @@
             28,
             3153.0
           ],
-          "ms": 1148,
+          "ms": 1155,
           "path": "tensor_runtime/4_89569768.json",
           "seed": 89569768.0,
           "settled": false
@@ -5531,7 +5531,7 @@
             29,
             3158.0
           ],
-          "ms": 1513,
+          "ms": 1524,
           "path": "tensor_runtime/4_899188812.json",
           "seed": 899188812.0,
           "settled": false
@@ -5551,7 +5551,7 @@
             30,
             3183.0
           ],
-          "ms": 1711,
+          "ms": 1802,
           "path": "tensor_runtime/4_9.json",
           "seed": 9.0,
           "settled": false
@@ -5571,7 +5571,7 @@
             38,
             3308.0
           ],
-          "ms": 1774,
+          "ms": 1832,
           "path": "tensor_runtime/4_915906350.json",
           "seed": 915906350.0,
           "settled": false
@@ -5591,7 +5591,7 @@
             33,
             3294.0
           ],
-          "ms": 1444,
+          "ms": 1431,
           "path": "tensor_runtime/4_918718708.json",
           "seed": 918718708.0,
           "settled": false
@@ -5611,7 +5611,7 @@
             25,
             3034.0
           ],
-          "ms": 1726,
+          "ms": 1755,
           "path": "tensor_runtime/4_922126040.json",
           "seed": 922126040.0,
           "settled": false
@@ -5631,7 +5631,7 @@
             34,
             3076.0
           ],
-          "ms": 1309,
+          "ms": 1374,
           "path": "tensor_runtime/4_94.json",
           "seed": 94.0,
           "settled": false
@@ -5651,7 +5651,7 @@
             30,
             3056.0
           ],
-          "ms": 1304,
+          "ms": 1368,
           "path": "tensor_runtime/4_96.json",
           "seed": 96.0,
           "settled": false
@@ -5671,7 +5671,7 @@
             41,
             3180.0
           ],
-          "ms": 1138,
+          "ms": 1120,
           "path": "tensor_runtime/4_963493441.json",
           "seed": 963493441.0,
           "settled": false
@@ -5691,7 +5691,7 @@
             28,
             2982.0
           ],
-          "ms": 1207,
+          "ms": 1206,
           "path": "tensor_runtime/4_976914557.json",
           "seed": 976914557.0,
           "settled": false
@@ -5711,7 +5711,7 @@
             22,
             2983.0
           ],
-          "ms": 1039,
+          "ms": 1041,
           "path": "tensor_runtime/4_996472997.json",
           "seed": 996472997.0,
           "settled": false
@@ -5731,7 +5731,7 @@
             33,
             3130.0
           ],
-          "ms": 1026,
+          "ms": 1054,
           "path": "independent_tensor_holdout/4_1006361430.json",
           "seed": 1006361430.0,
           "settled": false
@@ -5751,7 +5751,7 @@
             44,
             3331.0
           ],
-          "ms": 1676,
+          "ms": 1788,
           "path": "independent_tensor_holdout/4_1150900021.json",
           "seed": 1150900021.0,
           "settled": false
@@ -5771,7 +5771,7 @@
             39,
             3331.0
           ],
-          "ms": 1295,
+          "ms": 1247,
           "path": "independent_tensor_holdout/4_1154050191.json",
           "seed": 1154050191.0,
           "settled": false
@@ -5791,7 +5791,7 @@
             28,
             3143.0
           ],
-          "ms": 1066,
+          "ms": 1121,
           "path": "independent_tensor_holdout/4_1302819150.json",
           "seed": 1302819150.0,
           "settled": false
@@ -5811,7 +5811,7 @@
             37,
             3238.0
           ],
-          "ms": 1186,
+          "ms": 1168,
           "path": "independent_tensor_holdout/4_149818937.json",
           "seed": 149818937.0,
           "settled": false
@@ -5831,7 +5831,7 @@
             32,
             2960.0
           ],
-          "ms": 1039,
+          "ms": 1060,
           "path": "independent_tensor_holdout/4_1609825450.json",
           "seed": 1609825450.0,
           "settled": false
@@ -5851,7 +5851,7 @@
             28,
             2906.0
           ],
-          "ms": 1044,
+          "ms": 1130,
           "path": "independent_tensor_holdout/4_1629860665.json",
           "seed": 1629860665.0,
           "settled": false
@@ -5871,7 +5871,7 @@
             36,
             3325.0
           ],
-          "ms": 1054,
+          "ms": 1044,
           "path": "independent_tensor_holdout/4_1660819193.json",
           "seed": 1660819193.0,
           "settled": false
@@ -5891,7 +5891,7 @@
             24,
             2928.0
           ],
-          "ms": 1036,
+          "ms": 1037,
           "path": "independent_tensor_holdout/4_1674400521.json",
           "seed": 1674400521.0,
           "settled": false
@@ -5911,7 +5911,7 @@
             36,
             3133.0
           ],
-          "ms": 1123,
+          "ms": 1050,
           "path": "independent_tensor_holdout/4_1728138570.json",
           "seed": 1728138570.0,
           "settled": false
@@ -5931,7 +5931,7 @@
             29,
             3091.0
           ],
-          "ms": 1221,
+          "ms": 1227,
           "path": "independent_tensor_holdout/4_1798131007.json",
           "seed": 1798131007.0,
           "settled": false
@@ -5951,7 +5951,7 @@
             41,
             3426.0
           ],
-          "ms": 1104,
+          "ms": 1075,
           "path": "independent_tensor_holdout/4_1798498328.json",
           "seed": 1798498328.0,
           "settled": false
@@ -5971,7 +5971,7 @@
             23,
             2763.0
           ],
-          "ms": 1088,
+          "ms": 1082,
           "path": "independent_tensor_holdout/4_1843140758.json",
           "seed": 1843140758.0,
           "settled": false
@@ -5991,7 +5991,7 @@
             27,
             2971.0
           ],
-          "ms": 1050,
+          "ms": 1128,
           "path": "independent_tensor_holdout/4_191495103.json",
           "seed": 191495103.0,
           "settled": false
@@ -6011,7 +6011,7 @@
             26,
             2944.0
           ],
-          "ms": 1379,
+          "ms": 1373,
           "path": "independent_tensor_holdout/4_1990566218.json",
           "seed": 1990566218.0,
           "settled": false
@@ -6031,7 +6031,7 @@
             36,
             3111.0
           ],
-          "ms": 1043,
+          "ms": 1038,
           "path": "independent_tensor_holdout/4_1998907435.json",
           "seed": 1998907435.0,
           "settled": false
@@ -6051,7 +6051,7 @@
             35,
             3156.0
           ],
-          "ms": 1943,
+          "ms": 2014,
           "path": "independent_tensor_holdout/4_2001841797.json",
           "seed": 2001841797.0,
           "settled": false
@@ -6071,7 +6071,7 @@
             32,
             3163.0
           ],
-          "ms": 1029,
+          "ms": 1040,
           "path": "independent_tensor_holdout/4_2038385779.json",
           "seed": 2038385779.0,
           "settled": false
@@ -6091,7 +6091,7 @@
             41,
             3255.0
           ],
-          "ms": 1398,
+          "ms": 1466,
           "path": "independent_tensor_holdout/4_210809037.json",
           "seed": 210809037.0,
           "settled": false
@@ -6111,7 +6111,7 @@
             27,
             3063.0
           ],
-          "ms": 1242,
+          "ms": 1302,
           "path": "independent_tensor_holdout/4_2147437008.json",
           "seed": 2147437008.0,
           "settled": false
@@ -6131,7 +6131,7 @@
             25,
             3077.0
           ],
-          "ms": 1127,
+          "ms": 1141,
           "path": "independent_tensor_holdout/4_284166486.json",
           "seed": 284166486.0,
           "settled": false
@@ -6151,7 +6151,7 @@
             41,
             3370.0
           ],
-          "ms": 1596,
+          "ms": 1630,
           "path": "independent_tensor_holdout/4_308520987.json",
           "seed": 308520987.0,
           "settled": false
@@ -6171,7 +6171,7 @@
             31,
             3068.0
           ],
-          "ms": 1350,
+          "ms": 1359,
           "path": "independent_tensor_holdout/4_314115624.json",
           "seed": 314115624.0,
           "settled": false
@@ -6191,7 +6191,7 @@
             30,
             2939.0
           ],
-          "ms": 1304,
+          "ms": 1365,
           "path": "independent_tensor_holdout/4_348728655.json",
           "seed": 348728655.0,
           "settled": false
@@ -6211,7 +6211,7 @@
             32,
             3248.0
           ],
-          "ms": 1020,
+          "ms": 1026,
           "path": "independent_tensor_holdout/4_475786162.json",
           "seed": 475786162.0,
           "settled": false
@@ -6231,7 +6231,7 @@
             31,
             3220.0
           ],
-          "ms": 1225,
+          "ms": 1211,
           "path": "independent_tensor_holdout/4_506889667.json",
           "seed": 506889667.0,
           "settled": false
@@ -6251,7 +6251,7 @@
             32,
             3131.0
           ],
-          "ms": 1633,
+          "ms": 1659,
           "path": "independent_tensor_holdout/4_735113572.json",
           "seed": 735113572.0,
           "settled": false
@@ -6271,7 +6271,7 @@
             30,
             3155.0
           ],
-          "ms": 1503,
+          "ms": 1468,
           "path": "independent_tensor_holdout/4_753983093.json",
           "seed": 753983093.0,
           "settled": false
@@ -6291,7 +6291,7 @@
             26,
             3101.0
           ],
-          "ms": 1570,
+          "ms": 1559,
           "path": "independent_tensor_holdout/4_829770855.json",
           "seed": 829770855.0,
           "settled": false
@@ -6311,7 +6311,7 @@
             28,
             2878.0
           ],
-          "ms": 1083,
+          "ms": 1139,
           "path": "independent_tensor_holdout/4_94928398.json",
           "seed": 94928398.0,
           "settled": false
@@ -6331,7 +6331,7 @@
             31,
             2975.0
           ],
-          "ms": 1188,
+          "ms": 1173,
           "path": "independent_tensor_holdout/4_9656404.json",
           "seed": 9656404.0,
           "settled": false
@@ -6355,8 +6355,8 @@
         "engine/godot/core/map/board_junction_layout.gd": "940dcf4c5aab0339e93c9e7fd2d6d4d37a8ecc080995c182020bec4eac880451",
         "engine/godot/core/map/board_metrics.gd": "6f9149cc174bc9589c816d625caac9abbb39fbe711eaba61b58fbcb1fc3bec53",
         "engine/godot/core/map/board_planarity.gd": "dfb6ec19ae7c3654cbe944aaf2d374cfd52ec83f814b95dd08e21b64d8baf048",
-        "engine/godot/core/map/board_prepared_constructor.gd": "be8bc11cbe2df7958fc181e5f30fa9cf8259af5e4ee6985608ad9729cdb411f3",
-        "engine/godot/core/map/board_prepared_optimizer.gd": "2bbdde1eae0ea3559b64b0fc4da2502459235299d3c0831940f5deec610d722a",
+        "engine/godot/core/map/board_prepared_constructor.gd": "425cdb281f108019ad2e72076152c1e7e5c690b6081a67c926a44ce3a968e43c",
+        "engine/godot/core/map/board_prepared_optimizer.gd": "d3aeb881d5a3478029806d8c820766480fb04906a533165492a755051400cdec",
         "engine/godot/core/map/board_prepared_router.gd": "1adcffba0322a9741f944b8ab529e679a07f7a5725e1455a406e5ded6417fae8",
         "engine/godot/core/map/board_quality.gd": "55c208bf37208268470cbbf823aa96be71299278868a6bab3b242601f52b51d4",
         "engine/godot/core/map/board_route_cleanup.gd": "f700d161cb9eb425d68e181cce21451239452cb33d2df5577ee7340923b37575",
@@ -6368,7 +6368,7 @@
         "engine/godot/core/map/board_trace_geometry.gd": "67d69566274f12d2566fdfdf3bb35ea81d01b899415df851e475f5343057e614",
         "engine/godot/core/map/board_trace_rendering.gd": "f1c448fc5c564df173582615ae5d548437b9821a8c87ed6c362ca60b5e75366f",
         "engine/godot/core/map/board_visibility_routes.gd": "967e1cc936dfd6104ab30ac443094977b48f3ab5042e5e467f1397468ff36fd7",
-        "hs_unity/render/board_connector_city_alignment.gd": "4997e07550e3855aa9d42ad83214b52be12860c09c8d692431dc1e282735be6c",
+        "hs_unity/render/board_connector_city_alignment.gd": "8b6cce37d7e6fdc3c58a54721cc808b62f7e44823fd205d8665299414f98d80f",
         "hs_unity/render/board_connector_city_policy.gd": "fb18e93c23901c4df635db8640e5bc13ad3d70ac11a2642b1ce8a2be8bdd9108",
         "hs_unity/render/board_connector_compose.gd": "cdf227803d82f9589f98ded839818b0fca19977e338ee2c5cbe08d6b5bed91de",
         "hs_unity/render/board_connector_drawing_rules.gd": "8f21aea8b25000ffeefd38be7a8819809268d3780b640e2d2a2f9841ed35cc8f",
@@ -6383,9 +6383,9 @@
         "hs_unity/render/board_connector_packet_contract.gd": "d3e9d0106e03305c9054060f220f42724a2e7bcef19e2c89aee33dda239a66fc",
         "hs_unity/render/board_connector_painted_audit.gd": "d01fdb145dc0637cc3432023e60a6cc3a0b2e4e851eaf16f1b2cfe29ce8016ec",
         "hs_unity/render/board_connector_prepared_components.gd": "01fa1882f43ca853d26645b5fb464cb228713987d6e10c7ca51c69cd1e02959a",
-        "hs_unity/render/board_connector_prepared_marker_cells.gd": "c2bf64503f7573b1c973b45f78e7ddc15c44bdb4e0999e2caf46175d4a9d09ef",
+        "hs_unity/render/board_connector_prepared_marker_cells.gd": "a88d6067ef2135008093544201f144e2e00003305c4b8c4014f7218b175d58a6",
         "hs_unity/render/board_connector_prepared_packets.gd": "643b75222b6cf1e4872ac253af1e61353ea8211f11f5645f374af8afd19b66f5",
-        "hs_unity/render/board_connector_prepared_tensor.gd": "84527aebc23449110ae548aeda5e1d2c2ebc5af68345e3380f672ca3b1d03b6f",
+        "hs_unity/render/board_connector_prepared_tensor.gd": "db74824e729e319ec261524307901141c793af9d1b924c8af027653ad655b39f",
         "hs_unity/render/board_connector_projection_index.gd": "e9d49c1d969bbdc772851bdc0e93e105f0c8cf010564011dab62241081b52e4c",
         "hs_unity/render/board_connector_score_terms.gd": "3efffdc68f6e14a6e0020764f88042364829b7f6164a50b265e93a544c381ef5",
         "hs_unity/render/board_connector_scored_choice.gd": "3ddfd2d985f51fdc38d075f88aef785846486c8eac4a60c5d4c7ef2cc78c8fc6",
@@ -6400,10 +6400,10 @@
         "hs_unity/render/board_constructor_compact_lanes.gd": "bd783350c5cbb315f057de293af4ab6aa511b7688d73bd237257038a4d55884c",
         "hs_unity/render/board_constructor_compact_verify_probe.gd": "e08e902eed223678d776ecc6a8b81d9f2feda190ae749076e8b5aae23c0f0681",
         "hs_unity/render/board_prepared_optimizer_corpus.gd": "b3819d712db519fef42d7eecea4fa7e3c5c152595fae23719185d759d64330bc",
-        "hs_unity/render/board_prepared_optimizer_test.py": "a2062fc40fd0fe3a589239c66f3e96135705fcc25167d1873a3f606a477c5538"
+        "hs_unity/render/board_prepared_optimizer_test.py": "8e114882e46624a1fed0aaab81c2a7ef5d10c063f729c4102fbd84b1c2cc3d0c"
       },
-      "report": "sector_inputs/frontier_sessions/0c9b0ff23d094bca915cec6ad65d0900/reply_0.json",
-      "report_sha256": "d6cf70b4d8f344e24bdd6d8f876e5412cf5795a5f6f0dc4b89b0f4693cde70e6"
+      "report": "sector_inputs/frontier_sessions/1747bade2f1c47398e19b2b7cde86b7f/reply_0.json",
+      "report_sha256": "46f11014128ad559585368ea9a18b898df34f3f986355f142e38b5f3b5752bb4"
     },
     "contract": {
       "axis_contracts": 4,
@@ -6411,7 +6411,7 @@
       "complete": true,
       "moved_cities": 18,
       "native_five_way_junctions": 2,
-      "packet_sha256": "61fd2d388f16b723a6b063f52e57e3830a5ee6a8137dc4cd973a869df14e96ff",
+      "packet_sha256": "1bcee23598fd429458607bcc498260b59ced2c60e358dd8ea16d2e8c16144ab0",
       "rejected_mutations": 50,
       "source_sha256": {
         "engine/godot/core/map/board_boundary_layout.gd": "e30c04d4cbd43f9643afad290c091057f0000ed387df6931b3f177f4a847d378",
@@ -6431,8 +6431,8 @@
         "engine/godot/core/map/board_junction_layout.gd": "940dcf4c5aab0339e93c9e7fd2d6d4d37a8ecc080995c182020bec4eac880451",
         "engine/godot/core/map/board_metrics.gd": "6f9149cc174bc9589c816d625caac9abbb39fbe711eaba61b58fbcb1fc3bec53",
         "engine/godot/core/map/board_planarity.gd": "dfb6ec19ae7c3654cbe944aaf2d374cfd52ec83f814b95dd08e21b64d8baf048",
-        "engine/godot/core/map/board_prepared_constructor.gd": "425cdb281f108019ad2e72076152c1e7e5c690b6081a67c926a44ce3a968e43c",
-        "engine/godot/core/map/board_prepared_optimizer.gd": "2200abc393ece5f83dbffcddfc112b5079df53050a4fa98f54982df3696538aa",
+        "engine/godot/core/map/board_prepared_constructor.gd": "50147e7a7236ddc418a4f7ea168625ce937af96c3cc883ddf333e20cbb723bff",
+        "engine/godot/core/map/board_prepared_optimizer.gd": "e301d8281a7ad7e5cd3aaf9bbc21d7b8fe310f19095b122be716d28169ca6661",
         "engine/godot/core/map/board_prepared_router.gd": "1adcffba0322a9741f944b8ab529e679a07f7a5725e1455a406e5ded6417fae8",
         "engine/godot/core/map/board_quality.gd": "55c208bf37208268470cbbf823aa96be71299278868a6bab3b242601f52b51d4",
         "engine/godot/core/map/board_route_cleanup.gd": "f700d161cb9eb425d68e181cce21451239452cb33d2df5577ee7340923b37575",
@@ -6444,11 +6444,11 @@
         "engine/godot/core/map/board_trace_geometry.gd": "67d69566274f12d2566fdfdf3bb35ea81d01b899415df851e475f5343057e614",
         "engine/godot/core/map/board_trace_rendering.gd": "f1c448fc5c564df173582615ae5d548437b9821a8c87ed6c362ca60b5e75366f",
         "engine/godot/core/map/board_visibility_routes.gd": "967e1cc936dfd6104ab30ac443094977b48f3ab5042e5e467f1397468ff36fd7",
-        "hs_unity/render/board_connector_city_alignment.gd": "4997e07550e3855aa9d42ad83214b52be12860c09c8d692431dc1e282735be6c",
+        "hs_unity/render/board_connector_city_alignment.gd": "2219e1deb96150a81b9088317f95aa23f4d7439fc611a303d37c41ca2eed7c72",
         "hs_unity/render/board_connector_city_policy.gd": "fb18e93c23901c4df635db8640e5bc13ad3d70ac11a2642b1ce8a2be8bdd9108",
         "hs_unity/render/board_connector_compose.gd": "cdf227803d82f9589f98ded839818b0fca19977e338ee2c5cbe08d6b5bed91de",
         "hs_unity/render/board_connector_drawing_rules.gd": "8f21aea8b25000ffeefd38be7a8819809268d3780b640e2d2a2f9841ed35cc8f",
-        "hs_unity/render/board_connector_entry_policy.gd": "7a2388bb9f7a1af05a02f76c87c58f870beac39b4ea5210ee0deebd17ccc58c9",
+        "hs_unity/render/board_connector_entry_policy.gd": "a07e65208e78681e0b9c0c49f982ce97b03a2a15ccbbe34aca765fc737096c96",
         "hs_unity/render/board_connector_full_quality_templates.gd": "a2f076be52828f9325d2f861eb3bdbd23368eee10617675227dc731841bd1ffe",
         "hs_unity/render/board_connector_geometry_states.gd": "5c782cd98ae99961536e3e356cc0c0b87405670fa1f554849af262fefaeaed1d",
         "hs_unity/render/board_connector_joint_fan_optimizer.gd": "bf773b9b9933462c861c62e4530c4713df351a869fb3371774f25268a59128cf",
@@ -6459,9 +6459,9 @@
         "hs_unity/render/board_connector_packet_contract.gd": "d3e9d0106e03305c9054060f220f42724a2e7bcef19e2c89aee33dda239a66fc",
         "hs_unity/render/board_connector_painted_audit.gd": "d01fdb145dc0637cc3432023e60a6cc3a0b2e4e851eaf16f1b2cfe29ce8016ec",
         "hs_unity/render/board_connector_prepared_components.gd": "01fa1882f43ca853d26645b5fb464cb228713987d6e10c7ca51c69cd1e02959a",
-        "hs_unity/render/board_connector_prepared_marker_cells.gd": "c2bf64503f7573b1c973b45f78e7ddc15c44bdb4e0999e2caf46175d4a9d09ef",
+        "hs_unity/render/board_connector_prepared_marker_cells.gd": "f79c28113068a40fc0c97b53ab00218e969705e7a70b096a70d8a7aceaa917dd",
         "hs_unity/render/board_connector_prepared_packets.gd": "643b75222b6cf1e4872ac253af1e61353ea8211f11f5645f374af8afd19b66f5",
-        "hs_unity/render/board_connector_prepared_tensor.gd": "84527aebc23449110ae548aeda5e1d2c2ebc5af68345e3380f672ca3b1d03b6f",
+        "hs_unity/render/board_connector_prepared_tensor.gd": "9d7b8adeb6762a1e0c2e3f7f9ae803e82dd541646390950de021e0a93fa46eaf",
         "hs_unity/render/board_connector_projection_index.gd": "e9d49c1d969bbdc772851bdc0e93e105f0c8cf010564011dab62241081b52e4c",
         "hs_unity/render/board_connector_score_terms.gd": "3efffdc68f6e14a6e0020764f88042364829b7f6164a50b265e93a544c381ef5",
         "hs_unity/render/board_connector_scored_choice.gd": "3ddfd2d985f51fdc38d075f88aef785846486c8eac4a60c5d4c7ef2cc78c8fc6",
@@ -6476,10 +6476,10 @@
         "hs_unity/render/board_constructor_compact_lanes.gd": "bd783350c5cbb315f057de293af4ab6aa511b7688d73bd237257038a4d55884c",
         "hs_unity/render/board_constructor_compact_verify_probe.gd": "e08e902eed223678d776ecc6a8b81d9f2feda190ae749076e8b5aae23c0f0681",
         "hs_unity/render/board_prepared_optimizer_contract.gd": "8b51097aa5af7f36d07dd89bb06e266f14dd7ad5f2e6479f8777b29bdd3f474a",
-        "hs_unity/render/board_prepared_optimizer_test.py": "706d27191b52bac59851abd18a6c8efc51e61f99d79abc2978bcd9e5f60d5977"
+        "hs_unity/render/board_prepared_optimizer_test.py": "d11799221e87bbc1eaafcc50923d1eda8d9138a9c04995ba25017e8792704b92"
       },
-      "report": "sector_inputs/frontier_sessions/e5366e62adb942c6a8ffacf1e76edecd/reply_0.json",
-      "report_sha256": "20962e9132e1c197f08641449591ea6f2ebc95d2ee5bf97c73dead69daede14e"
+      "report": "sector_inputs/frontier_sessions/0e9e218dd3ef40318320ade1264a2cd7/reply_0.json",
+      "report_sha256": "3b220a55db1353ad08fbe447d09e58916f8f0e678ceeb1437af45b48ab7954f3"
     },
     "runtime": {
       "boards": 6,
@@ -12693,10 +12693,10 @@
       "report_sha256": "1541af947b459b480605dfb0305da1e8ff912b09eb0d8392523f90b586c82bd8"
     },
     "persistent_stock": {
-      "background_ms": 187,
+      "background_ms": 209,
       "checks": 30,
       "complete": true,
-      "packet_sha256": "65c7522f361b3df1d9d13e63a1d10eba03d40df617422cbab262a3aeb3b67e5f",
+      "packet_sha256": "ab8d91e9c746dd2bacfe6f477c157939968f94f557944ed007ea8d746048d5e0",
       "score": [
         0,
         0,
@@ -12724,8 +12724,8 @@
         "engine/godot/core/map/board_junction_layout.gd": "940dcf4c5aab0339e93c9e7fd2d6d4d37a8ecc080995c182020bec4eac880451",
         "engine/godot/core/map/board_metrics.gd": "6f9149cc174bc9589c816d625caac9abbb39fbe711eaba61b58fbcb1fc3bec53",
         "engine/godot/core/map/board_planarity.gd": "dfb6ec19ae7c3654cbe944aaf2d374cfd52ec83f814b95dd08e21b64d8baf048",
-        "engine/godot/core/map/board_prepared_constructor.gd": "425cdb281f108019ad2e72076152c1e7e5c690b6081a67c926a44ce3a968e43c",
-        "engine/godot/core/map/board_prepared_optimizer.gd": "2200abc393ece5f83dbffcddfc112b5079df53050a4fa98f54982df3696538aa",
+        "engine/godot/core/map/board_prepared_constructor.gd": "50147e7a7236ddc418a4f7ea168625ce937af96c3cc883ddf333e20cbb723bff",
+        "engine/godot/core/map/board_prepared_optimizer.gd": "e301d8281a7ad7e5cd3aaf9bbc21d7b8fe310f19095b122be716d28169ca6661",
         "engine/godot/core/map/board_prepared_router.gd": "1adcffba0322a9741f944b8ab529e679a07f7a5725e1455a406e5ded6417fae8",
         "engine/godot/core/map/board_quality.gd": "55c208bf37208268470cbbf823aa96be71299278868a6bab3b242601f52b51d4",
         "engine/godot/core/map/board_route_cleanup.gd": "f700d161cb9eb425d68e181cce21451239452cb33d2df5577ee7340923b37575",
@@ -12751,45 +12751,45 @@
         "engine/godot/core/map/constructor/port_parameters.gd": "de49bf62e1d829c39a869546c22783973e53f45fbe183c7162f2c46f666080cd",
         "engine/godot/core/map/constructor/rotation_windows.gd": "551eaa3cb98869e2603bb5e3590b93421f5cea0cdbae03ff684a32c791c2cfce",
         "engine/godot/core/map/constructor/visibility_complete.gd": "e085198719804230d76625d69456ef2b593f16ca27a54a9779f1055e100df3ec",
-        "engine/godot/core/map/prepared/city_alignment.gd": "e58c4cd9b043b939112401c2f9b1018a12cd73158f36bbc366763f9a2a969275",
+        "engine/godot/core/map/prepared/city_alignment.gd": "7543444aea725db733387735da19ef96e296993c0cd0c8e9d626fc47d96e926d",
         "engine/godot/core/map/prepared/city_policy.gd": "5307fe47a13e6da493adf80f686f20c33a756ba8cb4efa2b57a84543ca2c39b4",
         "engine/godot/core/map/prepared/compose.gd": "e253540df77492555e6c8cc47771b7e89aed4b726f6c2c135fb7ec5ce48802db",
-        "engine/godot/core/map/prepared/constructor.gd": "bea2e37b7fa6c3b6125d388f092c844146ec4ed7301c2bfa59e72b5841d64055",
+        "engine/godot/core/map/prepared/constructor.gd": "3d2ebe12cfac2d9c9f3071737c74df9add77d96b653e3e5b180420426ea5a09f",
         "engine/godot/core/map/prepared/drawing_rules.gd": "540af8ab278ddd45bd3eb44e6b8ec1f38f5a79ff2ba5a1d68148478810f768ae",
-        "engine/godot/core/map/prepared/entry_policy.gd": "7a2388bb9f7a1af05a02f76c87c58f870beac39b4ea5210ee0deebd17ccc58c9",
+        "engine/godot/core/map/prepared/entry_policy.gd": "a07e65208e78681e0b9c0c49f982ce97b03a2a15ccbbe34aca765fc737096c96",
         "engine/godot/core/map/prepared/geometry_states.gd": "86489e9b047617cf10f894584545155cced6e0171ef400c290ae010d94c2cfe7",
         "engine/godot/core/map/prepared/identity.gd": "61739248b679d52c0c07fe48eecd81edca9f92002e8483db4d8a1ad03e5663dd",
         "engine/godot/core/map/prepared/joint_fan_optimizer.gd": "116772cc0284e9eaac4a841b086210be67adcba834a44f4f708d40bbfae0db8b",
         "engine/godot/core/map/prepared/joint_pair_optimizer.gd": "98e323cfc9c5afd22bc34ba774953577843972948d56633461d602545a1152b6",
         "engine/godot/core/map/prepared/lane_rows.gd": "eeff5924ef492f216d99795c6691b41861027351d0cd60ff8af6c9fbdce77d2f",
         "engine/godot/core/map/prepared/native_fragments.gd": "10fa88aa62eb34ef2f91a30bcf504ef0db3ed1a1d668cd36dfaace563eb6a402",
-        "engine/godot/core/map/prepared/optimizer.gd": "c229464fc3c10a9b2865bf58302a4de2de0c893fb054cfbdb319e7af4b4d869f",
+        "engine/godot/core/map/prepared/optimizer.gd": "1519ef6970051abde466a4b367b277fc42e5e17a451dc81911d98cfbb485f171",
         "engine/godot/core/map/prepared/packets.gd": "d92ea917a18603479cd49ff1eeee9558a6af3455651286d29b8ba13611e230fd",
         "engine/godot/core/map/prepared/painted_audit.gd": "22a6190b2e406305883e75400efa57840261e7bc0ce02ac56816b1e18a08729a",
         "engine/godot/core/map/prepared/prepared_components.gd": "01fa1882f43ca853d26645b5fb464cb228713987d6e10c7ca51c69cd1e02959a",
-        "engine/godot/core/map/prepared/prepared_marker_cells.gd": "17e161e78359b9f4393145ba44736d8e00407b2fea79c839aa02b8541ba0e82d",
-        "engine/godot/core/map/prepared/prepared_tensor.gd": "eb2a5c42702e638834dd3b9f48a08bb97685881deb28d651a1e38ba85e1cbd04",
+        "engine/godot/core/map/prepared/prepared_marker_cells.gd": "5fea6c881131a8970eaf55582238c6763f8ee305e4257d654fbd43db60ebcdc7",
+        "engine/godot/core/map/prepared/prepared_tensor.gd": "6c242593f91336de11031c4349750c878923d11a6d85509307d0cc11187002bf",
         "engine/godot/core/map/prepared/projection_index.gd": "e9d49c1d969bbdc772851bdc0e93e105f0c8cf010564011dab62241081b52e4c",
         "engine/godot/core/map/prepared/prune.gd": "7f657020cefae32a8de71b89a7cae8a28e998fde0a3ca331d9abf93a9af6d93f",
         "engine/godot/core/map/prepared/router.gd": "7c3c2bed3c640ea51d5ecc5221f42346496b6699bfd060481ba64aff675a82a6",
         "engine/godot/core/map/prepared/score_terms.gd": "ea6453907ab454213b17c9e805c9cdb9bf17351e6d682c08899a8ea8fd5e5259",
         "engine/godot/core/map/prepared/scored_choice.gd": "5b54662d61dca7774c2e7466b3ca3193ed2bc4fbe75b0f7df5a2ec2880ff42ce",
         "engine/godot/core/map/prepared/shoulders.gd": "b667f24dce5592b917ce6ed02a874111ed5fea0ad2ad814ee749125521241b67",
-        "engine/godot/data/board/prepared_manifest4.json": "669454e23ada70c8d478d6397d87c2490b48729649b31ae58278c09ac4df2d63",
-        "engine/godot/data/board/prepared_stock_bootstrap.json": "4d4a9b4ef06e8d03cbcc4e1ed21cb05dbae62bb2629b9826b4b50606d1000d12",
+        "engine/godot/data/board/prepared_manifest4.json": "89fadf1d496544b61da3482b25f74e2d122aec22b77c5f3b8a036a93623b7a24",
+        "engine/godot/data/board/prepared_stock_bootstrap.json": "74041dce9a2a1f77276d89ceff94dddec7cb60a2613bf468cf1d2491713c16b5",
         "engine/godot/net/board_stock.gd": "06912c8794a9d53151ba9f3d2168e8e3340050adcdb6675f9e90eb4a1af187a5",
         "engine/godot/net/board_stock_bootstrap.gd": "eee3a8624ba36a475da2f65684d02559ae8b7f86c82aecb9c75ce45acfe415ce",
-        "engine/godot/net/board_stock_builder.gd": "2beba2548b966cd2ac9cf0842647b0e3798998d61fbff4630526b8aaefc9b48f",
+        "engine/godot/net/board_stock_builder.gd": "66ee389f8424854e03ee74584caa9e825523507e650e773896d4cd77f5e8c785",
         "engine/godot/net/board_stock_pool.gd": "7a6c6c9b4a6189d5b84ff3a56c892e50fef75cbfd1973b3283fd08225c234999",
         "engine/godot/net/board_stock_store.gd": "0a8ff6be860036c745a5997ab4982b25516ba51afffacd7d3ff503d394a9b0ec",
         "engine/godot/net/net_session.gd": "23da20dbd4cc71f96391a31a2236def039f35f13a650df7b60bc6646e27ac439",
         "engine/godot/scenes/ui/game_scene.gd": "18e3506d5a2bf3c179e5341501aa1a011f0fdc0df272a7eeb247954035a5881f",
         "engine/godot/scenes/ui/game_screen.gd": "aed05ca8a5363fd8252639dc11cafd50d42443a0ae27e0d4996ee84dfe3cd110",
-        "hs_unity/render/board_connector_city_alignment.gd": "4997e07550e3855aa9d42ad83214b52be12860c09c8d692431dc1e282735be6c",
+        "hs_unity/render/board_connector_city_alignment.gd": "2219e1deb96150a81b9088317f95aa23f4d7439fc611a303d37c41ca2eed7c72",
         "hs_unity/render/board_connector_city_policy.gd": "fb18e93c23901c4df635db8640e5bc13ad3d70ac11a2642b1ce8a2be8bdd9108",
         "hs_unity/render/board_connector_compose.gd": "cdf227803d82f9589f98ded839818b0fca19977e338ee2c5cbe08d6b5bed91de",
         "hs_unity/render/board_connector_drawing_rules.gd": "8f21aea8b25000ffeefd38be7a8819809268d3780b640e2d2a2f9841ed35cc8f",
-        "hs_unity/render/board_connector_entry_policy.gd": "7a2388bb9f7a1af05a02f76c87c58f870beac39b4ea5210ee0deebd17ccc58c9",
+        "hs_unity/render/board_connector_entry_policy.gd": "a07e65208e78681e0b9c0c49f982ce97b03a2a15ccbbe34aca765fc737096c96",
         "hs_unity/render/board_connector_full_quality_templates.gd": "a2f076be52828f9325d2f861eb3bdbd23368eee10617675227dc731841bd1ffe",
         "hs_unity/render/board_connector_geometry_states.gd": "5c782cd98ae99961536e3e356cc0c0b87405670fa1f554849af262fefaeaed1d",
         "hs_unity/render/board_connector_joint_fan_optimizer.gd": "bf773b9b9933462c861c62e4530c4713df351a869fb3371774f25268a59128cf",
@@ -12800,9 +12800,9 @@
         "hs_unity/render/board_connector_packet_contract.gd": "d3e9d0106e03305c9054060f220f42724a2e7bcef19e2c89aee33dda239a66fc",
         "hs_unity/render/board_connector_painted_audit.gd": "d01fdb145dc0637cc3432023e60a6cc3a0b2e4e851eaf16f1b2cfe29ce8016ec",
         "hs_unity/render/board_connector_prepared_components.gd": "01fa1882f43ca853d26645b5fb464cb228713987d6e10c7ca51c69cd1e02959a",
-        "hs_unity/render/board_connector_prepared_marker_cells.gd": "c2bf64503f7573b1c973b45f78e7ddc15c44bdb4e0999e2caf46175d4a9d09ef",
+        "hs_unity/render/board_connector_prepared_marker_cells.gd": "f79c28113068a40fc0c97b53ab00218e969705e7a70b096a70d8a7aceaa917dd",
         "hs_unity/render/board_connector_prepared_packets.gd": "643b75222b6cf1e4872ac253af1e61353ea8211f11f5645f374af8afd19b66f5",
-        "hs_unity/render/board_connector_prepared_tensor.gd": "84527aebc23449110ae548aeda5e1d2c2ebc5af68345e3380f672ca3b1d03b6f",
+        "hs_unity/render/board_connector_prepared_tensor.gd": "9d7b8adeb6762a1e0c2e3f7f9ae803e82dd541646390950de021e0a93fa46eaf",
         "hs_unity/render/board_connector_projection_index.gd": "e9d49c1d969bbdc772851bdc0e93e105f0c8cf010564011dab62241081b52e4c",
         "hs_unity/render/board_connector_score_terms.gd": "3efffdc68f6e14a6e0020764f88042364829b7f6164a50b265e93a544c381ef5",
         "hs_unity/render/board_connector_scored_choice.gd": "3ddfd2d985f51fdc38d075f88aef785846486c8eac4a60c5d4c7ef2cc78c8fc6",
@@ -12816,11 +12816,11 @@
         "hs_unity/render/board_constructor_compact_core.gd": "22bf6576dfed5314d271d7382697013de22c2c6aa496d851a41dde73587b85e1",
         "hs_unity/render/board_constructor_compact_lanes.gd": "bd783350c5cbb315f057de293af4ab6aa511b7688d73bd237257038a4d55884c",
         "hs_unity/render/board_constructor_compact_verify_probe.gd": "e08e902eed223678d776ecc6a8b81d9f2feda190ae749076e8b5aae23c0f0681",
-        "hs_unity/render/board_persistent_stock_contract.gd": "4deb6e4c36361cc02e6df9abcdb3b4c9d7e19c78fcdd036fd0fc51feba657284",
-        "hs_unity/render/board_prepared_optimizer_test.py": "e0fa276af7a9f55a2f3eb283ae4818fadadbc2c4c5f69d519ef666ac82782e03"
+        "hs_unity/render/board_persistent_stock_contract.gd": "21eae9d23d8e3b41735b554d44786535230146d65ba94914c225fc3c5df157e0",
+        "hs_unity/render/board_prepared_optimizer_test.py": "d11799221e87bbc1eaafcc50923d1eda8d9138a9c04995ba25017e8792704b92"
       },
-      "report": "sector_inputs/frontier_sessions/d8e06a0d3afa43809c2d916dc551eb44/reply_0.json",
-      "report_sha256": "b884d0bec2e73b9da58a970da11360e6f3f6f5e2c8a11bbb11a9fb414b21e876"
+      "report": "sector_inputs/frontier_sessions/42850d48b3fd417b96ce55c395dfd4ed/reply_0.json",
+      "report_sha256": "767f01f93b16c36f792998e7516e7a4196d55bfe326927dd46ef80a71f76466f"
     },
     "seed_regression": {
       "complete": true,
@@ -12889,10 +12889,10 @@
       "clients": 4,
       "complete": true,
       "errors": [],
-      "lan": true,
-      "packet_sha256": "b85984e1f255f0420fffe039065c0ea5850f2d37fdd2ff95b7d7195aae12124f",
+      "lan": false,
+      "packet_sha256": "e443930070ec884783f3bc5117aa738dd5c6ae14cecd608c1ecffaa2968cc9ab",
       "players": 4,
-      "start_ms": 110,
+      "start_ms": 113,
       "source_sha256": {
         "engine/godot/core/map/board_boundary_layout.gd": "e30c04d4cbd43f9643afad290c091057f0000ed387df6931b3f177f4a847d378",
         "engine/godot/core/map/board_boundary_topology.gd": "36583a2d199352a53975adcb2a338d835caa45d85615fad54fffb81ea4058e81",
@@ -12911,8 +12911,8 @@
         "engine/godot/core/map/board_junction_layout.gd": "940dcf4c5aab0339e93c9e7fd2d6d4d37a8ecc080995c182020bec4eac880451",
         "engine/godot/core/map/board_metrics.gd": "6f9149cc174bc9589c816d625caac9abbb39fbe711eaba61b58fbcb1fc3bec53",
         "engine/godot/core/map/board_planarity.gd": "dfb6ec19ae7c3654cbe944aaf2d374cfd52ec83f814b95dd08e21b64d8baf048",
-        "engine/godot/core/map/board_prepared_constructor.gd": "425cdb281f108019ad2e72076152c1e7e5c690b6081a67c926a44ce3a968e43c",
-        "engine/godot/core/map/board_prepared_optimizer.gd": "2200abc393ece5f83dbffcddfc112b5079df53050a4fa98f54982df3696538aa",
+        "engine/godot/core/map/board_prepared_constructor.gd": "50147e7a7236ddc418a4f7ea168625ce937af96c3cc883ddf333e20cbb723bff",
+        "engine/godot/core/map/board_prepared_optimizer.gd": "e301d8281a7ad7e5cd3aaf9bbc21d7b8fe310f19095b122be716d28169ca6661",
         "engine/godot/core/map/board_prepared_router.gd": "1adcffba0322a9741f944b8ab529e679a07f7a5725e1455a406e5ded6417fae8",
         "engine/godot/core/map/board_quality.gd": "55c208bf37208268470cbbf823aa96be71299278868a6bab3b242601f52b51d4",
         "engine/godot/core/map/board_route_cleanup.gd": "f700d161cb9eb425d68e181cce21451239452cb33d2df5577ee7340923b37575",
@@ -12938,45 +12938,45 @@
         "engine/godot/core/map/constructor/port_parameters.gd": "de49bf62e1d829c39a869546c22783973e53f45fbe183c7162f2c46f666080cd",
         "engine/godot/core/map/constructor/rotation_windows.gd": "551eaa3cb98869e2603bb5e3590b93421f5cea0cdbae03ff684a32c791c2cfce",
         "engine/godot/core/map/constructor/visibility_complete.gd": "e085198719804230d76625d69456ef2b593f16ca27a54a9779f1055e100df3ec",
-        "engine/godot/core/map/prepared/city_alignment.gd": "e58c4cd9b043b939112401c2f9b1018a12cd73158f36bbc366763f9a2a969275",
+        "engine/godot/core/map/prepared/city_alignment.gd": "7543444aea725db733387735da19ef96e296993c0cd0c8e9d626fc47d96e926d",
         "engine/godot/core/map/prepared/city_policy.gd": "5307fe47a13e6da493adf80f686f20c33a756ba8cb4efa2b57a84543ca2c39b4",
         "engine/godot/core/map/prepared/compose.gd": "e253540df77492555e6c8cc47771b7e89aed4b726f6c2c135fb7ec5ce48802db",
-        "engine/godot/core/map/prepared/constructor.gd": "bea2e37b7fa6c3b6125d388f092c844146ec4ed7301c2bfa59e72b5841d64055",
+        "engine/godot/core/map/prepared/constructor.gd": "3d2ebe12cfac2d9c9f3071737c74df9add77d96b653e3e5b180420426ea5a09f",
         "engine/godot/core/map/prepared/drawing_rules.gd": "540af8ab278ddd45bd3eb44e6b8ec1f38f5a79ff2ba5a1d68148478810f768ae",
-        "engine/godot/core/map/prepared/entry_policy.gd": "7a2388bb9f7a1af05a02f76c87c58f870beac39b4ea5210ee0deebd17ccc58c9",
+        "engine/godot/core/map/prepared/entry_policy.gd": "a07e65208e78681e0b9c0c49f982ce97b03a2a15ccbbe34aca765fc737096c96",
         "engine/godot/core/map/prepared/geometry_states.gd": "86489e9b047617cf10f894584545155cced6e0171ef400c290ae010d94c2cfe7",
         "engine/godot/core/map/prepared/identity.gd": "61739248b679d52c0c07fe48eecd81edca9f92002e8483db4d8a1ad03e5663dd",
         "engine/godot/core/map/prepared/joint_fan_optimizer.gd": "116772cc0284e9eaac4a841b086210be67adcba834a44f4f708d40bbfae0db8b",
         "engine/godot/core/map/prepared/joint_pair_optimizer.gd": "98e323cfc9c5afd22bc34ba774953577843972948d56633461d602545a1152b6",
         "engine/godot/core/map/prepared/lane_rows.gd": "eeff5924ef492f216d99795c6691b41861027351d0cd60ff8af6c9fbdce77d2f",
         "engine/godot/core/map/prepared/native_fragments.gd": "10fa88aa62eb34ef2f91a30bcf504ef0db3ed1a1d668cd36dfaace563eb6a402",
-        "engine/godot/core/map/prepared/optimizer.gd": "c229464fc3c10a9b2865bf58302a4de2de0c893fb054cfbdb319e7af4b4d869f",
+        "engine/godot/core/map/prepared/optimizer.gd": "1519ef6970051abde466a4b367b277fc42e5e17a451dc81911d98cfbb485f171",
         "engine/godot/core/map/prepared/packets.gd": "d92ea917a18603479cd49ff1eeee9558a6af3455651286d29b8ba13611e230fd",
         "engine/godot/core/map/prepared/painted_audit.gd": "22a6190b2e406305883e75400efa57840261e7bc0ce02ac56816b1e18a08729a",
         "engine/godot/core/map/prepared/prepared_components.gd": "01fa1882f43ca853d26645b5fb464cb228713987d6e10c7ca51c69cd1e02959a",
-        "engine/godot/core/map/prepared/prepared_marker_cells.gd": "17e161e78359b9f4393145ba44736d8e00407b2fea79c839aa02b8541ba0e82d",
-        "engine/godot/core/map/prepared/prepared_tensor.gd": "eb2a5c42702e638834dd3b9f48a08bb97685881deb28d651a1e38ba85e1cbd04",
+        "engine/godot/core/map/prepared/prepared_marker_cells.gd": "5fea6c881131a8970eaf55582238c6763f8ee305e4257d654fbd43db60ebcdc7",
+        "engine/godot/core/map/prepared/prepared_tensor.gd": "6c242593f91336de11031c4349750c878923d11a6d85509307d0cc11187002bf",
         "engine/godot/core/map/prepared/projection_index.gd": "e9d49c1d969bbdc772851bdc0e93e105f0c8cf010564011dab62241081b52e4c",
         "engine/godot/core/map/prepared/prune.gd": "7f657020cefae32a8de71b89a7cae8a28e998fde0a3ca331d9abf93a9af6d93f",
         "engine/godot/core/map/prepared/router.gd": "7c3c2bed3c640ea51d5ecc5221f42346496b6699bfd060481ba64aff675a82a6",
         "engine/godot/core/map/prepared/score_terms.gd": "ea6453907ab454213b17c9e805c9cdb9bf17351e6d682c08899a8ea8fd5e5259",
         "engine/godot/core/map/prepared/scored_choice.gd": "5b54662d61dca7774c2e7466b3ca3193ed2bc4fbe75b0f7df5a2ec2880ff42ce",
         "engine/godot/core/map/prepared/shoulders.gd": "b667f24dce5592b917ce6ed02a874111ed5fea0ad2ad814ee749125521241b67",
-        "engine/godot/data/board/prepared_manifest4.json": "669454e23ada70c8d478d6397d87c2490b48729649b31ae58278c09ac4df2d63",
-        "engine/godot/data/board/prepared_stock_bootstrap.json": "4d4a9b4ef06e8d03cbcc4e1ed21cb05dbae62bb2629b9826b4b50606d1000d12",
+        "engine/godot/data/board/prepared_manifest4.json": "89fadf1d496544b61da3482b25f74e2d122aec22b77c5f3b8a036a93623b7a24",
+        "engine/godot/data/board/prepared_stock_bootstrap.json": "74041dce9a2a1f77276d89ceff94dddec7cb60a2613bf468cf1d2491713c16b5",
         "engine/godot/net/board_stock.gd": "06912c8794a9d53151ba9f3d2168e8e3340050adcdb6675f9e90eb4a1af187a5",
         "engine/godot/net/board_stock_bootstrap.gd": "eee3a8624ba36a475da2f65684d02559ae8b7f86c82aecb9c75ce45acfe415ce",
-        "engine/godot/net/board_stock_builder.gd": "2beba2548b966cd2ac9cf0842647b0e3798998d61fbff4630526b8aaefc9b48f",
+        "engine/godot/net/board_stock_builder.gd": "66ee389f8424854e03ee74584caa9e825523507e650e773896d4cd77f5e8c785",
         "engine/godot/net/board_stock_pool.gd": "7a6c6c9b4a6189d5b84ff3a56c892e50fef75cbfd1973b3283fd08225c234999",
         "engine/godot/net/board_stock_store.gd": "0a8ff6be860036c745a5997ab4982b25516ba51afffacd7d3ff503d394a9b0ec",
         "engine/godot/net/net_session.gd": "23da20dbd4cc71f96391a31a2236def039f35f13a650df7b60bc6646e27ac439",
         "engine/godot/scenes/ui/game_scene.gd": "18e3506d5a2bf3c179e5341501aa1a011f0fdc0df272a7eeb247954035a5881f",
         "engine/godot/scenes/ui/game_screen.gd": "aed05ca8a5363fd8252639dc11cafd50d42443a0ae27e0d4996ee84dfe3cd110",
-        "hs_unity/render/board_connector_city_alignment.gd": "4997e07550e3855aa9d42ad83214b52be12860c09c8d692431dc1e282735be6c",
+        "hs_unity/render/board_connector_city_alignment.gd": "2219e1deb96150a81b9088317f95aa23f4d7439fc611a303d37c41ca2eed7c72",
         "hs_unity/render/board_connector_city_policy.gd": "fb18e93c23901c4df635db8640e5bc13ad3d70ac11a2642b1ce8a2be8bdd9108",
         "hs_unity/render/board_connector_compose.gd": "cdf227803d82f9589f98ded839818b0fca19977e338ee2c5cbe08d6b5bed91de",
         "hs_unity/render/board_connector_drawing_rules.gd": "8f21aea8b25000ffeefd38be7a8819809268d3780b640e2d2a2f9841ed35cc8f",
-        "hs_unity/render/board_connector_entry_policy.gd": "7a2388bb9f7a1af05a02f76c87c58f870beac39b4ea5210ee0deebd17ccc58c9",
+        "hs_unity/render/board_connector_entry_policy.gd": "a07e65208e78681e0b9c0c49f982ce97b03a2a15ccbbe34aca765fc737096c96",
         "hs_unity/render/board_connector_full_quality_templates.gd": "a2f076be52828f9325d2f861eb3bdbd23368eee10617675227dc731841bd1ffe",
         "hs_unity/render/board_connector_geometry_states.gd": "5c782cd98ae99961536e3e356cc0c0b87405670fa1f554849af262fefaeaed1d",
         "hs_unity/render/board_connector_joint_fan_optimizer.gd": "bf773b9b9933462c861c62e4530c4713df351a869fb3371774f25268a59128cf",
@@ -12987,9 +12987,9 @@
         "hs_unity/render/board_connector_packet_contract.gd": "d3e9d0106e03305c9054060f220f42724a2e7bcef19e2c89aee33dda239a66fc",
         "hs_unity/render/board_connector_painted_audit.gd": "d01fdb145dc0637cc3432023e60a6cc3a0b2e4e851eaf16f1b2cfe29ce8016ec",
         "hs_unity/render/board_connector_prepared_components.gd": "01fa1882f43ca853d26645b5fb464cb228713987d6e10c7ca51c69cd1e02959a",
-        "hs_unity/render/board_connector_prepared_marker_cells.gd": "c2bf64503f7573b1c973b45f78e7ddc15c44bdb4e0999e2caf46175d4a9d09ef",
+        "hs_unity/render/board_connector_prepared_marker_cells.gd": "f79c28113068a40fc0c97b53ab00218e969705e7a70b096a70d8a7aceaa917dd",
         "hs_unity/render/board_connector_prepared_packets.gd": "643b75222b6cf1e4872ac253af1e61353ea8211f11f5645f374af8afd19b66f5",
-        "hs_unity/render/board_connector_prepared_tensor.gd": "84527aebc23449110ae548aeda5e1d2c2ebc5af68345e3380f672ca3b1d03b6f",
+        "hs_unity/render/board_connector_prepared_tensor.gd": "9d7b8adeb6762a1e0c2e3f7f9ae803e82dd541646390950de021e0a93fa46eaf",
         "hs_unity/render/board_connector_projection_index.gd": "e9d49c1d969bbdc772851bdc0e93e105f0c8cf010564011dab62241081b52e4c",
         "hs_unity/render/board_connector_score_terms.gd": "3efffdc68f6e14a6e0020764f88042364829b7f6164a50b265e93a544c381ef5",
         "hs_unity/render/board_connector_scored_choice.gd": "3ddfd2d985f51fdc38d075f88aef785846486c8eac4a60c5d4c7ef2cc78c8fc6",
@@ -13004,10 +13004,10 @@
         "hs_unity/render/board_constructor_compact_lanes.gd": "bd783350c5cbb315f057de293af4ab6aa511b7688d73bd237257038a4d55884c",
         "hs_unity/render/board_constructor_compact_verify_probe.gd": "e08e902eed223678d776ecc6a8b81d9f2feda190ae749076e8b5aae23c0f0681",
         "hs_unity/render/board_persistent_net_contract.gd": "41f10d56b4d8380b7ce1b15df99e42768e35155dbf29f2d786a3b769bb80bc52",
-        "hs_unity/render/board_prepared_optimizer_test.py": "e0fa276af7a9f55a2f3eb283ae4818fadadbc2c4c5f69d519ef666ac82782e03"
+        "hs_unity/render/board_prepared_optimizer_test.py": "d11799221e87bbc1eaafcc50923d1eda8d9138a9c04995ba25017e8792704b92"
       },
-      "report": "sector_inputs/frontier_sessions/ca66b7fd176a4e82973a9a4c4940677c/reply_0.json",
-      "report_sha256": "dd9a5478bfc794ff1c9dac2e2fbc3893112a85b83dafb42eeb9f4006544e95db"
+      "report": "sector_inputs/frontier_sessions/e9c1614c93de47beaccac594ec79f710/reply_0.json",
+      "report_sha256": "3d13654acefa09721b7fed85bf65bb997819969c30104da56008ee56db6ab7a7"
     },
     "persistent_modes": {
       "checks": 21,
@@ -13276,14 +13276,14 @@
       "complete": true,
       "empty_stock": true,
       "errors": [],
-      "packet_sha256": "71dcdd10b50b19d0de251695b11863ae2cb518b9e68f194e9f695abaa958e0cf",
+      "packet_sha256": "161210ab03666c56e0509ee1a37c7f3fd2766bdaf3fab28788ed2689144c2183",
       "timings": [
         {
-          "ms": 601,
+          "ms": 690,
           "players": 4
         },
         {
-          "ms": 312,
+          "ms": 360,
           "players": 2
         }
       ],
@@ -13305,8 +13305,8 @@
         "engine/godot/core/map/board_junction_layout.gd": "940dcf4c5aab0339e93c9e7fd2d6d4d37a8ecc080995c182020bec4eac880451",
         "engine/godot/core/map/board_metrics.gd": "6f9149cc174bc9589c816d625caac9abbb39fbe711eaba61b58fbcb1fc3bec53",
         "engine/godot/core/map/board_planarity.gd": "dfb6ec19ae7c3654cbe944aaf2d374cfd52ec83f814b95dd08e21b64d8baf048",
-        "engine/godot/core/map/board_prepared_constructor.gd": "425cdb281f108019ad2e72076152c1e7e5c690b6081a67c926a44ce3a968e43c",
-        "engine/godot/core/map/board_prepared_optimizer.gd": "2200abc393ece5f83dbffcddfc112b5079df53050a4fa98f54982df3696538aa",
+        "engine/godot/core/map/board_prepared_constructor.gd": "50147e7a7236ddc418a4f7ea168625ce937af96c3cc883ddf333e20cbb723bff",
+        "engine/godot/core/map/board_prepared_optimizer.gd": "e301d8281a7ad7e5cd3aaf9bbc21d7b8fe310f19095b122be716d28169ca6661",
         "engine/godot/core/map/board_prepared_router.gd": "1adcffba0322a9741f944b8ab529e679a07f7a5725e1455a406e5ded6417fae8",
         "engine/godot/core/map/board_quality.gd": "55c208bf37208268470cbbf823aa96be71299278868a6bab3b242601f52b51d4",
         "engine/godot/core/map/board_route_cleanup.gd": "f700d161cb9eb425d68e181cce21451239452cb33d2df5577ee7340923b37575",
@@ -13332,35 +13332,35 @@
         "engine/godot/core/map/constructor/port_parameters.gd": "de49bf62e1d829c39a869546c22783973e53f45fbe183c7162f2c46f666080cd",
         "engine/godot/core/map/constructor/rotation_windows.gd": "551eaa3cb98869e2603bb5e3590b93421f5cea0cdbae03ff684a32c791c2cfce",
         "engine/godot/core/map/constructor/visibility_complete.gd": "e085198719804230d76625d69456ef2b593f16ca27a54a9779f1055e100df3ec",
-        "engine/godot/core/map/prepared/city_alignment.gd": "e58c4cd9b043b939112401c2f9b1018a12cd73158f36bbc366763f9a2a969275",
+        "engine/godot/core/map/prepared/city_alignment.gd": "7543444aea725db733387735da19ef96e296993c0cd0c8e9d626fc47d96e926d",
         "engine/godot/core/map/prepared/city_policy.gd": "5307fe47a13e6da493adf80f686f20c33a756ba8cb4efa2b57a84543ca2c39b4",
         "engine/godot/core/map/prepared/compose.gd": "e253540df77492555e6c8cc47771b7e89aed4b726f6c2c135fb7ec5ce48802db",
-        "engine/godot/core/map/prepared/constructor.gd": "bea2e37b7fa6c3b6125d388f092c844146ec4ed7301c2bfa59e72b5841d64055",
+        "engine/godot/core/map/prepared/constructor.gd": "3d2ebe12cfac2d9c9f3071737c74df9add77d96b653e3e5b180420426ea5a09f",
         "engine/godot/core/map/prepared/drawing_rules.gd": "540af8ab278ddd45bd3eb44e6b8ec1f38f5a79ff2ba5a1d68148478810f768ae",
-        "engine/godot/core/map/prepared/entry_policy.gd": "7a2388bb9f7a1af05a02f76c87c58f870beac39b4ea5210ee0deebd17ccc58c9",
+        "engine/godot/core/map/prepared/entry_policy.gd": "a07e65208e78681e0b9c0c49f982ce97b03a2a15ccbbe34aca765fc737096c96",
         "engine/godot/core/map/prepared/geometry_states.gd": "86489e9b047617cf10f894584545155cced6e0171ef400c290ae010d94c2cfe7",
         "engine/godot/core/map/prepared/identity.gd": "61739248b679d52c0c07fe48eecd81edca9f92002e8483db4d8a1ad03e5663dd",
         "engine/godot/core/map/prepared/joint_fan_optimizer.gd": "116772cc0284e9eaac4a841b086210be67adcba834a44f4f708d40bbfae0db8b",
         "engine/godot/core/map/prepared/joint_pair_optimizer.gd": "98e323cfc9c5afd22bc34ba774953577843972948d56633461d602545a1152b6",
         "engine/godot/core/map/prepared/lane_rows.gd": "eeff5924ef492f216d99795c6691b41861027351d0cd60ff8af6c9fbdce77d2f",
         "engine/godot/core/map/prepared/native_fragments.gd": "10fa88aa62eb34ef2f91a30bcf504ef0db3ed1a1d668cd36dfaace563eb6a402",
-        "engine/godot/core/map/prepared/optimizer.gd": "c229464fc3c10a9b2865bf58302a4de2de0c893fb054cfbdb319e7af4b4d869f",
+        "engine/godot/core/map/prepared/optimizer.gd": "1519ef6970051abde466a4b367b277fc42e5e17a451dc81911d98cfbb485f171",
         "engine/godot/core/map/prepared/packets.gd": "d92ea917a18603479cd49ff1eeee9558a6af3455651286d29b8ba13611e230fd",
         "engine/godot/core/map/prepared/painted_audit.gd": "22a6190b2e406305883e75400efa57840261e7bc0ce02ac56816b1e18a08729a",
         "engine/godot/core/map/prepared/prepared_components.gd": "01fa1882f43ca853d26645b5fb464cb228713987d6e10c7ca51c69cd1e02959a",
-        "engine/godot/core/map/prepared/prepared_marker_cells.gd": "17e161e78359b9f4393145ba44736d8e00407b2fea79c839aa02b8541ba0e82d",
-        "engine/godot/core/map/prepared/prepared_tensor.gd": "eb2a5c42702e638834dd3b9f48a08bb97685881deb28d651a1e38ba85e1cbd04",
+        "engine/godot/core/map/prepared/prepared_marker_cells.gd": "5fea6c881131a8970eaf55582238c6763f8ee305e4257d654fbd43db60ebcdc7",
+        "engine/godot/core/map/prepared/prepared_tensor.gd": "6c242593f91336de11031c4349750c878923d11a6d85509307d0cc11187002bf",
         "engine/godot/core/map/prepared/projection_index.gd": "e9d49c1d969bbdc772851bdc0e93e105f0c8cf010564011dab62241081b52e4c",
         "engine/godot/core/map/prepared/prune.gd": "7f657020cefae32a8de71b89a7cae8a28e998fde0a3ca331d9abf93a9af6d93f",
         "engine/godot/core/map/prepared/router.gd": "7c3c2bed3c640ea51d5ecc5221f42346496b6699bfd060481ba64aff675a82a6",
         "engine/godot/core/map/prepared/score_terms.gd": "ea6453907ab454213b17c9e805c9cdb9bf17351e6d682c08899a8ea8fd5e5259",
         "engine/godot/core/map/prepared/scored_choice.gd": "5b54662d61dca7774c2e7466b3ca3193ed2bc4fbe75b0f7df5a2ec2880ff42ce",
         "engine/godot/core/map/prepared/shoulders.gd": "b667f24dce5592b917ce6ed02a874111ed5fea0ad2ad814ee749125521241b67",
-        "engine/godot/data/board/prepared_manifest4.json": "669454e23ada70c8d478d6397d87c2490b48729649b31ae58278c09ac4df2d63",
-        "engine/godot/data/board/prepared_stock_bootstrap.json": "4d4a9b4ef06e8d03cbcc4e1ed21cb05dbae62bb2629b9826b4b50606d1000d12",
+        "engine/godot/data/board/prepared_manifest4.json": "89fadf1d496544b61da3482b25f74e2d122aec22b77c5f3b8a036a93623b7a24",
+        "engine/godot/data/board/prepared_stock_bootstrap.json": "74041dce9a2a1f77276d89ceff94dddec7cb60a2613bf468cf1d2491713c16b5",
         "engine/godot/net/board_stock.gd": "06912c8794a9d53151ba9f3d2168e8e3340050adcdb6675f9e90eb4a1af187a5",
         "engine/godot/net/board_stock_bootstrap.gd": "eee3a8624ba36a475da2f65684d02559ae8b7f86c82aecb9c75ce45acfe415ce",
-        "engine/godot/net/board_stock_builder.gd": "2beba2548b966cd2ac9cf0842647b0e3798998d61fbff4630526b8aaefc9b48f",
+        "engine/godot/net/board_stock_builder.gd": "66ee389f8424854e03ee74584caa9e825523507e650e773896d4cd77f5e8c785",
         "engine/godot/net/board_stock_pool.gd": "7a6c6c9b4a6189d5b84ff3a56c892e50fef75cbfd1973b3283fd08225c234999",
         "engine/godot/net/board_stock_store.gd": "0a8ff6be860036c745a5997ab4982b25516ba51afffacd7d3ff503d394a9b0ec",
         "engine/godot/net/net_session.gd": "23da20dbd4cc71f96391a31a2236def039f35f13a650df7b60bc6646e27ac439",
@@ -13382,11 +13382,11 @@
         "engine/godot/scenes/ui/turn_banner.gd": "07ba5bd01b4a633fdf9154e860db01641b97120865d8e5581e862708210d0e40",
         "engine/godot/scenes/ui/tutorial_offer_screen.gd": "9ca9e2b84d01eaa15d2fe0225deb0042761da3a07bb95fef89328c8d0889a5f4",
         "engine/godot/scenes/ui/underdark_bg.gd": "f86ea558cd6dc230c0ba73d9769e0de92b6b60294ae22f9c4d84ea00221f7795",
-        "hs_unity/render/board_connector_city_alignment.gd": "4997e07550e3855aa9d42ad83214b52be12860c09c8d692431dc1e282735be6c",
+        "hs_unity/render/board_connector_city_alignment.gd": "2219e1deb96150a81b9088317f95aa23f4d7439fc611a303d37c41ca2eed7c72",
         "hs_unity/render/board_connector_city_policy.gd": "fb18e93c23901c4df635db8640e5bc13ad3d70ac11a2642b1ce8a2be8bdd9108",
         "hs_unity/render/board_connector_compose.gd": "cdf227803d82f9589f98ded839818b0fca19977e338ee2c5cbe08d6b5bed91de",
         "hs_unity/render/board_connector_drawing_rules.gd": "8f21aea8b25000ffeefd38be7a8819809268d3780b640e2d2a2f9841ed35cc8f",
-        "hs_unity/render/board_connector_entry_policy.gd": "7a2388bb9f7a1af05a02f76c87c58f870beac39b4ea5210ee0deebd17ccc58c9",
+        "hs_unity/render/board_connector_entry_policy.gd": "a07e65208e78681e0b9c0c49f982ce97b03a2a15ccbbe34aca765fc737096c96",
         "hs_unity/render/board_connector_full_quality_templates.gd": "a2f076be52828f9325d2f861eb3bdbd23368eee10617675227dc731841bd1ffe",
         "hs_unity/render/board_connector_geometry_states.gd": "5c782cd98ae99961536e3e356cc0c0b87405670fa1f554849af262fefaeaed1d",
         "hs_unity/render/board_connector_joint_fan_optimizer.gd": "bf773b9b9933462c861c62e4530c4713df351a869fb3371774f25268a59128cf",
@@ -13397,9 +13397,9 @@
         "hs_unity/render/board_connector_packet_contract.gd": "d3e9d0106e03305c9054060f220f42724a2e7bcef19e2c89aee33dda239a66fc",
         "hs_unity/render/board_connector_painted_audit.gd": "d01fdb145dc0637cc3432023e60a6cc3a0b2e4e851eaf16f1b2cfe29ce8016ec",
         "hs_unity/render/board_connector_prepared_components.gd": "01fa1882f43ca853d26645b5fb464cb228713987d6e10c7ca51c69cd1e02959a",
-        "hs_unity/render/board_connector_prepared_marker_cells.gd": "c2bf64503f7573b1c973b45f78e7ddc15c44bdb4e0999e2caf46175d4a9d09ef",
+        "hs_unity/render/board_connector_prepared_marker_cells.gd": "f79c28113068a40fc0c97b53ab00218e969705e7a70b096a70d8a7aceaa917dd",
         "hs_unity/render/board_connector_prepared_packets.gd": "643b75222b6cf1e4872ac253af1e61353ea8211f11f5645f374af8afd19b66f5",
-        "hs_unity/render/board_connector_prepared_tensor.gd": "84527aebc23449110ae548aeda5e1d2c2ebc5af68345e3380f672ca3b1d03b6f",
+        "hs_unity/render/board_connector_prepared_tensor.gd": "9d7b8adeb6762a1e0c2e3f7f9ae803e82dd541646390950de021e0a93fa46eaf",
         "hs_unity/render/board_connector_projection_index.gd": "e9d49c1d969bbdc772851bdc0e93e105f0c8cf010564011dab62241081b52e4c",
         "hs_unity/render/board_connector_score_terms.gd": "3efffdc68f6e14a6e0020764f88042364829b7f6164a50b265e93a544c381ef5",
         "hs_unity/render/board_connector_scored_choice.gd": "3ddfd2d985f51fdc38d075f88aef785846486c8eac4a60c5d4c7ef2cc78c8fc6",
@@ -13414,19 +13414,19 @@
         "hs_unity/render/board_constructor_compact_lanes.gd": "bd783350c5cbb315f057de293af4ab6aa511b7688d73bd237257038a4d55884c",
         "hs_unity/render/board_constructor_compact_verify_probe.gd": "e08e902eed223678d776ecc6a8b81d9f2feda190ae749076e8b5aae23c0f0681",
         "hs_unity/render/board_persistent_local_contract.gd": "2e3874d472b2f5b3b6e71b21c256b9624e93a536a3443582553ffde9231e6e3f",
-        "hs_unity/render/board_prepared_optimizer_test.py": "e0fa276af7a9f55a2f3eb283ae4818fadadbc2c4c5f69d519ef666ac82782e03"
+        "hs_unity/render/board_prepared_optimizer_test.py": "d11799221e87bbc1eaafcc50923d1eda8d9138a9c04995ba25017e8792704b92"
       },
-      "report": "sector_inputs/frontier_sessions/147c96931699477782d84bf067e99a8c/reply_0.json",
-      "report_sha256": "e73e3062b358401c1001b321e4183ce4a5a1a2abc94b6f580ce881c40b794686"
+      "report": "sector_inputs/frontier_sessions/7787445cba9d40c1bfe4f45ca0840b59/reply_0.json",
+      "report_sha256": "3e5aea67ecb698f01295bf4bb8ccf02c7c5bf50ce2b952f2a5e92401c0be7b8b"
     },
     "persistent_net_four": {
       "clients": 4,
       "complete": true,
       "errors": [],
       "lan": false,
-      "packet_sha256": "d532f62bfdcaa785bc7ad9bd8a47a6f0cccd58a8702722a778d8bee63bcf4904",
+      "packet_sha256": "e443930070ec884783f3bc5117aa738dd5c6ae14cecd608c1ecffaa2968cc9ab",
       "players": 4,
-      "start_ms": 482,
+      "start_ms": 113,
       "source_sha256": {
         "engine/godot/core/map/board_boundary_layout.gd": "e30c04d4cbd43f9643afad290c091057f0000ed387df6931b3f177f4a847d378",
         "engine/godot/core/map/board_boundary_topology.gd": "36583a2d199352a53975adcb2a338d835caa45d85615fad54fffb81ea4058e81",
@@ -13445,8 +13445,8 @@
         "engine/godot/core/map/board_junction_layout.gd": "940dcf4c5aab0339e93c9e7fd2d6d4d37a8ecc080995c182020bec4eac880451",
         "engine/godot/core/map/board_metrics.gd": "6f9149cc174bc9589c816d625caac9abbb39fbe711eaba61b58fbcb1fc3bec53",
         "engine/godot/core/map/board_planarity.gd": "dfb6ec19ae7c3654cbe944aaf2d374cfd52ec83f814b95dd08e21b64d8baf048",
-        "engine/godot/core/map/board_prepared_constructor.gd": "425cdb281f108019ad2e72076152c1e7e5c690b6081a67c926a44ce3a968e43c",
-        "engine/godot/core/map/board_prepared_optimizer.gd": "2200abc393ece5f83dbffcddfc112b5079df53050a4fa98f54982df3696538aa",
+        "engine/godot/core/map/board_prepared_constructor.gd": "50147e7a7236ddc418a4f7ea168625ce937af96c3cc883ddf333e20cbb723bff",
+        "engine/godot/core/map/board_prepared_optimizer.gd": "e301d8281a7ad7e5cd3aaf9bbc21d7b8fe310f19095b122be716d28169ca6661",
         "engine/godot/core/map/board_prepared_router.gd": "1adcffba0322a9741f944b8ab529e679a07f7a5725e1455a406e5ded6417fae8",
         "engine/godot/core/map/board_quality.gd": "55c208bf37208268470cbbf823aa96be71299278868a6bab3b242601f52b51d4",
         "engine/godot/core/map/board_route_cleanup.gd": "f700d161cb9eb425d68e181cce21451239452cb33d2df5577ee7340923b37575",
@@ -13472,45 +13472,45 @@
         "engine/godot/core/map/constructor/port_parameters.gd": "de49bf62e1d829c39a869546c22783973e53f45fbe183c7162f2c46f666080cd",
         "engine/godot/core/map/constructor/rotation_windows.gd": "551eaa3cb98869e2603bb5e3590b93421f5cea0cdbae03ff684a32c791c2cfce",
         "engine/godot/core/map/constructor/visibility_complete.gd": "e085198719804230d76625d69456ef2b593f16ca27a54a9779f1055e100df3ec",
-        "engine/godot/core/map/prepared/city_alignment.gd": "e58c4cd9b043b939112401c2f9b1018a12cd73158f36bbc366763f9a2a969275",
+        "engine/godot/core/map/prepared/city_alignment.gd": "7543444aea725db733387735da19ef96e296993c0cd0c8e9d626fc47d96e926d",
         "engine/godot/core/map/prepared/city_policy.gd": "5307fe47a13e6da493adf80f686f20c33a756ba8cb4efa2b57a84543ca2c39b4",
         "engine/godot/core/map/prepared/compose.gd": "e253540df77492555e6c8cc47771b7e89aed4b726f6c2c135fb7ec5ce48802db",
-        "engine/godot/core/map/prepared/constructor.gd": "bea2e37b7fa6c3b6125d388f092c844146ec4ed7301c2bfa59e72b5841d64055",
+        "engine/godot/core/map/prepared/constructor.gd": "3d2ebe12cfac2d9c9f3071737c74df9add77d96b653e3e5b180420426ea5a09f",
         "engine/godot/core/map/prepared/drawing_rules.gd": "540af8ab278ddd45bd3eb44e6b8ec1f38f5a79ff2ba5a1d68148478810f768ae",
-        "engine/godot/core/map/prepared/entry_policy.gd": "7a2388bb9f7a1af05a02f76c87c58f870beac39b4ea5210ee0deebd17ccc58c9",
+        "engine/godot/core/map/prepared/entry_policy.gd": "a07e65208e78681e0b9c0c49f982ce97b03a2a15ccbbe34aca765fc737096c96",
         "engine/godot/core/map/prepared/geometry_states.gd": "86489e9b047617cf10f894584545155cced6e0171ef400c290ae010d94c2cfe7",
         "engine/godot/core/map/prepared/identity.gd": "61739248b679d52c0c07fe48eecd81edca9f92002e8483db4d8a1ad03e5663dd",
         "engine/godot/core/map/prepared/joint_fan_optimizer.gd": "116772cc0284e9eaac4a841b086210be67adcba834a44f4f708d40bbfae0db8b",
         "engine/godot/core/map/prepared/joint_pair_optimizer.gd": "98e323cfc9c5afd22bc34ba774953577843972948d56633461d602545a1152b6",
         "engine/godot/core/map/prepared/lane_rows.gd": "eeff5924ef492f216d99795c6691b41861027351d0cd60ff8af6c9fbdce77d2f",
         "engine/godot/core/map/prepared/native_fragments.gd": "10fa88aa62eb34ef2f91a30bcf504ef0db3ed1a1d668cd36dfaace563eb6a402",
-        "engine/godot/core/map/prepared/optimizer.gd": "c229464fc3c10a9b2865bf58302a4de2de0c893fb054cfbdb319e7af4b4d869f",
+        "engine/godot/core/map/prepared/optimizer.gd": "1519ef6970051abde466a4b367b277fc42e5e17a451dc81911d98cfbb485f171",
         "engine/godot/core/map/prepared/packets.gd": "d92ea917a18603479cd49ff1eeee9558a6af3455651286d29b8ba13611e230fd",
         "engine/godot/core/map/prepared/painted_audit.gd": "22a6190b2e406305883e75400efa57840261e7bc0ce02ac56816b1e18a08729a",
         "engine/godot/core/map/prepared/prepared_components.gd": "01fa1882f43ca853d26645b5fb464cb228713987d6e10c7ca51c69cd1e02959a",
-        "engine/godot/core/map/prepared/prepared_marker_cells.gd": "17e161e78359b9f4393145ba44736d8e00407b2fea79c839aa02b8541ba0e82d",
-        "engine/godot/core/map/prepared/prepared_tensor.gd": "eb2a5c42702e638834dd3b9f48a08bb97685881deb28d651a1e38ba85e1cbd04",
+        "engine/godot/core/map/prepared/prepared_marker_cells.gd": "5fea6c881131a8970eaf55582238c6763f8ee305e4257d654fbd43db60ebcdc7",
+        "engine/godot/core/map/prepared/prepared_tensor.gd": "6c242593f91336de11031c4349750c878923d11a6d85509307d0cc11187002bf",
         "engine/godot/core/map/prepared/projection_index.gd": "e9d49c1d969bbdc772851bdc0e93e105f0c8cf010564011dab62241081b52e4c",
         "engine/godot/core/map/prepared/prune.gd": "7f657020cefae32a8de71b89a7cae8a28e998fde0a3ca331d9abf93a9af6d93f",
         "engine/godot/core/map/prepared/router.gd": "7c3c2bed3c640ea51d5ecc5221f42346496b6699bfd060481ba64aff675a82a6",
         "engine/godot/core/map/prepared/score_terms.gd": "ea6453907ab454213b17c9e805c9cdb9bf17351e6d682c08899a8ea8fd5e5259",
         "engine/godot/core/map/prepared/scored_choice.gd": "5b54662d61dca7774c2e7466b3ca3193ed2bc4fbe75b0f7df5a2ec2880ff42ce",
         "engine/godot/core/map/prepared/shoulders.gd": "b667f24dce5592b917ce6ed02a874111ed5fea0ad2ad814ee749125521241b67",
-        "engine/godot/data/board/prepared_manifest4.json": "669454e23ada70c8d478d6397d87c2490b48729649b31ae58278c09ac4df2d63",
-        "engine/godot/data/board/prepared_stock_bootstrap.json": "4d4a9b4ef06e8d03cbcc4e1ed21cb05dbae62bb2629b9826b4b50606d1000d12",
+        "engine/godot/data/board/prepared_manifest4.json": "89fadf1d496544b61da3482b25f74e2d122aec22b77c5f3b8a036a93623b7a24",
+        "engine/godot/data/board/prepared_stock_bootstrap.json": "74041dce9a2a1f77276d89ceff94dddec7cb60a2613bf468cf1d2491713c16b5",
         "engine/godot/net/board_stock.gd": "06912c8794a9d53151ba9f3d2168e8e3340050adcdb6675f9e90eb4a1af187a5",
         "engine/godot/net/board_stock_bootstrap.gd": "eee3a8624ba36a475da2f65684d02559ae8b7f86c82aecb9c75ce45acfe415ce",
-        "engine/godot/net/board_stock_builder.gd": "2beba2548b966cd2ac9cf0842647b0e3798998d61fbff4630526b8aaefc9b48f",
+        "engine/godot/net/board_stock_builder.gd": "66ee389f8424854e03ee74584caa9e825523507e650e773896d4cd77f5e8c785",
         "engine/godot/net/board_stock_pool.gd": "7a6c6c9b4a6189d5b84ff3a56c892e50fef75cbfd1973b3283fd08225c234999",
         "engine/godot/net/board_stock_store.gd": "0a8ff6be860036c745a5997ab4982b25516ba51afffacd7d3ff503d394a9b0ec",
         "engine/godot/net/net_session.gd": "23da20dbd4cc71f96391a31a2236def039f35f13a650df7b60bc6646e27ac439",
         "engine/godot/scenes/ui/game_scene.gd": "18e3506d5a2bf3c179e5341501aa1a011f0fdc0df272a7eeb247954035a5881f",
         "engine/godot/scenes/ui/game_screen.gd": "aed05ca8a5363fd8252639dc11cafd50d42443a0ae27e0d4996ee84dfe3cd110",
-        "hs_unity/render/board_connector_city_alignment.gd": "4997e07550e3855aa9d42ad83214b52be12860c09c8d692431dc1e282735be6c",
+        "hs_unity/render/board_connector_city_alignment.gd": "2219e1deb96150a81b9088317f95aa23f4d7439fc611a303d37c41ca2eed7c72",
         "hs_unity/render/board_connector_city_policy.gd": "fb18e93c23901c4df635db8640e5bc13ad3d70ac11a2642b1ce8a2be8bdd9108",
         "hs_unity/render/board_connector_compose.gd": "cdf227803d82f9589f98ded839818b0fca19977e338ee2c5cbe08d6b5bed91de",
         "hs_unity/render/board_connector_drawing_rules.gd": "8f21aea8b25000ffeefd38be7a8819809268d3780b640e2d2a2f9841ed35cc8f",
-        "hs_unity/render/board_connector_entry_policy.gd": "7a2388bb9f7a1af05a02f76c87c58f870beac39b4ea5210ee0deebd17ccc58c9",
+        "hs_unity/render/board_connector_entry_policy.gd": "a07e65208e78681e0b9c0c49f982ce97b03a2a15ccbbe34aca765fc737096c96",
         "hs_unity/render/board_connector_full_quality_templates.gd": "a2f076be52828f9325d2f861eb3bdbd23368eee10617675227dc731841bd1ffe",
         "hs_unity/render/board_connector_geometry_states.gd": "5c782cd98ae99961536e3e356cc0c0b87405670fa1f554849af262fefaeaed1d",
         "hs_unity/render/board_connector_joint_fan_optimizer.gd": "bf773b9b9933462c861c62e4530c4713df351a869fb3371774f25268a59128cf",
@@ -13521,9 +13521,9 @@
         "hs_unity/render/board_connector_packet_contract.gd": "d3e9d0106e03305c9054060f220f42724a2e7bcef19e2c89aee33dda239a66fc",
         "hs_unity/render/board_connector_painted_audit.gd": "d01fdb145dc0637cc3432023e60a6cc3a0b2e4e851eaf16f1b2cfe29ce8016ec",
         "hs_unity/render/board_connector_prepared_components.gd": "01fa1882f43ca853d26645b5fb464cb228713987d6e10c7ca51c69cd1e02959a",
-        "hs_unity/render/board_connector_prepared_marker_cells.gd": "c2bf64503f7573b1c973b45f78e7ddc15c44bdb4e0999e2caf46175d4a9d09ef",
+        "hs_unity/render/board_connector_prepared_marker_cells.gd": "f79c28113068a40fc0c97b53ab00218e969705e7a70b096a70d8a7aceaa917dd",
         "hs_unity/render/board_connector_prepared_packets.gd": "643b75222b6cf1e4872ac253af1e61353ea8211f11f5645f374af8afd19b66f5",
-        "hs_unity/render/board_connector_prepared_tensor.gd": "84527aebc23449110ae548aeda5e1d2c2ebc5af68345e3380f672ca3b1d03b6f",
+        "hs_unity/render/board_connector_prepared_tensor.gd": "9d7b8adeb6762a1e0c2e3f7f9ae803e82dd541646390950de021e0a93fa46eaf",
         "hs_unity/render/board_connector_projection_index.gd": "e9d49c1d969bbdc772851bdc0e93e105f0c8cf010564011dab62241081b52e4c",
         "hs_unity/render/board_connector_score_terms.gd": "3efffdc68f6e14a6e0020764f88042364829b7f6164a50b265e93a544c381ef5",
         "hs_unity/render/board_connector_scored_choice.gd": "3ddfd2d985f51fdc38d075f88aef785846486c8eac4a60c5d4c7ef2cc78c8fc6",
@@ -13538,10 +13538,10 @@
         "hs_unity/render/board_constructor_compact_lanes.gd": "bd783350c5cbb315f057de293af4ab6aa511b7688d73bd237257038a4d55884c",
         "hs_unity/render/board_constructor_compact_verify_probe.gd": "e08e902eed223678d776ecc6a8b81d9f2feda190ae749076e8b5aae23c0f0681",
         "hs_unity/render/board_persistent_net_contract.gd": "41f10d56b4d8380b7ce1b15df99e42768e35155dbf29f2d786a3b769bb80bc52",
-        "hs_unity/render/board_prepared_optimizer_test.py": "e0fa276af7a9f55a2f3eb283ae4818fadadbc2c4c5f69d519ef666ac82782e03"
+        "hs_unity/render/board_prepared_optimizer_test.py": "d11799221e87bbc1eaafcc50923d1eda8d9138a9c04995ba25017e8792704b92"
       },
-      "report": "sector_inputs/frontier_sessions/c2229c52a1bf4001ad2cc16a7fd5dfd9/reply_0.json",
-      "report_sha256": "96d796030bd194d0da5bc979e324e5ce142898067d1a267a5feb9fc283307d59"
+      "report": "sector_inputs/frontier_sessions/e9c1614c93de47beaccac594ec79f710/reply_0.json",
+      "report_sha256": "3d13654acefa09721b7fed85bf65bb997819969c30104da56008ee56db6ab7a7"
     },
     "persistent_net_two": {
       "clients": 2,
@@ -13794,8 +13794,8 @@
     "bootstrap": {
       "boards": 2,
       "complete": true,
-      "geometry_signature": "39eed71343bb45177719b90932525f6e82faf67082fa763461819998f7afe278",
-      "packet_sha256": "05ec25b496763f19a77fdd69ba13c0cea03cbd8ca8fe3d94f68a8dd55426b499",
+      "geometry_signature": "d8d066961e4144c67c2291a9be088b49befd3081d06367ee1702feeceb525321",
+      "packet_sha256": "915eb120ab5a78c7a5231deff7052ce4c211a9e13b6eaca53c4aee2b3306e6db",
       "scores": [
         [
           0,
@@ -13830,8 +13830,8 @@
         "engine/godot/core/map/board_junction_layout.gd": "940dcf4c5aab0339e93c9e7fd2d6d4d37a8ecc080995c182020bec4eac880451",
         "engine/godot/core/map/board_metrics.gd": "6f9149cc174bc9589c816d625caac9abbb39fbe711eaba61b58fbcb1fc3bec53",
         "engine/godot/core/map/board_planarity.gd": "dfb6ec19ae7c3654cbe944aaf2d374cfd52ec83f814b95dd08e21b64d8baf048",
-        "engine/godot/core/map/board_prepared_constructor.gd": "425cdb281f108019ad2e72076152c1e7e5c690b6081a67c926a44ce3a968e43c",
-        "engine/godot/core/map/board_prepared_optimizer.gd": "2200abc393ece5f83dbffcddfc112b5079df53050a4fa98f54982df3696538aa",
+        "engine/godot/core/map/board_prepared_constructor.gd": "50147e7a7236ddc418a4f7ea168625ce937af96c3cc883ddf333e20cbb723bff",
+        "engine/godot/core/map/board_prepared_optimizer.gd": "e301d8281a7ad7e5cd3aaf9bbc21d7b8fe310f19095b122be716d28169ca6661",
         "engine/godot/core/map/board_prepared_router.gd": "1adcffba0322a9741f944b8ab529e679a07f7a5725e1455a406e5ded6417fae8",
         "engine/godot/core/map/board_quality.gd": "55c208bf37208268470cbbf823aa96be71299278868a6bab3b242601f52b51d4",
         "engine/godot/core/map/board_route_cleanup.gd": "f700d161cb9eb425d68e181cce21451239452cb33d2df5577ee7340923b37575",
@@ -13857,36 +13857,44 @@
         "engine/godot/core/map/constructor/port_parameters.gd": "de49bf62e1d829c39a869546c22783973e53f45fbe183c7162f2c46f666080cd",
         "engine/godot/core/map/constructor/rotation_windows.gd": "551eaa3cb98869e2603bb5e3590b93421f5cea0cdbae03ff684a32c791c2cfce",
         "engine/godot/core/map/constructor/visibility_complete.gd": "e085198719804230d76625d69456ef2b593f16ca27a54a9779f1055e100df3ec",
-        "engine/godot/core/map/prepared/city_alignment.gd": "e58c4cd9b043b939112401c2f9b1018a12cd73158f36bbc366763f9a2a969275",
+        "engine/godot/core/map/prepared/city_alignment.gd": "7543444aea725db733387735da19ef96e296993c0cd0c8e9d626fc47d96e926d",
         "engine/godot/core/map/prepared/city_policy.gd": "5307fe47a13e6da493adf80f686f20c33a756ba8cb4efa2b57a84543ca2c39b4",
         "engine/godot/core/map/prepared/compose.gd": "e253540df77492555e6c8cc47771b7e89aed4b726f6c2c135fb7ec5ce48802db",
-        "engine/godot/core/map/prepared/constructor.gd": "bea2e37b7fa6c3b6125d388f092c844146ec4ed7301c2bfa59e72b5841d64055",
+        "engine/godot/core/map/prepared/constructor.gd": "3d2ebe12cfac2d9c9f3071737c74df9add77d96b653e3e5b180420426ea5a09f",
         "engine/godot/core/map/prepared/drawing_rules.gd": "540af8ab278ddd45bd3eb44e6b8ec1f38f5a79ff2ba5a1d68148478810f768ae",
-        "engine/godot/core/map/prepared/entry_policy.gd": "7a2388bb9f7a1af05a02f76c87c58f870beac39b4ea5210ee0deebd17ccc58c9",
+        "engine/godot/core/map/prepared/entry_policy.gd": "a07e65208e78681e0b9c0c49f982ce97b03a2a15ccbbe34aca765fc737096c96",
         "engine/godot/core/map/prepared/geometry_states.gd": "86489e9b047617cf10f894584545155cced6e0171ef400c290ae010d94c2cfe7",
         "engine/godot/core/map/prepared/identity.gd": "61739248b679d52c0c07fe48eecd81edca9f92002e8483db4d8a1ad03e5663dd",
         "engine/godot/core/map/prepared/joint_fan_optimizer.gd": "116772cc0284e9eaac4a841b086210be67adcba834a44f4f708d40bbfae0db8b",
         "engine/godot/core/map/prepared/joint_pair_optimizer.gd": "98e323cfc9c5afd22bc34ba774953577843972948d56633461d602545a1152b6",
         "engine/godot/core/map/prepared/lane_rows.gd": "eeff5924ef492f216d99795c6691b41861027351d0cd60ff8af6c9fbdce77d2f",
         "engine/godot/core/map/prepared/native_fragments.gd": "10fa88aa62eb34ef2f91a30bcf504ef0db3ed1a1d668cd36dfaace563eb6a402",
-        "engine/godot/core/map/prepared/optimizer.gd": "c229464fc3c10a9b2865bf58302a4de2de0c893fb054cfbdb319e7af4b4d869f",
+        "engine/godot/core/map/prepared/optimizer.gd": "1519ef6970051abde466a4b367b277fc42e5e17a451dc81911d98cfbb485f171",
         "engine/godot/core/map/prepared/packets.gd": "d92ea917a18603479cd49ff1eeee9558a6af3455651286d29b8ba13611e230fd",
         "engine/godot/core/map/prepared/painted_audit.gd": "22a6190b2e406305883e75400efa57840261e7bc0ce02ac56816b1e18a08729a",
         "engine/godot/core/map/prepared/prepared_components.gd": "01fa1882f43ca853d26645b5fb464cb228713987d6e10c7ca51c69cd1e02959a",
-        "engine/godot/core/map/prepared/prepared_marker_cells.gd": "17e161e78359b9f4393145ba44736d8e00407b2fea79c839aa02b8541ba0e82d",
-        "engine/godot/core/map/prepared/prepared_tensor.gd": "eb2a5c42702e638834dd3b9f48a08bb97685881deb28d651a1e38ba85e1cbd04",
+        "engine/godot/core/map/prepared/prepared_marker_cells.gd": "5fea6c881131a8970eaf55582238c6763f8ee305e4257d654fbd43db60ebcdc7",
+        "engine/godot/core/map/prepared/prepared_tensor.gd": "6c242593f91336de11031c4349750c878923d11a6d85509307d0cc11187002bf",
         "engine/godot/core/map/prepared/projection_index.gd": "e9d49c1d969bbdc772851bdc0e93e105f0c8cf010564011dab62241081b52e4c",
         "engine/godot/core/map/prepared/prune.gd": "7f657020cefae32a8de71b89a7cae8a28e998fde0a3ca331d9abf93a9af6d93f",
         "engine/godot/core/map/prepared/router.gd": "7c3c2bed3c640ea51d5ecc5221f42346496b6699bfd060481ba64aff675a82a6",
         "engine/godot/core/map/prepared/score_terms.gd": "ea6453907ab454213b17c9e805c9cdb9bf17351e6d682c08899a8ea8fd5e5259",
         "engine/godot/core/map/prepared/scored_choice.gd": "5b54662d61dca7774c2e7466b3ca3193ed2bc4fbe75b0f7df5a2ec2880ff42ce",
         "engine/godot/core/map/prepared/shoulders.gd": "b667f24dce5592b917ce6ed02a874111ed5fea0ad2ad814ee749125521241b67",
-        "engine/godot/net/board_stock_builder.gd": "2beba2548b966cd2ac9cf0842647b0e3798998d61fbff4630526b8aaefc9b48f",
-        "hs_unity/render/board_connector_city_alignment.gd": "4997e07550e3855aa9d42ad83214b52be12860c09c8d692431dc1e282735be6c",
+        "engine/godot/data/board/prepared_manifest4.json": "1ef74640bf91fb0f061f9bff815fc5376d3274c72f56cda1608bdf105100c214",
+        "engine/godot/net/board_stock.gd": "06912c8794a9d53151ba9f3d2168e8e3340050adcdb6675f9e90eb4a1af187a5",
+        "engine/godot/net/board_stock_bootstrap.gd": "eee3a8624ba36a475da2f65684d02559ae8b7f86c82aecb9c75ce45acfe415ce",
+        "engine/godot/net/board_stock_builder.gd": "66ee389f8424854e03ee74584caa9e825523507e650e773896d4cd77f5e8c785",
+        "engine/godot/net/board_stock_pool.gd": "7a6c6c9b4a6189d5b84ff3a56c892e50fef75cbfd1973b3283fd08225c234999",
+        "engine/godot/net/board_stock_store.gd": "0a8ff6be860036c745a5997ab4982b25516ba51afffacd7d3ff503d394a9b0ec",
+        "engine/godot/net/net_session.gd": "23da20dbd4cc71f96391a31a2236def039f35f13a650df7b60bc6646e27ac439",
+        "engine/godot/scenes/ui/game_scene.gd": "18e3506d5a2bf3c179e5341501aa1a011f0fdc0df272a7eeb247954035a5881f",
+        "engine/godot/scenes/ui/game_screen.gd": "aed05ca8a5363fd8252639dc11cafd50d42443a0ae27e0d4996ee84dfe3cd110",
+        "hs_unity/render/board_connector_city_alignment.gd": "2219e1deb96150a81b9088317f95aa23f4d7439fc611a303d37c41ca2eed7c72",
         "hs_unity/render/board_connector_city_policy.gd": "fb18e93c23901c4df635db8640e5bc13ad3d70ac11a2642b1ce8a2be8bdd9108",
         "hs_unity/render/board_connector_compose.gd": "cdf227803d82f9589f98ded839818b0fca19977e338ee2c5cbe08d6b5bed91de",
         "hs_unity/render/board_connector_drawing_rules.gd": "8f21aea8b25000ffeefd38be7a8819809268d3780b640e2d2a2f9841ed35cc8f",
-        "hs_unity/render/board_connector_entry_policy.gd": "7a2388bb9f7a1af05a02f76c87c58f870beac39b4ea5210ee0deebd17ccc58c9",
+        "hs_unity/render/board_connector_entry_policy.gd": "a07e65208e78681e0b9c0c49f982ce97b03a2a15ccbbe34aca765fc737096c96",
         "hs_unity/render/board_connector_full_quality_templates.gd": "a2f076be52828f9325d2f861eb3bdbd23368eee10617675227dc731841bd1ffe",
         "hs_unity/render/board_connector_geometry_states.gd": "5c782cd98ae99961536e3e356cc0c0b87405670fa1f554849af262fefaeaed1d",
         "hs_unity/render/board_connector_joint_fan_optimizer.gd": "bf773b9b9933462c861c62e4530c4713df351a869fb3371774f25268a59128cf",
@@ -13897,9 +13905,9 @@
         "hs_unity/render/board_connector_packet_contract.gd": "d3e9d0106e03305c9054060f220f42724a2e7bcef19e2c89aee33dda239a66fc",
         "hs_unity/render/board_connector_painted_audit.gd": "d01fdb145dc0637cc3432023e60a6cc3a0b2e4e851eaf16f1b2cfe29ce8016ec",
         "hs_unity/render/board_connector_prepared_components.gd": "01fa1882f43ca853d26645b5fb464cb228713987d6e10c7ca51c69cd1e02959a",
-        "hs_unity/render/board_connector_prepared_marker_cells.gd": "c2bf64503f7573b1c973b45f78e7ddc15c44bdb4e0999e2caf46175d4a9d09ef",
+        "hs_unity/render/board_connector_prepared_marker_cells.gd": "f79c28113068a40fc0c97b53ab00218e969705e7a70b096a70d8a7aceaa917dd",
         "hs_unity/render/board_connector_prepared_packets.gd": "643b75222b6cf1e4872ac253af1e61353ea8211f11f5645f374af8afd19b66f5",
-        "hs_unity/render/board_connector_prepared_tensor.gd": "84527aebc23449110ae548aeda5e1d2c2ebc5af68345e3380f672ca3b1d03b6f",
+        "hs_unity/render/board_connector_prepared_tensor.gd": "9d7b8adeb6762a1e0c2e3f7f9ae803e82dd541646390950de021e0a93fa46eaf",
         "hs_unity/render/board_connector_projection_index.gd": "e9d49c1d969bbdc772851bdc0e93e105f0c8cf010564011dab62241081b52e4c",
         "hs_unity/render/board_connector_score_terms.gd": "3efffdc68f6e14a6e0020764f88042364829b7f6164a50b265e93a544c381ef5",
         "hs_unity/render/board_connector_scored_choice.gd": "3ddfd2d985f51fdc38d075f88aef785846486c8eac4a60c5d4c7ef2cc78c8fc6",
@@ -13913,25 +13921,25 @@
         "hs_unity/render/board_constructor_compact_core.gd": "22bf6576dfed5314d271d7382697013de22c2c6aa496d851a41dde73587b85e1",
         "hs_unity/render/board_constructor_compact_lanes.gd": "bd783350c5cbb315f057de293af4ab6aa511b7688d73bd237257038a4d55884c",
         "hs_unity/render/board_constructor_compact_verify_probe.gd": "e08e902eed223678d776ecc6a8b81d9f2feda190ae749076e8b5aae23c0f0681",
-        "hs_unity/render/board_persistent_bootstrap_contract.gd": "23bf3ae88f96e4e9365f4081e2f02ca1d93429358685b66ea6de4d5973304030",
-        "hs_unity/render/board_prepared_optimizer_test.py": "c7059425bd6f05a3e71a844c253e09642f9d87dcd953649b58639f99adc437b6"
+        "hs_unity/render/board_persistent_bootstrap_contract.gd": "090c335329121d831bce94747aacc1d460ccdc58979ad1e0b1e75526b8c08de0",
+        "hs_unity/render/board_prepared_optimizer_test.py": "8e114882e46624a1fed0aaab81c2a7ef5d10c063f729c4102fbd84b1c2cc3d0c"
       },
-      "report": "sector_inputs/frontier_sessions/a9a0d12e57154983bc39db733308492a/reply_0.json",
-      "report_sha256": "2c3bd4739b57ca6429242f5d2f536c66291be8153ed56c31f83f234dad14e15b"
+      "report": "sector_inputs/frontier_sessions/ff6f5e653ec143448368d9b465600d84/reply_0.json",
+      "report_sha256": "6878c70bf60c9fbf46b7b437b9be7e2f98db1846df5d7cb20968edc46c132d6f"
     },
     "persistent_local_empty": {
       "checks": 22,
       "complete": true,
       "empty_stock": true,
       "errors": [],
-      "packet_sha256": "71dcdd10b50b19d0de251695b11863ae2cb518b9e68f194e9f695abaa958e0cf",
+      "packet_sha256": "161210ab03666c56e0509ee1a37c7f3fd2766bdaf3fab28788ed2689144c2183",
       "timings": [
         {
-          "ms": 601,
+          "ms": 690,
           "players": 4
         },
         {
-          "ms": 312,
+          "ms": 360,
           "players": 2
         }
       ],
@@ -13953,8 +13961,8 @@
         "engine/godot/core/map/board_junction_layout.gd": "940dcf4c5aab0339e93c9e7fd2d6d4d37a8ecc080995c182020bec4eac880451",
         "engine/godot/core/map/board_metrics.gd": "6f9149cc174bc9589c816d625caac9abbb39fbe711eaba61b58fbcb1fc3bec53",
         "engine/godot/core/map/board_planarity.gd": "dfb6ec19ae7c3654cbe944aaf2d374cfd52ec83f814b95dd08e21b64d8baf048",
-        "engine/godot/core/map/board_prepared_constructor.gd": "425cdb281f108019ad2e72076152c1e7e5c690b6081a67c926a44ce3a968e43c",
-        "engine/godot/core/map/board_prepared_optimizer.gd": "2200abc393ece5f83dbffcddfc112b5079df53050a4fa98f54982df3696538aa",
+        "engine/godot/core/map/board_prepared_constructor.gd": "50147e7a7236ddc418a4f7ea168625ce937af96c3cc883ddf333e20cbb723bff",
+        "engine/godot/core/map/board_prepared_optimizer.gd": "e301d8281a7ad7e5cd3aaf9bbc21d7b8fe310f19095b122be716d28169ca6661",
         "engine/godot/core/map/board_prepared_router.gd": "1adcffba0322a9741f944b8ab529e679a07f7a5725e1455a406e5ded6417fae8",
         "engine/godot/core/map/board_quality.gd": "55c208bf37208268470cbbf823aa96be71299278868a6bab3b242601f52b51d4",
         "engine/godot/core/map/board_route_cleanup.gd": "f700d161cb9eb425d68e181cce21451239452cb33d2df5577ee7340923b37575",
@@ -13980,35 +13988,35 @@
         "engine/godot/core/map/constructor/port_parameters.gd": "de49bf62e1d829c39a869546c22783973e53f45fbe183c7162f2c46f666080cd",
         "engine/godot/core/map/constructor/rotation_windows.gd": "551eaa3cb98869e2603bb5e3590b93421f5cea0cdbae03ff684a32c791c2cfce",
         "engine/godot/core/map/constructor/visibility_complete.gd": "e085198719804230d76625d69456ef2b593f16ca27a54a9779f1055e100df3ec",
-        "engine/godot/core/map/prepared/city_alignment.gd": "e58c4cd9b043b939112401c2f9b1018a12cd73158f36bbc366763f9a2a969275",
+        "engine/godot/core/map/prepared/city_alignment.gd": "7543444aea725db733387735da19ef96e296993c0cd0c8e9d626fc47d96e926d",
         "engine/godot/core/map/prepared/city_policy.gd": "5307fe47a13e6da493adf80f686f20c33a756ba8cb4efa2b57a84543ca2c39b4",
         "engine/godot/core/map/prepared/compose.gd": "e253540df77492555e6c8cc47771b7e89aed4b726f6c2c135fb7ec5ce48802db",
-        "engine/godot/core/map/prepared/constructor.gd": "bea2e37b7fa6c3b6125d388f092c844146ec4ed7301c2bfa59e72b5841d64055",
+        "engine/godot/core/map/prepared/constructor.gd": "3d2ebe12cfac2d9c9f3071737c74df9add77d96b653e3e5b180420426ea5a09f",
         "engine/godot/core/map/prepared/drawing_rules.gd": "540af8ab278ddd45bd3eb44e6b8ec1f38f5a79ff2ba5a1d68148478810f768ae",
-        "engine/godot/core/map/prepared/entry_policy.gd": "7a2388bb9f7a1af05a02f76c87c58f870beac39b4ea5210ee0deebd17ccc58c9",
+        "engine/godot/core/map/prepared/entry_policy.gd": "a07e65208e78681e0b9c0c49f982ce97b03a2a15ccbbe34aca765fc737096c96",
         "engine/godot/core/map/prepared/geometry_states.gd": "86489e9b047617cf10f894584545155cced6e0171ef400c290ae010d94c2cfe7",
         "engine/godot/core/map/prepared/identity.gd": "61739248b679d52c0c07fe48eecd81edca9f92002e8483db4d8a1ad03e5663dd",
         "engine/godot/core/map/prepared/joint_fan_optimizer.gd": "116772cc0284e9eaac4a841b086210be67adcba834a44f4f708d40bbfae0db8b",
         "engine/godot/core/map/prepared/joint_pair_optimizer.gd": "98e323cfc9c5afd22bc34ba774953577843972948d56633461d602545a1152b6",
         "engine/godot/core/map/prepared/lane_rows.gd": "eeff5924ef492f216d99795c6691b41861027351d0cd60ff8af6c9fbdce77d2f",
         "engine/godot/core/map/prepared/native_fragments.gd": "10fa88aa62eb34ef2f91a30bcf504ef0db3ed1a1d668cd36dfaace563eb6a402",
-        "engine/godot/core/map/prepared/optimizer.gd": "c229464fc3c10a9b2865bf58302a4de2de0c893fb054cfbdb319e7af4b4d869f",
+        "engine/godot/core/map/prepared/optimizer.gd": "1519ef6970051abde466a4b367b277fc42e5e17a451dc81911d98cfbb485f171",
         "engine/godot/core/map/prepared/packets.gd": "d92ea917a18603479cd49ff1eeee9558a6af3455651286d29b8ba13611e230fd",
         "engine/godot/core/map/prepared/painted_audit.gd": "22a6190b2e406305883e75400efa57840261e7bc0ce02ac56816b1e18a08729a",
         "engine/godot/core/map/prepared/prepared_components.gd": "01fa1882f43ca853d26645b5fb464cb228713987d6e10c7ca51c69cd1e02959a",
-        "engine/godot/core/map/prepared/prepared_marker_cells.gd": "17e161e78359b9f4393145ba44736d8e00407b2fea79c839aa02b8541ba0e82d",
-        "engine/godot/core/map/prepared/prepared_tensor.gd": "eb2a5c42702e638834dd3b9f48a08bb97685881deb28d651a1e38ba85e1cbd04",
+        "engine/godot/core/map/prepared/prepared_marker_cells.gd": "5fea6c881131a8970eaf55582238c6763f8ee305e4257d654fbd43db60ebcdc7",
+        "engine/godot/core/map/prepared/prepared_tensor.gd": "6c242593f91336de11031c4349750c878923d11a6d85509307d0cc11187002bf",
         "engine/godot/core/map/prepared/projection_index.gd": "e9d49c1d969bbdc772851bdc0e93e105f0c8cf010564011dab62241081b52e4c",
         "engine/godot/core/map/prepared/prune.gd": "7f657020cefae32a8de71b89a7cae8a28e998fde0a3ca331d9abf93a9af6d93f",
         "engine/godot/core/map/prepared/router.gd": "7c3c2bed3c640ea51d5ecc5221f42346496b6699bfd060481ba64aff675a82a6",
         "engine/godot/core/map/prepared/score_terms.gd": "ea6453907ab454213b17c9e805c9cdb9bf17351e6d682c08899a8ea8fd5e5259",
         "engine/godot/core/map/prepared/scored_choice.gd": "5b54662d61dca7774c2e7466b3ca3193ed2bc4fbe75b0f7df5a2ec2880ff42ce",
         "engine/godot/core/map/prepared/shoulders.gd": "b667f24dce5592b917ce6ed02a874111ed5fea0ad2ad814ee749125521241b67",
-        "engine/godot/data/board/prepared_manifest4.json": "669454e23ada70c8d478d6397d87c2490b48729649b31ae58278c09ac4df2d63",
-        "engine/godot/data/board/prepared_stock_bootstrap.json": "4d4a9b4ef06e8d03cbcc4e1ed21cb05dbae62bb2629b9826b4b50606d1000d12",
+        "engine/godot/data/board/prepared_manifest4.json": "89fadf1d496544b61da3482b25f74e2d122aec22b77c5f3b8a036a93623b7a24",
+        "engine/godot/data/board/prepared_stock_bootstrap.json": "74041dce9a2a1f77276d89ceff94dddec7cb60a2613bf468cf1d2491713c16b5",
         "engine/godot/net/board_stock.gd": "06912c8794a9d53151ba9f3d2168e8e3340050adcdb6675f9e90eb4a1af187a5",
         "engine/godot/net/board_stock_bootstrap.gd": "eee3a8624ba36a475da2f65684d02559ae8b7f86c82aecb9c75ce45acfe415ce",
-        "engine/godot/net/board_stock_builder.gd": "2beba2548b966cd2ac9cf0842647b0e3798998d61fbff4630526b8aaefc9b48f",
+        "engine/godot/net/board_stock_builder.gd": "66ee389f8424854e03ee74584caa9e825523507e650e773896d4cd77f5e8c785",
         "engine/godot/net/board_stock_pool.gd": "7a6c6c9b4a6189d5b84ff3a56c892e50fef75cbfd1973b3283fd08225c234999",
         "engine/godot/net/board_stock_store.gd": "0a8ff6be860036c745a5997ab4982b25516ba51afffacd7d3ff503d394a9b0ec",
         "engine/godot/net/net_session.gd": "23da20dbd4cc71f96391a31a2236def039f35f13a650df7b60bc6646e27ac439",
@@ -14030,11 +14038,11 @@
         "engine/godot/scenes/ui/turn_banner.gd": "07ba5bd01b4a633fdf9154e860db01641b97120865d8e5581e862708210d0e40",
         "engine/godot/scenes/ui/tutorial_offer_screen.gd": "9ca9e2b84d01eaa15d2fe0225deb0042761da3a07bb95fef89328c8d0889a5f4",
         "engine/godot/scenes/ui/underdark_bg.gd": "f86ea558cd6dc230c0ba73d9769e0de92b6b60294ae22f9c4d84ea00221f7795",
-        "hs_unity/render/board_connector_city_alignment.gd": "4997e07550e3855aa9d42ad83214b52be12860c09c8d692431dc1e282735be6c",
+        "hs_unity/render/board_connector_city_alignment.gd": "2219e1deb96150a81b9088317f95aa23f4d7439fc611a303d37c41ca2eed7c72",
         "hs_unity/render/board_connector_city_policy.gd": "fb18e93c23901c4df635db8640e5bc13ad3d70ac11a2642b1ce8a2be8bdd9108",
         "hs_unity/render/board_connector_compose.gd": "cdf227803d82f9589f98ded839818b0fca19977e338ee2c5cbe08d6b5bed91de",
         "hs_unity/render/board_connector_drawing_rules.gd": "8f21aea8b25000ffeefd38be7a8819809268d3780b640e2d2a2f9841ed35cc8f",
-        "hs_unity/render/board_connector_entry_policy.gd": "7a2388bb9f7a1af05a02f76c87c58f870beac39b4ea5210ee0deebd17ccc58c9",
+        "hs_unity/render/board_connector_entry_policy.gd": "a07e65208e78681e0b9c0c49f982ce97b03a2a15ccbbe34aca765fc737096c96",
         "hs_unity/render/board_connector_full_quality_templates.gd": "a2f076be52828f9325d2f861eb3bdbd23368eee10617675227dc731841bd1ffe",
         "hs_unity/render/board_connector_geometry_states.gd": "5c782cd98ae99961536e3e356cc0c0b87405670fa1f554849af262fefaeaed1d",
         "hs_unity/render/board_connector_joint_fan_optimizer.gd": "bf773b9b9933462c861c62e4530c4713df351a869fb3371774f25268a59128cf",
@@ -14045,9 +14053,9 @@
         "hs_unity/render/board_connector_packet_contract.gd": "d3e9d0106e03305c9054060f220f42724a2e7bcef19e2c89aee33dda239a66fc",
         "hs_unity/render/board_connector_painted_audit.gd": "d01fdb145dc0637cc3432023e60a6cc3a0b2e4e851eaf16f1b2cfe29ce8016ec",
         "hs_unity/render/board_connector_prepared_components.gd": "01fa1882f43ca853d26645b5fb464cb228713987d6e10c7ca51c69cd1e02959a",
-        "hs_unity/render/board_connector_prepared_marker_cells.gd": "c2bf64503f7573b1c973b45f78e7ddc15c44bdb4e0999e2caf46175d4a9d09ef",
+        "hs_unity/render/board_connector_prepared_marker_cells.gd": "f79c28113068a40fc0c97b53ab00218e969705e7a70b096a70d8a7aceaa917dd",
         "hs_unity/render/board_connector_prepared_packets.gd": "643b75222b6cf1e4872ac253af1e61353ea8211f11f5645f374af8afd19b66f5",
-        "hs_unity/render/board_connector_prepared_tensor.gd": "84527aebc23449110ae548aeda5e1d2c2ebc5af68345e3380f672ca3b1d03b6f",
+        "hs_unity/render/board_connector_prepared_tensor.gd": "9d7b8adeb6762a1e0c2e3f7f9ae803e82dd541646390950de021e0a93fa46eaf",
         "hs_unity/render/board_connector_projection_index.gd": "e9d49c1d969bbdc772851bdc0e93e105f0c8cf010564011dab62241081b52e4c",
         "hs_unity/render/board_connector_score_terms.gd": "3efffdc68f6e14a6e0020764f88042364829b7f6164a50b265e93a544c381ef5",
         "hs_unity/render/board_connector_scored_choice.gd": "3ddfd2d985f51fdc38d075f88aef785846486c8eac4a60c5d4c7ef2cc78c8fc6",
@@ -14062,10 +14070,10 @@
         "hs_unity/render/board_constructor_compact_lanes.gd": "bd783350c5cbb315f057de293af4ab6aa511b7688d73bd237257038a4d55884c",
         "hs_unity/render/board_constructor_compact_verify_probe.gd": "e08e902eed223678d776ecc6a8b81d9f2feda190ae749076e8b5aae23c0f0681",
         "hs_unity/render/board_persistent_local_contract.gd": "2e3874d472b2f5b3b6e71b21c256b9624e93a536a3443582553ffde9231e6e3f",
-        "hs_unity/render/board_prepared_optimizer_test.py": "e0fa276af7a9f55a2f3eb283ae4818fadadbc2c4c5f69d519ef666ac82782e03"
+        "hs_unity/render/board_prepared_optimizer_test.py": "d11799221e87bbc1eaafcc50923d1eda8d9138a9c04995ba25017e8792704b92"
       },
-      "report": "sector_inputs/frontier_sessions/147c96931699477782d84bf067e99a8c/reply_0.json",
-      "report_sha256": "e73e3062b358401c1001b321e4183ce4a5a1a2abc94b6f580ce881c40b794686"
+      "report": "sector_inputs/frontier_sessions/7787445cba9d40c1bfe4f45ca0840b59/reply_0.json",
+      "report_sha256": "3e5aea67ecb698f01295bf4bb8ccf02c7c5bf50ce2b952f2a5e92401c0be7b8b"
     },
     "diagnostics": {
       "boards": [
@@ -14498,6 +14506,1175 @@
       },
       "report": "sector_inputs/frontier_sessions/80a5141bf3084b4e94381544ff86bb6f/reply_0.json",
       "report_sha256": "de21fe05463f416e8ac9eb490112ccfd1a707540e720d137f79f34bc9c0085b0"
+    },
+    "corner": {
+      "after": [
+        0,
+        0,
+        0,
+        20,
+        2854.0
+      ],
+      "before": [
+        0,
+        0,
+        0,
+        27,
+        3082.0
+      ],
+      "complete": true,
+      "marked_routes": [
+        {
+          "nodes": [
+            "b1:B1_site0",
+            "b1:B1_route2",
+            "c8:C8_route1"
+          ],
+          "score": [
+            0,
+            1,
+            137.0
+          ]
+        },
+        {
+          "nodes": [
+            "c_n2:C3_site0",
+            "corner300:B5_route4",
+            "corner300:B5_site0"
+          ],
+          "score": [
+            0,
+            1,
+            158.0
+          ]
+        },
+        {
+          "nodes": [
+            "corner60:B2_site0",
+            "corner60:B2_route0",
+            "c8:C8_route1"
+          ],
+          "score": [
+            0,
+            0,
+            113.0
+          ]
+        }
+      ],
+      "packet_sha256": "19c9638f0666f030da2ad9b73eea7306720ae5bac63012f6edbdb8316f8e7192",
+      "seed": 2595513743,
+      "source_sha256": {
+        "engine/godot/core/map/board_boundary_layout.gd": "e30c04d4cbd43f9643afad290c091057f0000ed387df6931b3f177f4a847d378",
+        "engine/godot/core/map/board_boundary_topology.gd": "36583a2d199352a53975adcb2a338d835caa45d85615fad54fffb81ea4058e81",
+        "engine/godot/core/map/board_chain_layout.gd": "15d5a2c299ebbf84f06f75e3af12d6d97c65380e6f911f57a1003c007e28130d",
+        "engine/godot/core/map/board_city_alignment.gd": "750c7bc5b253b7385c830b0a580fa2b256acacfcac18ddd24b20011d5844d67b",
+        "engine/godot/core/map/board_city_ports.gd": "1da47f921e378313f69d4c0af5b08d61a7c14110754258493c1a7865a3eeec44",
+        "engine/godot/core/map/board_city_spacing.gd": "4810b1a2bd901c967d80f75d6c5624e24dde029fd0b6cf3bceba034d285d5de8",
+        "engine/godot/core/map/board_connection_groups.gd": "cb5750efb9cac35265e41789c8bf017f43fa0dab9ce34861cd621f6e3d2b7093",
+        "engine/godot/core/map/board_difference_constraints.gd": "326efd39d298bc09e3bb49494faace9df7b6710cd7d2a5a9f02dcf2edd44cebd",
+        "engine/godot/core/map/board_embedding_repair.gd": "c86345a8104f11bab46a40888f3efd6f26f0a4799756e40a2fa26472efd7c309",
+        "engine/godot/core/map/board_entry_routes.gd": "8fab685da619d7977bff61e1f7e3bd71387bab6ec7fb33d340e4c7257cdfdcc0",
+        "engine/godot/core/map/board_frame_router.gd": "3c4c1ecd2158b712dfcbf96913d882de6377ef7e6cf4425edd68016c4d67d18c",
+        "engine/godot/core/map/board_initial_routes.gd": "019af72eb1034a31cce265c77fd46a5c8a11475722107809cc374d3358745120",
+        "engine/godot/core/map/board_integer_constraints.gd": "7dd8033d1b5f083a4e00bc6fbcd5a979c5e2acc9c74bbd9907afd36782a30a9f",
+        "engine/godot/core/map/board_joint_compaction.gd": "09f83746717bcc4481269d6d6ce15054440e0a7db71321a639472e439f7c1deb",
+        "engine/godot/core/map/board_junction_layout.gd": "940dcf4c5aab0339e93c9e7fd2d6d4d37a8ecc080995c182020bec4eac880451",
+        "engine/godot/core/map/board_metrics.gd": "6f9149cc174bc9589c816d625caac9abbb39fbe711eaba61b58fbcb1fc3bec53",
+        "engine/godot/core/map/board_planarity.gd": "dfb6ec19ae7c3654cbe944aaf2d374cfd52ec83f814b95dd08e21b64d8baf048",
+        "engine/godot/core/map/board_prepared_constructor.gd": "50147e7a7236ddc418a4f7ea168625ce937af96c3cc883ddf333e20cbb723bff",
+        "engine/godot/core/map/board_prepared_optimizer.gd": "e301d8281a7ad7e5cd3aaf9bbc21d7b8fe310f19095b122be716d28169ca6661",
+        "engine/godot/core/map/board_prepared_router.gd": "1adcffba0322a9741f944b8ab529e679a07f7a5725e1455a406e5ded6417fae8",
+        "engine/godot/core/map/board_quality.gd": "55c208bf37208268470cbbf823aa96be71299278868a6bab3b242601f52b51d4",
+        "engine/godot/core/map/board_route_cleanup.gd": "f700d161cb9eb425d68e181cce21451239452cb33d2df5577ee7340923b37575",
+        "engine/godot/core/map/board_route_repair.gd": "77c772dde2428f48967c3f5e76831bd66fccf770279e7bcb0670d6c8025de769",
+        "engine/godot/core/map/board_spacing.gd": "0a6333d286334a8eef2c7bcdb6d59ade6aac151bd25666e5cdd1f0811ff00d98",
+        "engine/godot/core/map/board_system_routing.gd": "39e7dde96f3c3dbbc75d873b52b43591b886c48979b3dbe6a7cfcd8a9e7e80bf",
+        "engine/godot/core/map/board_tile_packing.gd": "74d271b1d52d87074cbd5d9013832989e12b21eaa9e715731e3db129d893dad9",
+        "engine/godot/core/map/board_tile_zones.gd": "93d0724b3f07fb2f88e803f0a59595552b53766b19bd55819fc353951a3d19e2",
+        "engine/godot/core/map/board_trace_geometry.gd": "67d69566274f12d2566fdfdf3bb35ea81d01b899415df851e475f5343057e614",
+        "engine/godot/core/map/board_trace_rendering.gd": "f1c448fc5c564df173582615ae5d548437b9821a8c87ed6c362ca60b5e75366f",
+        "engine/godot/core/map/board_visibility_routes.gd": "967e1cc936dfd6104ab30ac443094977b48f3ab5042e5e467f1397468ff36fd7",
+        "engine/godot/data/board/prepared_manifest4.json": "89fadf1d496544b61da3482b25f74e2d122aec22b77c5f3b8a036a93623b7a24",
+        "engine/godot/data/board/prepared_stock_bootstrap.json": "74041dce9a2a1f77276d89ceff94dddec7cb60a2613bf468cf1d2491713c16b5",
+        "engine/godot/net/board_stock.gd": "06912c8794a9d53151ba9f3d2168e8e3340050adcdb6675f9e90eb4a1af187a5",
+        "engine/godot/net/board_stock_bootstrap.gd": "eee3a8624ba36a475da2f65684d02559ae8b7f86c82aecb9c75ce45acfe415ce",
+        "engine/godot/net/board_stock_builder.gd": "66ee389f8424854e03ee74584caa9e825523507e650e773896d4cd77f5e8c785",
+        "engine/godot/net/board_stock_pool.gd": "7a6c6c9b4a6189d5b84ff3a56c892e50fef75cbfd1973b3283fd08225c234999",
+        "engine/godot/net/board_stock_store.gd": "0a8ff6be860036c745a5997ab4982b25516ba51afffacd7d3ff503d394a9b0ec",
+        "engine/godot/net/net_session.gd": "23da20dbd4cc71f96391a31a2236def039f35f13a650df7b60bc6646e27ac439",
+        "engine/godot/scenes/ui/game_scene.gd": "18e3506d5a2bf3c179e5341501aa1a011f0fdc0df272a7eeb247954035a5881f",
+        "engine/godot/scenes/ui/game_screen.gd": "aed05ca8a5363fd8252639dc11cafd50d42443a0ae27e0d4996ee84dfe3cd110",
+        "hs_unity/render/board_connector_city_alignment.gd": "2219e1deb96150a81b9088317f95aa23f4d7439fc611a303d37c41ca2eed7c72",
+        "hs_unity/render/board_connector_city_policy.gd": "fb18e93c23901c4df635db8640e5bc13ad3d70ac11a2642b1ce8a2be8bdd9108",
+        "hs_unity/render/board_connector_compose.gd": "cdf227803d82f9589f98ded839818b0fca19977e338ee2c5cbe08d6b5bed91de",
+        "hs_unity/render/board_connector_drawing_rules.gd": "8f21aea8b25000ffeefd38be7a8819809268d3780b640e2d2a2f9841ed35cc8f",
+        "hs_unity/render/board_connector_entry_policy.gd": "a07e65208e78681e0b9c0c49f982ce97b03a2a15ccbbe34aca765fc737096c96",
+        "hs_unity/render/board_connector_full_quality_templates.gd": "a2f076be52828f9325d2f861eb3bdbd23368eee10617675227dc731841bd1ffe",
+        "hs_unity/render/board_connector_geometry_states.gd": "5c782cd98ae99961536e3e356cc0c0b87405670fa1f554849af262fefaeaed1d",
+        "hs_unity/render/board_connector_joint_fan_optimizer.gd": "bf773b9b9933462c861c62e4530c4713df351a869fb3371774f25268a59128cf",
+        "hs_unity/render/board_connector_joint_pair_optimizer.gd": "8686e6ab8ae0cc8a4441e28c83467405e7d82989eed5cbf6bbc0bc871ed7924d",
+        "hs_unity/render/board_connector_lane_rows.gd": "eeff5924ef492f216d99795c6691b41861027351d0cd60ff8af6c9fbdce77d2f",
+        "hs_unity/render/board_connector_module_states_verify_probe.gd": "ad8af7d5e0b7965cd944c0b22ef777557a52d35a996d512dabf2c63fd0796b7c",
+        "hs_unity/render/board_connector_native_fragments.gd": "10fa88aa62eb34ef2f91a30bcf504ef0db3ed1a1d668cd36dfaace563eb6a402",
+        "hs_unity/render/board_connector_packet_contract.gd": "d3e9d0106e03305c9054060f220f42724a2e7bcef19e2c89aee33dda239a66fc",
+        "hs_unity/render/board_connector_painted_audit.gd": "d01fdb145dc0637cc3432023e60a6cc3a0b2e4e851eaf16f1b2cfe29ce8016ec",
+        "hs_unity/render/board_connector_prepared_components.gd": "01fa1882f43ca853d26645b5fb464cb228713987d6e10c7ca51c69cd1e02959a",
+        "hs_unity/render/board_connector_prepared_marker_cells.gd": "f79c28113068a40fc0c97b53ab00218e969705e7a70b096a70d8a7aceaa917dd",
+        "hs_unity/render/board_connector_prepared_packets.gd": "643b75222b6cf1e4872ac253af1e61353ea8211f11f5645f374af8afd19b66f5",
+        "hs_unity/render/board_connector_prepared_tensor.gd": "9d7b8adeb6762a1e0c2e3f7f9ae803e82dd541646390950de021e0a93fa46eaf",
+        "hs_unity/render/board_connector_projection_index.gd": "e9d49c1d969bbdc772851bdc0e93e105f0c8cf010564011dab62241081b52e4c",
+        "hs_unity/render/board_connector_score_terms.gd": "3efffdc68f6e14a6e0020764f88042364829b7f6164a50b265e93a544c381ef5",
+        "hs_unity/render/board_connector_scored_choice.gd": "3ddfd2d985f51fdc38d075f88aef785846486c8eac4a60c5d4c7ef2cc78c8fc6",
+        "hs_unity/render/board_connector_sector_boundary_validation.gd": "d12ce99d11fd6a2d9d8ca1d6358c399278ebec84459d820941ca0e359b17b7ae",
+        "hs_unity/render/board_connector_sector_boundary_worker.gd": "decff908bcfc7f73bb31aa700fb80f522c7d69dbbb14d3910ac4c484444493a4",
+        "hs_unity/render/board_connector_sector_context_key.gd": "09755ff3a21b123db8b4cdae877a4434d915e376e78b748b7bac6ce2cfbbba0f",
+        "hs_unity/render/board_connector_sector_context_worker.gd": "900e23cf474531b375af48f3fe1badd5cda757e9c61e33eb18fb290f851bcf7d",
+        "hs_unity/render/board_connector_sector_prepared_routes.gd": "deb9f5bd47f7ec33e2f7b84ac4a6315e4f3705308a984618182472231f08ec23",
+        "hs_unity/render/board_connector_source_guard.gd": "61e5249fd6286da834e012ba1dd9d1ee30928ed7ca03fd994b896c8657feb545",
+        "hs_unity/render/board_constructor_bake_probe.gd": "caeb31782081b977e0e4c8a8f757de1a0aa02cf43cd555310ea0c9dc092e4261",
+        "hs_unity/render/board_constructor_compact_core.gd": "22bf6576dfed5314d271d7382697013de22c2c6aa496d851a41dde73587b85e1",
+        "hs_unity/render/board_constructor_compact_lanes.gd": "bd783350c5cbb315f057de293af4ab6aa511b7688d73bd237257038a4d55884c",
+        "hs_unity/render/board_constructor_compact_verify_probe.gd": "e08e902eed223678d776ecc6a8b81d9f2feda190ae749076e8b5aae23c0f0681",
+        "hs_unity/render/board_optimizer_corner_contract.gd": "e88ab3574bf0835ba833194cb7e1ac18d60238828d870bb0f098084a77a53809",
+        "hs_unity/render/board_prepared_optimizer_test.py": "d11799221e87bbc1eaafcc50923d1eda8d9138a9c04995ba25017e8792704b92"
+      },
+      "report": "sector_inputs/frontier_sessions/f3c475aecd3f468e945f91086c085c85/reply_0.json",
+      "report_sha256": "a415b94e356ca2149728d65d98a2e5bb07813caf6eaf54ab24529f559cfa926f"
+    },
+    "clearance_corpus": {
+      "boards": 158,
+      "complete": true,
+      "failures": [],
+      "packet_sha256": "4913d8076ff308e42c9260a9d9c5551fc16ec61a018749a0f91e3cec59f0da79",
+      "pending": 32,
+      "repaired": 123,
+      "trials": [
+        {
+          "after_bad_leads": 1,
+          "before_bad_leads": 3,
+          "ms": 1339,
+          "seed": 1.0
+        },
+        {
+          "after_bad_leads": 1,
+          "before_bad_leads": 2,
+          "ms": 1397,
+          "seed": 1064514036.0
+        },
+        {
+          "after_bad_leads": 0,
+          "before_bad_leads": 1,
+          "ms": 840,
+          "seed": 108.0
+        },
+        {
+          "after_bad_leads": 0,
+          "before_bad_leads": 0,
+          "ms": 1068,
+          "seed": 11.0
+        },
+        {
+          "after_bad_leads": 0,
+          "before_bad_leads": 1,
+          "ms": 1110,
+          "seed": 1124458851.0
+        },
+        {
+          "after_bad_leads": 0,
+          "before_bad_leads": 0,
+          "ms": 715,
+          "seed": 1140373748.0
+        },
+        {
+          "after_bad_leads": 0,
+          "before_bad_leads": 1,
+          "ms": 840,
+          "seed": 1166439382.0
+        },
+        {
+          "after_bad_leads": 0,
+          "before_bad_leads": 0,
+          "ms": 588,
+          "seed": 1190468602.0
+        },
+        {
+          "after_bad_leads": 0,
+          "before_bad_leads": 1,
+          "ms": 956,
+          "seed": 1195821131.0
+        },
+        {
+          "after_bad_leads": 1,
+          "before_bad_leads": 2,
+          "ms": 1367,
+          "seed": 1207431087.0
+        },
+        {
+          "after_bad_leads": 0,
+          "before_bad_leads": 1,
+          "ms": 800,
+          "seed": 12091143.0
+        },
+        {
+          "after_bad_leads": 0,
+          "before_bad_leads": 2,
+          "ms": 836,
+          "seed": 122053254.0
+        },
+        {
+          "after_bad_leads": 0,
+          "before_bad_leads": 1,
+          "ms": 1063,
+          "seed": 1245277792.0
+        },
+        {
+          "after_bad_leads": 0,
+          "before_bad_leads": 0,
+          "ms": 1052,
+          "seed": 1257878398.0
+        },
+        {
+          "after_bad_leads": 0,
+          "before_bad_leads": 3,
+          "ms": 1041,
+          "seed": 1272779533.0
+        },
+        {
+          "after_bad_leads": 1,
+          "before_bad_leads": 3,
+          "ms": 1441,
+          "seed": 1280390930.0
+        },
+        {
+          "after_bad_leads": 0,
+          "before_bad_leads": 3,
+          "ms": 1037,
+          "seed": 130.0
+        },
+        {
+          "after_bad_leads": 0,
+          "before_bad_leads": 1,
+          "ms": 803,
+          "seed": 1319607463.0
+        },
+        {
+          "after_bad_leads": 0,
+          "before_bad_leads": 0,
+          "ms": 709,
+          "seed": 1330349940.0
+        },
+        {
+          "after_bad_leads": 0,
+          "before_bad_leads": 1,
+          "ms": 888,
+          "seed": 1348240819.0
+        },
+        {
+          "after_bad_leads": 0,
+          "before_bad_leads": 3,
+          "ms": 1084,
+          "seed": 1369887941.0
+        },
+        {
+          "after_bad_leads": 0,
+          "before_bad_leads": 0,
+          "ms": 1054,
+          "seed": 139.0
+        },
+        {
+          "after_bad_leads": 1,
+          "before_bad_leads": 2,
+          "ms": 1418,
+          "seed": 1433049660.0
+        },
+        {
+          "after_bad_leads": 0,
+          "before_bad_leads": 0,
+          "ms": 671,
+          "seed": 1444143541.0
+        },
+        {
+          "after_bad_leads": 0,
+          "before_bad_leads": 1,
+          "ms": 835,
+          "seed": 147.0
+        },
+        {
+          "after_bad_leads": 0,
+          "before_bad_leads": 2,
+          "ms": 973,
+          "seed": 1501385694.0
+        },
+        {
+          "after_bad_leads": 0,
+          "before_bad_leads": 2,
+          "ms": 1038,
+          "seed": 1503521148.0
+        },
+        {
+          "after_bad_leads": 0,
+          "before_bad_leads": 1,
+          "ms": 899,
+          "seed": 1512171392.0
+        },
+        {
+          "after_bad_leads": 0,
+          "before_bad_leads": 2,
+          "ms": 932,
+          "seed": 1529941694.0
+        },
+        {
+          "after_bad_leads": 1,
+          "before_bad_leads": 2,
+          "ms": 1379,
+          "seed": 1554739545.0
+        },
+        {
+          "after_bad_leads": 1,
+          "before_bad_leads": 5,
+          "ms": 1370,
+          "seed": 156.0
+        },
+        {
+          "after_bad_leads": 1,
+          "before_bad_leads": 2,
+          "ms": 1359,
+          "seed": 158.0
+        },
+        {
+          "after_bad_leads": 0,
+          "before_bad_leads": 0,
+          "ms": 692,
+          "seed": 1595799180.0
+        },
+        {
+          "after_bad_leads": 0,
+          "before_bad_leads": 2,
+          "ms": 1045,
+          "seed": 1601611851.0
+        },
+        {
+          "after_bad_leads": 0,
+          "before_bad_leads": 0,
+          "ms": 1055,
+          "seed": 1616260842.0
+        },
+        {
+          "after_bad_leads": 0,
+          "before_bad_leads": 2,
+          "ms": 989,
+          "seed": 1631424435.0
+        },
+        {
+          "after_bad_leads": 1,
+          "before_bad_leads": 5,
+          "ms": 1352,
+          "seed": 1651691590.0
+        },
+        {
+          "after_bad_leads": 0,
+          "before_bad_leads": 0,
+          "ms": 796,
+          "seed": 1664873529.0
+        },
+        {
+          "after_bad_leads": 1,
+          "before_bad_leads": 1,
+          "ms": 1155,
+          "seed": 1671819869.0
+        },
+        {
+          "after_bad_leads": 0,
+          "before_bad_leads": 3,
+          "ms": 1038,
+          "seed": 17053697.0
+        },
+        {
+          "after_bad_leads": 1,
+          "before_bad_leads": 4,
+          "ms": 1354,
+          "seed": 1719736992.0
+        },
+        {
+          "after_bad_leads": 0,
+          "before_bad_leads": 1,
+          "ms": 1043,
+          "seed": 1756679841.0
+        },
+        {
+          "after_bad_leads": 0,
+          "before_bad_leads": 0,
+          "ms": 672,
+          "seed": 1777927532.0
+        },
+        {
+          "after_bad_leads": 0,
+          "before_bad_leads": 0,
+          "ms": 1062,
+          "seed": 1784445806.0
+        },
+        {
+          "after_bad_leads": 0,
+          "before_bad_leads": 3,
+          "ms": 1040,
+          "seed": 1795524668.0
+        },
+        {
+          "after_bad_leads": 0,
+          "before_bad_leads": 0,
+          "ms": 847,
+          "seed": 1795524744.0
+        },
+        {
+          "after_bad_leads": 1,
+          "before_bad_leads": 1,
+          "ms": 1411,
+          "seed": 1795524757.0
+        },
+        {
+          "after_bad_leads": 1,
+          "before_bad_leads": 4,
+          "ms": 1355,
+          "seed": 1830502144.0
+        },
+        {
+          "after_bad_leads": 0,
+          "before_bad_leads": 4,
+          "ms": 1046,
+          "seed": 1839778308.0
+        },
+        {
+          "after_bad_leads": 0,
+          "before_bad_leads": 2,
+          "ms": 1040,
+          "seed": 1850233129.0
+        },
+        {
+          "after_bad_leads": 0,
+          "before_bad_leads": 1,
+          "ms": 791,
+          "seed": 1897923741.0
+        },
+        {
+          "after_bad_leads": 0,
+          "before_bad_leads": 1,
+          "ms": 1067,
+          "seed": 1924267648.0
+        },
+        {
+          "after_bad_leads": 0,
+          "before_bad_leads": 2,
+          "ms": 1043,
+          "seed": 1924505737.0
+        },
+        {
+          "after_bad_leads": 1,
+          "before_bad_leads": 3,
+          "ms": 1385,
+          "seed": 1925215368.0
+        },
+        {
+          "after_bad_leads": 0,
+          "before_bad_leads": 2,
+          "ms": 996,
+          "seed": 1938090238.0
+        },
+        {
+          "after_bad_leads": 0,
+          "before_bad_leads": 1,
+          "ms": 907,
+          "seed": 1940416460.0
+        },
+        {
+          "after_bad_leads": 0,
+          "before_bad_leads": 1,
+          "ms": 881,
+          "seed": 1983082539.0
+        },
+        {
+          "after_bad_leads": 0,
+          "before_bad_leads": 1,
+          "ms": 836,
+          "seed": 203.0
+        },
+        {
+          "after_bad_leads": 0,
+          "before_bad_leads": 0,
+          "ms": 844,
+          "seed": 2034443480.0
+        },
+        {
+          "after_bad_leads": 0,
+          "before_bad_leads": 3,
+          "ms": 1042,
+          "seed": 2036222512.0
+        },
+        {
+          "after_bad_leads": 0,
+          "before_bad_leads": 0,
+          "ms": 1063,
+          "seed": 205.0
+        },
+        {
+          "after_bad_leads": 0,
+          "before_bad_leads": 1,
+          "ms": 925,
+          "seed": 2057668817.0
+        },
+        {
+          "after_bad_leads": 0,
+          "before_bad_leads": 1,
+          "ms": 900,
+          "seed": 2058344230.0
+        },
+        {
+          "after_bad_leads": 0,
+          "before_bad_leads": 3,
+          "ms": 1041,
+          "seed": 2060011767.0
+        },
+        {
+          "after_bad_leads": 0,
+          "before_bad_leads": 3,
+          "ms": 1043,
+          "seed": 2063320885.0
+        },
+        {
+          "after_bad_leads": 0,
+          "before_bad_leads": 2,
+          "ms": 994,
+          "seed": 2068648298.0
+        },
+        {
+          "after_bad_leads": 0,
+          "before_bad_leads": 2,
+          "ms": 1057,
+          "seed": 2121402029.0
+        },
+        {
+          "after_bad_leads": 0,
+          "before_bad_leads": 0,
+          "ms": 1046,
+          "seed": 2130320203.0
+        },
+        {
+          "after_bad_leads": 0,
+          "before_bad_leads": 3,
+          "ms": 1038,
+          "seed": 2132941961.0
+        },
+        {
+          "after_bad_leads": 0,
+          "before_bad_leads": 2,
+          "ms": 1041,
+          "seed": 2140387756.0
+        },
+        {
+          "after_bad_leads": 0,
+          "before_bad_leads": 2,
+          "ms": 1040,
+          "seed": 220.0
+        },
+        {
+          "after_bad_leads": 0,
+          "before_bad_leads": 1,
+          "ms": 1049,
+          "seed": 226.0
+        },
+        {
+          "after_bad_leads": 0,
+          "before_bad_leads": 1,
+          "ms": 1100,
+          "seed": 23.0
+        },
+        {
+          "after_bad_leads": 0,
+          "before_bad_leads": 1,
+          "ms": 846,
+          "seed": 244035842.0
+        },
+        {
+          "after_bad_leads": 0,
+          "before_bad_leads": 1,
+          "ms": 907,
+          "seed": 257.0
+        },
+        {
+          "after_bad_leads": 0,
+          "before_bad_leads": 2,
+          "ms": 741,
+          "seed": 257023576.0
+        },
+        {
+          "after_bad_leads": 1,
+          "before_bad_leads": 5,
+          "ms": 1388,
+          "seed": 260909491.0
+        },
+        {
+          "after_bad_leads": 0,
+          "before_bad_leads": 4,
+          "ms": 1054,
+          "seed": 275167877.0
+        },
+        {
+          "after_bad_leads": 1,
+          "before_bad_leads": 5,
+          "ms": 1352,
+          "seed": 286.0
+        },
+        {
+          "after_bad_leads": 0,
+          "before_bad_leads": 1,
+          "ms": 1054,
+          "seed": 3.0
+        },
+        {
+          "after_bad_leads": 0,
+          "before_bad_leads": 3,
+          "ms": 1046,
+          "seed": 300.0
+        },
+        {
+          "after_bad_leads": 0,
+          "before_bad_leads": 2,
+          "ms": 760,
+          "seed": 30447327.0
+        },
+        {
+          "after_bad_leads": 0,
+          "before_bad_leads": 2,
+          "ms": 1034,
+          "seed": 3221895556.0
+        },
+        {
+          "after_bad_leads": 0,
+          "before_bad_leads": 2,
+          "ms": 1056,
+          "seed": 327537519.0
+        },
+        {
+          "after_bad_leads": 0,
+          "before_bad_leads": 0,
+          "ms": 1058,
+          "seed": 34.0
+        },
+        {
+          "after_bad_leads": 0,
+          "before_bad_leads": 2,
+          "ms": 795,
+          "seed": 379074490.0
+        },
+        {
+          "after_bad_leads": 0,
+          "before_bad_leads": 0,
+          "ms": 1047,
+          "seed": 395209669.0
+        },
+        {
+          "after_bad_leads": 1,
+          "before_bad_leads": 4,
+          "ms": 1350,
+          "seed": 3968790003.0
+        },
+        {
+          "after_bad_leads": 0,
+          "before_bad_leads": 3,
+          "ms": 1025,
+          "seed": 398545028.0
+        },
+        {
+          "after_bad_leads": 0,
+          "before_bad_leads": 1,
+          "ms": 900,
+          "seed": 404467185.0
+        },
+        {
+          "after_bad_leads": 0,
+          "before_bad_leads": 0,
+          "ms": 1068,
+          "seed": 443381055.0
+        },
+        {
+          "after_bad_leads": 1,
+          "before_bad_leads": 4,
+          "ms": 1335,
+          "seed": 495333586.0
+        },
+        {
+          "after_bad_leads": 0,
+          "before_bad_leads": 2,
+          "ms": 1037,
+          "seed": 5.0
+        },
+        {
+          "after_bad_leads": 0,
+          "before_bad_leads": 2,
+          "ms": 1043,
+          "seed": 515718514.0
+        },
+        {
+          "after_bad_leads": 0,
+          "before_bad_leads": 1,
+          "ms": 863,
+          "seed": 550651538.0
+        },
+        {
+          "after_bad_leads": 0,
+          "before_bad_leads": 0,
+          "ms": 767,
+          "seed": 583479367.0
+        },
+        {
+          "after_bad_leads": 0,
+          "before_bad_leads": 1,
+          "ms": 909,
+          "seed": 61.0
+        },
+        {
+          "after_bad_leads": 1,
+          "before_bad_leads": 3,
+          "ms": 1392,
+          "seed": 620939550.0
+        },
+        {
+          "after_bad_leads": 0,
+          "before_bad_leads": 0,
+          "ms": 732,
+          "seed": 623351527.0
+        },
+        {
+          "after_bad_leads": 0,
+          "before_bad_leads": 2,
+          "ms": 1005,
+          "seed": 653439467.0
+        },
+        {
+          "after_bad_leads": 0,
+          "before_bad_leads": 1,
+          "ms": 1043,
+          "seed": 657395603.0
+        },
+        {
+          "after_bad_leads": 0,
+          "before_bad_leads": 0,
+          "ms": 1058,
+          "seed": 69.0
+        },
+        {
+          "after_bad_leads": 0,
+          "before_bad_leads": 1,
+          "ms": 1014,
+          "seed": 692577245.0
+        },
+        {
+          "after_bad_leads": 0,
+          "before_bad_leads": 0,
+          "ms": 683,
+          "seed": 694625089.0
+        },
+        {
+          "after_bad_leads": 0,
+          "before_bad_leads": 1,
+          "ms": 1112,
+          "seed": 704172003.0
+        },
+        {
+          "after_bad_leads": 0,
+          "before_bad_leads": 2,
+          "ms": 884,
+          "seed": 708409186.0
+        },
+        {
+          "after_bad_leads": 0,
+          "before_bad_leads": 1,
+          "ms": 862,
+          "seed": 712314950.0
+        },
+        {
+          "after_bad_leads": 0,
+          "before_bad_leads": 2,
+          "ms": 1039,
+          "seed": 735994898.0
+        },
+        {
+          "after_bad_leads": 0,
+          "before_bad_leads": 0,
+          "ms": 698,
+          "seed": 764015609.0
+        },
+        {
+          "after_bad_leads": 1,
+          "before_bad_leads": 4,
+          "ms": 1356,
+          "seed": 796129922.0
+        },
+        {
+          "after_bad_leads": 0,
+          "before_bad_leads": 3,
+          "ms": 1038,
+          "seed": 83.0
+        },
+        {
+          "after_bad_leads": 0,
+          "before_bad_leads": 1,
+          "ms": 1051,
+          "seed": 832470876.0
+        },
+        {
+          "after_bad_leads": 0,
+          "before_bad_leads": 0,
+          "ms": 920,
+          "seed": 840490200.0
+        },
+        {
+          "after_bad_leads": 0,
+          "before_bad_leads": 3,
+          "ms": 986,
+          "seed": 843530308.0
+        },
+        {
+          "after_bad_leads": 1,
+          "before_bad_leads": 2,
+          "ms": 1418,
+          "seed": 892018159.0
+        },
+        {
+          "after_bad_leads": 2,
+          "before_bad_leads": 5,
+          "ms": 1388,
+          "seed": 893546578.0
+        },
+        {
+          "after_bad_leads": 0,
+          "before_bad_leads": 3,
+          "ms": 1054,
+          "seed": 89569768.0
+        },
+        {
+          "after_bad_leads": 0,
+          "before_bad_leads": 2,
+          "ms": 912,
+          "seed": 899188812.0
+        },
+        {
+          "after_bad_leads": 1,
+          "before_bad_leads": 2,
+          "ms": 1413,
+          "seed": 9.0
+        },
+        {
+          "after_bad_leads": 1,
+          "before_bad_leads": 4,
+          "ms": 1383,
+          "seed": 915906350.0
+        },
+        {
+          "after_bad_leads": 0,
+          "before_bad_leads": 0,
+          "ms": 1044,
+          "seed": 918718708.0
+        },
+        {
+          "after_bad_leads": 0,
+          "before_bad_leads": 2,
+          "ms": 1057,
+          "seed": 922126040.0
+        },
+        {
+          "after_bad_leads": 1,
+          "before_bad_leads": 3,
+          "ms": 1443,
+          "seed": 94.0
+        },
+        {
+          "after_bad_leads": 1,
+          "before_bad_leads": 4,
+          "ms": 1364,
+          "seed": 96.0
+        },
+        {
+          "after_bad_leads": 0,
+          "before_bad_leads": 0,
+          "ms": 1043,
+          "seed": 963493441.0
+        },
+        {
+          "after_bad_leads": 0,
+          "before_bad_leads": 1,
+          "ms": 981,
+          "seed": 976914557.0
+        },
+        {
+          "after_bad_leads": 0,
+          "before_bad_leads": 1,
+          "ms": 1174,
+          "seed": 996472997.0
+        },
+        {
+          "after_bad_leads": 1,
+          "before_bad_leads": 2,
+          "ms": 1392,
+          "seed": 1006361430.0
+        },
+        {
+          "after_bad_leads": 0,
+          "before_bad_leads": 2,
+          "ms": 1038,
+          "seed": 1150900021.0
+        },
+        {
+          "after_bad_leads": 0,
+          "before_bad_leads": 3,
+          "ms": 1038,
+          "seed": 1154050191.0
+        },
+        {
+          "after_bad_leads": 0,
+          "before_bad_leads": 1,
+          "ms": 1059,
+          "seed": 1302819150.0
+        },
+        {
+          "after_bad_leads": 0,
+          "before_bad_leads": 1,
+          "ms": 869,
+          "seed": 149818937.0
+        },
+        {
+          "after_bad_leads": 1,
+          "before_bad_leads": 1,
+          "ms": 1387,
+          "seed": 1609825450.0
+        },
+        {
+          "after_bad_leads": 0,
+          "before_bad_leads": 0,
+          "ms": 619,
+          "seed": 1629860665.0
+        },
+        {
+          "after_bad_leads": 0,
+          "before_bad_leads": 4,
+          "ms": 1043,
+          "seed": 1660819193.0
+        },
+        {
+          "after_bad_leads": 0,
+          "before_bad_leads": 0,
+          "ms": 708,
+          "seed": 1674400521.0
+        },
+        {
+          "after_bad_leads": 0,
+          "before_bad_leads": 0,
+          "ms": 829,
+          "seed": 1728138570.0
+        },
+        {
+          "after_bad_leads": 0,
+          "before_bad_leads": 1,
+          "ms": 1052,
+          "seed": 1798131007.0
+        },
+        {
+          "after_bad_leads": 0,
+          "before_bad_leads": 3,
+          "ms": 1039,
+          "seed": 1798498328.0
+        },
+        {
+          "after_bad_leads": 0,
+          "before_bad_leads": 0,
+          "ms": 1062,
+          "seed": 1843140758.0
+        },
+        {
+          "after_bad_leads": 0,
+          "before_bad_leads": 2,
+          "ms": 1037,
+          "seed": 191495103.0
+        },
+        {
+          "after_bad_leads": 0,
+          "before_bad_leads": 2,
+          "ms": 931,
+          "seed": 1990566218.0
+        },
+        {
+          "after_bad_leads": 0,
+          "before_bad_leads": 1,
+          "ms": 922,
+          "seed": 1998907435.0
+        },
+        {
+          "after_bad_leads": 0,
+          "before_bad_leads": 0,
+          "ms": 1050,
+          "seed": 2001841797.0
+        },
+        {
+          "after_bad_leads": 0,
+          "before_bad_leads": 2,
+          "ms": 1042,
+          "seed": 2038385779.0
+        },
+        {
+          "after_bad_leads": 0,
+          "before_bad_leads": 1,
+          "ms": 1050,
+          "seed": 210809037.0
+        },
+        {
+          "after_bad_leads": 1,
+          "before_bad_leads": 3,
+          "ms": 1375,
+          "seed": 2147437008.0
+        },
+        {
+          "after_bad_leads": 0,
+          "before_bad_leads": 2,
+          "ms": 1039,
+          "seed": 284166486.0
+        },
+        {
+          "after_bad_leads": 2,
+          "before_bad_leads": 6,
+          "ms": 1416,
+          "seed": 308520987.0
+        },
+        {
+          "after_bad_leads": 0,
+          "before_bad_leads": 2,
+          "ms": 1054,
+          "seed": 314115624.0
+        },
+        {
+          "after_bad_leads": 1,
+          "before_bad_leads": 2,
+          "ms": 1374,
+          "seed": 348728655.0
+        },
+        {
+          "after_bad_leads": 0,
+          "before_bad_leads": 2,
+          "ms": 1045,
+          "seed": 475786162.0
+        },
+        {
+          "after_bad_leads": 0,
+          "before_bad_leads": 4,
+          "ms": 1040,
+          "seed": 506889667.0
+        },
+        {
+          "after_bad_leads": 1,
+          "before_bad_leads": 3,
+          "ms": 1391,
+          "seed": 735113572.0
+        },
+        {
+          "after_bad_leads": 0,
+          "before_bad_leads": 3,
+          "ms": 1089,
+          "seed": 753983093.0
+        },
+        {
+          "after_bad_leads": 0,
+          "before_bad_leads": 1,
+          "ms": 806,
+          "seed": 829770855.0
+        },
+        {
+          "after_bad_leads": 0,
+          "before_bad_leads": 1,
+          "ms": 1065,
+          "seed": 94928398.0
+        },
+        {
+          "after_bad_leads": 0,
+          "before_bad_leads": 5,
+          "ms": 1038,
+          "seed": 9656404.0
+        }
+      ],
+      "source_sha256": {
+        "engine/godot/core/map/board_boundary_layout.gd": "e30c04d4cbd43f9643afad290c091057f0000ed387df6931b3f177f4a847d378",
+        "engine/godot/core/map/board_boundary_topology.gd": "36583a2d199352a53975adcb2a338d835caa45d85615fad54fffb81ea4058e81",
+        "engine/godot/core/map/board_chain_layout.gd": "15d5a2c299ebbf84f06f75e3af12d6d97c65380e6f911f57a1003c007e28130d",
+        "engine/godot/core/map/board_city_alignment.gd": "750c7bc5b253b7385c830b0a580fa2b256acacfcac18ddd24b20011d5844d67b",
+        "engine/godot/core/map/board_city_ports.gd": "1da47f921e378313f69d4c0af5b08d61a7c14110754258493c1a7865a3eeec44",
+        "engine/godot/core/map/board_city_spacing.gd": "4810b1a2bd901c967d80f75d6c5624e24dde029fd0b6cf3bceba034d285d5de8",
+        "engine/godot/core/map/board_connection_groups.gd": "cb5750efb9cac35265e41789c8bf017f43fa0dab9ce34861cd621f6e3d2b7093",
+        "engine/godot/core/map/board_difference_constraints.gd": "326efd39d298bc09e3bb49494faace9df7b6710cd7d2a5a9f02dcf2edd44cebd",
+        "engine/godot/core/map/board_embedding_repair.gd": "c86345a8104f11bab46a40888f3efd6f26f0a4799756e40a2fa26472efd7c309",
+        "engine/godot/core/map/board_entry_routes.gd": "8fab685da619d7977bff61e1f7e3bd71387bab6ec7fb33d340e4c7257cdfdcc0",
+        "engine/godot/core/map/board_frame_router.gd": "3c4c1ecd2158b712dfcbf96913d882de6377ef7e6cf4425edd68016c4d67d18c",
+        "engine/godot/core/map/board_initial_routes.gd": "019af72eb1034a31cce265c77fd46a5c8a11475722107809cc374d3358745120",
+        "engine/godot/core/map/board_integer_constraints.gd": "7dd8033d1b5f083a4e00bc6fbcd5a979c5e2acc9c74bbd9907afd36782a30a9f",
+        "engine/godot/core/map/board_joint_compaction.gd": "09f83746717bcc4481269d6d6ce15054440e0a7db71321a639472e439f7c1deb",
+        "engine/godot/core/map/board_junction_layout.gd": "940dcf4c5aab0339e93c9e7fd2d6d4d37a8ecc080995c182020bec4eac880451",
+        "engine/godot/core/map/board_metrics.gd": "6f9149cc174bc9589c816d625caac9abbb39fbe711eaba61b58fbcb1fc3bec53",
+        "engine/godot/core/map/board_planarity.gd": "dfb6ec19ae7c3654cbe944aaf2d374cfd52ec83f814b95dd08e21b64d8baf048",
+        "engine/godot/core/map/board_prepared_constructor.gd": "50147e7a7236ddc418a4f7ea168625ce937af96c3cc883ddf333e20cbb723bff",
+        "engine/godot/core/map/board_prepared_optimizer.gd": "e301d8281a7ad7e5cd3aaf9bbc21d7b8fe310f19095b122be716d28169ca6661",
+        "engine/godot/core/map/board_prepared_router.gd": "1adcffba0322a9741f944b8ab529e679a07f7a5725e1455a406e5ded6417fae8",
+        "engine/godot/core/map/board_quality.gd": "55c208bf37208268470cbbf823aa96be71299278868a6bab3b242601f52b51d4",
+        "engine/godot/core/map/board_route_cleanup.gd": "f700d161cb9eb425d68e181cce21451239452cb33d2df5577ee7340923b37575",
+        "engine/godot/core/map/board_route_repair.gd": "77c772dde2428f48967c3f5e76831bd66fccf770279e7bcb0670d6c8025de769",
+        "engine/godot/core/map/board_spacing.gd": "0a6333d286334a8eef2c7bcdb6d59ade6aac151bd25666e5cdd1f0811ff00d98",
+        "engine/godot/core/map/board_system_routing.gd": "39e7dde96f3c3dbbc75d873b52b43591b886c48979b3dbe6a7cfcd8a9e7e80bf",
+        "engine/godot/core/map/board_tile_packing.gd": "74d271b1d52d87074cbd5d9013832989e12b21eaa9e715731e3db129d893dad9",
+        "engine/godot/core/map/board_tile_zones.gd": "93d0724b3f07fb2f88e803f0a59595552b53766b19bd55819fc353951a3d19e2",
+        "engine/godot/core/map/board_trace_geometry.gd": "67d69566274f12d2566fdfdf3bb35ea81d01b899415df851e475f5343057e614",
+        "engine/godot/core/map/board_trace_rendering.gd": "f1c448fc5c564df173582615ae5d548437b9821a8c87ed6c362ca60b5e75366f",
+        "engine/godot/core/map/board_visibility_routes.gd": "967e1cc936dfd6104ab30ac443094977b48f3ab5042e5e467f1397468ff36fd7",
+        "engine/godot/data/board/prepared_manifest4.json": "89fadf1d496544b61da3482b25f74e2d122aec22b77c5f3b8a036a93623b7a24",
+        "engine/godot/data/board/prepared_stock_bootstrap.json": "74041dce9a2a1f77276d89ceff94dddec7cb60a2613bf468cf1d2491713c16b5",
+        "engine/godot/net/board_stock.gd": "06912c8794a9d53151ba9f3d2168e8e3340050adcdb6675f9e90eb4a1af187a5",
+        "engine/godot/net/board_stock_bootstrap.gd": "eee3a8624ba36a475da2f65684d02559ae8b7f86c82aecb9c75ce45acfe415ce",
+        "engine/godot/net/board_stock_builder.gd": "66ee389f8424854e03ee74584caa9e825523507e650e773896d4cd77f5e8c785",
+        "engine/godot/net/board_stock_pool.gd": "7a6c6c9b4a6189d5b84ff3a56c892e50fef75cbfd1973b3283fd08225c234999",
+        "engine/godot/net/board_stock_store.gd": "0a8ff6be860036c745a5997ab4982b25516ba51afffacd7d3ff503d394a9b0ec",
+        "engine/godot/net/net_session.gd": "23da20dbd4cc71f96391a31a2236def039f35f13a650df7b60bc6646e27ac439",
+        "engine/godot/scenes/ui/game_scene.gd": "18e3506d5a2bf3c179e5341501aa1a011f0fdc0df272a7eeb247954035a5881f",
+        "engine/godot/scenes/ui/game_screen.gd": "aed05ca8a5363fd8252639dc11cafd50d42443a0ae27e0d4996ee84dfe3cd110",
+        "hs_unity/render/board_connector_city_alignment.gd": "2219e1deb96150a81b9088317f95aa23f4d7439fc611a303d37c41ca2eed7c72",
+        "hs_unity/render/board_connector_city_policy.gd": "fb18e93c23901c4df635db8640e5bc13ad3d70ac11a2642b1ce8a2be8bdd9108",
+        "hs_unity/render/board_connector_compose.gd": "cdf227803d82f9589f98ded839818b0fca19977e338ee2c5cbe08d6b5bed91de",
+        "hs_unity/render/board_connector_drawing_rules.gd": "8f21aea8b25000ffeefd38be7a8819809268d3780b640e2d2a2f9841ed35cc8f",
+        "hs_unity/render/board_connector_entry_policy.gd": "a07e65208e78681e0b9c0c49f982ce97b03a2a15ccbbe34aca765fc737096c96",
+        "hs_unity/render/board_connector_full_quality_templates.gd": "a2f076be52828f9325d2f861eb3bdbd23368eee10617675227dc731841bd1ffe",
+        "hs_unity/render/board_connector_geometry_states.gd": "5c782cd98ae99961536e3e356cc0c0b87405670fa1f554849af262fefaeaed1d",
+        "hs_unity/render/board_connector_joint_fan_optimizer.gd": "bf773b9b9933462c861c62e4530c4713df351a869fb3371774f25268a59128cf",
+        "hs_unity/render/board_connector_joint_pair_optimizer.gd": "8686e6ab8ae0cc8a4441e28c83467405e7d82989eed5cbf6bbc0bc871ed7924d",
+        "hs_unity/render/board_connector_lane_rows.gd": "eeff5924ef492f216d99795c6691b41861027351d0cd60ff8af6c9fbdce77d2f",
+        "hs_unity/render/board_connector_module_states_verify_probe.gd": "ad8af7d5e0b7965cd944c0b22ef777557a52d35a996d512dabf2c63fd0796b7c",
+        "hs_unity/render/board_connector_native_fragments.gd": "10fa88aa62eb34ef2f91a30bcf504ef0db3ed1a1d668cd36dfaace563eb6a402",
+        "hs_unity/render/board_connector_packet_contract.gd": "d3e9d0106e03305c9054060f220f42724a2e7bcef19e2c89aee33dda239a66fc",
+        "hs_unity/render/board_connector_painted_audit.gd": "d01fdb145dc0637cc3432023e60a6cc3a0b2e4e851eaf16f1b2cfe29ce8016ec",
+        "hs_unity/render/board_connector_prepared_components.gd": "01fa1882f43ca853d26645b5fb464cb228713987d6e10c7ca51c69cd1e02959a",
+        "hs_unity/render/board_connector_prepared_marker_cells.gd": "f79c28113068a40fc0c97b53ab00218e969705e7a70b096a70d8a7aceaa917dd",
+        "hs_unity/render/board_connector_prepared_packets.gd": "643b75222b6cf1e4872ac253af1e61353ea8211f11f5645f374af8afd19b66f5",
+        "hs_unity/render/board_connector_prepared_tensor.gd": "9d7b8adeb6762a1e0c2e3f7f9ae803e82dd541646390950de021e0a93fa46eaf",
+        "hs_unity/render/board_connector_projection_index.gd": "e9d49c1d969bbdc772851bdc0e93e105f0c8cf010564011dab62241081b52e4c",
+        "hs_unity/render/board_connector_score_terms.gd": "3efffdc68f6e14a6e0020764f88042364829b7f6164a50b265e93a544c381ef5",
+        "hs_unity/render/board_connector_scored_choice.gd": "3ddfd2d985f51fdc38d075f88aef785846486c8eac4a60c5d4c7ef2cc78c8fc6",
+        "hs_unity/render/board_connector_sector_boundary_validation.gd": "d12ce99d11fd6a2d9d8ca1d6358c399278ebec84459d820941ca0e359b17b7ae",
+        "hs_unity/render/board_connector_sector_boundary_worker.gd": "decff908bcfc7f73bb31aa700fb80f522c7d69dbbb14d3910ac4c484444493a4",
+        "hs_unity/render/board_connector_sector_context_key.gd": "09755ff3a21b123db8b4cdae877a4434d915e376e78b748b7bac6ce2cfbbba0f",
+        "hs_unity/render/board_connector_sector_context_worker.gd": "900e23cf474531b375af48f3fe1badd5cda757e9c61e33eb18fb290f851bcf7d",
+        "hs_unity/render/board_connector_sector_prepared_routes.gd": "deb9f5bd47f7ec33e2f7b84ac4a6315e4f3705308a984618182472231f08ec23",
+        "hs_unity/render/board_connector_source_guard.gd": "61e5249fd6286da834e012ba1dd9d1ee30928ed7ca03fd994b896c8657feb545",
+        "hs_unity/render/board_constructor_bake_probe.gd": "caeb31782081b977e0e4c8a8f757de1a0aa02cf43cd555310ea0c9dc092e4261",
+        "hs_unity/render/board_constructor_compact_core.gd": "22bf6576dfed5314d271d7382697013de22c2c6aa496d851a41dde73587b85e1",
+        "hs_unity/render/board_constructor_compact_lanes.gd": "bd783350c5cbb315f057de293af4ab6aa511b7688d73bd237257038a4d55884c",
+        "hs_unity/render/board_constructor_compact_verify_probe.gd": "e08e902eed223678d776ecc6a8b81d9f2feda190ae749076e8b5aae23c0f0681",
+        "hs_unity/render/board_optimizer_clearance_corpus.gd": "1a0a32bd7dc86a66c088cdb402c32d5a3b6aa1891794787a2aa42c6967a19064",
+        "hs_unity/render/board_prepared_optimizer_test.py": "d11799221e87bbc1eaafcc50923d1eda8d9138a9c04995ba25017e8792704b92"
+      },
+      "report": "sector_inputs/frontier_sessions/7f878d024df24c9d84fe15afaeaf3be7/reply_0.json",
+      "report_sha256": "e95e65ab75cf2f37cc41d845fabbc2efbac19a558a01c4575db692841f8d85c7"
     }
   },
   "prepared_optimizer_stage": {

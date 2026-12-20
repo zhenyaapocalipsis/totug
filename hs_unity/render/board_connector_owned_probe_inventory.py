@@ -31,9 +31,9 @@ def main():
                         if native.NtQueryInformationProcess(handle, 60, buffer, needed.value, c.byref(needed)) == 0:
                             value = Unicode.from_buffer(buffer)
                             command = c.wstring_at(value.buffer, value.length//2)
-                            if any(prefix in command for prefix in ('board_connector_','board_prepared_','board_persistent_')) and 'tyrants of the underdark godot' in command:
+                            if any(prefix in command for prefix in ('board_connector_','board_prepared_','board_persistent_','board_optimizer_')) and 'tyrants of the underdark godot' in command:
                                 audit = re.search(r'audit_id=([0-9a-f]{32})', command)
-                                script = re.search(r'(board_(?:connector|prepared|persistent)_[a-z0-9_]+\.gd)', command)
+                                script = re.search(r'(board_(?:connector|prepared|persistent|optimizer)_[a-z0-9_]+\.gd)', command)
                                 mailbox = re.search(r'sector_inputs/frontier_sessions/([0-9a-f]{32})', command.replace('\\', '/'))
                                 result.append({'pid': int(entry.pid), 'parent': int(entry.parent),
                                                'image': Path(image.value).name,

@@ -23,13 +23,22 @@ static func select(source:Dictionary,abort:Callable=Callable())->Dictionary:
 		chains.sort_custom(func(a,b):return Rules.local_score(result,a)[1]>Rules.local_score(result,b)[1])
 		for chain:Dictionary in chains:
 			if abort.is_valid() and abort.call():return result
-			if not Rules.adapter_points(result,chain).is_empty():continue
 			var road_started:int=Time.get_ticks_msec()
 			if OS.get_environment("TENSOR_PROFILE")=="1" and int(Rules.local_score(result,chain)[1])>=2:print("TENSOR BEGIN ",chain.nodes," score=",Rules.local_score(result,chain))
 			var choice:Dictionary=best_choice(result,chain,[],false,abort)
 			if OS.get_environment("TENSOR_PROFILE")=="1" and Time.get_ticks_msec()-road_started>100:print("TENSOR ROAD ms=",Time.get_ticks_msec()-road_started," nodes=",chain.nodes," score=",Rules.local_score(result,chain)," bound=",distance_bound(faces(result,chain.nodes[0]),faces(result,chain.nodes[-1]))," stats=",Cells.last_stats)
 			if not choice.is_empty():result=choice;changed=true;accepted+=1
 	result.prepared_tensor_selection={"accepted":accepted,"before":before,"after":Rules.score(result),"elapsed_ms":Time.get_ticks_msec()-started,"routing_called":false,"storage":"factorised finite native coordinate matrices"}
+	return result
+
+static func repair_leads(source:Dictionary,abort:Callable=Callable())->Dictionary:
+	if bank.is_empty():bank=JSON.parse_string(FileAccess.get_file_as_string(Runtime.Prepared.ROOT+"prepared_road_tensor.json"))
+	var result:Dictionary=source
+	for chain:Dictionary in Cells.topology(source).duplicate():
+		if abort.is_valid() and abort.call():break
+		if Runtime.EntryPolicy.straight_lead_issues(result,chain.edges).is_empty():continue
+		var candidate:Dictionary=best_choice(result,chain,[0,3,INF],true,abort,result)
+		if not candidate.is_empty() and Runtime.valid(candidate):result=candidate
 	return result
 
 static func best_choice(view:Dictionary,chain:Dictionary,bound:Array=[],intermediate:bool=false,abort:Callable=Callable(),painted_reference:Dictionary={},face_domains:Dictionary={})->Dictionary:
@@ -51,6 +60,9 @@ static func choose(view:Dictionary,chain:Dictionary,bound:Array=[],intermediate:
 	var old:Array=Rules.local_score(view,chain) if bound.is_empty() else bound
 	var marker_count:int=chain.nodes.slice(1,-1).filter(func(node):return view.rings.has(node)).size()
 	var first:Array=faces(view,chain.nodes[0],chain.edges);var last:Array=faces(view,chain.nodes[-1],chain.edges)
+	var adapters:Dictionary=endpoint_adapters(view,chain)
+	if adapters.has(0):first=adapter_faces(adapters[0])
+	if adapters.has(chain.nodes.size()-1):last=adapter_faces(adapters[chain.nodes.size()-1])
 	if face_domains.has(chain.nodes[0]):first=first.filter(func(face):return int(face.axis)+(0 if int(face.sign)>0 else 2) in face_domains[chain.nodes[0]])
 	if face_domains.has(chain.nodes[-1]):last=last.filter(func(face):return int(face.axis)+(0 if int(face.sign)>0 else 2) in face_domains[chain.nodes[-1]])
 	if first.is_empty() or last.is_empty():return {}
@@ -59,6 +71,7 @@ static func choose(view:Dictionary,chain:Dictionary,bound:Array=[],intermediate:
 	var clock:int=Time.get_ticks_usec()
 	var work:Dictionary=Cells.workspace(view,chain,intermediate);work.intermediate=intermediate;work.line_rects=line_rects(view,chain,work.movable,work.forced_turns);work.marker_rects=marker_rects(view,chain,work.movable,work.forced_turns);work.line_cache={};work.bridge_cache={};work.marker_cache={}
 	work.painted_reference=painted_reference
+	work.adapters=adapters
 	record("workspace_us",Time.get_ticks_usec()-clock)
 	var best:Array=[old];var drawing:Array=[{}]
 	var accept:Callable=func(path):
@@ -66,7 +79,7 @@ static func choose(view:Dictionary,chain:Dictionary,bound:Array=[],intermediate:
 		if not marker_capacity(path,marker_count,int(first[0].marker_lead),int(last[0].marker_lead),2*Chains.Metrics.RADIUS+int(view.ring_gap)+1):return
 		var cost:Array=Rules.Router.System.path_score(view,chain,path)
 		if not Rules.Router.System.better(cost,best[0]):return
-		if reenters(view,chain,path):return
+		if adapters.is_empty() and reenters(view,chain,path):return
 		if geometry_only:best[0]=cost;drawing[0]={"path":path,"cost":cost};return
 		var placed_at:int=Time.get_ticks_usec();var candidate:Dictionary=Cells.place(view,chain,path,work)
 		record("place_us",Time.get_ticks_usec()-placed_at);record("placements",1)
@@ -152,6 +165,26 @@ static func choose(view:Dictionary,chain:Dictionary,bound:Array=[],intermediate:
 # Necessary packing bound, ignoring every foreign obstacle. When all
 # turns must carry markers, spare markers need complete separated cells
 # on the three intervening straight runs; arc length alone is too weak.
+# The short radial attachment stays fixed; its ordinary prefix remains
+# eligible for the same finite lane search as every cardinal connection.
+static func endpoint_adapters(view:Dictionary,chain:Dictionary)->Dictionary:
+	var result:Dictionary={}
+	for end:int in [0,chain.nodes.size()-1]:
+		var node:String=chain.nodes[end];var edge:int=chain.edges[0] if end==0 else chain.edges[-1]
+		if Rules.Router.Quality.short_diagonal_entry(view,edge,node).is_empty():continue
+		var path:Array=view.traces[edge].duplicate()
+		if view.trace_ends[edge][0]!=node:path=Chains.Repair._reverse_path(path)
+		var k:int=0
+		while k+3<path.size() and path[k]!=path[k+2] and path[k+1]!=path[k+3]:k+=2
+		result[end]={"node":node,"anchor":[path[k],path[k+1]],"radial":path.slice(0,k+2)}
+	return result
+
+static func adapter_faces(adapter:Dictionary)->Array:
+	var result:Array=[];var p:Array=adapter.anchor
+	for axis:int in 2:
+		for direction:int in [-1,1]:result.append({"axis":axis,"sign":direction,"fixed":int(p[axis]),"pins":[int(p[1-axis])],"lead":3,"marker_lead":Chains.Metrics.RADIUS+4})
+	return result
+
 static func marker_capacity(path:Array,count:int,first_lead:int,last_lead:int,gap:int)->bool:
 	if count==0:return true
 	var lengths:Array=[];var total:int=0
@@ -174,13 +207,13 @@ static func faces(view:Dictionary,node:String,own:Array=[])->Array:
 		for axis:int in [0,1]:
 			for direction:int in [-1,1]:
 				var side:int=(axis if direction>0 else axis+2)
-				if not occupied.has(side):result.append({"axis":axis,"sign":direction,"fixed":int(p[axis]),"pins":[int(p[1-axis])],"lead":Chains.Metrics.RADIUS+3,"marker_lead":2*Chains.Metrics.RADIUS+int(view.ring_gap)+1})
+				if not occupied.has(side):result.append({"axis":axis,"sign":direction,"fixed":int(p[axis]),"pins":[int(p[1-axis])],"lead":Rules.Router.Quality.TraceGeometry.RING_BEND_LEAD,"marker_lead":2*Chains.Metrics.RADIUS+int(view.ring_gap)+1})
 	else:
 		var box:Array=view.sites[node].rect;var key:String=str(int(box[2]))+"x"+str(int(box[3]))
 		for face:Dictionary in bank.city_faces.get(key,[]):
 			var axis:int=int(face.axis);var pins:Array=[]
 			for offset:int in face.pins:pins.append(int(box[1-axis])+offset)
-			result.append({"axis":axis,"sign":int(face.sign),"fixed":int(box[axis])+int(face.fixed),"pins":pins,"lead":3,"marker_lead":Chains.Metrics.RADIUS+int(view.ring_city_gap)+1})
+			result.append({"axis":axis,"sign":int(face.sign),"fixed":int(box[axis])+int(face.fixed),"pins":pins,"lead":Rules.Router.Quality.TraceGeometry.CITY_BEND_LEAD,"marker_lead":Chains.Metrics.RADIUS+int(view.ring_city_gap)+1})
 	return result
 
 static func flat(axis:int,points:Array)->Array:

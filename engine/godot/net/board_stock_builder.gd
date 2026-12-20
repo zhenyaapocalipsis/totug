@@ -41,12 +41,12 @@ static func validate(state:GameState,drawing:Dictionary)->bool:
 	if drawing.is_empty() or not int(state.layout.get("player_count",0)) in [2,4]:return false
 	Factory.prepared_mutex.lock()
 	var builder:=Prepared.new();var reference:Dictionary=reference_for(builder,state,drawing)
-	var good:bool=not reference.is_empty() and Prepared.Zones.issues(drawing).is_empty() and Prepared.Strict.Rules.Rendering.inspect(drawing).is_empty() and Prepared.Strict.Rules.Rendering.entry_issues(drawing).is_empty()
+	var good:bool=not reference.is_empty() and Prepared.Zones.issues(drawing).is_empty() and Prepared.Strict.Rules.Rendering.inspect(drawing).is_empty() and Prepared.Strict.Rules.Rendering.entry_issues(drawing).is_empty() and Prepared.Strict.EntryPolicy.straight_lead_issues(drawing).is_empty()
 	Factory.prepared_mutex.unlock();return good
 
 static func qualified(drawing:Dictionary)->bool:
 	var proof:Dictionary=drawing.get("prepared_optimization",{})
-	return bool(proof.get("settled",false)) and int(proof.get("moves_revision",0))==Prepared.Optimizer.MOVES_REVISION and int(proof.get("rejected_amendments",0))==0 and Prepared.same_value(proof.get("after",[]),Prepared.Strict.Rules.score(drawing))
+	return bool(proof.get("settled",false)) and int(proof.get("moves_revision",0))==Prepared.Optimizer.MOVES_REVISION and int(proof.get("rejected_amendments",0))==0 and Prepared.same_value(proof.get("after",[]),Prepared.Strict.Rules.score(drawing)) and Prepared.Strict.EntryPolicy.straight_lead_issues(drawing).is_empty()
 
 static func build(state:GameState,entry:Dictionary,budget_ms:int,cancelled:Callable,epoch:String)->Dictionary:
 	Factory.prepared_mutex.lock()
@@ -79,6 +79,9 @@ static func build_locked(state:GameState,entry:Dictionary,budget_ms:int,cancelle
 		var draft:Dictionary=entry_for(state,drawing,epoch);draft.optimization_attempts=entry.get("optimization_attempts",0)
 		return {"cancelled":true,"draft":draft}
 	var ready:bool=qualified(drawing)
+	if not ready and not Prepared.Strict.EntryPolicy.straight_lead_issues(drawing).is_empty():
+		var pending:Dictionary=entry_for(state,drawing,epoch);pending.optimization_attempts=entry.get("optimization_attempts",0)
+		return {"ready":false,"entry":pending,"ms":Time.get_ticks_msec()-started}
 	var built:Dictionary={"complete":true,"drawing":drawing,"optimized_body":reference.optimized,"ms":Time.get_ticks_msec()-started,"optimization_settled":ready}
 	drawing=builder.for_game(built,state)
 	if drawing.is_empty():return {"error":"full_publication_audit"}

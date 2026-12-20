@@ -24,7 +24,7 @@ def read(path):
     return json.loads(path.read_text(encoding='utf-8'))
 
 
-def stage():
+def stage(omit_bootstrap=False):
     # Verify original audit bindings BEFORE producing exportable resources.
     inputs = read(WORK/'inputs.json')
     native = read(WORK/'connector_bank/native_fragments.json')
@@ -144,7 +144,7 @@ def stage():
     provider_source=ROOT/'hs_unity/render/board_prepared_runtime_provider.gd'
     sources[provider_source.relative_to(ROOT).as_posix()] = sha(provider_source)
     bootstrap=DATA/'prepared_stock_bootstrap.json'
-    if bootstrap.is_file():
+    if bootstrap.is_file() and not omit_bootstrap:
         bundle=read(bootstrap)
         geometry={'res://'+path.removeprefix('engine/godot/'):value for path,value in files.items()}
         geometry['res://core/map/board_trace_rendering.gd']=sha(PROJECT/'core/map/board_trace_rendering.gd')
@@ -200,8 +200,8 @@ def script_closure(start=None):
 
 
 if __name__ == '__main__':
-    parser=argparse.ArgumentParser();parser.add_argument('--stage',action='store_true');args=parser.parse_args()
-    if args.stage:stage()
+    parser=argparse.ArgumentParser();parser.add_argument('--stage',action='store_true');parser.add_argument('--omit-bootstrap',action='store_true');args=parser.parse_args()
+    if args.stage:stage(args.omit_bootstrap)
     else:
         scripts = script_closure()
         external = sorted(path.relative_to(ROOT).as_posix() for path in scripts if not path.is_relative_to(PROJECT))
