@@ -8,12 +8,37 @@ const Identity=preload("res://../../hs_unity/render/board_connector_sector_prepa
 const Compose=preload("res://../../hs_unity/render/board_connector_compose.gd")
 const CityPolicy=preload("res://../../hs_unity/render/board_connector_city_policy.gd")
 const Optimizer=preload("res://core/map/board_prepared_optimizer.gd")
+const Zones=preload("res://core/map/board_tile_zones.gd")
 const CACHE=Packets.ROOT+"constructor_cache.bin"
 var profiles:Array=[]
+
+# Attach the exact UI/stock metadata only after a complete construction.
+# No city, marker or road coordinate changes here. The painter must use
+# the same chamfer implementation that passed the independent pixel gate.
+func for_game(result:Dictionary,state:GameState)->Dictionary:
+	if not result.get("complete",false):return {}
+	var reference:Dictionary=seed_drawing(state,bool(result.optimized_body))
+	var drawing:Dictionary=result.drawing.duplicate(true);var frame:Array=drawing.frame_bounds
+	drawing.column_by_hex={};drawing.row_by_hex={};drawing.edge_sites={}
+	for slot:String in drawing.tile_cells:
+		drawing.column_by_hex[slot]=int(drawing.tile_cells[slot][0]);drawing.row_by_hex[slot]=int(drawing.tile_cells[slot][1])
+	for node:String in drawing.sites:
+		var r:Array=reference.sites[node].rect;var pins:Array=[]
+		for axis:int in 2:pins.append(r[axis]==frame[axis] or r[axis]+r[axis+2]==frame[axis]+frame[axis+2])
+		drawing.edge_sites[node]=pins
+	drawing=Zones.attach(drawing,false);drawing.grid=true;drawing.grid_routed=true;drawing.trace_rendering_revision=1;drawing.geometry_rules_version=13
+	drawing.system_routing={"complete":true,"after":Strict.Rules.score(drawing)}
+	drawing.constructor_generation={"complete":true,"ms":result.ms,"time_limit_ms":10000,"optimisation_settled":result.get("optimization_settled",false),"prepared":true}
+	if not valid(drawing,reference,state) or not Zones.issues(drawing).is_empty():return {}
+	# Publication uses the original full raster audit, independently of
+	# incremental caches used to reject thousands of search candidates.
+	if not Strict.Rules.Rendering.inspect(drawing).is_empty() or not Strict.Rules.Rendering.entry_issues(drawing).is_empty():return {}
+	return drawing
 
 func seed_drawing(state:GameState,optimized:bool=true)->Dictionary:
 	assert(state.layout.player_count==4)
 	var catalogue:Dictionary=JSON.parse_string(FileAccess.get_file_as_string(Packets.ROOT+"prefab_bodies.json"))
+	if catalogue.get("families",[]).is_empty():return {}
 	var inputs:Dictionary=JSON.parse_string(FileAccess.get_file_as_string(Packets.ROOT+"../inputs.json"))
 	var native:Dictionary=JSON.parse_string(FileAccess.get_file_as_string(Packets.ROOT+"native_fragments.json"))
 	var families:Dictionary={}
@@ -26,9 +51,11 @@ func seed_drawing(state:GameState,optimized:bool=true)->Dictionary:
 	profiles=[];var local_profiles:Dictionary={};var assets:Dictionary={};var builder:=BoardData.make_builder()
 	for slot:String in state.layout.hex_by_slot:
 		var tile:String=state.layout.hex_by_slot[slot];var angle:int=int(state.layout.rotations[slot])
-		var family:Dictionary=families[slot+"/"+tile+"/"+str(angle)]
+		var family:Dictionary=families.get(slot+"/"+tile+"/"+str(angle),{})
+		if family.is_empty():return {}
 		var mask:int=Native.effective_mask(state,slot,inputs.layouts["4"],builder)
-		var profile:Dictionary=native.profiles[tile+"/"+str(angle)][str(mask)]
+		var profile:Dictionary=native.get("profiles",{}).get(tile+"/"+str(angle),{}).get(str(mask),{})
+		if profile.is_empty():return {}
 		var choices:Array=States.available(family,mask,profile)
 		if choices.is_empty():return {}
 		var asset:Dictionary=choices[-1] if optimized else choices[0]
@@ -139,10 +166,26 @@ func build(state:GameState,budget_ms:int=10000,use_cache:bool=true)->Dictionary:
 		var score:Array=Strict.Rules.score(candidate.source)
 		if direct.is_empty() or Search.System.better(score,direct_score):direct=candidate;direct_score=score
 	if not direct.is_empty():
-		var drawing:Dictionary=refine(direct.source,direct.source,state,until)
-		store(cache,direct.key,drawing)
+		var selected:Dictionary={"drawing":direct.source,"source":direct.source,"key":direct.key,"optimized":direct.optimized}
+		var seed_attempts:Array=[]
+		# A valid prepared composition is a safe fallback, not a reason to
+		# retain all of its long exit prefixes. Spend a bounded part of the
+		# SAME deadline on the existing whole-road constructor and retain
+		# only a strictly better, independently validated complete seed.
+		var seed_until:int=mini(until-1000,Time.get_ticks_msec()+maxi(0,(until-Time.get_ticks_msec())/3))
+		for candidate:Dictionary in candidates:
+			var remaining:int=seed_until-Time.get_ticks_msec()
+			if remaining<=0:break
+			var solver:=Search.new();solver.extra_port_seed=false
+			var trial:Dictionary=solver.build_prepared(state,candidate.source,remaining)
+			seed_attempts.append({"complete":trial.complete,"ms":trial.ms,"reason":trial.get("reason","")})
+			if trial.complete and valid(trial.drawing,candidate.source,state) and Search.System.better(Strict.Rules.score(trial.drawing),Strict.Rules.score(selected.drawing)):
+				selected={"drawing":trial.drawing,"source":candidate.source,"key":candidate.key,"optimized":candidate.optimized}
+				break
+		var drawing:Dictionary=refine(selected.drawing,selected.source,state,until)
+		store(cache,selected.key,drawing)
 		return {"complete":true,"drawing":drawing,"cache_hit":false,"ms":Time.get_ticks_msec()-started,
-			"key":direct.key,"optimized_body":direct.optimized,"routing_strategy":"validated_prepared_composition","optimization_settled":drawing.get("prepared_optimization",{}).get("settled",false)}
+			"key":selected.key,"optimized_body":selected.optimized,"routing_strategy":"validated_prepared_composition_with_seed_refinement","seed_attempts":seed_attempts,"optimization_settled":drawing.get("prepared_optimization",{}).get("settled",false)}
 	var attempts:Array=[];var result:Dictionary={}
 	var prepared_ms:int=Time.get_ticks_msec()-started
 	for index:int in candidates.size():
@@ -177,19 +220,26 @@ func build(state:GameState,budget_ms:int=10000,use_cache:bool=true)->Dictionary:
 	return result
 
 func refine(drawing:Dictionary,reference:Dictionary,state:GameState,until:int)->Dictionary:
-	var available:int=until-Time.get_ticks_msec()-500
+	var available:int=until-Time.get_ticks_msec()-800
 	if available<=0:return drawing
 	var optimizer:=Optimizer.new()
 	var refinement:Dictionary=optimizer.optimise(drawing,func(value):return valid(value,reference,state),available)
 	var result:Dictionary=refinement.drawing;refinement.erase("drawing");result.prepared_optimization=refinement
-	assert(valid(result,reference,state))
+	if not valid(result,reference,state):return drawing
 	return result
 
-static func store(cache:Dictionary,key:String,drawing:Dictionary)->void:
+static func store(cache:Dictionary,key:String,drawing:Dictionary)->bool:
 	cache[key]=drawing
 	while cache.size()>32:
 		var oldest:String=cache.keys()[0]
 		if oldest==key:oldest=cache.keys()[1]
 		cache.erase(oldest)
-	var file:=FileAccess.open(CACHE+".pending",FileAccess.WRITE);assert(file!=null);file.store_var(cache,false);file.close()
-	assert(DirAccess.rename_absolute(ProjectSettings.globalize_path(CACHE+".pending"),ProjectSettings.globalize_path(CACHE))==OK)
+	var file:=FileAccess.open(CACHE+".pending",FileAccess.WRITE)
+	if file==null:return false
+	file.store_var(cache,false);var write_error:int=file.get_error();file.close()
+	var pending:String=ProjectSettings.globalize_path(CACHE+".pending")
+	if write_error!=OK:
+		DirAccess.remove_absolute(pending);return false
+	var renamed:int=DirAccess.rename_absolute(pending,ProjectSettings.globalize_path(CACHE))
+	if renamed!=OK:DirAccess.remove_absolute(pending)
+	return renamed==OK

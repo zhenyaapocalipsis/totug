@@ -2475,41 +2475,36 @@
   "constructor_with_cache": {
     "cache_hit": false,
     "complete": true,
-    "key": "23d5d3ade89e6a9302d4ea328fd765b1df8b4144bf0f1c53b853911d5da39edd",
-    "ms": 9684,
+    "game_metadata_verified": true,
+    "key": "32d88ed431a53a298257b2978863b7bbb8412b5c470938c4fd5c9aa02d9dd1e6",
+    "ms": 9652,
+    "optimization_settled": false,
     "optimized_body": false,
-    "packet_sha256": "420fb16493638fce2a2248f9d14a20db42af24d2255ded699da162e6059dd270",
-    "phase_ms": {
-      "collect": 306,
-      "initial_packages": 254,
-      "initial_routes": 1269,
-      "planned_seed": 990,
-      "solve": 185
-    },
+    "packet_sha256": "401f36e7c34f419c841bc7523cdb5fc9b69d593b42e7c227bb9cfc0f31cc3c71",
     "players": 4,
-    "prepared_ms": 918,
-    "preview": "C:/tyrants of the underdark godot/engine/godot/../../Codex outputs/board_constructor/connector_bank/previews/constructor_4_2026122016.png",
-    "preview_from_previous_result": false,
+    "preview": "C:/tyrants of the underdark godot/engine/godot/../../Codex outputs/board_constructor/connector_bank/previews/constructor_4_2026122007.png",
+    "preview_from_previous_result": true,
     "preview_score": [
       0,
       0,
       0,
-      79,
-      3957.0
+      22,
+      2878.0
     ],
     "rejected_damaged_results": 2,
+    "routing_strategy": "validated_prepared_composition",
     "score": [
       0,
       0,
       0,
-      79,
-      3957.0
+      35,
+      3183.0
     ],
-    "seed": 2026122016.0,
+    "seed": 2026122007.0,
     "warm_cache_hit": true,
-    "warm_ms": 706,
-    "report": "sector_inputs/frontier_sessions/fb78cd3704fa413db17dfe3cc993285c/reply_0.json",
-    "report_sha256": "6a659bf96fb50da354c095924e5d19de9d554f8793b2840cc31763939b6e3181"
+    "warm_ms": 924,
+    "report": "sector_inputs/frontier_sessions/598b2bb63aab461e948d309362f1fddb/reply_0.json",
+    "report_sha256": "6dc4affd3c835e6924df5286daf8433df95e38693369a5f9565897e509e275b9"
   },
   "architecture": "prepared_hex_constructor_with_validated_result_cache",
   "constructor_trials": {
@@ -2603,8 +2598,9 @@
       "cold": {
         "cache_hit": false,
         "complete": true,
-        "key": "3311af1b1b1507d41110878e1b922356d6577bd0f55abe0bffa6e3d8f90696ab",
-        "ms": 9819,
+        "game_metadata_verified": true,
+        "key": "32d88ed431a53a298257b2978863b7bbb8412b5c470938c4fd5c9aa02d9dd1e6",
+        "ms": 9652,
         "optimization_settled": false,
         "optimized_body": false,
         "packet_sha256": "401f36e7c34f419c841bc7523cdb5fc9b69d593b42e7c227bb9cfc0f31cc3c71",
@@ -2629,9 +2625,9 @@
         ],
         "seed": 2026122007.0,
         "warm_cache_hit": true,
-        "warm_ms": 939,
-        "report": "sector_inputs/frontier_sessions/3d18929d01e64e90a8d82ab56926d1b6/reply_0.json",
-        "report_sha256": "f12daa807a968ec4ff947795315f4acdc37034e82e9702b37ad19d362def1f62"
+        "warm_ms": 924,
+        "report": "sector_inputs/frontier_sessions/598b2bb63aab461e948d309362f1fddb/reply_0.json",
+        "report_sha256": "6dc4affd3c835e6924df5286daf8433df95e38693369a5f9565897e509e275b9"
       }
     },
     "2026122011": {
@@ -2870,8 +2866,8 @@
         0,
         0,
         0,
-        22,
-        2878.0
+        32,
+        3293.0
       ],
       "before": [
         0,
@@ -2881,159 +2877,20 @@
         3293.0
       ],
       "complete": true,
-      "detail": {
-        "after": [
-          0,
-          0,
-          0,
-          22,
-          2878.0
-        ],
-        "before": [
-          0,
-          0,
-          0,
-          23,
-          2947.0
-        ],
-        "city_moves": [
-          {
-            "city": "c_n1:C1_site0",
-            "delta": [
-              1.0,
-              0.0
-            ]
-          },
-          {
-            "city": "c_n1:C1_site1",
-            "delta": [
-              -1.0,
-              0.0
-            ]
-          },
-          {
-            "city": "c_n3:C4_site0",
-            "delta": [
-              1.0,
-              0.0
-            ]
-          },
-          {
-            "city": "c_n3:C4_site1",
-            "delta": [
-              -1.0,
-              0.0
-            ]
-          },
-          {
-            "city": "c_n3:C4_site2",
-            "delta": [
-              -4.0,
-              1.0
-            ]
-          },
-          {
-            "city": "c_n3:C4_site3",
-            "delta": [
-              4.0,
-              0.0
-            ]
-          },
-          {
-            "city": "c_s1:C3_site0",
-            "delta": [
-              2.0,
-              0.0
-            ]
-          },
-          {
-            "city": "c_s1:C3_site2",
-            "delta": [
-              -2.0,
-              0.0
-            ]
-          },
-          {
-            "city": "c_s2:C5_site0",
-            "delta": [
-              0.0,
-              5.0
-            ]
-          },
-          {
-            "city": "c_s2:C5_site1",
-            "delta": [
-              0.0,
-              -5.0
-            ]
-          },
-          {
-            "city": "c_s3:C2_site0",
-            "delta": [
-              20.0,
-              0.0
-            ]
-          },
-          {
-            "city": "c_s3:C2_site1",
-            "delta": [
-              -20.0,
-              0.0
-            ]
-          },
-          {
-            "city": "c7:C8_site0",
-            "delta": [
-              0.0,
-              17.0
-            ]
-          },
-          {
-            "city": "c7:C8_site1",
-            "delta": [
-              0.0,
-              -1.0
-            ]
-          }
-        ],
-        "global_optimum_proven": false,
-        "ms": 441300,
-        "operations": [
-          {
-            "after": [
-              0,
-              0,
-              0,
-              22,
-              2878.0
-            ],
-            "before": [
-              0,
-              0,
-              0,
-              23,
-              2947.0
-            ],
-            "ms": 229183,
-            "stage": "cities"
-          }
-        ],
-        "passes": 2,
-        "settled": true
-      },
+      "detail": {},
       "input": [
         0,
         0,
         0,
-        23,
-        2947.0
+        32,
+        3293.0
       ],
-      "mode": "full",
-      "optimizer_ms": 441463,
-      "packet_sha256": "37aede6b464f3fb16ee532bbd539f52eb7f3e278b4a22801282e9da8eca0bd42",
+      "mode": "fan_quick",
+      "optimizer_ms": 10118,
+      "packet_sha256": "84fe680598b898d72507ac31ed67d9f0a8be0ee0d83368ea7a33c63529a3277e",
       "seed": 2026122007.0,
-      "report": "sector_inputs/frontier_sessions/fb134747fe7d4445b855e4641da38fe6/reply_0.json",
-      "report_sha256": "abd2cb14b974db40cc93a9764f938b0a9a3630e431c4bfb0ed02e3f51c7dd1a9"
+      "report": "sector_inputs/frontier_sessions/432cb9cfc1db426dafc33f587851ff15/reply_0.json",
+      "report_sha256": "9f69b0a361847bb0401029600c21289c4da65e82df48ad81db01f26e6a3808be"
     }
   },
   "optimizer_checks": {
@@ -3041,8 +2898,8 @@
       "boards": 158,
       "complete": true,
       "failures": [],
-      "improved": 74,
-      "packet_sha256": "c1ad1020a4567ab532a6ea868528369bf7ed86401ca2ec4d6ebe528005472ca2",
+      "improved": 31,
+      "packet_sha256": "0e1b79feefe9296545fba5fa1f9475fc5d0de1bf5ea416b5d290ee3f7a74757c",
       "trials": [
         {
           "after": [
@@ -3050,7 +2907,7 @@
             0,
             0,
             29,
-            2946.0
+            2947.0
           ],
           "before": [
             0,
@@ -3059,7 +2916,7 @@
             29,
             2947.0
           ],
-          "ms": 1397,
+          "ms": 1028,
           "path": "tensor_runtime/4_1.json",
           "seed": 1.0,
           "settled": false
@@ -3079,7 +2936,7 @@
             31,
             3046.0
           ],
-          "ms": 1109,
+          "ms": 1021,
           "path": "tensor_runtime/4_1064514036.json",
           "seed": 1064514036.0,
           "settled": false
@@ -3090,7 +2947,7 @@
             0,
             0,
             31,
-            3125.0
+            3127.0
           ],
           "before": [
             0,
@@ -3099,7 +2956,7 @@
             31,
             3127.0
           ],
-          "ms": 1276,
+          "ms": 1026,
           "path": "tensor_runtime/4_108.json",
           "seed": 108.0,
           "settled": false
@@ -3110,7 +2967,7 @@
             0,
             0,
             26,
-            3152.0
+            3154.0
           ],
           "before": [
             0,
@@ -3119,7 +2976,7 @@
             26,
             3154.0
           ],
-          "ms": 1360,
+          "ms": 1023,
           "path": "tensor_runtime/4_11.json",
           "seed": 11.0,
           "settled": false
@@ -3130,7 +2987,7 @@
             0,
             0,
             28,
-            3084.0
+            3083.0
           ],
           "before": [
             0,
@@ -3139,7 +2996,7 @@
             28,
             3086.0
           ],
-          "ms": 1313,
+          "ms": 1196,
           "path": "tensor_runtime/4_1124458851.json",
           "seed": 1124458851.0,
           "settled": false
@@ -3159,7 +3016,7 @@
             31,
             2885.0
           ],
-          "ms": 1132,
+          "ms": 1022,
           "path": "tensor_runtime/4_1140373748.json",
           "seed": 1140373748.0,
           "settled": false
@@ -3170,7 +3027,7 @@
             0,
             0,
             27,
-            3126.0
+            3124.0
           ],
           "before": [
             0,
@@ -3179,7 +3036,7 @@
             27,
             3126.0
           ],
-          "ms": 1137,
+          "ms": 1146,
           "path": "tensor_runtime/4_1166439382.json",
           "seed": 1166439382.0,
           "settled": false
@@ -3199,7 +3056,7 @@
             25,
             3029.0
           ],
-          "ms": 1467,
+          "ms": 1160,
           "path": "tensor_runtime/4_1190468602.json",
           "seed": 1190468602.0,
           "settled": false
@@ -3210,7 +3067,7 @@
             0,
             0,
             28,
-            3022.0
+            3023.0
           ],
           "before": [
             0,
@@ -3219,7 +3076,7 @@
             28,
             3023.0
           ],
-          "ms": 1311,
+          "ms": 1026,
           "path": "tensor_runtime/4_1195821131.json",
           "seed": 1195821131.0,
           "settled": false
@@ -3239,7 +3096,7 @@
             38,
             3195.0
           ],
-          "ms": 1096,
+          "ms": 1022,
           "path": "tensor_runtime/4_1207431087.json",
           "seed": 1207431087.0,
           "settled": false
@@ -3250,7 +3107,7 @@
             0,
             0,
             27,
-            2955.0
+            2953.0
           ],
           "before": [
             0,
@@ -3259,7 +3116,7 @@
             27,
             2955.0
           ],
-          "ms": 1076,
+          "ms": 1046,
           "path": "tensor_runtime/4_12091143.json",
           "seed": 12091143.0,
           "settled": false
@@ -3279,7 +3136,7 @@
             32,
             3103.0
           ],
-          "ms": 1125,
+          "ms": 1021,
           "path": "tensor_runtime/4_122053254.json",
           "seed": 122053254.0,
           "settled": false
@@ -3290,7 +3147,7 @@
             0,
             0,
             42,
-            3459.0
+            3460.0
           ],
           "before": [
             0,
@@ -3299,7 +3156,7 @@
             42,
             3460.0
           ],
-          "ms": 1417,
+          "ms": 1031,
           "path": "tensor_runtime/4_1245277792.json",
           "seed": 1245277792.0,
           "settled": false
@@ -3310,7 +3167,7 @@
             0,
             0,
             33,
-            3248.0
+            3250.0
           ],
           "before": [
             0,
@@ -3319,7 +3176,7 @@
             33,
             3250.0
           ],
-          "ms": 1257,
+          "ms": 1025,
           "path": "tensor_runtime/4_1257878398.json",
           "seed": 1257878398.0,
           "settled": false
@@ -3339,7 +3196,7 @@
             28,
             3121.0
           ],
-          "ms": 1083,
+          "ms": 1023,
           "path": "tensor_runtime/4_1272779533.json",
           "seed": 1272779533.0,
           "settled": false
@@ -3359,7 +3216,7 @@
             30,
             3027.0
           ],
-          "ms": 1077,
+          "ms": 1022,
           "path": "tensor_runtime/4_1280390930.json",
           "seed": 1280390930.0,
           "settled": false
@@ -3370,7 +3227,7 @@
             0,
             0,
             33,
-            3017.0
+            3018.0
           ],
           "before": [
             0,
@@ -3379,7 +3236,7 @@
             33,
             3018.0
           ],
-          "ms": 1478,
+          "ms": 1022,
           "path": "tensor_runtime/4_130.json",
           "seed": 130.0,
           "settled": false
@@ -3390,7 +3247,7 @@
             0,
             0,
             23,
-            2871.0
+            2870.0
           ],
           "before": [
             0,
@@ -3399,7 +3256,7 @@
             23,
             2872.0
           ],
-          "ms": 1372,
+          "ms": 1094,
           "path": "tensor_runtime/4_1319607463.json",
           "seed": 1319607463.0,
           "settled": false
@@ -3410,7 +3267,7 @@
             0,
             0,
             34,
-            3378.0
+            3376.0
           ],
           "before": [
             0,
@@ -3419,7 +3276,7 @@
             34,
             3378.0
           ],
-          "ms": 1093,
+          "ms": 1102,
           "path": "tensor_runtime/4_1330349940.json",
           "seed": 1330349940.0,
           "settled": false
@@ -3439,7 +3296,7 @@
             32,
             3079.0
           ],
-          "ms": 1113,
+          "ms": 1022,
           "path": "tensor_runtime/4_1348240819.json",
           "seed": 1348240819.0,
           "settled": false
@@ -3459,7 +3316,7 @@
             36,
             3303.0
           ],
-          "ms": 1075,
+          "ms": 1032,
           "path": "tensor_runtime/4_1369887941.json",
           "seed": 1369887941.0,
           "settled": false
@@ -3479,7 +3336,7 @@
             29,
             2900.0
           ],
-          "ms": 1054,
+          "ms": 1025,
           "path": "tensor_runtime/4_139.json",
           "seed": 139.0,
           "settled": false
@@ -3490,7 +3347,7 @@
             0,
             0,
             34,
-            3253.0
+            3254.0
           ],
           "before": [
             0,
@@ -3499,7 +3356,7 @@
             34,
             3254.0
           ],
-          "ms": 1450,
+          "ms": 1025,
           "path": "tensor_runtime/4_1433049660.json",
           "seed": 1433049660.0,
           "settled": false
@@ -3519,7 +3376,7 @@
             31,
             3106.0
           ],
-          "ms": 1050,
+          "ms": 1022,
           "path": "tensor_runtime/4_1444143541.json",
           "seed": 1444143541.0,
           "settled": false
@@ -3539,7 +3396,7 @@
             25,
             3068.0
           ],
-          "ms": 1073,
+          "ms": 1027,
           "path": "tensor_runtime/4_147.json",
           "seed": 147.0,
           "settled": false
@@ -3550,7 +3407,7 @@
             0,
             0,
             28,
-            2778.0
+            2779.0
           ],
           "before": [
             0,
@@ -3559,7 +3416,7 @@
             28,
             2779.0
           ],
-          "ms": 1224,
+          "ms": 1031,
           "path": "tensor_runtime/4_1501385694.json",
           "seed": 1501385694.0,
           "settled": false
@@ -3579,7 +3436,7 @@
             24,
             2791.0
           ],
-          "ms": 1391,
+          "ms": 1092,
           "path": "tensor_runtime/4_1503521148.json",
           "seed": 1503521148.0,
           "settled": false
@@ -3599,7 +3456,7 @@
             29,
             3159.0
           ],
-          "ms": 1088,
+          "ms": 1022,
           "path": "tensor_runtime/4_1512171392.json",
           "seed": 1512171392.0,
           "settled": false
@@ -3619,7 +3476,7 @@
             20,
             2870.0
           ],
-          "ms": 1279,
+          "ms": 1096,
           "path": "tensor_runtime/4_1529941694.json",
           "seed": 1529941694.0,
           "settled": false
@@ -3639,7 +3496,7 @@
             41,
             3371.0
           ],
-          "ms": 1134,
+          "ms": 1026,
           "path": "tensor_runtime/4_1554739545.json",
           "seed": 1554739545.0,
           "settled": false
@@ -3659,7 +3516,7 @@
             36,
             3200.0
           ],
-          "ms": 1100,
+          "ms": 1025,
           "path": "tensor_runtime/4_156.json",
           "seed": 156.0,
           "settled": false
@@ -3679,7 +3536,7 @@
             40,
             3164.0
           ],
-          "ms": 1097,
+          "ms": 1034,
           "path": "tensor_runtime/4_158.json",
           "seed": 158.0,
           "settled": false
@@ -3699,7 +3556,7 @@
             35,
             3237.0
           ],
-          "ms": 1103,
+          "ms": 1026,
           "path": "tensor_runtime/4_1595799180.json",
           "seed": 1595799180.0,
           "settled": false
@@ -3710,7 +3567,7 @@
             0,
             0,
             37,
-            3261.0
+            3263.0
           ],
           "before": [
             0,
@@ -3719,7 +3576,7 @@
             37,
             3263.0
           ],
-          "ms": 1317,
+          "ms": 1024,
           "path": "tensor_runtime/4_1601611851.json",
           "seed": 1601611851.0,
           "settled": false
@@ -3739,7 +3596,7 @@
             24,
             2826.0
           ],
-          "ms": 1427,
+          "ms": 1092,
           "path": "tensor_runtime/4_1616260842.json",
           "seed": 1616260842.0,
           "settled": false
@@ -3750,7 +3607,7 @@
             0,
             0,
             26,
-            2999.0
+            2997.0
           ],
           "before": [
             0,
@@ -3759,7 +3616,7 @@
             26,
             2999.0
           ],
-          "ms": 1094,
+          "ms": 1130,
           "path": "tensor_runtime/4_1631424435.json",
           "seed": 1631424435.0,
           "settled": false
@@ -3779,7 +3636,7 @@
             39,
             3372.0
           ],
-          "ms": 1100,
+          "ms": 1021,
           "path": "tensor_runtime/4_1651691590.json",
           "seed": 1651691590.0,
           "settled": false
@@ -3799,7 +3656,7 @@
             32,
             3056.0
           ],
-          "ms": 1124,
+          "ms": 1022,
           "path": "tensor_runtime/4_1664873529.json",
           "seed": 1664873529.0,
           "settled": false
@@ -3819,7 +3676,7 @@
             31,
             3079.0
           ],
-          "ms": 1110,
+          "ms": 1020,
           "path": "tensor_runtime/4_1671819869.json",
           "seed": 1671819869.0,
           "settled": false
@@ -3830,7 +3687,7 @@
             0,
             0,
             32,
-            3294.0
+            3295.0
           ],
           "before": [
             0,
@@ -3839,7 +3696,7 @@
             32,
             3295.0
           ],
-          "ms": 1279,
+          "ms": 1021,
           "path": "tensor_runtime/4_17053697.json",
           "seed": 17053697.0,
           "settled": false
@@ -3859,7 +3716,7 @@
             37,
             3175.0
           ],
-          "ms": 1127,
+          "ms": 1022,
           "path": "tensor_runtime/4_1719736992.json",
           "seed": 1719736992.0,
           "settled": false
@@ -3870,7 +3727,7 @@
             0,
             0,
             37,
-            3139.0
+            3141.0
           ],
           "before": [
             0,
@@ -3879,7 +3736,7 @@
             37,
             3141.0
           ],
-          "ms": 1409,
+          "ms": 1021,
           "path": "tensor_runtime/4_1756679841.json",
           "seed": 1756679841.0,
           "settled": false
@@ -3899,7 +3756,7 @@
             31,
             3274.0
           ],
-          "ms": 1081,
+          "ms": 1023,
           "path": "tensor_runtime/4_1777927532.json",
           "seed": 1777927532.0,
           "settled": false
@@ -3919,7 +3776,7 @@
             32,
             3028.0
           ],
-          "ms": 1073,
+          "ms": 1021,
           "path": "tensor_runtime/4_1784445806.json",
           "seed": 1784445806.0,
           "settled": false
@@ -3939,7 +3796,7 @@
             34,
             3191.0
           ],
-          "ms": 1129,
+          "ms": 1026,
           "path": "tensor_runtime/4_1795524668.json",
           "seed": 1795524668.0,
           "settled": false
@@ -3950,7 +3807,7 @@
             0,
             0,
             31,
-            3051.0
+            3052.0
           ],
           "before": [
             0,
@@ -3959,7 +3816,7 @@
             31,
             3052.0
           ],
-          "ms": 1461,
+          "ms": 1021,
           "path": "tensor_runtime/4_1795524744.json",
           "seed": 1795524744.0,
           "settled": false
@@ -3979,7 +3836,7 @@
             33,
             3235.0
           ],
-          "ms": 1081,
+          "ms": 1030,
           "path": "tensor_runtime/4_1795524757.json",
           "seed": 1795524757.0,
           "settled": false
@@ -3990,7 +3847,7 @@
             0,
             0,
             30,
-            2998.0
+            2996.0
           ],
           "before": [
             0,
@@ -3999,7 +3856,7 @@
             30,
             2998.0
           ],
-          "ms": 1066,
+          "ms": 1093,
           "path": "tensor_runtime/4_1830502144.json",
           "seed": 1830502144.0,
           "settled": false
@@ -4010,7 +3867,7 @@
             0,
             0,
             26,
-            3122.0
+            3124.0
           ],
           "before": [
             0,
@@ -4019,7 +3876,7 @@
             26,
             3124.0
           ],
-          "ms": 1333,
+          "ms": 1026,
           "path": "tensor_runtime/4_1839778308.json",
           "seed": 1839778308.0,
           "settled": false
@@ -4030,7 +3887,7 @@
             0,
             0,
             36,
-            3350.0
+            3352.0
           ],
           "before": [
             0,
@@ -4039,7 +3896,7 @@
             36,
             3352.0
           ],
-          "ms": 1345,
+          "ms": 1027,
           "path": "tensor_runtime/4_1850233129.json",
           "seed": 1850233129.0,
           "settled": false
@@ -4050,7 +3907,7 @@
             0,
             0,
             21,
-            2814.0
+            2816.0
           ],
           "before": [
             0,
@@ -4059,7 +3916,7 @@
             21,
             2816.0
           ],
-          "ms": 1268,
+          "ms": 1020,
           "path": "tensor_runtime/4_1897923741.json",
           "seed": 1897923741.0,
           "settled": false
@@ -4079,7 +3936,7 @@
             35,
             3261.0
           ],
-          "ms": 1073,
+          "ms": 1030,
           "path": "tensor_runtime/4_1924267648.json",
           "seed": 1924267648.0,
           "settled": false
@@ -4099,7 +3956,7 @@
             39,
             3313.0
           ],
-          "ms": 1075,
+          "ms": 1023,
           "path": "tensor_runtime/4_1924505737.json",
           "seed": 1924505737.0,
           "settled": false
@@ -4119,7 +3976,7 @@
             32,
             3034.0
           ],
-          "ms": 1309,
+          "ms": 1022,
           "path": "tensor_runtime/4_1925215368.json",
           "seed": 1925215368.0,
           "settled": false
@@ -4139,7 +3996,7 @@
             36,
             3212.0
           ],
-          "ms": 1091,
+          "ms": 1026,
           "path": "tensor_runtime/4_1938090238.json",
           "seed": 1938090238.0,
           "settled": false
@@ -4150,7 +4007,7 @@
             0,
             0,
             24,
-            3004.0
+            3006.0
           ],
           "before": [
             0,
@@ -4159,7 +4016,7 @@
             24,
             3006.0
           ],
-          "ms": 1391,
+          "ms": 1024,
           "path": "tensor_runtime/4_1940416460.json",
           "seed": 1940416460.0,
           "settled": false
@@ -4170,7 +4027,7 @@
             0,
             0,
             33,
-            2955.0
+            2956.0
           ],
           "before": [
             0,
@@ -4179,7 +4036,7 @@
             33,
             2956.0
           ],
-          "ms": 1395,
+          "ms": 1029,
           "path": "tensor_runtime/4_1983082539.json",
           "seed": 1983082539.0,
           "settled": false
@@ -4199,7 +4056,7 @@
             33,
             3302.0
           ],
-          "ms": 1073,
+          "ms": 1030,
           "path": "tensor_runtime/4_203.json",
           "seed": 203.0,
           "settled": false
@@ -4219,7 +4076,7 @@
             31,
             3087.0
           ],
-          "ms": 1133,
+          "ms": 1031,
           "path": "tensor_runtime/4_2034443480.json",
           "seed": 2034443480.0,
           "settled": false
@@ -4239,7 +4096,7 @@
             30,
             3052.0
           ],
-          "ms": 1078,
+          "ms": 1024,
           "path": "tensor_runtime/4_2036222512.json",
           "seed": 2036222512.0,
           "settled": false
@@ -4259,7 +4116,7 @@
             34,
             2949.0
           ],
-          "ms": 1162,
+          "ms": 1030,
           "path": "tensor_runtime/4_205.json",
           "seed": 205.0,
           "settled": false
@@ -4270,7 +4127,7 @@
             0,
             0,
             33,
-            3113.0
+            3114.0
           ],
           "before": [
             0,
@@ -4279,7 +4136,7 @@
             33,
             3114.0
           ],
-          "ms": 1360,
+          "ms": 1023,
           "path": "tensor_runtime/4_2057668817.json",
           "seed": 2057668817.0,
           "settled": false
@@ -4290,7 +4147,7 @@
             0,
             0,
             29,
-            2926.0
+            2928.0
           ],
           "before": [
             0,
@@ -4299,7 +4156,7 @@
             29,
             2928.0
           ],
-          "ms": 1267,
+          "ms": 1022,
           "path": "tensor_runtime/4_2058344230.json",
           "seed": 2058344230.0,
           "settled": false
@@ -4319,7 +4176,7 @@
             40,
             3397.0
           ],
-          "ms": 1161,
+          "ms": 1030,
           "path": "tensor_runtime/4_2060011767.json",
           "seed": 2060011767.0,
           "settled": false
@@ -4330,7 +4187,7 @@
             0,
             0,
             32,
-            3253.0
+            3255.0
           ],
           "before": [
             0,
@@ -4339,7 +4196,7 @@
             32,
             3255.0
           ],
-          "ms": 1235,
+          "ms": 1027,
           "path": "tensor_runtime/4_2063320885.json",
           "seed": 2063320885.0,
           "settled": false
@@ -4350,7 +4207,7 @@
             0,
             0,
             32,
-            3214.0
+            3216.0
           ],
           "before": [
             0,
@@ -4359,7 +4216,7 @@
             32,
             3216.0
           ],
-          "ms": 1230,
+          "ms": 1021,
           "path": "tensor_runtime/4_2068648298.json",
           "seed": 2068648298.0,
           "settled": false
@@ -4379,7 +4236,7 @@
             33,
             3123.0
           ],
-          "ms": 1081,
+          "ms": 1021,
           "path": "tensor_runtime/4_2121402029.json",
           "seed": 2121402029.0,
           "settled": false
@@ -4390,7 +4247,7 @@
             0,
             0,
             40,
-            3368.0
+            3370.0
           ],
           "before": [
             0,
@@ -4399,7 +4256,7 @@
             40,
             3370.0
           ],
-          "ms": 1297,
+          "ms": 1026,
           "path": "tensor_runtime/4_2130320203.json",
           "seed": 2130320203.0,
           "settled": false
@@ -4419,7 +4276,7 @@
             30,
             2913.0
           ],
-          "ms": 1287,
+          "ms": 1100,
           "path": "tensor_runtime/4_2132941961.json",
           "seed": 2132941961.0,
           "settled": false
@@ -4430,7 +4287,7 @@
             0,
             0,
             37,
-            3367.0
+            3365.0
           ],
           "before": [
             0,
@@ -4439,7 +4296,7 @@
             37,
             3367.0
           ],
-          "ms": 1167,
+          "ms": 1122,
           "path": "tensor_runtime/4_2140387756.json",
           "seed": 2140387756.0,
           "settled": false
@@ -4459,7 +4316,7 @@
             31,
             2988.0
           ],
-          "ms": 1060,
+          "ms": 1047,
           "path": "tensor_runtime/4_220.json",
           "seed": 220.0,
           "settled": false
@@ -4479,7 +4336,7 @@
             35,
             3216.0
           ],
-          "ms": 1175,
+          "ms": 1021,
           "path": "tensor_runtime/4_226.json",
           "seed": 226.0,
           "settled": false
@@ -4499,7 +4356,7 @@
             33,
             3180.0
           ],
-          "ms": 1091,
+          "ms": 1025,
           "path": "tensor_runtime/4_23.json",
           "seed": 23.0,
           "settled": false
@@ -4519,7 +4376,7 @@
             26,
             3081.0
           ],
-          "ms": 1235,
+          "ms": 1047,
           "path": "tensor_runtime/4_244035842.json",
           "seed": 244035842.0,
           "settled": false
@@ -4530,7 +4387,7 @@
             0,
             0,
             31,
-            3018.0
+            3014.0
           ],
           "before": [
             0,
@@ -4539,7 +4396,7 @@
             31,
             3019.0
           ],
-          "ms": 1339,
+          "ms": 1110,
           "path": "tensor_runtime/4_257.json",
           "seed": 257.0,
           "settled": false
@@ -4559,7 +4416,7 @@
             24,
             3017.0
           ],
-          "ms": 1044,
+          "ms": 1028,
           "path": "tensor_runtime/4_257023576.json",
           "seed": 257023576.0,
           "settled": false
@@ -4579,7 +4436,7 @@
             32,
             3075.0
           ],
-          "ms": 1430,
+          "ms": 1190,
           "path": "tensor_runtime/4_260909491.json",
           "seed": 260909491.0,
           "settled": false
@@ -4590,7 +4447,7 @@
             0,
             0,
             32,
-            3198.0
+            3199.0
           ],
           "before": [
             0,
@@ -4599,7 +4456,7 @@
             32,
             3199.0
           ],
-          "ms": 1485,
+          "ms": 1029,
           "path": "tensor_runtime/4_275167877.json",
           "seed": 275167877.0,
           "settled": false
@@ -4619,7 +4476,7 @@
             37,
             3314.0
           ],
-          "ms": 1079,
+          "ms": 1023,
           "path": "tensor_runtime/4_286.json",
           "seed": 286.0,
           "settled": false
@@ -4630,7 +4487,7 @@
             0,
             0,
             28,
-            3030.0
+            3031.0
           ],
           "before": [
             0,
@@ -4639,7 +4496,7 @@
             28,
             3031.0
           ],
-          "ms": 1555,
+          "ms": 1026,
           "path": "tensor_runtime/4_3.json",
           "seed": 3.0,
           "settled": false
@@ -4659,7 +4516,7 @@
             36,
             3198.0
           ],
-          "ms": 1057,
+          "ms": 1022,
           "path": "tensor_runtime/4_300.json",
           "seed": 300.0,
           "settled": false
@@ -4670,7 +4527,7 @@
             0,
             0,
             24,
-            3053.0
+            3055.0
           ],
           "before": [
             0,
@@ -4679,7 +4536,7 @@
             24,
             3055.0
           ],
-          "ms": 1313,
+          "ms": 1028,
           "path": "tensor_runtime/4_30447327.json",
           "seed": 30447327.0,
           "settled": false
@@ -4690,7 +4547,7 @@
             0,
             0,
             31,
-            3139.0
+            3137.0
           ],
           "before": [
             0,
@@ -4699,7 +4556,7 @@
             31,
             3139.0
           ],
-          "ms": 1116,
+          "ms": 1150,
           "path": "tensor_runtime/4_3221895556.json",
           "seed": 3221895556.0,
           "settled": false
@@ -4710,7 +4567,7 @@
             0,
             0,
             27,
-            2872.0
+            2873.0
           ],
           "before": [
             0,
@@ -4719,7 +4576,7 @@
             27,
             2873.0
           ],
-          "ms": 1348,
+          "ms": 1021,
           "path": "tensor_runtime/4_327537519.json",
           "seed": 327537519.0,
           "settled": false
@@ -4730,7 +4587,7 @@
             0,
             0,
             39,
-            3260.0
+            3262.0
           ],
           "before": [
             0,
@@ -4739,7 +4596,7 @@
             39,
             3262.0
           ],
-          "ms": 1342,
+          "ms": 1025,
           "path": "tensor_runtime/4_34.json",
           "seed": 34.0,
           "settled": false
@@ -4750,7 +4607,7 @@
             0,
             0,
             28,
-            2911.0
+            2913.0
           ],
           "before": [
             0,
@@ -4759,7 +4616,7 @@
             28,
             2913.0
           ],
-          "ms": 1302,
+          "ms": 1020,
           "path": "tensor_runtime/4_379074490.json",
           "seed": 379074490.0,
           "settled": false
@@ -4779,7 +4636,7 @@
             39,
             3376.0
           ],
-          "ms": 1223,
+          "ms": 1031,
           "path": "tensor_runtime/4_395209669.json",
           "seed": 395209669.0,
           "settled": false
@@ -4790,7 +4647,7 @@
             0,
             0,
             36,
-            3180.0
+            3182.0
           ],
           "before": [
             0,
@@ -4799,7 +4656,7 @@
             36,
             3182.0
           ],
-          "ms": 1300,
+          "ms": 1029,
           "path": "tensor_runtime/4_3968790003.json",
           "seed": 3968790003.0,
           "settled": false
@@ -4810,7 +4667,7 @@
             0,
             0,
             31,
-            3110.0
+            3112.0
           ],
           "before": [
             0,
@@ -4819,7 +4676,7 @@
             31,
             3112.0
           ],
-          "ms": 1300,
+          "ms": 1021,
           "path": "tensor_runtime/4_398545028.json",
           "seed": 398545028.0,
           "settled": false
@@ -4830,7 +4687,7 @@
             0,
             0,
             29,
-            3028.0
+            3027.0
           ],
           "before": [
             0,
@@ -4839,7 +4696,7 @@
             29,
             3028.0
           ],
-          "ms": 1058,
+          "ms": 1031,
           "path": "tensor_runtime/4_404467185.json",
           "seed": 404467185.0,
           "settled": false
@@ -4859,7 +4716,7 @@
             29,
             2908.0
           ],
-          "ms": 1071,
+          "ms": 1027,
           "path": "tensor_runtime/4_443381055.json",
           "seed": 443381055.0,
           "settled": false
@@ -4870,7 +4727,7 @@
             0,
             0,
             29,
-            3048.0
+            3046.0
           ],
           "before": [
             0,
@@ -4879,7 +4736,7 @@
             29,
             3048.0
           ],
-          "ms": 1087,
+          "ms": 1172,
           "path": "tensor_runtime/4_495333586.json",
           "seed": 495333586.0,
           "settled": false
@@ -4899,7 +4756,7 @@
             32,
             3058.0
           ],
-          "ms": 1045,
+          "ms": 1026,
           "path": "tensor_runtime/4_5.json",
           "seed": 5.0,
           "settled": false
@@ -4919,7 +4776,7 @@
             32,
             3159.0
           ],
-          "ms": 1178,
+          "ms": 1033,
           "path": "tensor_runtime/4_515718514.json",
           "seed": 515718514.0,
           "settled": false
@@ -4930,7 +4787,7 @@
             0,
             0,
             28,
-            2940.0
+            2942.0
           ],
           "before": [
             0,
@@ -4939,7 +4796,7 @@
             28,
             2942.0
           ],
-          "ms": 1248,
+          "ms": 1026,
           "path": "tensor_runtime/4_550651538.json",
           "seed": 550651538.0,
           "settled": false
@@ -4950,7 +4807,7 @@
             0,
             0,
             37,
-            3190.0
+            3192.0
           ],
           "before": [
             0,
@@ -4959,7 +4816,7 @@
             37,
             3192.0
           ],
-          "ms": 1364,
+          "ms": 1049,
           "path": "tensor_runtime/4_583479367.json",
           "seed": 583479367.0,
           "settled": false
@@ -4979,7 +4836,7 @@
             29,
             3055.0
           ],
-          "ms": 1136,
+          "ms": 1021,
           "path": "tensor_runtime/4_61.json",
           "seed": 61.0,
           "settled": false
@@ -4990,7 +4847,7 @@
             0,
             0,
             31,
-            3195.0
+            3197.0
           ],
           "before": [
             0,
@@ -4999,7 +4856,7 @@
             31,
             3197.0
           ],
-          "ms": 1318,
+          "ms": 1029,
           "path": "tensor_runtime/4_620939550.json",
           "seed": 620939550.0,
           "settled": false
@@ -5010,7 +4867,7 @@
             0,
             0,
             27,
-            2883.0
+            2885.0
           ],
           "before": [
             0,
@@ -5019,7 +4876,7 @@
             27,
             2885.0
           ],
-          "ms": 1305,
+          "ms": 1021,
           "path": "tensor_runtime/4_623351527.json",
           "seed": 623351527.0,
           "settled": false
@@ -5030,7 +4887,7 @@
             0,
             0,
             30,
-            3060.0
+            3061.0
           ],
           "before": [
             0,
@@ -5039,7 +4896,7 @@
             30,
             3061.0
           ],
-          "ms": 1509,
+          "ms": 1022,
           "path": "tensor_runtime/4_653439467.json",
           "seed": 653439467.0,
           "settled": false
@@ -5050,7 +4907,7 @@
             0,
             0,
             28,
-            2939.0
+            2940.0
           ],
           "before": [
             0,
@@ -5059,7 +4916,7 @@
             28,
             2940.0
           ],
-          "ms": 1281,
+          "ms": 1026,
           "path": "tensor_runtime/4_657395603.json",
           "seed": 657395603.0,
           "settled": false
@@ -5079,7 +4936,7 @@
             41,
             3347.0
           ],
-          "ms": 1057,
+          "ms": 1028,
           "path": "tensor_runtime/4_69.json",
           "seed": 69.0,
           "settled": false
@@ -5099,7 +4956,7 @@
             35,
             3115.0
           ],
-          "ms": 1053,
+          "ms": 1031,
           "path": "tensor_runtime/4_692577245.json",
           "seed": 692577245.0,
           "settled": false
@@ -5119,7 +4976,7 @@
             27,
             3082.0
           ],
-          "ms": 1096,
+          "ms": 1024,
           "path": "tensor_runtime/4_694625089.json",
           "seed": 694625089.0,
           "settled": false
@@ -5130,7 +4987,7 @@
             0,
             0,
             30,
-            2888.0
+            2886.0
           ],
           "before": [
             0,
@@ -5139,7 +4996,7 @@
             30,
             2888.0
           ],
-          "ms": 1077,
+          "ms": 1130,
           "path": "tensor_runtime/4_704172003.json",
           "seed": 704172003.0,
           "settled": false
@@ -5150,7 +5007,7 @@
             0,
             0,
             28,
-            3089.0
+            3090.0
           ],
           "before": [
             0,
@@ -5159,7 +5016,7 @@
             28,
             3090.0
           ],
-          "ms": 1247,
+          "ms": 1025,
           "path": "tensor_runtime/4_708409186.json",
           "seed": 708409186.0,
           "settled": false
@@ -5170,7 +5027,7 @@
             0,
             0,
             27,
-            2954.0
+            2956.0
           ],
           "before": [
             0,
@@ -5179,7 +5036,7 @@
             27,
             2956.0
           ],
-          "ms": 1164,
+          "ms": 1029,
           "path": "tensor_runtime/4_712314950.json",
           "seed": 712314950.0,
           "settled": false
@@ -5199,7 +5056,7 @@
             30,
             3206.0
           ],
-          "ms": 1236,
+          "ms": 1072,
           "path": "tensor_runtime/4_735994898.json",
           "seed": 735994898.0,
           "settled": false
@@ -5210,7 +5067,7 @@
             0,
             0,
             25,
-            2923.0
+            2925.0
           ],
           "before": [
             0,
@@ -5219,7 +5076,7 @@
             25,
             2925.0
           ],
-          "ms": 1366,
+          "ms": 1024,
           "path": "tensor_runtime/4_764015609.json",
           "seed": 764015609.0,
           "settled": false
@@ -5239,7 +5096,7 @@
             39,
             3240.0
           ],
-          "ms": 1107,
+          "ms": 1031,
           "path": "tensor_runtime/4_796129922.json",
           "seed": 796129922.0,
           "settled": false
@@ -5259,7 +5116,7 @@
             48,
             3493.0
           ],
-          "ms": 1118,
+          "ms": 1032,
           "path": "tensor_runtime/4_83.json",
           "seed": 83.0,
           "settled": false
@@ -5279,7 +5136,7 @@
             35,
             3399.0
           ],
-          "ms": 1176,
+          "ms": 1036,
           "path": "tensor_runtime/4_832470876.json",
           "seed": 832470876.0,
           "settled": false
@@ -5299,7 +5156,7 @@
             30,
             3119.0
           ],
-          "ms": 1117,
+          "ms": 1021,
           "path": "tensor_runtime/4_840490200.json",
           "seed": 840490200.0,
           "settled": false
@@ -5310,7 +5167,7 @@
             0,
             0,
             35,
-            3264.0
+            3265.0
           ],
           "before": [
             0,
@@ -5319,7 +5176,7 @@
             35,
             3265.0
           ],
-          "ms": 1284,
+          "ms": 1022,
           "path": "tensor_runtime/4_843530308.json",
           "seed": 843530308.0,
           "settled": false
@@ -5330,7 +5187,7 @@
             0,
             0,
             32,
-            3292.0
+            3291.0
           ],
           "before": [
             0,
@@ -5339,7 +5196,7 @@
             32,
             3292.0
           ],
-          "ms": 1045,
+          "ms": 1070,
           "path": "tensor_runtime/4_892018159.json",
           "seed": 892018159.0,
           "settled": false
@@ -5350,7 +5207,7 @@
             0,
             0,
             36,
-            3261.0
+            3262.0
           ],
           "before": [
             0,
@@ -5359,7 +5216,7 @@
             36,
             3262.0
           ],
-          "ms": 1225,
+          "ms": 1026,
           "path": "tensor_runtime/4_893546578.json",
           "seed": 893546578.0,
           "settled": false
@@ -5379,7 +5236,7 @@
             28,
             3153.0
           ],
-          "ms": 1078,
+          "ms": 1034,
           "path": "tensor_runtime/4_89569768.json",
           "seed": 89569768.0,
           "settled": false
@@ -5390,7 +5247,7 @@
             0,
             0,
             29,
-            3157.0
+            3156.0
           ],
           "before": [
             0,
@@ -5399,7 +5256,7 @@
             29,
             3158.0
           ],
-          "ms": 1252,
+          "ms": 1159,
           "path": "tensor_runtime/4_899188812.json",
           "seed": 899188812.0,
           "settled": false
@@ -5419,7 +5276,7 @@
             30,
             3183.0
           ],
-          "ms": 1120,
+          "ms": 1025,
           "path": "tensor_runtime/4_9.json",
           "seed": 9.0,
           "settled": false
@@ -5439,7 +5296,7 @@
             38,
             3308.0
           ],
-          "ms": 1243,
+          "ms": 1022,
           "path": "tensor_runtime/4_915906350.json",
           "seed": 915906350.0,
           "settled": false
@@ -5459,7 +5316,7 @@
             33,
             3294.0
           ],
-          "ms": 1046,
+          "ms": 1043,
           "path": "tensor_runtime/4_918718708.json",
           "seed": 918718708.0,
           "settled": false
@@ -5479,7 +5336,7 @@
             25,
             3034.0
           ],
-          "ms": 1597,
+          "ms": 1155,
           "path": "tensor_runtime/4_922126040.json",
           "seed": 922126040.0,
           "settled": false
@@ -5490,7 +5347,7 @@
             0,
             0,
             34,
-            3074.0
+            3076.0
           ],
           "before": [
             0,
@@ -5499,7 +5356,7 @@
             34,
             3076.0
           ],
-          "ms": 1309,
+          "ms": 1040,
           "path": "tensor_runtime/4_94.json",
           "seed": 94.0,
           "settled": false
@@ -5510,7 +5367,7 @@
             0,
             0,
             30,
-            3054.0
+            3056.0
           ],
           "before": [
             0,
@@ -5519,7 +5376,7 @@
             30,
             3056.0
           ],
-          "ms": 1285,
+          "ms": 1024,
           "path": "tensor_runtime/4_96.json",
           "seed": 96.0,
           "settled": false
@@ -5530,7 +5387,7 @@
             0,
             0,
             41,
-            3180.0
+            3177.0
           ],
           "before": [
             0,
@@ -5539,7 +5396,7 @@
             41,
             3180.0
           ],
-          "ms": 1114,
+          "ms": 1125,
           "path": "tensor_runtime/4_963493441.json",
           "seed": 963493441.0,
           "settled": false
@@ -5550,7 +5407,7 @@
             0,
             0,
             28,
-            2980.0
+            2982.0
           ],
           "before": [
             0,
@@ -5559,7 +5416,7 @@
             28,
             2982.0
           ],
-          "ms": 1343,
+          "ms": 1031,
           "path": "tensor_runtime/4_976914557.json",
           "seed": 976914557.0,
           "settled": false
@@ -5579,7 +5436,7 @@
             22,
             2983.0
           ],
-          "ms": 1323,
+          "ms": 1047,
           "path": "tensor_runtime/4_996472997.json",
           "seed": 996472997.0,
           "settled": false
@@ -5590,7 +5447,7 @@
             0,
             0,
             33,
-            3129.0
+            3130.0
           ],
           "before": [
             0,
@@ -5599,7 +5456,7 @@
             33,
             3130.0
           ],
-          "ms": 1268,
+          "ms": 1022,
           "path": "independent_tensor_holdout/4_1006361430.json",
           "seed": 1006361430.0,
           "settled": false
@@ -5619,7 +5476,7 @@
             44,
             3331.0
           ],
-          "ms": 1074,
+          "ms": 1022,
           "path": "independent_tensor_holdout/4_1150900021.json",
           "seed": 1150900021.0,
           "settled": false
@@ -5639,7 +5496,7 @@
             39,
             3331.0
           ],
-          "ms": 1099,
+          "ms": 1023,
           "path": "independent_tensor_holdout/4_1154050191.json",
           "seed": 1154050191.0,
           "settled": false
@@ -5659,7 +5516,7 @@
             28,
             3143.0
           ],
-          "ms": 1105,
+          "ms": 1021,
           "path": "independent_tensor_holdout/4_1302819150.json",
           "seed": 1302819150.0,
           "settled": false
@@ -5679,7 +5536,7 @@
             37,
             3238.0
           ],
-          "ms": 1173,
+          "ms": 1025,
           "path": "independent_tensor_holdout/4_149818937.json",
           "seed": 149818937.0,
           "settled": false
@@ -5699,7 +5556,7 @@
             32,
             2960.0
           ],
-          "ms": 1124,
+          "ms": 1027,
           "path": "independent_tensor_holdout/4_1609825450.json",
           "seed": 1609825450.0,
           "settled": false
@@ -5709,8 +5566,8 @@
             0,
             0,
             0,
-            27,
-            2910.0
+            28,
+            2906.0
           ],
           "before": [
             0,
@@ -5719,7 +5576,7 @@
             28,
             2906.0
           ],
-          "ms": 1359,
+          "ms": 1031,
           "path": "independent_tensor_holdout/4_1629860665.json",
           "seed": 1629860665.0,
           "settled": false
@@ -5739,7 +5596,7 @@
             36,
             3325.0
           ],
-          "ms": 1104,
+          "ms": 1035,
           "path": "independent_tensor_holdout/4_1660819193.json",
           "seed": 1660819193.0,
           "settled": false
@@ -5750,7 +5607,7 @@
             0,
             0,
             24,
-            2926.0
+            2928.0
           ],
           "before": [
             0,
@@ -5759,7 +5616,7 @@
             24,
             2928.0
           ],
-          "ms": 1168,
+          "ms": 1028,
           "path": "independent_tensor_holdout/4_1674400521.json",
           "seed": 1674400521.0,
           "settled": false
@@ -5770,7 +5627,7 @@
             0,
             0,
             36,
-            3132.0
+            3133.0
           ],
           "before": [
             0,
@@ -5779,7 +5636,7 @@
             36,
             3133.0
           ],
-          "ms": 1258,
+          "ms": 1025,
           "path": "independent_tensor_holdout/4_1728138570.json",
           "seed": 1728138570.0,
           "settled": false
@@ -5790,7 +5647,7 @@
             0,
             0,
             29,
-            3089.0
+            3091.0
           ],
           "before": [
             0,
@@ -5799,7 +5656,7 @@
             29,
             3091.0
           ],
-          "ms": 1294,
+          "ms": 1021,
           "path": "independent_tensor_holdout/4_1798131007.json",
           "seed": 1798131007.0,
           "settled": false
@@ -5819,7 +5676,7 @@
             41,
             3426.0
           ],
-          "ms": 1069,
+          "ms": 1023,
           "path": "independent_tensor_holdout/4_1798498328.json",
           "seed": 1798498328.0,
           "settled": false
@@ -5830,7 +5687,7 @@
             0,
             0,
             23,
-            2763.0
+            2761.0
           ],
           "before": [
             0,
@@ -5839,7 +5696,7 @@
             23,
             2763.0
           ],
-          "ms": 1120,
+          "ms": 1097,
           "path": "independent_tensor_holdout/4_1843140758.json",
           "seed": 1843140758.0,
           "settled": false
@@ -5850,7 +5707,7 @@
             0,
             0,
             27,
-            2970.0
+            2971.0
           ],
           "before": [
             0,
@@ -5859,7 +5716,7 @@
             27,
             2971.0
           ],
-          "ms": 1359,
+          "ms": 1037,
           "path": "independent_tensor_holdout/4_191495103.json",
           "seed": 191495103.0,
           "settled": false
@@ -5870,7 +5727,7 @@
             0,
             0,
             26,
-            2942.0
+            2944.0
           ],
           "before": [
             0,
@@ -5879,7 +5736,7 @@
             26,
             2944.0
           ],
-          "ms": 1387,
+          "ms": 1021,
           "path": "independent_tensor_holdout/4_1990566218.json",
           "seed": 1990566218.0,
           "settled": false
@@ -5899,7 +5756,7 @@
             36,
             3111.0
           ],
-          "ms": 1091,
+          "ms": 1027,
           "path": "independent_tensor_holdout/4_1998907435.json",
           "seed": 1998907435.0,
           "settled": false
@@ -5910,7 +5767,7 @@
             0,
             0,
             35,
-            3154.0
+            3156.0
           ],
           "before": [
             0,
@@ -5919,7 +5776,7 @@
             35,
             3156.0
           ],
-          "ms": 1276,
+          "ms": 1021,
           "path": "independent_tensor_holdout/4_2001841797.json",
           "seed": 2001841797.0,
           "settled": false
@@ -5930,7 +5787,7 @@
             0,
             0,
             32,
-            3162.0
+            3163.0
           ],
           "before": [
             0,
@@ -5939,7 +5796,7 @@
             32,
             3163.0
           ],
-          "ms": 1252,
+          "ms": 1022,
           "path": "independent_tensor_holdout/4_2038385779.json",
           "seed": 2038385779.0,
           "settled": false
@@ -5959,7 +5816,7 @@
             41,
             3255.0
           ],
-          "ms": 1201,
+          "ms": 1023,
           "path": "independent_tensor_holdout/4_210809037.json",
           "seed": 210809037.0,
           "settled": false
@@ -5970,7 +5827,7 @@
             0,
             0,
             27,
-            3061.0
+            3063.0
           ],
           "before": [
             0,
@@ -5979,7 +5836,7 @@
             27,
             3063.0
           ],
-          "ms": 1516,
+          "ms": 1023,
           "path": "independent_tensor_holdout/4_2147437008.json",
           "seed": 2147437008.0,
           "settled": false
@@ -5990,7 +5847,7 @@
             0,
             0,
             25,
-            3077.0
+            3075.0
           ],
           "before": [
             0,
@@ -5999,7 +5856,7 @@
             25,
             3077.0
           ],
-          "ms": 1073,
+          "ms": 1095,
           "path": "independent_tensor_holdout/4_284166486.json",
           "seed": 284166486.0,
           "settled": false
@@ -6019,7 +5876,7 @@
             41,
             3370.0
           ],
-          "ms": 1047,
+          "ms": 1028,
           "path": "independent_tensor_holdout/4_308520987.json",
           "seed": 308520987.0,
           "settled": false
@@ -6039,7 +5896,7 @@
             31,
             3068.0
           ],
-          "ms": 1260,
+          "ms": 1156,
           "path": "independent_tensor_holdout/4_314115624.json",
           "seed": 314115624.0,
           "settled": false
@@ -6059,7 +5916,7 @@
             30,
             2939.0
           ],
-          "ms": 1043,
+          "ms": 1020,
           "path": "independent_tensor_holdout/4_348728655.json",
           "seed": 348728655.0,
           "settled": false
@@ -6079,7 +5936,7 @@
             32,
             3248.0
           ],
-          "ms": 1075,
+          "ms": 1020,
           "path": "independent_tensor_holdout/4_475786162.json",
           "seed": 475786162.0,
           "settled": false
@@ -6090,7 +5947,7 @@
             0,
             0,
             31,
-            3218.0
+            3220.0
           ],
           "before": [
             0,
@@ -6099,7 +5956,7 @@
             31,
             3220.0
           ],
-          "ms": 1431,
+          "ms": 1030,
           "path": "independent_tensor_holdout/4_506889667.json",
           "seed": 506889667.0,
           "settled": false
@@ -6110,7 +5967,7 @@
             0,
             0,
             32,
-            3130.0
+            3131.0
           ],
           "before": [
             0,
@@ -6119,7 +5976,7 @@
             32,
             3131.0
           ],
-          "ms": 1372,
+          "ms": 1033,
           "path": "independent_tensor_holdout/4_735113572.json",
           "seed": 735113572.0,
           "settled": false
@@ -6139,7 +5996,7 @@
             30,
             3155.0
           ],
-          "ms": 1055,
+          "ms": 1020,
           "path": "independent_tensor_holdout/4_753983093.json",
           "seed": 753983093.0,
           "settled": false
@@ -6159,7 +6016,7 @@
             26,
             3101.0
           ],
-          "ms": 1346,
+          "ms": 1171,
           "path": "independent_tensor_holdout/4_829770855.json",
           "seed": 829770855.0,
           "settled": false
@@ -6170,7 +6027,7 @@
             0,
             0,
             28,
-            2876.0
+            2877.0
           ],
           "before": [
             0,
@@ -6179,7 +6036,7 @@
             28,
             2878.0
           ],
-          "ms": 1356,
+          "ms": 1031,
           "path": "independent_tensor_holdout/4_94928398.json",
           "seed": 94928398.0,
           "settled": false
@@ -6199,24 +6056,3124 @@
             31,
             2975.0
           ],
-          "ms": 1100,
+          "ms": 1024,
           "path": "independent_tensor_holdout/4_9656404.json",
           "seed": 9656404.0,
           "settled": false
         }
       ],
-      "report": "sector_inputs/frontier_sessions/748cea9c3a0e4c56ac3642a0eb33d21a/reply_0.json",
-      "report_sha256": "9d594cff0e5aad607fffb3481be31a311bba7b51e00e483424f877edb6a90507"
+      "source_sha256": {
+        "engine/godot/core/map/board_boundary_layout.gd": "e30c04d4cbd43f9643afad290c091057f0000ed387df6931b3f177f4a847d378",
+        "engine/godot/core/map/board_boundary_topology.gd": "36583a2d199352a53975adcb2a338d835caa45d85615fad54fffb81ea4058e81",
+        "engine/godot/core/map/board_chain_layout.gd": "15d5a2c299ebbf84f06f75e3af12d6d97c65380e6f911f57a1003c007e28130d",
+        "engine/godot/core/map/board_city_alignment.gd": "750c7bc5b253b7385c830b0a580fa2b256acacfcac18ddd24b20011d5844d67b",
+        "engine/godot/core/map/board_city_ports.gd": "1da47f921e378313f69d4c0af5b08d61a7c14110754258493c1a7865a3eeec44",
+        "engine/godot/core/map/board_city_spacing.gd": "4810b1a2bd901c967d80f75d6c5624e24dde029fd0b6cf3bceba034d285d5de8",
+        "engine/godot/core/map/board_connection_groups.gd": "cb5750efb9cac35265e41789c8bf017f43fa0dab9ce34861cd621f6e3d2b7093",
+        "engine/godot/core/map/board_difference_constraints.gd": "326efd39d298bc09e3bb49494faace9df7b6710cd7d2a5a9f02dcf2edd44cebd",
+        "engine/godot/core/map/board_embedding_repair.gd": "c86345a8104f11bab46a40888f3efd6f26f0a4799756e40a2fa26472efd7c309",
+        "engine/godot/core/map/board_entry_routes.gd": "8fab685da619d7977bff61e1f7e3bd71387bab6ec7fb33d340e4c7257cdfdcc0",
+        "engine/godot/core/map/board_frame_router.gd": "3c4c1ecd2158b712dfcbf96913d882de6377ef7e6cf4425edd68016c4d67d18c",
+        "engine/godot/core/map/board_initial_routes.gd": "019af72eb1034a31cce265c77fd46a5c8a11475722107809cc374d3358745120",
+        "engine/godot/core/map/board_integer_constraints.gd": "7dd8033d1b5f083a4e00bc6fbcd5a979c5e2acc9c74bbd9907afd36782a30a9f",
+        "engine/godot/core/map/board_joint_compaction.gd": "09f83746717bcc4481269d6d6ce15054440e0a7db71321a639472e439f7c1deb",
+        "engine/godot/core/map/board_junction_layout.gd": "940dcf4c5aab0339e93c9e7fd2d6d4d37a8ecc080995c182020bec4eac880451",
+        "engine/godot/core/map/board_metrics.gd": "6f9149cc174bc9589c816d625caac9abbb39fbe711eaba61b58fbcb1fc3bec53",
+        "engine/godot/core/map/board_planarity.gd": "dfb6ec19ae7c3654cbe944aaf2d374cfd52ec83f814b95dd08e21b64d8baf048",
+        "engine/godot/core/map/board_prepared_constructor.gd": "969621b6a9e5cca2a3074ae9f8feb14e12d85debab65c44d15cbc5dfd84b85f4",
+        "engine/godot/core/map/board_prepared_optimizer.gd": "c598c81130fee6397de6e5bbad83a6dc590d4b7e9f7e3003e69179412f740a0e",
+        "engine/godot/core/map/board_prepared_router.gd": "1adcffba0322a9741f944b8ab529e679a07f7a5725e1455a406e5ded6417fae8",
+        "engine/godot/core/map/board_quality.gd": "55c208bf37208268470cbbf823aa96be71299278868a6bab3b242601f52b51d4",
+        "engine/godot/core/map/board_route_cleanup.gd": "f700d161cb9eb425d68e181cce21451239452cb33d2df5577ee7340923b37575",
+        "engine/godot/core/map/board_route_repair.gd": "77c772dde2428f48967c3f5e76831bd66fccf770279e7bcb0670d6c8025de769",
+        "engine/godot/core/map/board_spacing.gd": "0a6333d286334a8eef2c7bcdb6d59ade6aac151bd25666e5cdd1f0811ff00d98",
+        "engine/godot/core/map/board_system_routing.gd": "39e7dde96f3c3dbbc75d873b52b43591b886c48979b3dbe6a7cfcd8a9e7e80bf",
+        "engine/godot/core/map/board_tile_packing.gd": "74d271b1d52d87074cbd5d9013832989e12b21eaa9e715731e3db129d893dad9",
+        "engine/godot/core/map/board_tile_zones.gd": "93d0724b3f07fb2f88e803f0a59595552b53766b19bd55819fc353951a3d19e2",
+        "engine/godot/core/map/board_trace_geometry.gd": "67d69566274f12d2566fdfdf3bb35ea81d01b899415df851e475f5343057e614",
+        "engine/godot/core/map/board_trace_rendering.gd": "f1c448fc5c564df173582615ae5d548437b9821a8c87ed6c362ca60b5e75366f",
+        "engine/godot/core/map/board_visibility_routes.gd": "967e1cc936dfd6104ab30ac443094977b48f3ab5042e5e467f1397468ff36fd7",
+        "hs_unity/render/board_connector_city_alignment.gd": "080624cba083126d60fea8447115c231bbfb3e54d33a12f654806c7dfee0dac8",
+        "hs_unity/render/board_connector_city_policy.gd": "24649c9d9ad12d215b700ba731e88d2da840c92ea692c5641191dfa163bcd832",
+        "hs_unity/render/board_connector_compose.gd": "cdf227803d82f9589f98ded839818b0fca19977e338ee2c5cbe08d6b5bed91de",
+        "hs_unity/render/board_connector_drawing_rules.gd": "8f21aea8b25000ffeefd38be7a8819809268d3780b640e2d2a2f9841ed35cc8f",
+        "hs_unity/render/board_connector_entry_policy.gd": "7a2388bb9f7a1af05a02f76c87c58f870beac39b4ea5210ee0deebd17ccc58c9",
+        "hs_unity/render/board_connector_full_quality_templates.gd": "a2f076be52828f9325d2f861eb3bdbd23368eee10617675227dc731841bd1ffe",
+        "hs_unity/render/board_connector_geometry_states.gd": "5c782cd98ae99961536e3e356cc0c0b87405670fa1f554849af262fefaeaed1d",
+        "hs_unity/render/board_connector_joint_fan_optimizer.gd": "bf773b9b9933462c861c62e4530c4713df351a869fb3371774f25268a59128cf",
+        "hs_unity/render/board_connector_lane_rows.gd": "eeff5924ef492f216d99795c6691b41861027351d0cd60ff8af6c9fbdce77d2f",
+        "hs_unity/render/board_connector_module_states_verify_probe.gd": "ad8af7d5e0b7965cd944c0b22ef777557a52d35a996d512dabf2c63fd0796b7c",
+        "hs_unity/render/board_connector_native_fragments.gd": "10fa88aa62eb34ef2f91a30bcf504ef0db3ed1a1d668cd36dfaace563eb6a402",
+        "hs_unity/render/board_connector_packet_contract.gd": "d3e9d0106e03305c9054060f220f42724a2e7bcef19e2c89aee33dda239a66fc",
+        "hs_unity/render/board_connector_painted_audit.gd": "d01fdb145dc0637cc3432023e60a6cc3a0b2e4e851eaf16f1b2cfe29ce8016ec",
+        "hs_unity/render/board_connector_prepared_components.gd": "01fa1882f43ca853d26645b5fb464cb228713987d6e10c7ca51c69cd1e02959a",
+        "hs_unity/render/board_connector_prepared_marker_cells.gd": "13054544ffee037d94f996ef54296aab98428fdbe0662c6bae4ff0e8c3ded341",
+        "hs_unity/render/board_connector_prepared_packets.gd": "643b75222b6cf1e4872ac253af1e61353ea8211f11f5645f374af8afd19b66f5",
+        "hs_unity/render/board_connector_prepared_tensor.gd": "00c7a9f8787cb02972c9c4ab40f0d0669a1d483b1b38866784ae27d78edb74f6",
+        "hs_unity/render/board_connector_projection_index.gd": "e9d49c1d969bbdc772851bdc0e93e105f0c8cf010564011dab62241081b52e4c",
+        "hs_unity/render/board_connector_score_terms.gd": "3efffdc68f6e14a6e0020764f88042364829b7f6164a50b265e93a544c381ef5",
+        "hs_unity/render/board_connector_scored_choice.gd": "3ddfd2d985f51fdc38d075f88aef785846486c8eac4a60c5d4c7ef2cc78c8fc6",
+        "hs_unity/render/board_connector_sector_boundary_validation.gd": "d12ce99d11fd6a2d9d8ca1d6358c399278ebec84459d820941ca0e359b17b7ae",
+        "hs_unity/render/board_connector_sector_boundary_worker.gd": "decff908bcfc7f73bb31aa700fb80f522c7d69dbbb14d3910ac4c484444493a4",
+        "hs_unity/render/board_connector_sector_context_key.gd": "09755ff3a21b123db8b4cdae877a4434d915e376e78b748b7bac6ce2cfbbba0f",
+        "hs_unity/render/board_connector_sector_context_worker.gd": "900e23cf474531b375af48f3fe1badd5cda757e9c61e33eb18fb290f851bcf7d",
+        "hs_unity/render/board_connector_sector_prepared_routes.gd": "deb9f5bd47f7ec33e2f7b84ac4a6315e4f3705308a984618182472231f08ec23",
+        "hs_unity/render/board_connector_source_guard.gd": "61e5249fd6286da834e012ba1dd9d1ee30928ed7ca03fd994b896c8657feb545",
+        "hs_unity/render/board_constructor_bake_probe.gd": "caeb31782081b977e0e4c8a8f757de1a0aa02cf43cd555310ea0c9dc092e4261",
+        "hs_unity/render/board_constructor_compact_core.gd": "22bf6576dfed5314d271d7382697013de22c2c6aa496d851a41dde73587b85e1",
+        "hs_unity/render/board_constructor_compact_lanes.gd": "bd783350c5cbb315f057de293af4ab6aa511b7688d73bd237257038a4d55884c",
+        "hs_unity/render/board_constructor_compact_verify_probe.gd": "e08e902eed223678d776ecc6a8b81d9f2feda190ae749076e8b5aae23c0f0681",
+        "hs_unity/render/board_prepared_optimizer_corpus.gd": "224d41d2cd447c8d8287e907c16bb7ffcd0427cd894838ea48891e1d436ec05f",
+        "hs_unity/render/board_prepared_optimizer_test.py": "348fe9c3b4bc8104f71fbb073460204ac37bbcfeb51e9fe595275e02889387d0"
+      },
+      "report": "sector_inputs/frontier_sessions/58bedc3827cb47cdbc8723ec9cd8e538/reply_0.json",
+      "report_sha256": "4c7617ce480584263ac2326692b31ea33837035b0387b4095c3505a51423f662"
     },
     "contract": {
       "boards": 5,
       "complete": true,
       "moved_cities": 15,
       "native_five_way_junctions": 2,
-      "packet_sha256": "add0029e03f3f043777ccdeb9853ea21b9c5c5010f0aaf8fc65985498110a37d",
+      "packet_sha256": "972fd3db33f8828233859c5c8957d379f8ff00ee23b0debd877abfa638741d2b",
       "rejected_mutations": 50,
-      "report": "sector_inputs/frontier_sessions/6084035e19f7468fbdf4e97e46a18de7/reply_0.json",
-      "report_sha256": "68eec6129168f34043cc9a84e1213ea75cf9f22ae1a1bf28a42dc51a209ca137"
+      "source_sha256": {
+        "engine/godot/core/map/board_boundary_layout.gd": "e30c04d4cbd43f9643afad290c091057f0000ed387df6931b3f177f4a847d378",
+        "engine/godot/core/map/board_boundary_topology.gd": "36583a2d199352a53975adcb2a338d835caa45d85615fad54fffb81ea4058e81",
+        "engine/godot/core/map/board_chain_layout.gd": "15d5a2c299ebbf84f06f75e3af12d6d97c65380e6f911f57a1003c007e28130d",
+        "engine/godot/core/map/board_city_alignment.gd": "750c7bc5b253b7385c830b0a580fa2b256acacfcac18ddd24b20011d5844d67b",
+        "engine/godot/core/map/board_city_ports.gd": "1da47f921e378313f69d4c0af5b08d61a7c14110754258493c1a7865a3eeec44",
+        "engine/godot/core/map/board_city_spacing.gd": "4810b1a2bd901c967d80f75d6c5624e24dde029fd0b6cf3bceba034d285d5de8",
+        "engine/godot/core/map/board_connection_groups.gd": "cb5750efb9cac35265e41789c8bf017f43fa0dab9ce34861cd621f6e3d2b7093",
+        "engine/godot/core/map/board_difference_constraints.gd": "326efd39d298bc09e3bb49494faace9df7b6710cd7d2a5a9f02dcf2edd44cebd",
+        "engine/godot/core/map/board_embedding_repair.gd": "c86345a8104f11bab46a40888f3efd6f26f0a4799756e40a2fa26472efd7c309",
+        "engine/godot/core/map/board_entry_routes.gd": "8fab685da619d7977bff61e1f7e3bd71387bab6ec7fb33d340e4c7257cdfdcc0",
+        "engine/godot/core/map/board_frame_router.gd": "3c4c1ecd2158b712dfcbf96913d882de6377ef7e6cf4425edd68016c4d67d18c",
+        "engine/godot/core/map/board_initial_routes.gd": "019af72eb1034a31cce265c77fd46a5c8a11475722107809cc374d3358745120",
+        "engine/godot/core/map/board_integer_constraints.gd": "7dd8033d1b5f083a4e00bc6fbcd5a979c5e2acc9c74bbd9907afd36782a30a9f",
+        "engine/godot/core/map/board_joint_compaction.gd": "09f83746717bcc4481269d6d6ce15054440e0a7db71321a639472e439f7c1deb",
+        "engine/godot/core/map/board_junction_layout.gd": "940dcf4c5aab0339e93c9e7fd2d6d4d37a8ecc080995c182020bec4eac880451",
+        "engine/godot/core/map/board_metrics.gd": "6f9149cc174bc9589c816d625caac9abbb39fbe711eaba61b58fbcb1fc3bec53",
+        "engine/godot/core/map/board_planarity.gd": "dfb6ec19ae7c3654cbe944aaf2d374cfd52ec83f814b95dd08e21b64d8baf048",
+        "engine/godot/core/map/board_prepared_constructor.gd": "969621b6a9e5cca2a3074ae9f8feb14e12d85debab65c44d15cbc5dfd84b85f4",
+        "engine/godot/core/map/board_prepared_optimizer.gd": "c598c81130fee6397de6e5bbad83a6dc590d4b7e9f7e3003e69179412f740a0e",
+        "engine/godot/core/map/board_prepared_router.gd": "1adcffba0322a9741f944b8ab529e679a07f7a5725e1455a406e5ded6417fae8",
+        "engine/godot/core/map/board_quality.gd": "55c208bf37208268470cbbf823aa96be71299278868a6bab3b242601f52b51d4",
+        "engine/godot/core/map/board_route_cleanup.gd": "f700d161cb9eb425d68e181cce21451239452cb33d2df5577ee7340923b37575",
+        "engine/godot/core/map/board_route_repair.gd": "77c772dde2428f48967c3f5e76831bd66fccf770279e7bcb0670d6c8025de769",
+        "engine/godot/core/map/board_spacing.gd": "0a6333d286334a8eef2c7bcdb6d59ade6aac151bd25666e5cdd1f0811ff00d98",
+        "engine/godot/core/map/board_system_routing.gd": "39e7dde96f3c3dbbc75d873b52b43591b886c48979b3dbe6a7cfcd8a9e7e80bf",
+        "engine/godot/core/map/board_tile_packing.gd": "74d271b1d52d87074cbd5d9013832989e12b21eaa9e715731e3db129d893dad9",
+        "engine/godot/core/map/board_tile_zones.gd": "93d0724b3f07fb2f88e803f0a59595552b53766b19bd55819fc353951a3d19e2",
+        "engine/godot/core/map/board_trace_geometry.gd": "67d69566274f12d2566fdfdf3bb35ea81d01b899415df851e475f5343057e614",
+        "engine/godot/core/map/board_trace_rendering.gd": "f1c448fc5c564df173582615ae5d548437b9821a8c87ed6c362ca60b5e75366f",
+        "engine/godot/core/map/board_visibility_routes.gd": "967e1cc936dfd6104ab30ac443094977b48f3ab5042e5e467f1397468ff36fd7",
+        "hs_unity/render/board_connector_city_alignment.gd": "080624cba083126d60fea8447115c231bbfb3e54d33a12f654806c7dfee0dac8",
+        "hs_unity/render/board_connector_city_policy.gd": "24649c9d9ad12d215b700ba731e88d2da840c92ea692c5641191dfa163bcd832",
+        "hs_unity/render/board_connector_compose.gd": "cdf227803d82f9589f98ded839818b0fca19977e338ee2c5cbe08d6b5bed91de",
+        "hs_unity/render/board_connector_drawing_rules.gd": "8f21aea8b25000ffeefd38be7a8819809268d3780b640e2d2a2f9841ed35cc8f",
+        "hs_unity/render/board_connector_entry_policy.gd": "7a2388bb9f7a1af05a02f76c87c58f870beac39b4ea5210ee0deebd17ccc58c9",
+        "hs_unity/render/board_connector_full_quality_templates.gd": "a2f076be52828f9325d2f861eb3bdbd23368eee10617675227dc731841bd1ffe",
+        "hs_unity/render/board_connector_geometry_states.gd": "5c782cd98ae99961536e3e356cc0c0b87405670fa1f554849af262fefaeaed1d",
+        "hs_unity/render/board_connector_joint_fan_optimizer.gd": "bf773b9b9933462c861c62e4530c4713df351a869fb3371774f25268a59128cf",
+        "hs_unity/render/board_connector_lane_rows.gd": "eeff5924ef492f216d99795c6691b41861027351d0cd60ff8af6c9fbdce77d2f",
+        "hs_unity/render/board_connector_module_states_verify_probe.gd": "ad8af7d5e0b7965cd944c0b22ef777557a52d35a996d512dabf2c63fd0796b7c",
+        "hs_unity/render/board_connector_native_fragments.gd": "10fa88aa62eb34ef2f91a30bcf504ef0db3ed1a1d668cd36dfaace563eb6a402",
+        "hs_unity/render/board_connector_packet_contract.gd": "d3e9d0106e03305c9054060f220f42724a2e7bcef19e2c89aee33dda239a66fc",
+        "hs_unity/render/board_connector_painted_audit.gd": "d01fdb145dc0637cc3432023e60a6cc3a0b2e4e851eaf16f1b2cfe29ce8016ec",
+        "hs_unity/render/board_connector_prepared_components.gd": "01fa1882f43ca853d26645b5fb464cb228713987d6e10c7ca51c69cd1e02959a",
+        "hs_unity/render/board_connector_prepared_marker_cells.gd": "13054544ffee037d94f996ef54296aab98428fdbe0662c6bae4ff0e8c3ded341",
+        "hs_unity/render/board_connector_prepared_packets.gd": "643b75222b6cf1e4872ac253af1e61353ea8211f11f5645f374af8afd19b66f5",
+        "hs_unity/render/board_connector_prepared_tensor.gd": "00c7a9f8787cb02972c9c4ab40f0d0669a1d483b1b38866784ae27d78edb74f6",
+        "hs_unity/render/board_connector_projection_index.gd": "e9d49c1d969bbdc772851bdc0e93e105f0c8cf010564011dab62241081b52e4c",
+        "hs_unity/render/board_connector_score_terms.gd": "3efffdc68f6e14a6e0020764f88042364829b7f6164a50b265e93a544c381ef5",
+        "hs_unity/render/board_connector_scored_choice.gd": "3ddfd2d985f51fdc38d075f88aef785846486c8eac4a60c5d4c7ef2cc78c8fc6",
+        "hs_unity/render/board_connector_sector_boundary_validation.gd": "d12ce99d11fd6a2d9d8ca1d6358c399278ebec84459d820941ca0e359b17b7ae",
+        "hs_unity/render/board_connector_sector_boundary_worker.gd": "decff908bcfc7f73bb31aa700fb80f522c7d69dbbb14d3910ac4c484444493a4",
+        "hs_unity/render/board_connector_sector_context_key.gd": "09755ff3a21b123db8b4cdae877a4434d915e376e78b748b7bac6ce2cfbbba0f",
+        "hs_unity/render/board_connector_sector_context_worker.gd": "900e23cf474531b375af48f3fe1badd5cda757e9c61e33eb18fb290f851bcf7d",
+        "hs_unity/render/board_connector_sector_prepared_routes.gd": "deb9f5bd47f7ec33e2f7b84ac4a6315e4f3705308a984618182472231f08ec23",
+        "hs_unity/render/board_connector_source_guard.gd": "61e5249fd6286da834e012ba1dd9d1ee30928ed7ca03fd994b896c8657feb545",
+        "hs_unity/render/board_constructor_bake_probe.gd": "caeb31782081b977e0e4c8a8f757de1a0aa02cf43cd555310ea0c9dc092e4261",
+        "hs_unity/render/board_constructor_compact_core.gd": "22bf6576dfed5314d271d7382697013de22c2c6aa496d851a41dde73587b85e1",
+        "hs_unity/render/board_constructor_compact_lanes.gd": "bd783350c5cbb315f057de293af4ab6aa511b7688d73bd237257038a4d55884c",
+        "hs_unity/render/board_constructor_compact_verify_probe.gd": "e08e902eed223678d776ecc6a8b81d9f2feda190ae749076e8b5aae23c0f0681",
+        "hs_unity/render/board_prepared_optimizer_contract.gd": "9ee642a0a73207fbd866f8d446d6d1333bf7de3e90025a82b988d341c6d5ae71",
+        "hs_unity/render/board_prepared_optimizer_test.py": "348fe9c3b4bc8104f71fbb073460204ac37bbcfeb51e9fe595275e02889387d0"
+      },
+      "report": "sector_inputs/frontier_sessions/f1c227b1b3bd4ad9a9beb717dc2822cb/reply_0.json",
+      "report_sha256": "6f68bf2e4d44485aecab016d97fd57e2ee9181b9f9ee41ba585e8216a2130b55"
+    },
+    "runtime": {
+      "boards": 6,
+      "complete": true,
+      "identical_seed_drawings": 12,
+      "packet_sha256": "a2511f2719c2708485465b0c40dfff39b2266bd9236818e5efab02c56672cd5e",
+      "trials": [
+        {
+          "cold_ms": 9325,
+          "score": [
+            0,
+            0,
+            0,
+            29,
+            3107.0
+          ],
+          "seed": 2026122007.0,
+          "settled": false,
+          "warm_ms": 91
+        },
+        {
+          "cold_ms": 9454,
+          "score": [
+            0,
+            0,
+            0,
+            33,
+            3013.0
+          ],
+          "seed": 2026122012.0,
+          "settled": false,
+          "warm_ms": 99
+        },
+        {
+          "cold_ms": 9474,
+          "score": [
+            0,
+            0,
+            0,
+            31,
+            3027.0
+          ],
+          "seed": 2026122013.0,
+          "settled": false,
+          "warm_ms": 94
+        },
+        {
+          "cold_ms": 9457,
+          "score": [
+            0,
+            0,
+            0,
+            36,
+            2965.0
+          ],
+          "seed": 2026122014.0,
+          "settled": false,
+          "warm_ms": 99
+        },
+        {
+          "cold_ms": 9330,
+          "score": [
+            0,
+            0,
+            0,
+            35,
+            3178.0
+          ],
+          "seed": 2026122015.0,
+          "settled": false,
+          "warm_ms": 90
+        },
+        {
+          "cold_ms": 9385,
+          "score": [
+            0,
+            0,
+            0,
+            76,
+            3957.0
+          ],
+          "seed": 2026122016.0,
+          "settled": false,
+          "warm_ms": 108
+        }
+      ],
+      "source_sha256": {
+        "engine/godot/core/map/board_boundary_layout.gd": "e30c04d4cbd43f9643afad290c091057f0000ed387df6931b3f177f4a847d378",
+        "engine/godot/core/map/board_boundary_topology.gd": "36583a2d199352a53975adcb2a338d835caa45d85615fad54fffb81ea4058e81",
+        "engine/godot/core/map/board_chain_layout.gd": "15d5a2c299ebbf84f06f75e3af12d6d97c65380e6f911f57a1003c007e28130d",
+        "engine/godot/core/map/board_city_alignment.gd": "750c7bc5b253b7385c830b0a580fa2b256acacfcac18ddd24b20011d5844d67b",
+        "engine/godot/core/map/board_city_ports.gd": "1da47f921e378313f69d4c0af5b08d61a7c14110754258493c1a7865a3eeec44",
+        "engine/godot/core/map/board_city_spacing.gd": "4810b1a2bd901c967d80f75d6c5624e24dde029fd0b6cf3bceba034d285d5de8",
+        "engine/godot/core/map/board_connection_groups.gd": "cb5750efb9cac35265e41789c8bf017f43fa0dab9ce34861cd621f6e3d2b7093",
+        "engine/godot/core/map/board_difference_constraints.gd": "326efd39d298bc09e3bb49494faace9df7b6710cd7d2a5a9f02dcf2edd44cebd",
+        "engine/godot/core/map/board_embedding_repair.gd": "c86345a8104f11bab46a40888f3efd6f26f0a4799756e40a2fa26472efd7c309",
+        "engine/godot/core/map/board_entry_routes.gd": "8fab685da619d7977bff61e1f7e3bd71387bab6ec7fb33d340e4c7257cdfdcc0",
+        "engine/godot/core/map/board_frame_router.gd": "3c4c1ecd2158b712dfcbf96913d882de6377ef7e6cf4425edd68016c4d67d18c",
+        "engine/godot/core/map/board_initial_routes.gd": "019af72eb1034a31cce265c77fd46a5c8a11475722107809cc374d3358745120",
+        "engine/godot/core/map/board_integer_constraints.gd": "7dd8033d1b5f083a4e00bc6fbcd5a979c5e2acc9c74bbd9907afd36782a30a9f",
+        "engine/godot/core/map/board_joint_compaction.gd": "09f83746717bcc4481269d6d6ce15054440e0a7db71321a639472e439f7c1deb",
+        "engine/godot/core/map/board_junction_layout.gd": "940dcf4c5aab0339e93c9e7fd2d6d4d37a8ecc080995c182020bec4eac880451",
+        "engine/godot/core/map/board_metrics.gd": "6f9149cc174bc9589c816d625caac9abbb39fbe711eaba61b58fbcb1fc3bec53",
+        "engine/godot/core/map/board_planarity.gd": "dfb6ec19ae7c3654cbe944aaf2d374cfd52ec83f814b95dd08e21b64d8baf048",
+        "engine/godot/core/map/board_prepared_constructor.gd": "969621b6a9e5cca2a3074ae9f8feb14e12d85debab65c44d15cbc5dfd84b85f4",
+        "engine/godot/core/map/board_prepared_optimizer.gd": "c598c81130fee6397de6e5bbad83a6dc590d4b7e9f7e3003e69179412f740a0e",
+        "engine/godot/core/map/board_prepared_router.gd": "1adcffba0322a9741f944b8ab529e679a07f7a5725e1455a406e5ded6417fae8",
+        "engine/godot/core/map/board_quality.gd": "55c208bf37208268470cbbf823aa96be71299278868a6bab3b242601f52b51d4",
+        "engine/godot/core/map/board_route_cleanup.gd": "f700d161cb9eb425d68e181cce21451239452cb33d2df5577ee7340923b37575",
+        "engine/godot/core/map/board_route_repair.gd": "77c772dde2428f48967c3f5e76831bd66fccf770279e7bcb0670d6c8025de769",
+        "engine/godot/core/map/board_spacing.gd": "0a6333d286334a8eef2c7bcdb6d59ade6aac151bd25666e5cdd1f0811ff00d98",
+        "engine/godot/core/map/board_system_routing.gd": "39e7dde96f3c3dbbc75d873b52b43591b886c48979b3dbe6a7cfcd8a9e7e80bf",
+        "engine/godot/core/map/board_tile_packing.gd": "74d271b1d52d87074cbd5d9013832989e12b21eaa9e715731e3db129d893dad9",
+        "engine/godot/core/map/board_tile_zones.gd": "93d0724b3f07fb2f88e803f0a59595552b53766b19bd55819fc353951a3d19e2",
+        "engine/godot/core/map/board_trace_geometry.gd": "67d69566274f12d2566fdfdf3bb35ea81d01b899415df851e475f5343057e614",
+        "engine/godot/core/map/board_trace_rendering.gd": "f1c448fc5c564df173582615ae5d548437b9821a8c87ed6c362ca60b5e75366f",
+        "engine/godot/core/map/board_visibility_routes.gd": "967e1cc936dfd6104ab30ac443094977b48f3ab5042e5e467f1397468ff36fd7",
+        "engine/godot/core/map/prepared/city_alignment.gd": "7c3b8e77ce3252cce6a251ad5e9a62d1194a8480bc9ada42fc00a482d96e9adb",
+        "engine/godot/core/map/prepared/city_policy.gd": "6eba2fb29b27cd67dbfb4b53204463956ff9a645d0ae32655998a33dbf60522c",
+        "engine/godot/core/map/prepared/compose.gd": "e253540df77492555e6c8cc47771b7e89aed4b726f6c2c135fb7ec5ce48802db",
+        "engine/godot/core/map/prepared/constructor.gd": "69a91bcb4b9ba83f79af78a52dd70a67056c284dec5987a9d304e503642b517b",
+        "engine/godot/core/map/prepared/drawing_rules.gd": "540af8ab278ddd45bd3eb44e6b8ec1f38f5a79ff2ba5a1d68148478810f768ae",
+        "engine/godot/core/map/prepared/entry_policy.gd": "7a2388bb9f7a1af05a02f76c87c58f870beac39b4ea5210ee0deebd17ccc58c9",
+        "engine/godot/core/map/prepared/geometry_states.gd": "86489e9b047617cf10f894584545155cced6e0171ef400c290ae010d94c2cfe7",
+        "engine/godot/core/map/prepared/identity.gd": "61739248b679d52c0c07fe48eecd81edca9f92002e8483db4d8a1ad03e5663dd",
+        "engine/godot/core/map/prepared/joint_fan_optimizer.gd": "116772cc0284e9eaac4a841b086210be67adcba834a44f4f708d40bbfae0db8b",
+        "engine/godot/core/map/prepared/lane_rows.gd": "eeff5924ef492f216d99795c6691b41861027351d0cd60ff8af6c9fbdce77d2f",
+        "engine/godot/core/map/prepared/native_fragments.gd": "10fa88aa62eb34ef2f91a30bcf504ef0db3ed1a1d668cd36dfaace563eb6a402",
+        "engine/godot/core/map/prepared/optimizer.gd": "e450b969c5c03bf430f3615027074034aa51d2625bb5842c9b940fe034b3296f",
+        "engine/godot/core/map/prepared/packets.gd": "20a5d54d30fd4a7217eac6a289774ee278e2fc051e5b97041d6c59fe364326c2",
+        "engine/godot/core/map/prepared/painted_audit.gd": "22a6190b2e406305883e75400efa57840261e7bc0ce02ac56816b1e18a08729a",
+        "engine/godot/core/map/prepared/prepared_components.gd": "01fa1882f43ca853d26645b5fb464cb228713987d6e10c7ca51c69cd1e02959a",
+        "engine/godot/core/map/prepared/prepared_marker_cells.gd": "7cf7db5a88fb99b9e628e238b2a9fb6a5a7d1a2964fb6d4d32d64a8e0301a11e",
+        "engine/godot/core/map/prepared/prepared_tensor.gd": "ad8c1c113bd5ce72ea4eb1050394ba1ae5aa4aac966fcc802b874808513a9c18",
+        "engine/godot/core/map/prepared/projection_index.gd": "e9d49c1d969bbdc772851bdc0e93e105f0c8cf010564011dab62241081b52e4c",
+        "engine/godot/core/map/prepared/prune.gd": "7f657020cefae32a8de71b89a7cae8a28e998fde0a3ca331d9abf93a9af6d93f",
+        "engine/godot/core/map/prepared/router.gd": "7c3c2bed3c640ea51d5ecc5221f42346496b6699bfd060481ba64aff675a82a6",
+        "engine/godot/core/map/prepared/score_terms.gd": "ea6453907ab454213b17c9e805c9cdb9bf17351e6d682c08899a8ea8fd5e5259",
+        "engine/godot/core/map/prepared/scored_choice.gd": "5b54662d61dca7774c2e7466b3ca3193ed2bc4fbe75b0f7df5a2ec2880ff42ce",
+        "engine/godot/core/map/prepared/shoulders.gd": "b667f24dce5592b917ce6ed02a874111ed5fea0ad2ad814ee749125521241b67",
+        "hs_unity/render/board_connector_city_alignment.gd": "080624cba083126d60fea8447115c231bbfb3e54d33a12f654806c7dfee0dac8",
+        "hs_unity/render/board_connector_city_policy.gd": "24649c9d9ad12d215b700ba731e88d2da840c92ea692c5641191dfa163bcd832",
+        "hs_unity/render/board_connector_compose.gd": "cdf227803d82f9589f98ded839818b0fca19977e338ee2c5cbe08d6b5bed91de",
+        "hs_unity/render/board_connector_drawing_rules.gd": "8f21aea8b25000ffeefd38be7a8819809268d3780b640e2d2a2f9841ed35cc8f",
+        "hs_unity/render/board_connector_entry_policy.gd": "7a2388bb9f7a1af05a02f76c87c58f870beac39b4ea5210ee0deebd17ccc58c9",
+        "hs_unity/render/board_connector_full_quality_templates.gd": "a2f076be52828f9325d2f861eb3bdbd23368eee10617675227dc731841bd1ffe",
+        "hs_unity/render/board_connector_geometry_states.gd": "5c782cd98ae99961536e3e356cc0c0b87405670fa1f554849af262fefaeaed1d",
+        "hs_unity/render/board_connector_joint_fan_optimizer.gd": "bf773b9b9933462c861c62e4530c4713df351a869fb3371774f25268a59128cf",
+        "hs_unity/render/board_connector_lane_rows.gd": "eeff5924ef492f216d99795c6691b41861027351d0cd60ff8af6c9fbdce77d2f",
+        "hs_unity/render/board_connector_module_states_verify_probe.gd": "ad8af7d5e0b7965cd944c0b22ef777557a52d35a996d512dabf2c63fd0796b7c",
+        "hs_unity/render/board_connector_native_fragments.gd": "10fa88aa62eb34ef2f91a30bcf504ef0db3ed1a1d668cd36dfaace563eb6a402",
+        "hs_unity/render/board_connector_packet_contract.gd": "d3e9d0106e03305c9054060f220f42724a2e7bcef19e2c89aee33dda239a66fc",
+        "hs_unity/render/board_connector_painted_audit.gd": "d01fdb145dc0637cc3432023e60a6cc3a0b2e4e851eaf16f1b2cfe29ce8016ec",
+        "hs_unity/render/board_connector_prepared_components.gd": "01fa1882f43ca853d26645b5fb464cb228713987d6e10c7ca51c69cd1e02959a",
+        "hs_unity/render/board_connector_prepared_marker_cells.gd": "13054544ffee037d94f996ef54296aab98428fdbe0662c6bae4ff0e8c3ded341",
+        "hs_unity/render/board_connector_prepared_packets.gd": "643b75222b6cf1e4872ac253af1e61353ea8211f11f5645f374af8afd19b66f5",
+        "hs_unity/render/board_connector_prepared_tensor.gd": "00c7a9f8787cb02972c9c4ab40f0d0669a1d483b1b38866784ae27d78edb74f6",
+        "hs_unity/render/board_connector_projection_index.gd": "e9d49c1d969bbdc772851bdc0e93e105f0c8cf010564011dab62241081b52e4c",
+        "hs_unity/render/board_connector_score_terms.gd": "3efffdc68f6e14a6e0020764f88042364829b7f6164a50b265e93a544c381ef5",
+        "hs_unity/render/board_connector_scored_choice.gd": "3ddfd2d985f51fdc38d075f88aef785846486c8eac4a60c5d4c7ef2cc78c8fc6",
+        "hs_unity/render/board_connector_sector_boundary_validation.gd": "d12ce99d11fd6a2d9d8ca1d6358c399278ebec84459d820941ca0e359b17b7ae",
+        "hs_unity/render/board_connector_sector_boundary_worker.gd": "decff908bcfc7f73bb31aa700fb80f522c7d69dbbb14d3910ac4c484444493a4",
+        "hs_unity/render/board_connector_sector_context_key.gd": "09755ff3a21b123db8b4cdae877a4434d915e376e78b748b7bac6ce2cfbbba0f",
+        "hs_unity/render/board_connector_sector_context_worker.gd": "900e23cf474531b375af48f3fe1badd5cda757e9c61e33eb18fb290f851bcf7d",
+        "hs_unity/render/board_connector_sector_prepared_routes.gd": "deb9f5bd47f7ec33e2f7b84ac4a6315e4f3705308a984618182472231f08ec23",
+        "hs_unity/render/board_connector_source_guard.gd": "61e5249fd6286da834e012ba1dd9d1ee30928ed7ca03fd994b896c8657feb545",
+        "hs_unity/render/board_constructor_bake_probe.gd": "caeb31782081b977e0e4c8a8f757de1a0aa02cf43cd555310ea0c9dc092e4261",
+        "hs_unity/render/board_constructor_compact_core.gd": "22bf6576dfed5314d271d7382697013de22c2c6aa496d851a41dde73587b85e1",
+        "hs_unity/render/board_constructor_compact_lanes.gd": "bd783350c5cbb315f057de293af4ab6aa511b7688d73bd237257038a4d55884c",
+        "hs_unity/render/board_constructor_compact_verify_probe.gd": "e08e902eed223678d776ecc6a8b81d9f2feda190ae749076e8b5aae23c0f0681",
+        "hs_unity/render/board_prepared_optimizer_test.py": "348fe9c3b4bc8104f71fbb073460204ac37bbcfeb51e9fe595275e02889387d0",
+        "hs_unity/render/board_prepared_runtime_probe.gd": "48c5466bcfcb6ac3c6b2fb9bca09364a0afa6dd06e8b00613471a37740105486"
+      },
+      "report": "sector_inputs/frontier_sessions/661cac75f3444b2d8e28e2ba03c38756/reply_0.json",
+      "report_sha256": "2e364de5900dcd42f15296c57650600aab6166df66bb655dceeb57ac57dc6571"
+    },
+    "stock": {
+      "checked": 8,
+      "complete": true,
+      "packet_sha256": "7c80ad64796a00b8a26facbc445ddc697fabf0afa47cf03f36f9eaad39e2d9aa",
+      "source_sha256": {
+        "hs_unity/render/board_prepared_optimizer_test.py": "348fe9c3b4bc8104f71fbb073460204ac37bbcfeb51e9fe595275e02889387d0",
+        "hs_unity/render/board_prepared_stock_contract.gd": "3d61fd01adefeec789419a4cd94253a3d037b2ffc9e48ab5aaac535d7fdebaec"
+      },
+      "report": "sector_inputs/frontier_sessions/6b282d1793a94a13a5487e4aa8104710/reply_0.json",
+      "report_sha256": "513c743a280464ac26d49d90b786793412aca96f56dced04354f98ffa28be6bd"
+    },
+    "embedding": {
+      "boards": 158,
+      "boards_with_native_order_changes": 7,
+      "complete": true,
+      "junctions_checked": 2943,
+      "junctions_with_native_order_changes": 7,
+      "packet_sha256": "1298e3ff2ea472f41ff7064a608db5e12fd1fb04a03bcae1f77e361342dc7033",
+      "retained": [
+        {
+          "changes": [
+            {
+              "actual": [
+                17,
+                20,
+                19,
+                18
+              ],
+              "anchored_edges": [
+                19,
+                17,
+                20
+              ],
+              "anchored_order_preserved": true,
+              "degree": 4,
+              "native": [
+                18,
+                19,
+                17,
+                20
+              ],
+              "node": "c_n2:C6_route4",
+              "reflected": false,
+              "separating": true
+            }
+          ],
+          "checked": 19,
+          "different": 1,
+          "reflected": 0,
+          "rotation_metadata": 0,
+          "score": [
+            0,
+            0,
+            0,
+            32,
+            3293.0
+          ]
+        },
+        {
+          "changes": [],
+          "checked": 19,
+          "different": 0,
+          "reflected": 0,
+          "rotation_metadata": 0,
+          "score": [
+            0,
+            0,
+            0,
+            115,
+            4729.0
+          ]
+        },
+        {
+          "changes": [
+            {
+              "actual": [
+                18,
+                17,
+                20,
+                19
+              ],
+              "anchored_edges": [
+                19,
+                17,
+                20
+              ],
+              "anchored_order_preserved": true,
+              "degree": 4,
+              "native": [
+                18,
+                19,
+                17,
+                20
+              ],
+              "node": "c_n2:C6_route4",
+              "reflected": false,
+              "separating": true
+            }
+          ],
+          "checked": 19,
+          "different": 1,
+          "reflected": 0,
+          "rotation_metadata": 0,
+          "score": [
+            0,
+            0,
+            0,
+            22,
+            2878.0
+          ]
+        },
+        {
+          "changes": [],
+          "checked": 19,
+          "different": 0,
+          "reflected": 0,
+          "rotation_metadata": 0,
+          "score": [
+            0,
+            0,
+            0,
+            35,
+            3183.0
+          ]
+        }
+      ],
+      "retained_seed": 2026122007.0,
+      "trials": [
+        {
+          "changes": [
+            {
+              "actual": [
+                11,
+                10,
+                9,
+                8
+              ],
+              "anchored_edges": [
+                8,
+                11,
+                10
+              ],
+              "anchored_order_preserved": true,
+              "degree": 4,
+              "native": [
+                8,
+                11,
+                9,
+                10
+              ],
+              "node": "c_s2:C6_route4",
+              "reflected": false,
+              "separating": true
+            }
+          ],
+          "checked": 20,
+          "different": 1,
+          "reflected": 0,
+          "rotation_metadata": 0,
+          "score": [
+            0,
+            0,
+            0,
+            29,
+            2947.0
+          ],
+          "seed": 1.0
+        },
+        {
+          "changes": [],
+          "checked": 18,
+          "different": 0,
+          "reflected": 0,
+          "rotation_metadata": 0,
+          "score": [
+            0,
+            0,
+            0,
+            31,
+            3046.0
+          ],
+          "seed": 1064514036.0
+        },
+        {
+          "changes": [],
+          "checked": 19,
+          "different": 0,
+          "reflected": 0,
+          "rotation_metadata": 0,
+          "score": [
+            0,
+            0,
+            0,
+            31,
+            3127.0
+          ],
+          "seed": 108.0
+        },
+        {
+          "changes": [],
+          "checked": 18,
+          "different": 0,
+          "reflected": 0,
+          "rotation_metadata": 0,
+          "score": [
+            0,
+            0,
+            0,
+            26,
+            3154.0
+          ],
+          "seed": 11.0
+        },
+        {
+          "changes": [],
+          "checked": 16,
+          "different": 0,
+          "reflected": 0,
+          "rotation_metadata": 0,
+          "score": [
+            0,
+            0,
+            0,
+            28,
+            3086.0
+          ],
+          "seed": 1124458851.0
+        },
+        {
+          "changes": [],
+          "checked": 19,
+          "different": 0,
+          "reflected": 0,
+          "rotation_metadata": 0,
+          "score": [
+            0,
+            0,
+            0,
+            31,
+            2885.0
+          ],
+          "seed": 1140373748.0
+        },
+        {
+          "changes": [],
+          "checked": 19,
+          "different": 0,
+          "reflected": 0,
+          "rotation_metadata": 0,
+          "score": [
+            0,
+            0,
+            0,
+            27,
+            3126.0
+          ],
+          "seed": 1166439382.0
+        },
+        {
+          "changes": [],
+          "checked": 17,
+          "different": 0,
+          "reflected": 0,
+          "rotation_metadata": 0,
+          "score": [
+            0,
+            0,
+            0,
+            25,
+            3029.0
+          ],
+          "seed": 1190468602.0
+        },
+        {
+          "changes": [],
+          "checked": 18,
+          "different": 0,
+          "reflected": 0,
+          "rotation_metadata": 0,
+          "score": [
+            0,
+            0,
+            0,
+            28,
+            3023.0
+          ],
+          "seed": 1195821131.0
+        },
+        {
+          "changes": [],
+          "checked": 21,
+          "different": 0,
+          "reflected": 0,
+          "rotation_metadata": 0,
+          "score": [
+            0,
+            0,
+            0,
+            38,
+            3195.0
+          ],
+          "seed": 1207431087.0
+        },
+        {
+          "changes": [],
+          "checked": 17,
+          "different": 0,
+          "reflected": 0,
+          "rotation_metadata": 0,
+          "score": [
+            0,
+            0,
+            0,
+            27,
+            2955.0
+          ],
+          "seed": 12091143.0
+        },
+        {
+          "changes": [],
+          "checked": 18,
+          "different": 0,
+          "reflected": 0,
+          "rotation_metadata": 0,
+          "score": [
+            0,
+            0,
+            0,
+            32,
+            3103.0
+          ],
+          "seed": 122053254.0
+        },
+        {
+          "changes": [],
+          "checked": 19,
+          "different": 0,
+          "reflected": 0,
+          "rotation_metadata": 0,
+          "score": [
+            0,
+            0,
+            0,
+            42,
+            3460.0
+          ],
+          "seed": 1245277792.0
+        },
+        {
+          "changes": [],
+          "checked": 18,
+          "different": 0,
+          "reflected": 0,
+          "rotation_metadata": 0,
+          "score": [
+            0,
+            0,
+            0,
+            33,
+            3250.0
+          ],
+          "seed": 1257878398.0
+        },
+        {
+          "changes": [],
+          "checked": 20,
+          "different": 0,
+          "reflected": 0,
+          "rotation_metadata": 0,
+          "score": [
+            0,
+            0,
+            0,
+            28,
+            3121.0
+          ],
+          "seed": 1272779533.0
+        },
+        {
+          "changes": [],
+          "checked": 20,
+          "different": 0,
+          "reflected": 0,
+          "rotation_metadata": 0,
+          "score": [
+            0,
+            0,
+            0,
+            30,
+            3027.0
+          ],
+          "seed": 1280390930.0
+        },
+        {
+          "changes": [],
+          "checked": 18,
+          "different": 0,
+          "reflected": 0,
+          "rotation_metadata": 0,
+          "score": [
+            0,
+            0,
+            0,
+            33,
+            3018.0
+          ],
+          "seed": 130.0
+        },
+        {
+          "changes": [],
+          "checked": 19,
+          "different": 0,
+          "reflected": 0,
+          "rotation_metadata": 0,
+          "score": [
+            0,
+            0,
+            0,
+            23,
+            2872.0
+          ],
+          "seed": 1319607463.0
+        },
+        {
+          "changes": [],
+          "checked": 19,
+          "different": 0,
+          "reflected": 0,
+          "rotation_metadata": 0,
+          "score": [
+            0,
+            0,
+            0,
+            34,
+            3378.0
+          ],
+          "seed": 1330349940.0
+        },
+        {
+          "changes": [],
+          "checked": 19,
+          "different": 0,
+          "reflected": 0,
+          "rotation_metadata": 0,
+          "score": [
+            0,
+            0,
+            0,
+            32,
+            3079.0
+          ],
+          "seed": 1348240819.0
+        },
+        {
+          "changes": [],
+          "checked": 18,
+          "different": 0,
+          "reflected": 0,
+          "rotation_metadata": 0,
+          "score": [
+            0,
+            0,
+            0,
+            36,
+            3303.0
+          ],
+          "seed": 1369887941.0
+        },
+        {
+          "changes": [],
+          "checked": 17,
+          "different": 0,
+          "reflected": 0,
+          "rotation_metadata": 0,
+          "score": [
+            0,
+            0,
+            0,
+            29,
+            2900.0
+          ],
+          "seed": 139.0
+        },
+        {
+          "changes": [],
+          "checked": 19,
+          "different": 0,
+          "reflected": 0,
+          "rotation_metadata": 0,
+          "score": [
+            0,
+            0,
+            0,
+            34,
+            3254.0
+          ],
+          "seed": 1433049660.0
+        },
+        {
+          "changes": [],
+          "checked": 18,
+          "different": 0,
+          "reflected": 0,
+          "rotation_metadata": 0,
+          "score": [
+            0,
+            0,
+            0,
+            31,
+            3106.0
+          ],
+          "seed": 1444143541.0
+        },
+        {
+          "changes": [],
+          "checked": 22,
+          "different": 0,
+          "reflected": 0,
+          "rotation_metadata": 0,
+          "score": [
+            0,
+            0,
+            0,
+            25,
+            3068.0
+          ],
+          "seed": 147.0
+        },
+        {
+          "changes": [],
+          "checked": 19,
+          "different": 0,
+          "reflected": 0,
+          "rotation_metadata": 0,
+          "score": [
+            0,
+            0,
+            0,
+            28,
+            2779.0
+          ],
+          "seed": 1501385694.0
+        },
+        {
+          "changes": [],
+          "checked": 18,
+          "different": 0,
+          "reflected": 0,
+          "rotation_metadata": 0,
+          "score": [
+            0,
+            0,
+            0,
+            24,
+            2791.0
+          ],
+          "seed": 1503521148.0
+        },
+        {
+          "changes": [],
+          "checked": 19,
+          "different": 0,
+          "reflected": 0,
+          "rotation_metadata": 0,
+          "score": [
+            0,
+            0,
+            0,
+            29,
+            3159.0
+          ],
+          "seed": 1512171392.0
+        },
+        {
+          "changes": [],
+          "checked": 18,
+          "different": 0,
+          "reflected": 0,
+          "rotation_metadata": 0,
+          "score": [
+            0,
+            0,
+            0,
+            20,
+            2870.0
+          ],
+          "seed": 1529941694.0
+        },
+        {
+          "changes": [],
+          "checked": 18,
+          "different": 0,
+          "reflected": 0,
+          "rotation_metadata": 0,
+          "score": [
+            0,
+            0,
+            0,
+            41,
+            3371.0
+          ],
+          "seed": 1554739545.0
+        },
+        {
+          "changes": [],
+          "checked": 20,
+          "different": 0,
+          "reflected": 0,
+          "rotation_metadata": 0,
+          "score": [
+            0,
+            0,
+            0,
+            36,
+            3200.0
+          ],
+          "seed": 156.0
+        },
+        {
+          "changes": [],
+          "checked": 18,
+          "different": 0,
+          "reflected": 0,
+          "rotation_metadata": 0,
+          "score": [
+            0,
+            0,
+            0,
+            40,
+            3164.0
+          ],
+          "seed": 158.0
+        },
+        {
+          "changes": [],
+          "checked": 16,
+          "different": 0,
+          "reflected": 0,
+          "rotation_metadata": 0,
+          "score": [
+            0,
+            0,
+            0,
+            35,
+            3237.0
+          ],
+          "seed": 1595799180.0
+        },
+        {
+          "changes": [],
+          "checked": 19,
+          "different": 0,
+          "reflected": 0,
+          "rotation_metadata": 0,
+          "score": [
+            0,
+            0,
+            0,
+            37,
+            3263.0
+          ],
+          "seed": 1601611851.0
+        },
+        {
+          "changes": [],
+          "checked": 17,
+          "different": 0,
+          "reflected": 0,
+          "rotation_metadata": 0,
+          "score": [
+            0,
+            0,
+            0,
+            24,
+            2826.0
+          ],
+          "seed": 1616260842.0
+        },
+        {
+          "changes": [],
+          "checked": 19,
+          "different": 0,
+          "reflected": 0,
+          "rotation_metadata": 0,
+          "score": [
+            0,
+            0,
+            0,
+            26,
+            2999.0
+          ],
+          "seed": 1631424435.0
+        },
+        {
+          "changes": [],
+          "checked": 19,
+          "different": 0,
+          "reflected": 0,
+          "rotation_metadata": 0,
+          "score": [
+            0,
+            0,
+            0,
+            39,
+            3372.0
+          ],
+          "seed": 1651691590.0
+        },
+        {
+          "changes": [],
+          "checked": 17,
+          "different": 0,
+          "reflected": 0,
+          "rotation_metadata": 0,
+          "score": [
+            0,
+            0,
+            0,
+            32,
+            3056.0
+          ],
+          "seed": 1664873529.0
+        },
+        {
+          "changes": [],
+          "checked": 19,
+          "different": 0,
+          "reflected": 0,
+          "rotation_metadata": 0,
+          "score": [
+            0,
+            0,
+            0,
+            31,
+            3079.0
+          ],
+          "seed": 1671819869.0
+        },
+        {
+          "changes": [],
+          "checked": 19,
+          "different": 0,
+          "reflected": 0,
+          "rotation_metadata": 0,
+          "score": [
+            0,
+            0,
+            0,
+            32,
+            3295.0
+          ],
+          "seed": 17053697.0
+        },
+        {
+          "changes": [],
+          "checked": 18,
+          "different": 0,
+          "reflected": 0,
+          "rotation_metadata": 0,
+          "score": [
+            0,
+            0,
+            0,
+            37,
+            3175.0
+          ],
+          "seed": 1719736992.0
+        },
+        {
+          "changes": [],
+          "checked": 19,
+          "different": 0,
+          "reflected": 0,
+          "rotation_metadata": 0,
+          "score": [
+            0,
+            0,
+            0,
+            37,
+            3141.0
+          ],
+          "seed": 1756679841.0
+        },
+        {
+          "changes": [],
+          "checked": 17,
+          "different": 0,
+          "reflected": 0,
+          "rotation_metadata": 0,
+          "score": [
+            0,
+            0,
+            0,
+            31,
+            3274.0
+          ],
+          "seed": 1777927532.0
+        },
+        {
+          "changes": [],
+          "checked": 20,
+          "different": 0,
+          "reflected": 0,
+          "rotation_metadata": 0,
+          "score": [
+            0,
+            0,
+            0,
+            32,
+            3028.0
+          ],
+          "seed": 1784445806.0
+        },
+        {
+          "changes": [],
+          "checked": 19,
+          "different": 0,
+          "reflected": 0,
+          "rotation_metadata": 0,
+          "score": [
+            0,
+            0,
+            0,
+            34,
+            3191.0
+          ],
+          "seed": 1795524668.0
+        },
+        {
+          "changes": [],
+          "checked": 20,
+          "different": 0,
+          "reflected": 0,
+          "rotation_metadata": 0,
+          "score": [
+            0,
+            0,
+            0,
+            31,
+            3052.0
+          ],
+          "seed": 1795524744.0
+        },
+        {
+          "changes": [],
+          "checked": 19,
+          "different": 0,
+          "reflected": 0,
+          "rotation_metadata": 0,
+          "score": [
+            0,
+            0,
+            0,
+            33,
+            3235.0
+          ],
+          "seed": 1795524757.0
+        },
+        {
+          "changes": [],
+          "checked": 21,
+          "different": 0,
+          "reflected": 0,
+          "rotation_metadata": 0,
+          "score": [
+            0,
+            0,
+            0,
+            30,
+            2998.0
+          ],
+          "seed": 1830502144.0
+        },
+        {
+          "changes": [],
+          "checked": 17,
+          "different": 0,
+          "reflected": 0,
+          "rotation_metadata": 0,
+          "score": [
+            0,
+            0,
+            0,
+            26,
+            3124.0
+          ],
+          "seed": 1839778308.0
+        },
+        {
+          "changes": [],
+          "checked": 19,
+          "different": 0,
+          "reflected": 0,
+          "rotation_metadata": 0,
+          "score": [
+            0,
+            0,
+            0,
+            36,
+            3352.0
+          ],
+          "seed": 1850233129.0
+        },
+        {
+          "changes": [],
+          "checked": 17,
+          "different": 0,
+          "reflected": 0,
+          "rotation_metadata": 0,
+          "score": [
+            0,
+            0,
+            0,
+            21,
+            2816.0
+          ],
+          "seed": 1897923741.0
+        },
+        {
+          "changes": [],
+          "checked": 19,
+          "different": 0,
+          "reflected": 0,
+          "rotation_metadata": 0,
+          "score": [
+            0,
+            0,
+            0,
+            35,
+            3261.0
+          ],
+          "seed": 1924267648.0
+        },
+        {
+          "changes": [],
+          "checked": 18,
+          "different": 0,
+          "reflected": 0,
+          "rotation_metadata": 0,
+          "score": [
+            0,
+            0,
+            0,
+            39,
+            3313.0
+          ],
+          "seed": 1924505737.0
+        },
+        {
+          "changes": [],
+          "checked": 18,
+          "different": 0,
+          "reflected": 0,
+          "rotation_metadata": 0,
+          "score": [
+            0,
+            0,
+            0,
+            32,
+            3034.0
+          ],
+          "seed": 1925215368.0
+        },
+        {
+          "changes": [],
+          "checked": 18,
+          "different": 0,
+          "reflected": 0,
+          "rotation_metadata": 0,
+          "score": [
+            0,
+            0,
+            0,
+            36,
+            3212.0
+          ],
+          "seed": 1938090238.0
+        },
+        {
+          "changes": [],
+          "checked": 17,
+          "different": 0,
+          "reflected": 0,
+          "rotation_metadata": 0,
+          "score": [
+            0,
+            0,
+            0,
+            24,
+            3006.0
+          ],
+          "seed": 1940416460.0
+        },
+        {
+          "changes": [],
+          "checked": 19,
+          "different": 0,
+          "reflected": 0,
+          "rotation_metadata": 0,
+          "score": [
+            0,
+            0,
+            0,
+            33,
+            2956.0
+          ],
+          "seed": 1983082539.0
+        },
+        {
+          "changes": [],
+          "checked": 18,
+          "different": 0,
+          "reflected": 0,
+          "rotation_metadata": 0,
+          "score": [
+            0,
+            0,
+            0,
+            33,
+            3302.0
+          ],
+          "seed": 203.0
+        },
+        {
+          "changes": [],
+          "checked": 19,
+          "different": 0,
+          "reflected": 0,
+          "rotation_metadata": 0,
+          "score": [
+            0,
+            0,
+            0,
+            31,
+            3087.0
+          ],
+          "seed": 2034443480.0
+        },
+        {
+          "changes": [],
+          "checked": 20,
+          "different": 0,
+          "reflected": 0,
+          "rotation_metadata": 0,
+          "score": [
+            0,
+            0,
+            0,
+            30,
+            3052.0
+          ],
+          "seed": 2036222512.0
+        },
+        {
+          "changes": [],
+          "checked": 18,
+          "different": 0,
+          "reflected": 0,
+          "rotation_metadata": 0,
+          "score": [
+            0,
+            0,
+            0,
+            34,
+            2949.0
+          ],
+          "seed": 205.0
+        },
+        {
+          "changes": [],
+          "checked": 20,
+          "different": 0,
+          "reflected": 0,
+          "rotation_metadata": 0,
+          "score": [
+            0,
+            0,
+            0,
+            33,
+            3114.0
+          ],
+          "seed": 2057668817.0
+        },
+        {
+          "changes": [],
+          "checked": 20,
+          "different": 0,
+          "reflected": 0,
+          "rotation_metadata": 0,
+          "score": [
+            0,
+            0,
+            0,
+            29,
+            2928.0
+          ],
+          "seed": 2058344230.0
+        },
+        {
+          "changes": [],
+          "checked": 21,
+          "different": 0,
+          "reflected": 0,
+          "rotation_metadata": 0,
+          "score": [
+            0,
+            0,
+            0,
+            40,
+            3397.0
+          ],
+          "seed": 2060011767.0
+        },
+        {
+          "changes": [],
+          "checked": 19,
+          "different": 0,
+          "reflected": 0,
+          "rotation_metadata": 0,
+          "score": [
+            0,
+            0,
+            0,
+            32,
+            3255.0
+          ],
+          "seed": 2063320885.0
+        },
+        {
+          "changes": [],
+          "checked": 21,
+          "different": 0,
+          "reflected": 0,
+          "rotation_metadata": 0,
+          "score": [
+            0,
+            0,
+            0,
+            32,
+            3216.0
+          ],
+          "seed": 2068648298.0
+        },
+        {
+          "changes": [],
+          "checked": 19,
+          "different": 0,
+          "reflected": 0,
+          "rotation_metadata": 0,
+          "score": [
+            0,
+            0,
+            0,
+            33,
+            3123.0
+          ],
+          "seed": 2121402029.0
+        },
+        {
+          "changes": [],
+          "checked": 19,
+          "different": 0,
+          "reflected": 0,
+          "rotation_metadata": 0,
+          "score": [
+            0,
+            0,
+            0,
+            40,
+            3370.0
+          ],
+          "seed": 2130320203.0
+        },
+        {
+          "changes": [],
+          "checked": 20,
+          "different": 0,
+          "reflected": 0,
+          "rotation_metadata": 0,
+          "score": [
+            0,
+            0,
+            0,
+            30,
+            2913.0
+          ],
+          "seed": 2132941961.0
+        },
+        {
+          "changes": [
+            {
+              "actual": [
+                49,
+                50,
+                48
+              ],
+              "anchored_edges": [
+                49,
+                48
+              ],
+              "anchored_order_preserved": true,
+              "degree": 3,
+              "native": [
+                49,
+                48,
+                50
+              ],
+              "node": "corner180:B2_site0",
+              "reflected": true,
+              "separating": true
+            }
+          ],
+          "checked": 21,
+          "different": 1,
+          "reflected": 1,
+          "rotation_metadata": 0,
+          "score": [
+            0,
+            0,
+            0,
+            37,
+            3367.0
+          ],
+          "seed": 2140387756.0
+        },
+        {
+          "changes": [],
+          "checked": 18,
+          "different": 0,
+          "reflected": 0,
+          "rotation_metadata": 0,
+          "score": [
+            0,
+            0,
+            0,
+            31,
+            2988.0
+          ],
+          "seed": 220.0
+        },
+        {
+          "changes": [],
+          "checked": 19,
+          "different": 0,
+          "reflected": 0,
+          "rotation_metadata": 0,
+          "score": [
+            0,
+            0,
+            0,
+            35,
+            3216.0
+          ],
+          "seed": 226.0
+        },
+        {
+          "changes": [],
+          "checked": 18,
+          "different": 0,
+          "reflected": 0,
+          "rotation_metadata": 0,
+          "score": [
+            0,
+            0,
+            0,
+            33,
+            3180.0
+          ],
+          "seed": 23.0
+        },
+        {
+          "changes": [],
+          "checked": 16,
+          "different": 0,
+          "reflected": 0,
+          "rotation_metadata": 0,
+          "score": [
+            0,
+            0,
+            0,
+            26,
+            3081.0
+          ],
+          "seed": 244035842.0
+        },
+        {
+          "changes": [],
+          "checked": 21,
+          "different": 0,
+          "reflected": 0,
+          "rotation_metadata": 0,
+          "score": [
+            0,
+            0,
+            0,
+            31,
+            3019.0
+          ],
+          "seed": 257.0
+        },
+        {
+          "changes": [],
+          "checked": 17,
+          "different": 0,
+          "reflected": 0,
+          "rotation_metadata": 0,
+          "score": [
+            0,
+            0,
+            0,
+            24,
+            3017.0
+          ],
+          "seed": 257023576.0
+        },
+        {
+          "changes": [],
+          "checked": 18,
+          "different": 0,
+          "reflected": 0,
+          "rotation_metadata": 0,
+          "score": [
+            0,
+            0,
+            0,
+            32,
+            3075.0
+          ],
+          "seed": 260909491.0
+        },
+        {
+          "changes": [],
+          "checked": 18,
+          "different": 0,
+          "reflected": 0,
+          "rotation_metadata": 0,
+          "score": [
+            0,
+            0,
+            0,
+            32,
+            3199.0
+          ],
+          "seed": 275167877.0
+        },
+        {
+          "changes": [],
+          "checked": 19,
+          "different": 0,
+          "reflected": 0,
+          "rotation_metadata": 0,
+          "score": [
+            0,
+            0,
+            0,
+            37,
+            3314.0
+          ],
+          "seed": 286.0
+        },
+        {
+          "changes": [],
+          "checked": 20,
+          "different": 0,
+          "reflected": 0,
+          "rotation_metadata": 0,
+          "score": [
+            0,
+            0,
+            0,
+            28,
+            3031.0
+          ],
+          "seed": 3.0
+        },
+        {
+          "changes": [],
+          "checked": 19,
+          "different": 0,
+          "reflected": 0,
+          "rotation_metadata": 0,
+          "score": [
+            0,
+            0,
+            0,
+            36,
+            3198.0
+          ],
+          "seed": 300.0
+        },
+        {
+          "changes": [],
+          "checked": 18,
+          "different": 0,
+          "reflected": 0,
+          "rotation_metadata": 0,
+          "score": [
+            0,
+            0,
+            0,
+            24,
+            3055.0
+          ],
+          "seed": 30447327.0
+        },
+        {
+          "changes": [],
+          "checked": 18,
+          "different": 0,
+          "reflected": 0,
+          "rotation_metadata": 0,
+          "score": [
+            0,
+            0,
+            0,
+            31,
+            3139.0
+          ],
+          "seed": 3221895556.0
+        },
+        {
+          "changes": [],
+          "checked": 18,
+          "different": 0,
+          "reflected": 0,
+          "rotation_metadata": 0,
+          "score": [
+            0,
+            0,
+            0,
+            27,
+            2873.0
+          ],
+          "seed": 327537519.0
+        },
+        {
+          "changes": [],
+          "checked": 18,
+          "different": 0,
+          "reflected": 0,
+          "rotation_metadata": 0,
+          "score": [
+            0,
+            0,
+            0,
+            39,
+            3262.0
+          ],
+          "seed": 34.0
+        },
+        {
+          "changes": [],
+          "checked": 19,
+          "different": 0,
+          "reflected": 0,
+          "rotation_metadata": 0,
+          "score": [
+            0,
+            0,
+            0,
+            28,
+            2913.0
+          ],
+          "seed": 379074490.0
+        },
+        {
+          "changes": [],
+          "checked": 20,
+          "different": 0,
+          "reflected": 0,
+          "rotation_metadata": 0,
+          "score": [
+            0,
+            0,
+            0,
+            39,
+            3376.0
+          ],
+          "seed": 395209669.0
+        },
+        {
+          "changes": [],
+          "checked": 20,
+          "different": 0,
+          "reflected": 0,
+          "rotation_metadata": 0,
+          "score": [
+            0,
+            0,
+            0,
+            36,
+            3182.0
+          ],
+          "seed": 3968790003.0
+        },
+        {
+          "changes": [],
+          "checked": 18,
+          "different": 0,
+          "reflected": 0,
+          "rotation_metadata": 0,
+          "score": [
+            0,
+            0,
+            0,
+            31,
+            3112.0
+          ],
+          "seed": 398545028.0
+        },
+        {
+          "changes": [
+            {
+              "actual": [
+                49,
+                50,
+                48
+              ],
+              "anchored_edges": [
+                49,
+                48
+              ],
+              "anchored_order_preserved": true,
+              "degree": 3,
+              "native": [
+                49,
+                48,
+                50
+              ],
+              "node": "corner180:B2_site0",
+              "reflected": true,
+              "separating": true
+            }
+          ],
+          "checked": 17,
+          "different": 1,
+          "reflected": 1,
+          "rotation_metadata": 0,
+          "score": [
+            0,
+            0,
+            0,
+            29,
+            3028.0
+          ],
+          "seed": 404467185.0
+        },
+        {
+          "changes": [],
+          "checked": 16,
+          "different": 0,
+          "reflected": 0,
+          "rotation_metadata": 0,
+          "score": [
+            0,
+            0,
+            0,
+            29,
+            2908.0
+          ],
+          "seed": 443381055.0
+        },
+        {
+          "changes": [],
+          "checked": 20,
+          "different": 0,
+          "reflected": 0,
+          "rotation_metadata": 0,
+          "score": [
+            0,
+            0,
+            0,
+            29,
+            3048.0
+          ],
+          "seed": 495333586.0
+        },
+        {
+          "changes": [],
+          "checked": 21,
+          "different": 0,
+          "reflected": 0,
+          "rotation_metadata": 0,
+          "score": [
+            0,
+            0,
+            0,
+            32,
+            3058.0
+          ],
+          "seed": 5.0
+        },
+        {
+          "changes": [],
+          "checked": 18,
+          "different": 0,
+          "reflected": 0,
+          "rotation_metadata": 0,
+          "score": [
+            0,
+            0,
+            0,
+            32,
+            3159.0
+          ],
+          "seed": 515718514.0
+        },
+        {
+          "changes": [],
+          "checked": 17,
+          "different": 0,
+          "reflected": 0,
+          "rotation_metadata": 0,
+          "score": [
+            0,
+            0,
+            0,
+            28,
+            2942.0
+          ],
+          "seed": 550651538.0
+        },
+        {
+          "changes": [],
+          "checked": 18,
+          "different": 0,
+          "reflected": 0,
+          "rotation_metadata": 0,
+          "score": [
+            0,
+            0,
+            0,
+            37,
+            3192.0
+          ],
+          "seed": 583479367.0
+        },
+        {
+          "changes": [],
+          "checked": 18,
+          "different": 0,
+          "reflected": 0,
+          "rotation_metadata": 0,
+          "score": [
+            0,
+            0,
+            0,
+            29,
+            3055.0
+          ],
+          "seed": 61.0
+        },
+        {
+          "changes": [],
+          "checked": 19,
+          "different": 0,
+          "reflected": 0,
+          "rotation_metadata": 0,
+          "score": [
+            0,
+            0,
+            0,
+            31,
+            3197.0
+          ],
+          "seed": 620939550.0
+        },
+        {
+          "changes": [],
+          "checked": 20,
+          "different": 0,
+          "reflected": 0,
+          "rotation_metadata": 0,
+          "score": [
+            0,
+            0,
+            0,
+            27,
+            2885.0
+          ],
+          "seed": 623351527.0
+        },
+        {
+          "changes": [],
+          "checked": 18,
+          "different": 0,
+          "reflected": 0,
+          "rotation_metadata": 0,
+          "score": [
+            0,
+            0,
+            0,
+            30,
+            3061.0
+          ],
+          "seed": 653439467.0
+        },
+        {
+          "changes": [],
+          "checked": 21,
+          "different": 0,
+          "reflected": 0,
+          "rotation_metadata": 0,
+          "score": [
+            0,
+            0,
+            0,
+            28,
+            2940.0
+          ],
+          "seed": 657395603.0
+        },
+        {
+          "changes": [
+            {
+              "actual": [
+                43,
+                44,
+                42
+              ],
+              "anchored_edges": [
+                43,
+                42
+              ],
+              "anchored_order_preserved": true,
+              "degree": 3,
+              "native": [
+                43,
+                42,
+                44
+              ],
+              "node": "corner180:B2_site0",
+              "reflected": true,
+              "separating": true
+            }
+          ],
+          "checked": 19,
+          "different": 1,
+          "reflected": 1,
+          "rotation_metadata": 0,
+          "score": [
+            0,
+            0,
+            0,
+            41,
+            3347.0
+          ],
+          "seed": 69.0
+        },
+        {
+          "changes": [],
+          "checked": 19,
+          "different": 0,
+          "reflected": 0,
+          "rotation_metadata": 0,
+          "score": [
+            0,
+            0,
+            0,
+            35,
+            3115.0
+          ],
+          "seed": 692577245.0
+        },
+        {
+          "changes": [],
+          "checked": 19,
+          "different": 0,
+          "reflected": 0,
+          "rotation_metadata": 0,
+          "score": [
+            0,
+            0,
+            0,
+            27,
+            3082.0
+          ],
+          "seed": 694625089.0
+        },
+        {
+          "changes": [],
+          "checked": 19,
+          "different": 0,
+          "reflected": 0,
+          "rotation_metadata": 0,
+          "score": [
+            0,
+            0,
+            0,
+            30,
+            2888.0
+          ],
+          "seed": 704172003.0
+        },
+        {
+          "changes": [],
+          "checked": 18,
+          "different": 0,
+          "reflected": 0,
+          "rotation_metadata": 0,
+          "score": [
+            0,
+            0,
+            0,
+            28,
+            3090.0
+          ],
+          "seed": 708409186.0
+        },
+        {
+          "changes": [],
+          "checked": 19,
+          "different": 0,
+          "reflected": 0,
+          "rotation_metadata": 0,
+          "score": [
+            0,
+            0,
+            0,
+            27,
+            2956.0
+          ],
+          "seed": 712314950.0
+        },
+        {
+          "changes": [],
+          "checked": 18,
+          "different": 0,
+          "reflected": 0,
+          "rotation_metadata": 0,
+          "score": [
+            0,
+            0,
+            0,
+            30,
+            3206.0
+          ],
+          "seed": 735994898.0
+        },
+        {
+          "changes": [],
+          "checked": 19,
+          "different": 0,
+          "reflected": 0,
+          "rotation_metadata": 0,
+          "score": [
+            0,
+            0,
+            0,
+            25,
+            2925.0
+          ],
+          "seed": 764015609.0
+        },
+        {
+          "changes": [],
+          "checked": 18,
+          "different": 0,
+          "reflected": 0,
+          "rotation_metadata": 0,
+          "score": [
+            0,
+            0,
+            0,
+            39,
+            3240.0
+          ],
+          "seed": 796129922.0
+        },
+        {
+          "changes": [],
+          "checked": 19,
+          "different": 0,
+          "reflected": 0,
+          "rotation_metadata": 0,
+          "score": [
+            0,
+            0,
+            0,
+            48,
+            3493.0
+          ],
+          "seed": 83.0
+        },
+        {
+          "changes": [
+            {
+              "actual": [
+                44,
+                45,
+                43
+              ],
+              "anchored_edges": [
+                44,
+                43
+              ],
+              "anchored_order_preserved": true,
+              "degree": 3,
+              "native": [
+                44,
+                43,
+                45
+              ],
+              "node": "corner180:B2_site0",
+              "reflected": true,
+              "separating": true
+            }
+          ],
+          "checked": 21,
+          "different": 1,
+          "reflected": 1,
+          "rotation_metadata": 0,
+          "score": [
+            0,
+            0,
+            0,
+            35,
+            3399.0
+          ],
+          "seed": 832470876.0
+        },
+        {
+          "changes": [],
+          "checked": 20,
+          "different": 0,
+          "reflected": 0,
+          "rotation_metadata": 0,
+          "score": [
+            0,
+            0,
+            0,
+            30,
+            3119.0
+          ],
+          "seed": 840490200.0
+        },
+        {
+          "changes": [],
+          "checked": 19,
+          "different": 0,
+          "reflected": 0,
+          "rotation_metadata": 0,
+          "score": [
+            0,
+            0,
+            0,
+            35,
+            3265.0
+          ],
+          "seed": 843530308.0
+        },
+        {
+          "changes": [],
+          "checked": 19,
+          "different": 0,
+          "reflected": 0,
+          "rotation_metadata": 0,
+          "score": [
+            0,
+            0,
+            0,
+            32,
+            3292.0
+          ],
+          "seed": 892018159.0
+        },
+        {
+          "changes": [],
+          "checked": 18,
+          "different": 0,
+          "reflected": 0,
+          "rotation_metadata": 0,
+          "score": [
+            0,
+            0,
+            0,
+            36,
+            3262.0
+          ],
+          "seed": 893546578.0
+        },
+        {
+          "changes": [],
+          "checked": 19,
+          "different": 0,
+          "reflected": 0,
+          "rotation_metadata": 0,
+          "score": [
+            0,
+            0,
+            0,
+            28,
+            3153.0
+          ],
+          "seed": 89569768.0
+        },
+        {
+          "changes": [],
+          "checked": 18,
+          "different": 0,
+          "reflected": 0,
+          "rotation_metadata": 0,
+          "score": [
+            0,
+            0,
+            0,
+            29,
+            3158.0
+          ],
+          "seed": 899188812.0
+        },
+        {
+          "changes": [],
+          "checked": 18,
+          "different": 0,
+          "reflected": 0,
+          "rotation_metadata": 0,
+          "score": [
+            0,
+            0,
+            0,
+            30,
+            3183.0
+          ],
+          "seed": 9.0
+        },
+        {
+          "changes": [],
+          "checked": 17,
+          "different": 0,
+          "reflected": 0,
+          "rotation_metadata": 0,
+          "score": [
+            0,
+            0,
+            0,
+            38,
+            3308.0
+          ],
+          "seed": 915906350.0
+        },
+        {
+          "changes": [
+            {
+              "actual": [
+                43,
+                44,
+                42
+              ],
+              "anchored_edges": [
+                43,
+                42
+              ],
+              "anchored_order_preserved": true,
+              "degree": 3,
+              "native": [
+                43,
+                42,
+                44
+              ],
+              "node": "corner180:B2_site0",
+              "reflected": true,
+              "separating": true
+            }
+          ],
+          "checked": 18,
+          "different": 1,
+          "reflected": 1,
+          "rotation_metadata": 0,
+          "score": [
+            0,
+            0,
+            0,
+            33,
+            3294.0
+          ],
+          "seed": 918718708.0
+        },
+        {
+          "changes": [],
+          "checked": 16,
+          "different": 0,
+          "reflected": 0,
+          "rotation_metadata": 0,
+          "score": [
+            0,
+            0,
+            0,
+            25,
+            3034.0
+          ],
+          "seed": 922126040.0
+        },
+        {
+          "changes": [],
+          "checked": 18,
+          "different": 0,
+          "reflected": 0,
+          "rotation_metadata": 0,
+          "score": [
+            0,
+            0,
+            0,
+            34,
+            3076.0
+          ],
+          "seed": 94.0
+        },
+        {
+          "changes": [],
+          "checked": 17,
+          "different": 0,
+          "reflected": 0,
+          "rotation_metadata": 0,
+          "score": [
+            0,
+            0,
+            0,
+            30,
+            3056.0
+          ],
+          "seed": 96.0
+        },
+        {
+          "changes": [],
+          "checked": 19,
+          "different": 0,
+          "reflected": 0,
+          "rotation_metadata": 0,
+          "score": [
+            0,
+            0,
+            0,
+            41,
+            3180.0
+          ],
+          "seed": 963493441.0
+        },
+        {
+          "changes": [],
+          "checked": 18,
+          "different": 0,
+          "reflected": 0,
+          "rotation_metadata": 0,
+          "score": [
+            0,
+            0,
+            0,
+            28,
+            2982.0
+          ],
+          "seed": 976914557.0
+        },
+        {
+          "changes": [],
+          "checked": 19,
+          "different": 0,
+          "reflected": 0,
+          "rotation_metadata": 0,
+          "score": [
+            0,
+            0,
+            0,
+            22,
+            2983.0
+          ],
+          "seed": 996472997.0
+        },
+        {
+          "changes": [],
+          "checked": 19,
+          "different": 0,
+          "reflected": 0,
+          "rotation_metadata": 0,
+          "score": [
+            0,
+            0,
+            0,
+            33,
+            3130.0
+          ],
+          "seed": 1006361430.0
+        },
+        {
+          "changes": [],
+          "checked": 18,
+          "different": 0,
+          "reflected": 0,
+          "rotation_metadata": 0,
+          "score": [
+            0,
+            0,
+            0,
+            44,
+            3331.0
+          ],
+          "seed": 1150900021.0
+        },
+        {
+          "changes": [],
+          "checked": 21,
+          "different": 0,
+          "reflected": 0,
+          "rotation_metadata": 0,
+          "score": [
+            0,
+            0,
+            0,
+            39,
+            3331.0
+          ],
+          "seed": 1154050191.0
+        },
+        {
+          "changes": [],
+          "checked": 16,
+          "different": 0,
+          "reflected": 0,
+          "rotation_metadata": 0,
+          "score": [
+            0,
+            0,
+            0,
+            28,
+            3143.0
+          ],
+          "seed": 1302819150.0
+        },
+        {
+          "changes": [],
+          "checked": 20,
+          "different": 0,
+          "reflected": 0,
+          "rotation_metadata": 0,
+          "score": [
+            0,
+            0,
+            0,
+            37,
+            3238.0
+          ],
+          "seed": 149818937.0
+        },
+        {
+          "changes": [],
+          "checked": 18,
+          "different": 0,
+          "reflected": 0,
+          "rotation_metadata": 0,
+          "score": [
+            0,
+            0,
+            0,
+            32,
+            2960.0
+          ],
+          "seed": 1609825450.0
+        },
+        {
+          "changes": [],
+          "checked": 18,
+          "different": 0,
+          "reflected": 0,
+          "rotation_metadata": 0,
+          "score": [
+            0,
+            0,
+            0,
+            28,
+            2906.0
+          ],
+          "seed": 1629860665.0
+        },
+        {
+          "changes": [],
+          "checked": 19,
+          "different": 0,
+          "reflected": 0,
+          "rotation_metadata": 0,
+          "score": [
+            0,
+            0,
+            0,
+            36,
+            3325.0
+          ],
+          "seed": 1660819193.0
+        },
+        {
+          "changes": [],
+          "checked": 17,
+          "different": 0,
+          "reflected": 0,
+          "rotation_metadata": 0,
+          "score": [
+            0,
+            0,
+            0,
+            24,
+            2928.0
+          ],
+          "seed": 1674400521.0
+        },
+        {
+          "changes": [],
+          "checked": 20,
+          "different": 0,
+          "reflected": 0,
+          "rotation_metadata": 0,
+          "score": [
+            0,
+            0,
+            0,
+            36,
+            3133.0
+          ],
+          "seed": 1728138570.0
+        },
+        {
+          "changes": [],
+          "checked": 18,
+          "different": 0,
+          "reflected": 0,
+          "rotation_metadata": 0,
+          "score": [
+            0,
+            0,
+            0,
+            29,
+            3091.0
+          ],
+          "seed": 1798131007.0
+        },
+        {
+          "changes": [],
+          "checked": 19,
+          "different": 0,
+          "reflected": 0,
+          "rotation_metadata": 0,
+          "score": [
+            0,
+            0,
+            0,
+            41,
+            3426.0
+          ],
+          "seed": 1798498328.0
+        },
+        {
+          "changes": [],
+          "checked": 17,
+          "different": 0,
+          "reflected": 0,
+          "rotation_metadata": 0,
+          "score": [
+            0,
+            0,
+            0,
+            23,
+            2763.0
+          ],
+          "seed": 1843140758.0
+        },
+        {
+          "changes": [],
+          "checked": 17,
+          "different": 0,
+          "reflected": 0,
+          "rotation_metadata": 0,
+          "score": [
+            0,
+            0,
+            0,
+            27,
+            2971.0
+          ],
+          "seed": 191495103.0
+        },
+        {
+          "changes": [],
+          "checked": 17,
+          "different": 0,
+          "reflected": 0,
+          "rotation_metadata": 0,
+          "score": [
+            0,
+            0,
+            0,
+            26,
+            2944.0
+          ],
+          "seed": 1990566218.0
+        },
+        {
+          "changes": [],
+          "checked": 22,
+          "different": 0,
+          "reflected": 0,
+          "rotation_metadata": 0,
+          "score": [
+            0,
+            0,
+            0,
+            36,
+            3111.0
+          ],
+          "seed": 1998907435.0
+        },
+        {
+          "changes": [
+            {
+              "actual": [
+                45,
+                46,
+                44
+              ],
+              "anchored_edges": [
+                45,
+                44
+              ],
+              "anchored_order_preserved": true,
+              "degree": 3,
+              "native": [
+                45,
+                44,
+                46
+              ],
+              "node": "corner180:B2_site0",
+              "reflected": true,
+              "separating": true
+            }
+          ],
+          "checked": 19,
+          "different": 1,
+          "reflected": 1,
+          "rotation_metadata": 0,
+          "score": [
+            0,
+            0,
+            0,
+            35,
+            3156.0
+          ],
+          "seed": 2001841797.0
+        },
+        {
+          "changes": [],
+          "checked": 16,
+          "different": 0,
+          "reflected": 0,
+          "rotation_metadata": 0,
+          "score": [
+            0,
+            0,
+            0,
+            32,
+            3163.0
+          ],
+          "seed": 2038385779.0
+        },
+        {
+          "changes": [],
+          "checked": 21,
+          "different": 0,
+          "reflected": 0,
+          "rotation_metadata": 0,
+          "score": [
+            0,
+            0,
+            0,
+            41,
+            3255.0
+          ],
+          "seed": 210809037.0
+        },
+        {
+          "changes": [],
+          "checked": 18,
+          "different": 0,
+          "reflected": 0,
+          "rotation_metadata": 0,
+          "score": [
+            0,
+            0,
+            0,
+            27,
+            3063.0
+          ],
+          "seed": 2147437008.0
+        },
+        {
+          "changes": [],
+          "checked": 19,
+          "different": 0,
+          "reflected": 0,
+          "rotation_metadata": 0,
+          "score": [
+            0,
+            0,
+            0,
+            25,
+            3077.0
+          ],
+          "seed": 284166486.0
+        },
+        {
+          "changes": [],
+          "checked": 19,
+          "different": 0,
+          "reflected": 0,
+          "rotation_metadata": 0,
+          "score": [
+            0,
+            0,
+            0,
+            41,
+            3370.0
+          ],
+          "seed": 308520987.0
+        },
+        {
+          "changes": [],
+          "checked": 19,
+          "different": 0,
+          "reflected": 0,
+          "rotation_metadata": 0,
+          "score": [
+            0,
+            0,
+            0,
+            31,
+            3068.0
+          ],
+          "seed": 314115624.0
+        },
+        {
+          "changes": [],
+          "checked": 18,
+          "different": 0,
+          "reflected": 0,
+          "rotation_metadata": 0,
+          "score": [
+            0,
+            0,
+            0,
+            30,
+            2939.0
+          ],
+          "seed": 348728655.0
+        },
+        {
+          "changes": [],
+          "checked": 19,
+          "different": 0,
+          "reflected": 0,
+          "rotation_metadata": 0,
+          "score": [
+            0,
+            0,
+            0,
+            32,
+            3248.0
+          ],
+          "seed": 475786162.0
+        },
+        {
+          "changes": [],
+          "checked": 20,
+          "different": 0,
+          "reflected": 0,
+          "rotation_metadata": 0,
+          "score": [
+            0,
+            0,
+            0,
+            31,
+            3220.0
+          ],
+          "seed": 506889667.0
+        },
+        {
+          "changes": [],
+          "checked": 18,
+          "different": 0,
+          "reflected": 0,
+          "rotation_metadata": 0,
+          "score": [
+            0,
+            0,
+            0,
+            32,
+            3131.0
+          ],
+          "seed": 735113572.0
+        },
+        {
+          "changes": [],
+          "checked": 19,
+          "different": 0,
+          "reflected": 0,
+          "rotation_metadata": 0,
+          "score": [
+            0,
+            0,
+            0,
+            30,
+            3155.0
+          ],
+          "seed": 753983093.0
+        },
+        {
+          "changes": [],
+          "checked": 18,
+          "different": 0,
+          "reflected": 0,
+          "rotation_metadata": 0,
+          "score": [
+            0,
+            0,
+            0,
+            26,
+            3101.0
+          ],
+          "seed": 829770855.0
+        },
+        {
+          "changes": [],
+          "checked": 17,
+          "different": 0,
+          "reflected": 0,
+          "rotation_metadata": 0,
+          "score": [
+            0,
+            0,
+            0,
+            28,
+            2878.0
+          ],
+          "seed": 94928398.0
+        },
+        {
+          "changes": [],
+          "checked": 20,
+          "different": 0,
+          "reflected": 0,
+          "rotation_metadata": 0,
+          "score": [
+            0,
+            0,
+            0,
+            31,
+            2975.0
+          ],
+          "seed": 9656404.0
+        }
+      ],
+      "source_sha256": {
+        "engine/godot/core/map/board_boundary_layout.gd": "e30c04d4cbd43f9643afad290c091057f0000ed387df6931b3f177f4a847d378",
+        "engine/godot/core/map/board_boundary_topology.gd": "36583a2d199352a53975adcb2a338d835caa45d85615fad54fffb81ea4058e81",
+        "engine/godot/core/map/board_chain_layout.gd": "15d5a2c299ebbf84f06f75e3af12d6d97c65380e6f911f57a1003c007e28130d",
+        "engine/godot/core/map/board_city_alignment.gd": "750c7bc5b253b7385c830b0a580fa2b256acacfcac18ddd24b20011d5844d67b",
+        "engine/godot/core/map/board_city_ports.gd": "1da47f921e378313f69d4c0af5b08d61a7c14110754258493c1a7865a3eeec44",
+        "engine/godot/core/map/board_city_spacing.gd": "4810b1a2bd901c967d80f75d6c5624e24dde029fd0b6cf3bceba034d285d5de8",
+        "engine/godot/core/map/board_connection_groups.gd": "cb5750efb9cac35265e41789c8bf017f43fa0dab9ce34861cd621f6e3d2b7093",
+        "engine/godot/core/map/board_difference_constraints.gd": "326efd39d298bc09e3bb49494faace9df7b6710cd7d2a5a9f02dcf2edd44cebd",
+        "engine/godot/core/map/board_embedding_repair.gd": "c86345a8104f11bab46a40888f3efd6f26f0a4799756e40a2fa26472efd7c309",
+        "engine/godot/core/map/board_entry_routes.gd": "8fab685da619d7977bff61e1f7e3bd71387bab6ec7fb33d340e4c7257cdfdcc0",
+        "engine/godot/core/map/board_frame_router.gd": "3c4c1ecd2158b712dfcbf96913d882de6377ef7e6cf4425edd68016c4d67d18c",
+        "engine/godot/core/map/board_initial_routes.gd": "019af72eb1034a31cce265c77fd46a5c8a11475722107809cc374d3358745120",
+        "engine/godot/core/map/board_integer_constraints.gd": "7dd8033d1b5f083a4e00bc6fbcd5a979c5e2acc9c74bbd9907afd36782a30a9f",
+        "engine/godot/core/map/board_joint_compaction.gd": "09f83746717bcc4481269d6d6ce15054440e0a7db71321a639472e439f7c1deb",
+        "engine/godot/core/map/board_junction_layout.gd": "940dcf4c5aab0339e93c9e7fd2d6d4d37a8ecc080995c182020bec4eac880451",
+        "engine/godot/core/map/board_metrics.gd": "6f9149cc174bc9589c816d625caac9abbb39fbe711eaba61b58fbcb1fc3bec53",
+        "engine/godot/core/map/board_planarity.gd": "dfb6ec19ae7c3654cbe944aaf2d374cfd52ec83f814b95dd08e21b64d8baf048",
+        "engine/godot/core/map/board_prepared_constructor.gd": "969621b6a9e5cca2a3074ae9f8feb14e12d85debab65c44d15cbc5dfd84b85f4",
+        "engine/godot/core/map/board_prepared_optimizer.gd": "c598c81130fee6397de6e5bbad83a6dc590d4b7e9f7e3003e69179412f740a0e",
+        "engine/godot/core/map/board_prepared_router.gd": "1adcffba0322a9741f944b8ab529e679a07f7a5725e1455a406e5ded6417fae8",
+        "engine/godot/core/map/board_quality.gd": "55c208bf37208268470cbbf823aa96be71299278868a6bab3b242601f52b51d4",
+        "engine/godot/core/map/board_route_cleanup.gd": "f700d161cb9eb425d68e181cce21451239452cb33d2df5577ee7340923b37575",
+        "engine/godot/core/map/board_route_repair.gd": "77c772dde2428f48967c3f5e76831bd66fccf770279e7bcb0670d6c8025de769",
+        "engine/godot/core/map/board_spacing.gd": "0a6333d286334a8eef2c7bcdb6d59ade6aac151bd25666e5cdd1f0811ff00d98",
+        "engine/godot/core/map/board_system_routing.gd": "39e7dde96f3c3dbbc75d873b52b43591b886c48979b3dbe6a7cfcd8a9e7e80bf",
+        "engine/godot/core/map/board_tile_packing.gd": "74d271b1d52d87074cbd5d9013832989e12b21eaa9e715731e3db129d893dad9",
+        "engine/godot/core/map/board_tile_zones.gd": "93d0724b3f07fb2f88e803f0a59595552b53766b19bd55819fc353951a3d19e2",
+        "engine/godot/core/map/board_trace_geometry.gd": "67d69566274f12d2566fdfdf3bb35ea81d01b899415df851e475f5343057e614",
+        "engine/godot/core/map/board_trace_rendering.gd": "f1c448fc5c564df173582615ae5d548437b9821a8c87ed6c362ca60b5e75366f",
+        "engine/godot/core/map/board_visibility_routes.gd": "967e1cc936dfd6104ab30ac443094977b48f3ab5042e5e467f1397468ff36fd7",
+        "engine/godot/core/map/constructor/rotation_windows.gd": "551eaa3cb98869e2603bb5e3590b93421f5cea0cdbae03ff684a32c791c2cfce",
+        "hs_unity/render/board_connector_city_alignment.gd": "080624cba083126d60fea8447115c231bbfb3e54d33a12f654806c7dfee0dac8",
+        "hs_unity/render/board_connector_city_policy.gd": "24649c9d9ad12d215b700ba731e88d2da840c92ea692c5641191dfa163bcd832",
+        "hs_unity/render/board_connector_compose.gd": "cdf227803d82f9589f98ded839818b0fca19977e338ee2c5cbe08d6b5bed91de",
+        "hs_unity/render/board_connector_drawing_rules.gd": "8f21aea8b25000ffeefd38be7a8819809268d3780b640e2d2a2f9841ed35cc8f",
+        "hs_unity/render/board_connector_entry_policy.gd": "7a2388bb9f7a1af05a02f76c87c58f870beac39b4ea5210ee0deebd17ccc58c9",
+        "hs_unity/render/board_connector_full_quality_templates.gd": "a2f076be52828f9325d2f861eb3bdbd23368eee10617675227dc731841bd1ffe",
+        "hs_unity/render/board_connector_geometry_states.gd": "5c782cd98ae99961536e3e356cc0c0b87405670fa1f554849af262fefaeaed1d",
+        "hs_unity/render/board_connector_joint_fan_optimizer.gd": "bf773b9b9933462c861c62e4530c4713df351a869fb3371774f25268a59128cf",
+        "hs_unity/render/board_connector_lane_rows.gd": "eeff5924ef492f216d99795c6691b41861027351d0cd60ff8af6c9fbdce77d2f",
+        "hs_unity/render/board_connector_module_states_verify_probe.gd": "ad8af7d5e0b7965cd944c0b22ef777557a52d35a996d512dabf2c63fd0796b7c",
+        "hs_unity/render/board_connector_native_fragments.gd": "10fa88aa62eb34ef2f91a30bcf504ef0db3ed1a1d668cd36dfaace563eb6a402",
+        "hs_unity/render/board_connector_packet_contract.gd": "d3e9d0106e03305c9054060f220f42724a2e7bcef19e2c89aee33dda239a66fc",
+        "hs_unity/render/board_connector_painted_audit.gd": "d01fdb145dc0637cc3432023e60a6cc3a0b2e4e851eaf16f1b2cfe29ce8016ec",
+        "hs_unity/render/board_connector_prepared_components.gd": "01fa1882f43ca853d26645b5fb464cb228713987d6e10c7ca51c69cd1e02959a",
+        "hs_unity/render/board_connector_prepared_marker_cells.gd": "13054544ffee037d94f996ef54296aab98428fdbe0662c6bae4ff0e8c3ded341",
+        "hs_unity/render/board_connector_prepared_packets.gd": "643b75222b6cf1e4872ac253af1e61353ea8211f11f5645f374af8afd19b66f5",
+        "hs_unity/render/board_connector_prepared_tensor.gd": "00c7a9f8787cb02972c9c4ab40f0d0669a1d483b1b38866784ae27d78edb74f6",
+        "hs_unity/render/board_connector_projection_index.gd": "e9d49c1d969bbdc772851bdc0e93e105f0c8cf010564011dab62241081b52e4c",
+        "hs_unity/render/board_connector_rotation_constraints.gd": "dfe63af0887db36a68f154b4f01819d8c077bef174f93ad8d4b62f375ca6fc1f",
+        "hs_unity/render/board_connector_score_terms.gd": "3efffdc68f6e14a6e0020764f88042364829b7f6164a50b265e93a544c381ef5",
+        "hs_unity/render/board_connector_scored_choice.gd": "3ddfd2d985f51fdc38d075f88aef785846486c8eac4a60c5d4c7ef2cc78c8fc6",
+        "hs_unity/render/board_connector_sector_boundary_validation.gd": "d12ce99d11fd6a2d9d8ca1d6358c399278ebec84459d820941ca0e359b17b7ae",
+        "hs_unity/render/board_connector_sector_boundary_worker.gd": "decff908bcfc7f73bb31aa700fb80f522c7d69dbbb14d3910ac4c484444493a4",
+        "hs_unity/render/board_connector_sector_context_key.gd": "09755ff3a21b123db8b4cdae877a4434d915e376e78b748b7bac6ce2cfbbba0f",
+        "hs_unity/render/board_connector_sector_context_worker.gd": "900e23cf474531b375af48f3fe1badd5cda757e9c61e33eb18fb290f851bcf7d",
+        "hs_unity/render/board_connector_sector_prepared_routes.gd": "deb9f5bd47f7ec33e2f7b84ac4a6315e4f3705308a984618182472231f08ec23",
+        "hs_unity/render/board_connector_source_guard.gd": "61e5249fd6286da834e012ba1dd9d1ee30928ed7ca03fd994b896c8657feb545",
+        "hs_unity/render/board_constructor_bake_probe.gd": "caeb31782081b977e0e4c8a8f757de1a0aa02cf43cd555310ea0c9dc092e4261",
+        "hs_unity/render/board_constructor_compact_core.gd": "22bf6576dfed5314d271d7382697013de22c2c6aa496d851a41dde73587b85e1",
+        "hs_unity/render/board_constructor_compact_lanes.gd": "bd783350c5cbb315f057de293af4ab6aa511b7688d73bd237257038a4d55884c",
+        "hs_unity/render/board_constructor_compact_verify_probe.gd": "e08e902eed223678d776ecc6a8b81d9f2feda190ae749076e8b5aae23c0f0681",
+        "hs_unity/render/board_prepared_embedding_probe.gd": "b42350efb06df80bd9d6ab7b196c4bd9e37b602ab66f053b06d721fc55574783",
+        "hs_unity/render/board_prepared_optimizer_test.py": "348fe9c3b4bc8104f71fbb073460204ac37bbcfeb51e9fe595275e02889387d0"
+      },
+      "report": "sector_inputs/frontier_sessions/e7827e8fdd08436db14a31d77b317d50/reply_0.json",
+      "report_sha256": "9f144e6f5178494f5fef3aa947723c52cea177f2fd8a334355033f3254f774ce"
+    },
+    "zones": {
+      "boards": 158,
+      "complete": true,
+      "failures": [],
+      "packet_sha256": "bf6dc1be017625e326f2ede9eb4c86dfe909ff9e7e70207a13393f6836a4df00",
+      "source_sha256": {
+        "engine/godot/core/map/board_boundary_layout.gd": "e30c04d4cbd43f9643afad290c091057f0000ed387df6931b3f177f4a847d378",
+        "engine/godot/core/map/board_boundary_topology.gd": "36583a2d199352a53975adcb2a338d835caa45d85615fad54fffb81ea4058e81",
+        "engine/godot/core/map/board_chain_layout.gd": "15d5a2c299ebbf84f06f75e3af12d6d97c65380e6f911f57a1003c007e28130d",
+        "engine/godot/core/map/board_city_alignment.gd": "750c7bc5b253b7385c830b0a580fa2b256acacfcac18ddd24b20011d5844d67b",
+        "engine/godot/core/map/board_city_ports.gd": "1da47f921e378313f69d4c0af5b08d61a7c14110754258493c1a7865a3eeec44",
+        "engine/godot/core/map/board_city_spacing.gd": "4810b1a2bd901c967d80f75d6c5624e24dde029fd0b6cf3bceba034d285d5de8",
+        "engine/godot/core/map/board_connection_groups.gd": "cb5750efb9cac35265e41789c8bf017f43fa0dab9ce34861cd621f6e3d2b7093",
+        "engine/godot/core/map/board_difference_constraints.gd": "326efd39d298bc09e3bb49494faace9df7b6710cd7d2a5a9f02dcf2edd44cebd",
+        "engine/godot/core/map/board_embedding_repair.gd": "c86345a8104f11bab46a40888f3efd6f26f0a4799756e40a2fa26472efd7c309",
+        "engine/godot/core/map/board_entry_routes.gd": "8fab685da619d7977bff61e1f7e3bd71387bab6ec7fb33d340e4c7257cdfdcc0",
+        "engine/godot/core/map/board_frame_router.gd": "3c4c1ecd2158b712dfcbf96913d882de6377ef7e6cf4425edd68016c4d67d18c",
+        "engine/godot/core/map/board_initial_routes.gd": "019af72eb1034a31cce265c77fd46a5c8a11475722107809cc374d3358745120",
+        "engine/godot/core/map/board_integer_constraints.gd": "7dd8033d1b5f083a4e00bc6fbcd5a979c5e2acc9c74bbd9907afd36782a30a9f",
+        "engine/godot/core/map/board_joint_compaction.gd": "09f83746717bcc4481269d6d6ce15054440e0a7db71321a639472e439f7c1deb",
+        "engine/godot/core/map/board_junction_layout.gd": "940dcf4c5aab0339e93c9e7fd2d6d4d37a8ecc080995c182020bec4eac880451",
+        "engine/godot/core/map/board_metrics.gd": "6f9149cc174bc9589c816d625caac9abbb39fbe711eaba61b58fbcb1fc3bec53",
+        "engine/godot/core/map/board_planarity.gd": "dfb6ec19ae7c3654cbe944aaf2d374cfd52ec83f814b95dd08e21b64d8baf048",
+        "engine/godot/core/map/board_prepared_constructor.gd": "969621b6a9e5cca2a3074ae9f8feb14e12d85debab65c44d15cbc5dfd84b85f4",
+        "engine/godot/core/map/board_prepared_optimizer.gd": "c598c81130fee6397de6e5bbad83a6dc590d4b7e9f7e3003e69179412f740a0e",
+        "engine/godot/core/map/board_prepared_router.gd": "1adcffba0322a9741f944b8ab529e679a07f7a5725e1455a406e5ded6417fae8",
+        "engine/godot/core/map/board_quality.gd": "55c208bf37208268470cbbf823aa96be71299278868a6bab3b242601f52b51d4",
+        "engine/godot/core/map/board_route_cleanup.gd": "f700d161cb9eb425d68e181cce21451239452cb33d2df5577ee7340923b37575",
+        "engine/godot/core/map/board_route_repair.gd": "77c772dde2428f48967c3f5e76831bd66fccf770279e7bcb0670d6c8025de769",
+        "engine/godot/core/map/board_spacing.gd": "0a6333d286334a8eef2c7bcdb6d59ade6aac151bd25666e5cdd1f0811ff00d98",
+        "engine/godot/core/map/board_system_routing.gd": "39e7dde96f3c3dbbc75d873b52b43591b886c48979b3dbe6a7cfcd8a9e7e80bf",
+        "engine/godot/core/map/board_tile_packing.gd": "74d271b1d52d87074cbd5d9013832989e12b21eaa9e715731e3db129d893dad9",
+        "engine/godot/core/map/board_tile_zones.gd": "93d0724b3f07fb2f88e803f0a59595552b53766b19bd55819fc353951a3d19e2",
+        "engine/godot/core/map/board_trace_geometry.gd": "67d69566274f12d2566fdfdf3bb35ea81d01b899415df851e475f5343057e614",
+        "engine/godot/core/map/board_trace_rendering.gd": "f1c448fc5c564df173582615ae5d548437b9821a8c87ed6c362ca60b5e75366f",
+        "engine/godot/core/map/board_visibility_routes.gd": "967e1cc936dfd6104ab30ac443094977b48f3ab5042e5e467f1397468ff36fd7",
+        "hs_unity/render/board_connector_city_alignment.gd": "080624cba083126d60fea8447115c231bbfb3e54d33a12f654806c7dfee0dac8",
+        "hs_unity/render/board_connector_city_policy.gd": "24649c9d9ad12d215b700ba731e88d2da840c92ea692c5641191dfa163bcd832",
+        "hs_unity/render/board_connector_compose.gd": "cdf227803d82f9589f98ded839818b0fca19977e338ee2c5cbe08d6b5bed91de",
+        "hs_unity/render/board_connector_drawing_rules.gd": "8f21aea8b25000ffeefd38be7a8819809268d3780b640e2d2a2f9841ed35cc8f",
+        "hs_unity/render/board_connector_entry_policy.gd": "7a2388bb9f7a1af05a02f76c87c58f870beac39b4ea5210ee0deebd17ccc58c9",
+        "hs_unity/render/board_connector_full_quality_templates.gd": "a2f076be52828f9325d2f861eb3bdbd23368eee10617675227dc731841bd1ffe",
+        "hs_unity/render/board_connector_geometry_states.gd": "5c782cd98ae99961536e3e356cc0c0b87405670fa1f554849af262fefaeaed1d",
+        "hs_unity/render/board_connector_joint_fan_optimizer.gd": "bf773b9b9933462c861c62e4530c4713df351a869fb3371774f25268a59128cf",
+        "hs_unity/render/board_connector_lane_rows.gd": "eeff5924ef492f216d99795c6691b41861027351d0cd60ff8af6c9fbdce77d2f",
+        "hs_unity/render/board_connector_module_states_verify_probe.gd": "ad8af7d5e0b7965cd944c0b22ef777557a52d35a996d512dabf2c63fd0796b7c",
+        "hs_unity/render/board_connector_native_fragments.gd": "10fa88aa62eb34ef2f91a30bcf504ef0db3ed1a1d668cd36dfaace563eb6a402",
+        "hs_unity/render/board_connector_packet_contract.gd": "d3e9d0106e03305c9054060f220f42724a2e7bcef19e2c89aee33dda239a66fc",
+        "hs_unity/render/board_connector_painted_audit.gd": "d01fdb145dc0637cc3432023e60a6cc3a0b2e4e851eaf16f1b2cfe29ce8016ec",
+        "hs_unity/render/board_connector_prepared_components.gd": "01fa1882f43ca853d26645b5fb464cb228713987d6e10c7ca51c69cd1e02959a",
+        "hs_unity/render/board_connector_prepared_marker_cells.gd": "13054544ffee037d94f996ef54296aab98428fdbe0662c6bae4ff0e8c3ded341",
+        "hs_unity/render/board_connector_prepared_packets.gd": "643b75222b6cf1e4872ac253af1e61353ea8211f11f5645f374af8afd19b66f5",
+        "hs_unity/render/board_connector_prepared_tensor.gd": "00c7a9f8787cb02972c9c4ab40f0d0669a1d483b1b38866784ae27d78edb74f6",
+        "hs_unity/render/board_connector_projection_index.gd": "e9d49c1d969bbdc772851bdc0e93e105f0c8cf010564011dab62241081b52e4c",
+        "hs_unity/render/board_connector_score_terms.gd": "3efffdc68f6e14a6e0020764f88042364829b7f6164a50b265e93a544c381ef5",
+        "hs_unity/render/board_connector_scored_choice.gd": "3ddfd2d985f51fdc38d075f88aef785846486c8eac4a60c5d4c7ef2cc78c8fc6",
+        "hs_unity/render/board_connector_sector_boundary_validation.gd": "d12ce99d11fd6a2d9d8ca1d6358c399278ebec84459d820941ca0e359b17b7ae",
+        "hs_unity/render/board_connector_sector_boundary_worker.gd": "decff908bcfc7f73bb31aa700fb80f522c7d69dbbb14d3910ac4c484444493a4",
+        "hs_unity/render/board_connector_sector_context_key.gd": "09755ff3a21b123db8b4cdae877a4434d915e376e78b748b7bac6ce2cfbbba0f",
+        "hs_unity/render/board_connector_sector_context_worker.gd": "900e23cf474531b375af48f3fe1badd5cda757e9c61e33eb18fb290f851bcf7d",
+        "hs_unity/render/board_connector_sector_prepared_routes.gd": "deb9f5bd47f7ec33e2f7b84ac4a6315e4f3705308a984618182472231f08ec23",
+        "hs_unity/render/board_connector_source_guard.gd": "61e5249fd6286da834e012ba1dd9d1ee30928ed7ca03fd994b896c8657feb545",
+        "hs_unity/render/board_constructor_bake_probe.gd": "caeb31782081b977e0e4c8a8f757de1a0aa02cf43cd555310ea0c9dc092e4261",
+        "hs_unity/render/board_constructor_compact_core.gd": "22bf6576dfed5314d271d7382697013de22c2c6aa496d851a41dde73587b85e1",
+        "hs_unity/render/board_constructor_compact_lanes.gd": "bd783350c5cbb315f057de293af4ab6aa511b7688d73bd237257038a4d55884c",
+        "hs_unity/render/board_constructor_compact_verify_probe.gd": "e08e902eed223678d776ecc6a8b81d9f2feda190ae749076e8b5aae23c0f0681",
+        "hs_unity/render/board_prepared_optimizer_test.py": "348fe9c3b4bc8104f71fbb073460204ac37bbcfeb51e9fe595275e02889387d0",
+        "hs_unity/render/board_prepared_zone_probe.gd": "cab450671725e2c0b282f20be82e84b654585f5f78b512b5c4339b6dd628c091"
+      },
+      "report": "sector_inputs/frontier_sessions/9c42a156834d4f80b45a11a598493a26/reply_0.json",
+      "report_sha256": "035c90adfe763cb6a818e34a447a9f573c8c0bed54142a6732959585e8d40e86"
     }
   },
   "prepared_optimizer_stage": {
@@ -6297,5 +9254,131 @@
       ],
       "reason": "Existing game-screen and other core regressions remain; the legacy constructor reports stale_source_data. Targeted optimizer corpus and mutation contracts pass."
     }
+  },
+  "prepared_runtime_stage": {
+    "stage": 157,
+    "scope": "Exportable four-player constructor and incremental audit acceleration; optimization remains incomplete under the ten-second deadline",
+    "catalogue_families": 420,
+    "audited_packets": 708,
+    "runtime_enabled_by_default": false,
+    "corpus": {
+      "boards": 158,
+      "improved": 31,
+      "complete": true,
+      "report_sha256": "4c7617ce480584263ac2326692b31ea33837035b0387b4095c3505a51423f662"
+    },
+    "zones": {
+      "boards": 158,
+      "complete": true,
+      "report_sha256": "035c90adfe763cb6a818e34a447a9f573c8c0bed54142a6732959585e8d40e86"
+    },
+    "runtime": {
+      "boards": 6,
+      "identical_seed_drawings": 12,
+      "trials": [
+        {
+          "cold_ms": 9325,
+          "score": [
+            0,
+            0,
+            0,
+            29,
+            3107.0
+          ],
+          "seed": 2026122007.0,
+          "settled": false,
+          "warm_ms": 91
+        },
+        {
+          "cold_ms": 9454,
+          "score": [
+            0,
+            0,
+            0,
+            33,
+            3013.0
+          ],
+          "seed": 2026122012.0,
+          "settled": false,
+          "warm_ms": 99
+        },
+        {
+          "cold_ms": 9474,
+          "score": [
+            0,
+            0,
+            0,
+            31,
+            3027.0
+          ],
+          "seed": 2026122013.0,
+          "settled": false,
+          "warm_ms": 94
+        },
+        {
+          "cold_ms": 9457,
+          "score": [
+            0,
+            0,
+            0,
+            36,
+            2965.0
+          ],
+          "seed": 2026122014.0,
+          "settled": false,
+          "warm_ms": 99
+        },
+        {
+          "cold_ms": 9330,
+          "score": [
+            0,
+            0,
+            0,
+            35,
+            3178.0
+          ],
+          "seed": 2026122015.0,
+          "settled": false,
+          "warm_ms": 90
+        },
+        {
+          "cold_ms": 9385,
+          "score": [
+            0,
+            0,
+            0,
+            76,
+            3957.0
+          ],
+          "seed": 2026122016.0,
+          "settled": false,
+          "warm_ms": 108
+        }
+      ],
+      "complete": true,
+      "report_sha256": "2e364de5900dcd42f15296c57650600aab6166df66bb655dceeb57ac57dc6571"
+    },
+    "contract": {
+      "boards": 5,
+      "rejected_mutations": 50,
+      "complete": true,
+      "report_sha256": "6f68bf2e4d44485aecab016d97fd57e2ee9181b9f9ee41ba585e8216a2130b55"
+    },
+    "stock": {
+      "checked": 8,
+      "complete": true,
+      "report_sha256": "513c743a280464ac26d49d90b786793412aca96f56dced04354f98ffa28be6bd"
+    },
+    "embedding": {
+      "boards": 158,
+      "junctions_checked": 2943,
+      "native_order_differences": 7,
+      "anchored_order_violations": 0,
+      "new_native_order_rule_added": false,
+      "report_sha256": "9f144e6f5178494f5fef3aa947723c52cea177f2fd8a334355033f3254f774ce"
+    },
+    "ten_second_full_optimization_certified": false,
+    "global_optimum_proven": false,
+    "no_png_created": true
   }
 }

@@ -6,6 +6,9 @@ const Chains=Rules.Router.Chains
 const ProjectionIndex=preload("res://../../hs_unity/render/board_connector_projection_index.gd")
 const LaneRows=preload("res://../../hs_unity/render/board_connector_lane_rows.gd")
 static var bank:Dictionary={}
+static var profile:Dictionary={}
+
+static func record(key:String,value:int):profile[key]=int(profile.get(key,0))+value
 
 # The finite matrices are stored column-wise: face-pin columns and native
 # integer lane columns are shared instead of repeating their Cartesian
@@ -29,7 +32,15 @@ static func select(source:Dictionary,abort:Callable=Callable())->Dictionary:
 	result.prepared_tensor_selection={"accepted":accepted,"before":before,"after":Rules.score(result),"elapsed_ms":Time.get_ticks_msec()-started,"routing_called":false,"storage":"factorised finite native coordinate matrices"}
 	return result
 
-static func best_choice(view:Dictionary,chain:Dictionary,bound:Array=[],intermediate:bool=false,abort:Callable=Callable())->Dictionary:
+static func best_choice(view:Dictionary,chain:Dictionary,bound:Array=[],intermediate:bool=false,abort:Callable=Callable(),painted_reference:Dictionary={})->Dictionary:
+	var began:int=Time.get_ticks_usec()
+	Cells.last_stats={}
+	var result:Dictionary=choose(view,chain,bound,intermediate,abort,painted_reference)
+	record("calls",1);record("total_us",Time.get_ticks_usec()-began)
+	for key:String in ["placement_ms","raw_ms","validation_ms","raw_rejected","empty"]:record("cells_"+key,int(Cells.last_stats.get(key,0)))
+	return result
+
+static func choose(view:Dictionary,chain:Dictionary,bound:Array=[],intermediate:bool=false,abort:Callable=Callable(),painted_reference:Dictionary={})->Dictionary:
 	if abort.is_valid() and abort.call():return {}
 	var old:Array=Rules.local_score(view,chain) if bound.is_empty() else bound
 	var marker_count:int=chain.nodes.slice(1,-1).filter(func(node):return view.rings.has(node)).size()
@@ -37,7 +48,10 @@ static func best_choice(view:Dictionary,chain:Dictionary,bound:Array=[],intermed
 	if first.is_empty() or last.is_empty():return {}
 	var lower:float=distance_bound(first,last)
 	if int(old[1])==0 and float(old[2])<=lower:return {}
+	var clock:int=Time.get_ticks_usec()
 	var work:Dictionary=Cells.workspace(view,chain,intermediate);work.intermediate=intermediate;work.line_rects=line_rects(view,chain,work.movable,work.forced_turns);work.marker_rects=marker_rects(view,chain,work.movable,work.forced_turns);work.line_cache={};work.bridge_cache={};work.marker_cache={}
+	work.painted_reference=painted_reference
+	record("workspace_us",Time.get_ticks_usec()-clock)
 	var best:Array=[old];var drawing:Array=[{}]
 	var accept:Callable=func(path):
 		if abort.is_valid() and abort.call():return
@@ -45,7 +59,8 @@ static func best_choice(view:Dictionary,chain:Dictionary,bound:Array=[],intermed
 		var cost:Array=Rules.Router.System.path_score(view,chain,path)
 		if not Rules.Router.System.better(cost,best[0]):return
 		if reenters(view,chain,path):return
-		var candidate:Dictionary=Cells.place(view,chain,path,work)
+		var placed_at:int=Time.get_ticks_usec();var candidate:Dictionary=Cells.place(view,chain,path,work)
+		record("place_us",Time.get_ticks_usec()-placed_at);record("placements",1)
 		if not candidate.is_empty():best[0]=Rules.local_score(candidate,chain);drawing[0]=candidate
 	# Straight rows: intersect the two literal pin columns.
 	for a:Dictionary in first:

@@ -6,15 +6,17 @@ from uuid import uuid4
 from board_connector_requirements import OUT, ROOT, read, digest
 from board_connector_tensor_validation import write
 from board_connector_compact_store import archive_artifacts
+from board_prepared_runtime_package import script_closure
 
 
-def run(seed, mode, pictures, budget_ms):
+def run(seed, mode, pictures, budget_ms, group='', baseline=False):
     folder = OUT / 'sector_inputs/frontier_sessions' / uuid4().hex
     folder.mkdir()
     packet, reply = folder / 'source_0.json', folder / 'reply_0.json'
-    payload = dict(seed=seed, mode=mode, pictures=pictures, budget_ms=budget_ms,
+    payload = dict(seed=seed, mode=mode, pictures=pictures, budget_ms=budget_ms, group=group, baseline=baseline,
                    seeds=[2026122007,2026122008,2026122009,2026122010,2026122011])
-    if mode == 'corpus':
+    if mode=='runtime':payload['seeds']=[2026122007,2026122012,2026122013,2026122014,2026122015,2026122016]
+    if mode in ('corpus','zones','embedding'):
         fixtures = []
         for directory in ('tensor_runtime','independent_tensor_holdout'):
             for path in sorted((OUT/directory).glob('4_*.json')):
@@ -23,9 +25,12 @@ def run(seed, mode, pictures, budget_ms):
                     fixtures.append(dict(path=path.relative_to(OUT).as_posix(),seed=int(suffix),sha256=digest(path)))
         assert len(fixtures) >= 158
         payload['fixtures'] = fixtures
-    write(packet, payload)
     try:
-        script = {'contract':'board_prepared_optimizer_contract.gd', 'corpus':'board_prepared_optimizer_corpus.gd'}.get(mode,'board_prepared_optimizer_test.gd')
+        script = {'contract':'board_prepared_optimizer_contract.gd', 'corpus':'board_prepared_optimizer_corpus.gd','zones':'board_prepared_zone_probe.gd','embedding':'board_prepared_embedding_probe.gd','runtime':'board_prepared_runtime_probe.gd','stock':'board_prepared_stock_contract.gd'}.get(mode,'board_prepared_optimizer_test.gd')
+        sources = script_closure(ROOT/'hs_unity/render'/script)
+        sources.add(ROOT/'hs_unity/render/board_prepared_optimizer_test.py')
+        payload['source_sha256']={path.relative_to(ROOT).as_posix():digest(path) for path in sorted(sources)}
+        write(packet, payload)
         code = subprocess.run([
             'C:/godot/Godot_v4.7.2-stable_win64_console.exe', '--headless',
             '--quit-after', '1', '--path', str(ROOT / 'engine/godot'),
@@ -38,16 +43,27 @@ def run(seed, mode, pictures, budget_ms):
         proof = read(reply)
         print(log[-12000:], flush=True)
         assert proof['packet_sha256'] == digest(packet) and proof['complete'], proof
+        assert all(digest(ROOT/path)==expected for path,expected in payload['source_sha256'].items()), 'Probe source changed while running'
+        proof['source_sha256']=payload['source_sha256']
         checkpoint = OUT / 'sector_inputs/c8_rebound/current_checkpoint.json'
         data = read(checkpoint)
-        target = data.setdefault('optimizer_checks' if mode in ('contract','corpus') else 'optimizer_trials', {})
-        target[mode if mode in ('contract','corpus') else str(seed)] = {
+        checks=mode in ('contract','corpus','zones','runtime','stock','embedding')
+        record = {
             **proof, 'report': reply.relative_to(OUT).as_posix(), 'report_sha256': digest(reply)
         }
+        if checks:
+            data.setdefault('optimizer_checks',{})[mode]=record
+        else:
+            probes=data.setdefault('optimizer_probes',{})
+            probes[f'{seed}/{mode}/{"baseline" if baseline else "best"}']=record
+            while len(probes)>64:probes.pop(next(iter(probes)))
+            if mode=='full':
+                trials=data.setdefault('optimizer_trials',{});old=trials.get(str(seed),{})
+                if not old or tuple(proof['after'])<=tuple(old.get('after',())):trials[str(seed)]=record
         write(checkpoint, data)
     finally:
         archive_artifacts([packet] + ([reply] if reply.is_file() else []))
-        for name in ('engine.log',):
+        for name in ('engine.log','runtime_cache4.bin','runtime_cache4.bin.pending'):
             path = folder / name
             if path.is_file(): path.unlink()
         if not list(folder.iterdir()): folder.rmdir()
@@ -56,9 +72,11 @@ def run(seed, mode, pictures, budget_ms):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser()
     parser.add_argument('--seed', type=int, default=2026122007)
-    parser.add_argument('--mode', choices=['inspect', 'tensor', 'fan', 'cities', 'full', 'contract', 'corpus'], default='inspect')
+    parser.add_argument('--mode', choices=['inspect', 'tensor', 'fan', 'cities', 'quick', 'full', 'contract', 'corpus','zones','runtime','stock','embedding'], default='inspect')
     parser.add_argument('--budget-ms', type=int, default=600000)
     parser.add_argument('--pictures', action='store_true')
+    parser.add_argument('--group',default='')
+    parser.add_argument('--baseline',action='store_true')
     args = parser.parse_args()
     kernel = ctypes.WinDLL('kernel32')
     kernel.GetCurrentProcess.restype = ctypes.c_void_p
@@ -66,4 +84,4 @@ if __name__ == '__main__':
     kernel.SetProcessAffinityMask.argtypes = [ctypes.c_void_p, ctypes.c_size_t]
     assert kernel.SetPriorityClass(kernel.GetCurrentProcess(), 16384)
     assert kernel.SetProcessAffinityMask(kernel.GetCurrentProcess(), 0xf000)
-    run(args.seed, args.mode, args.pictures, args.budget_ms)
+    run(args.seed, args.mode, args.pictures, args.budget_ms, args.group, args.baseline)

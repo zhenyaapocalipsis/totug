@@ -19,6 +19,33 @@ func _initialize():
 			var mask:int=Constructor.Native.effective_mask(state,slot,inputs.layouts["4"],map_builder)
 			builder.profiles.append({"prefix":slot,"profile":native.profiles[tile+"/"+str(angle)][str(mask)]})
 		if not builder.valid(source,source,state):failures.append({"path":fixture.path,"reason":"invalid_initial_drawing"});continue
+		assert(Optimizer.Tensor.Runtime.Pixels.entry_issues(source)==Optimizer.Rules.Rendering.entry_issues(source),"Cached painted entries differ from the original full verifier")
+		var body_map:Dictionary=Optimizer.Rules.Rendering.body_pixels(source)
+		for edge:int in source.traces.size():assert(Optimizer.Tensor.Runtime.Pixels.painted_segments(source,edge)==Optimizer.Rules.Rendering.segments(source,edge,[],body_map),"Analytic chamfer differs from raster body scan")
+		var roads:Array=Optimizer.Tensor.Chains.chains(source)
+		for chain:Dictionary in roads:
+			var score:Array=Optimizer.Rules.local_score(source,chain)
+			var bound:Array=Optimizer.Alignment.arm_bound(source,chain,not Optimizer.Rules.adapter_points(source,chain).is_empty())
+			assert(int(bound[0])<=int(score[1]) and (int(bound[0])<int(score[1]) or float(bound[1])<=float(score[2])+0.000001),"The pruning bound excluded an existing valid road")
+		var fans:Dictionary={}
+		for chain:Dictionary in roads:
+			for node:String in [chain.nodes[0],chain.nodes[-1]]:
+				if not source.rings.has(node):continue
+				if not fans.has(node):fans[node]=[]
+				fans[node].append(chain)
+		for node:String in fans:
+			var fan:Array=fans[node]
+			if fan.size()<3 or fan.size()>4 or fan.any(func(chain):return not Optimizer.Rules.adapter_points(source,chain).is_empty()):continue
+			var turns:int=0
+			for chain:Dictionary in fan:turns+=int(Optimizer.Rules.local_score(source,chain)[1])
+			var centre:=Vector2i(source.rings[node][0],source.rings[node][1])
+			assert(int(Optimizer.Fan.lower_bound(source,node,fan,centre)[0])<=turns,"Packed fan bound excluded an existing valid fan")
+		for chain:Dictionary in roads.slice(0,2):
+			var partial:Dictionary=source.duplicate(true);Optimizer.Tensor.Chains._hide(partial,chain)
+			assert(Optimizer.Tensor.Runtime.Pixels.entry_issues(partial)==Optimizer.Rules.Rendering.entry_issues(partial))
+			Optimizer.Tensor.Runtime.Pixels.cache.clear();Optimizer.Tensor.Runtime.Pixels.cached_issues=0
+			assert(Optimizer.Tensor.Runtime.Pixels.inspect_addition(source,partial).is_empty()==Optimizer.Rules.Rendering.inspect(source).is_empty())
+			assert(Optimizer.Tensor.Runtime.Pixels.entry_addition(source,partial)==Optimizer.Rules.Rendering.entry_issues(source))
 		var guard:Callable=func(candidate):return builder.valid(candidate,source,state)
 		var optimizer:=Optimizer.new();var trial:Dictionary=optimizer.optimise(source,guard,int(job.get("budget_ms",1000)))
 		assert(guard.call(trial.drawing) and not Constructor.Search.System.better(trial.before,trial.after))

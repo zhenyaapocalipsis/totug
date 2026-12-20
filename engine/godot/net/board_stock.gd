@@ -18,6 +18,8 @@ var _task := -1
 var _building := {}    # что строится сейчас: {"players", "seed", "layout"}
 var _result := {}      # чертёж из фоновой задачи
 var _rng := RandomNumberGenerator.new()
+var _failures:Dictionary={}
+var _retry_after:Dictionary={}
 
 
 func _init() -> void:
@@ -49,15 +51,25 @@ func tick() -> void:
 			return
 		WorkerThreadPool.wait_for_task_completion(_task)
 		_task = -1
-		# В запас идут только доски в сетке, прошедшие проверку геометрии.
-		if bool(_result.get("grid", false)) and not _result.has("quality_issues"):
-			_ready[_building["players"]].append({"seed": _building["seed"],
-				"layout": _building["layout"], "schematic": _result})
-		_result = {}
+		_finish_result(Time.get_ticks_msec())
 	for n: int in COUNTS:
-		if count(n) < SIZE:
+		if count(n) < SIZE and Time.get_ticks_msec()>=int(_retry_after.get(n,0)):
 			_start(n)
 			return
+
+
+## A stale catalogue must not create one failed worker every frame or
+## starve other player counts. Retry with bounded exponential backoff;
+## any successfully validated board restores the normal schedule.
+func _finish_result(now:int)->void:
+	var players:int=int(_building.players)
+	if bool(_result.get("grid",false)) and not _result.has("quality_issues"):
+		_ready[players].append({"seed":_building.seed,"layout":_building.layout,"schematic":_result})
+		_failures.erase(players);_retry_after.erase(players)
+	else:
+		var failures:int=mini(7,int(_failures.get(players,0))+1)
+		_failures[players]=failures;_retry_after[players]=now+mini(60000,1000*(1<<failures))
+	_result={}
 
 
 func _start(players: int) -> void:

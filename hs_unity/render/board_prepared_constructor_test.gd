@@ -11,6 +11,11 @@ func _initialize():
 		var warm:=Constructor.new();var repeat:Dictionary=warm.build(state,int(packet.budget_ms))
 		assert(repeat.complete and repeat.cache_hit and not Constructor.Search.System.better(Constructor.Strict.Rules.score(cold.drawing),Constructor.Strict.Rules.score(repeat.drawing)))
 		report.warm_ms=repeat.ms;report.warm_cache_hit=repeat.cache_hit
+		var game_drawing:Dictionary=warm.for_game(repeat,state)
+		assert(game_drawing.grid and game_drawing.trace_rendering_revision==1 and game_drawing.system_routing.complete)
+		var snapshot:Dictionary=StateView.board_snapshot(state,game_drawing)
+		assert(snapshot.schematic==game_drawing)
+		report.game_metadata_verified=true
 		var source:Dictionary=warm.seed_drawing(state,cold.optimized_body);var damaged:Dictionary=cold.drawing.duplicate(true)
 		damaged.traces[0]=[];assert(not warm.valid(damaged,source,state))
 		damaged=cold.drawing.duplicate(true);var id:String=damaged.sites.keys()[0];damaged.sites[id].rect[0]+=1

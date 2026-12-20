@@ -4,11 +4,28 @@ const Tensor=Fan.Tensor
 const Rules=Fan.Rules
 const Chains=Fan.Chains
 const Policy=preload("res://../../hs_unity/render/board_connector_city_policy.gd")
+static var stats:Dictionary={}
+static var bound_cache:Dictionary={}
+
+static func timed(key:String,started:int):stats[key]=int(stats.get(key,0))+Time.get_ticks_usec()-started
+
+static func priority_groups(source:Dictionary)->Array:
+	var priorities:Dictionary={}
+	for node:String in source.sites:priorities[node.get_slice(":",0)]=0
+	for chain:Dictionary in Chains.chains(source):
+		var group:String=chain.nodes[0].get_slice(":",0)
+		if not source.sites.has(chain.nodes[0]) or not source.sites.has(chain.nodes[-1]) or chain.nodes[-1].get_slice(":",0)!=group:continue
+		var a:Rect2=Chains.Repair._node_rect(source,chain.nodes[0]);var b:Rect2=Chains.Repair._node_rect(source,chain.nodes[-1])
+		var aligned:bool=a.position.x<b.end.x and b.position.x<a.end.x or a.position.y<b.end.y and b.position.y<a.end.y
+		priorities[group]+=maxi(0,int(Rules.local_score(source,chain)[1])-(0 if aligned else 1))
+	var ordered:Array=priorities.keys();ordered.sort_custom(func(a,b):return int(priorities[a])>int(priorities[b]))
+	return ordered
 
 # Offline prepared-body refinement. Balanced small displacements preserve
 # the tile group's two centre axes and every externally pinned direction.
 # No city, seed or tile ID is singled out by this optimizer.
 static func improve(source:Dictionary,zones:Dictionary,target_group:String="",abort:Callable=Callable())->Dictionary:
+	stats={"moves":0,"orders":0,"arms":0,"tensor_us":0,"raw_us":0,"bounds_us":0,"fallback_us":0,"final_us":0,"copy_us":0,"key_us":0}
 	if Tensor.bank.is_empty():Tensor.bank=JSON.parse_string(FileAccess.get_file_as_string(Tensor.Runtime.Prepared.ROOT+"prepared_road_tensor.json"))
 	var groups:Dictionary={};var roads:Array=Chains.chains(source);var before:Array=Rules.score(source);var best:Array=before;var selected:Dictionary={}
 	for node:String in source.sites:
@@ -49,8 +66,11 @@ static func improve(source:Dictionary,zones:Dictionary,target_group:String="",ab
 							var move_token:String=var_to_str(move_key)
 							if tested_moves.has(move_token):continue
 							tested_moves[move_token]=true
+							var clock:int=Time.get_ticks_usec()
 							var moved:Dictionary=move(source,movements)
+							timed("copy_us",clock)
 							if not placement_valid(source,moved,cities,old_box,zones[group]):continue
+							stats.moves+=1
 							var plan:Array=roads.filter(func(chain):return movements.has(chain.nodes[0]) or movements.has(chain.nodes[-1]))
 							var plan_turns:int=0;var plan_length:float=0.0
 							for chain:Dictionary in plan:
@@ -58,9 +78,18 @@ static func improve(source:Dictionary,zones:Dictionary,target_group:String="",ab
 							var opened:Dictionary=moved.duplicate(true)
 							for chain:Dictionary in plan:Chains._hide(opened,chain)
 							opened._offline_native_degrees=Fan.native_degrees(source)
+							# Every affected arm must pay its independent geometric
+							# lower bound. If their sum cannot improve the original
+							# complete plan, no ordering/placement can rescue it.
+							var optimistic_turns:int=0;var optimistic_length:float=0.0
+							for chain:Dictionary in plan:
+								var optimistic:Array=arm_bound(opened,chain,not Rules.adapter_points(source,chain).is_empty());optimistic_turns+=int(optimistic[0]);optimistic_length+=float(optimistic[1])
+							if optimistic_turns>plan_turns or optimistic_turns==plan_turns and optimistic_length>=plan_length:continue
 							# Every retained body must already fit the changed city
 							# frames. Hidden affected circles are reassigned below.
-							if not Rules.Router.new()._raw_valid(opened):continue
+							clock=Time.get_ticks_usec();var raw_ok:bool=Rules.Router.new()._raw_valid(opened);timed("raw_us",clock)
+							if not raw_ok:continue
+							if not Tensor.Runtime.Pixels.inspect_context(opened,source).is_empty():continue
 							plan.sort_custom(func(a,b):return Rules.local_score(source,a)[1]<Rules.local_score(source,b)[1])
 							var orders:Array=[plan]
 							var reversed:Array=plan.duplicate();reversed.reverse();orders.append(reversed)
@@ -72,31 +101,107 @@ static func improve(source:Dictionary,zones:Dictionary,target_group:String="",ab
 								var order_token:String=JSON.stringify(order.map(func(chain):return chain.nodes))
 								if tested_orders.has(order_token):continue
 								tested_orders[order_token]=true
+								stats.orders+=1
 								var view:Dictionary=opened.duplicate(true);var complete:bool=true;var spent_turns:int=0;var spent_length:float=0.0
 								for arm:int in order.size():
+									stats.arms+=1;clock=Time.get_ticks_usec()
 									var chain:Dictionary=order[arm];var remaining_turns:int=0;var remaining_length:float=0.0
 									# Bound future arms before restoring this arm's old
 									# trace. Its old face must not become a false obstacle.
 									for later:int in range(arm+1,order.size()):
 										var lower:Array=arm_bound(view,order[later],not Rules.adapter_points(source,order[later]).is_empty());remaining_turns+=int(lower[0]);remaining_length+=float(lower[1])
+									timed("bounds_us",clock)
 									var budget:int=plan_turns-spent_turns-remaining_turns
 									if budget<0:complete=false;break
 									var bound:Array=[0,3,INF] if budget>2 else [0,budget,plan_length-spent_length-remaining_length]
+									var physical_base:Dictionary=view.duplicate(false)
+									physical_base.traces=view.traces.duplicate();physical_base.trace_ends=view.trace_ends.duplicate();physical_base.rings=view.rings.duplicate()
 									Chains._restore(view,moved,chain)
-									var token:String=JSON.stringify([view.rings,view.traces,view.trace_ends,chain.nodes,bound]);var next:Dictionary
-									if cache.has(token):next=cache[token].duplicate(true)
-									else:
-										next=Tensor.best_choice(view,chain,bound,true,abort)
-										if next.is_empty() and Rules.Router.System.better(Rules.local_score(view,chain),bound) and Tensor.Cells.intermediate_valid(view,chain):next=view.duplicate(true)
-										cache[token]=next.duplicate(true)
+									clock=Time.get_ticks_usec();var token:String=JSON.stringify([view.rings,view.traces,view.trace_ends,chain.nodes]);var next:Dictionary;timed("key_us",clock)
+									var reusable:bool=false
+									if cache.has(token):
+										var record:Dictionary=cache[token]
+										if not record.drawing.is_empty():
+											reusable=true
+											if Rules.Router.System.better(Rules.local_score(record.drawing,chain),bound):next=record.drawing.duplicate(true)
+										elif not Rules.Router.System.better(record.bound,bound):reusable=true
+									if not reusable:
+										clock=Time.get_ticks_usec();next=Tensor.best_choice(view,chain,bound,true,abort,physical_base);timed("tensor_us",clock)
+										# A found minimum remains the same minimum under a
+										# different admissible cost ceiling. An empty search
+										# is reusable only for an equal or tighter ceiling.
+										cache[token]={"drawing":next.duplicate(true),"bound":bound.duplicate()}
+										clock=Time.get_ticks_usec()
+									if next.is_empty() and Rules.Router.System.better(Rules.local_score(view,chain),bound) and Tensor.Cells.intermediate_valid(view,chain,physical_base):next=view.duplicate(true)
+									timed("fallback_us",clock)
 									if next.is_empty():complete=false;break
 									view=next;var cost:Array=Rules.local_score(view,chain);spent_turns+=int(cost[1]);spent_length+=float(cost[2])
 								if complete and Policy.valid(source,view,zones) and Tensor.Runtime.valid(view) and Tensor.Runtime.no_shoulders(view):
 									view.erase("_offline_native_degrees")
 									var cost:Array=Rules.score(view)
 									if Rules.Router.System.better(cost,best):selected=view;best=cost
-									if int(cost[3])<int(before[3]):return extend_translation(source,view,zones)
-	return extend_translation(source,selected,zones) if not selected.is_empty() else {}
+									if int(cost[3])<int(before[3]):return extend_translation(source,view,zones,abort)
+	return extend_translation(source,selected,zones,abort) if not selected.is_empty() else {}
+
+# First try the existing road topology under the balanced translation.
+# No lane search is necessary when shifting the endpoint and its first
+# orthogonal corner already removes the step. The general rerouter remains
+# available for moves which need a genuinely different corridor.
+static func translate_roads(source:Dictionary,movements:Dictionary,plan:Array,abort:Callable=Callable())->Dictionary:
+	var result:Dictionary=move(source,movements)
+	for chain:Dictionary in plan:
+		if abort.is_valid() and abort.call():return {}
+		if not Rules.adapter_points(source,chain).is_empty():return {}
+		var path:Array=Chains.Repair._simplify_path(Rules.Router.System.Entries.joined(source,chain))
+		if path.size()<4:return {}
+		var old:Array=path.duplicate()
+		for endpoint:int in 2:
+			var node:String=chain.nodes[0] if endpoint==0 else chain.nodes[-1]
+			var delta:Vector2i=movements.get(node,Vector2i.ZERO)
+			var at:int=0 if endpoint==0 else path.size()-2;var next:int=2 if endpoint==0 else path.size()-4
+			path[at]+=delta.x;path[at+1]+=delta.y
+			if path.size()==4:continue
+			if old[at]==old[next]:path[next]+=delta.x
+			else:path[next+1]+=delta.y
+		if path.size()==4 and path[0]!=path[2] and path[1]!=path[3]:return {}
+		path=Chains.Repair._simplify_path(path)
+		# Restore precisely the original chain and ordered troop markers.
+		# Placement masks see every other (possibly already amended) road.
+		var next:Dictionary=Chains._place_path(result,chain,path,true,{},true,true,abort)
+		if next.is_empty():return {}
+		result=next
+	return result
+
+static func quick_improve(source:Dictionary,zones:Dictionary,abort:Callable=Callable())->Dictionary:
+	var groups:Dictionary={};var roads:Array=Chains.chains(source);var original:Array=Rules.score(source)
+	for node:String in source.sites:
+		var group:String=node.get_slice(":",0)
+		if not groups.has(group):groups[group]=[]
+		groups[group].append(node)
+	for group:String in priority_groups(source):
+		if group=="a" or not zones.has(group) or groups[group].size()<2:continue
+		var cities:Array=groups[group];var box:Rect2=group_box(source,cities);var seen:Dictionary={}
+		for axis:int in 2:
+			for distance:int in [1,-1,2,-2,3,-3,4,-4]:
+				for i:int in cities.size():
+					for j:int in range(-1,cities.size()):
+						if abort.is_valid() and abort.call():return {}
+						if i==j:continue
+						var delta:Vector2i;delta[axis]=distance
+						var movement:Dictionary={cities[i]:delta}
+						if j>=0:movement[cities[j]]=-delta
+						var token:Array=[]
+						for city:String in cities:token.append(movement.get(city,Vector2i.ZERO))
+						var key:String=var_to_str(token)
+						if seen.has(key):continue
+						seen[key]=true
+						var moved:Dictionary=move(source,movement)
+						if not placement_valid(source,moved,cities,box,zones[group]):continue
+						var plan:Array=roads.filter(func(chain):return movement.has(chain.nodes[0]) or movement.has(chain.nodes[-1]))
+						var candidate:Dictionary=translate_roads(source,movement,plan,abort)
+						if candidate.is_empty() or not Rules.Router.System.better(Rules.score(candidate),original):continue
+						if Policy.valid(source,candidate,zones) and Tensor.Runtime.valid(candidate) and Tensor.Runtime.no_shoulders(candidate):return extend_translation(source,candidate,zones,abort)
+	return {}
 
 # A successful small translation often lies on a long straight interval
 # of the same layout. Compile that entire finite interval now, instead of
@@ -104,7 +209,7 @@ static func improve(source:Dictionary,zones:Dictionary,target_group:String="",ab
 # existing vertices translate; no vertex, circle or native edge is created.
 # Every tested integer factor still passes the complete policy and raster
 # gates. Different vertex counts are left to the ordinary amendment search.
-static func extend_translation(source:Dictionary,choice:Dictionary,zones:Dictionary)->Dictionary:
+static func extend_translation(source:Dictionary,choice:Dictionary,zones:Dictionary,abort:Callable=Callable())->Dictionary:
 	for edge:int in source.traces.size():
 		if source.traces[edge].size()!=choice.traces[edge].size():return choice
 	var movements:Dictionary={};var maximum:int=2147483647
@@ -121,6 +226,7 @@ static func extend_translation(source:Dictionary,choice:Dictionary,zones:Diction
 	if movements.is_empty() or maximum<2:return choice
 	var selected:Dictionary=choice;var best:Array=Rules.score(choice)
 	for factor:int in range(2,maximum+1):
+		if abort.is_valid() and abort.call():return selected
 		var scaled:Dictionary={}
 		for node:String in movements:scaled[node]=movements[node]*factor
 		var candidate:Dictionary=Policy.move(source,scaled)
@@ -143,23 +249,58 @@ static func extend_translation(source:Dictionary,choice:Dictionary,zones:Diction
 # only eliminate a partial group which cannot improve the whole score.
 static func arm_bound(view:Dictionary,chain:Dictionary,adapter:bool=false)->Array:
 	if adapter:return [0,0.0]
+	if Tensor.bank.is_empty():Tensor.bank=JSON.parse_string(FileAccess.get_file_as_string(Tensor.Runtime.Prepared.ROOT+"prepared_road_tensor.json"))
 	var first:Array=Tensor.faces(view,chain.nodes[0],chain.edges);var last:Array=Tensor.faces(view,chain.nodes[-1],chain.edges)
+	# The bound ignores retained roads and foreign rings. Endpoint face
+	# domains already encode occupied entry sides; unrelated traces must
+	# not invalidate an identical geometric bound for the next arm order.
+	var key:String=JSON.stringify([view.sites,first,last,chain.nodes,view.rings.has(chain.nodes[0]),view.rings.has(chain.nodes[-1]),view.get("city_trace_gap",2),view.get("ring_gap",4)]).sha256_text()
+	if bound_cache.has(key):return bound_cache[key]
 	if first.is_empty() or last.is_empty():return [1000000,INF]
 	var turns:int=2
+	var marker_count:int=chain.nodes.slice(1,-1).size()
+	var first_lead:int=int(first[0].marker_lead);var last_lead:int=int(last[0].marker_lead);var pitch:int=2*Chains.Metrics.RADIUS+int(view.ring_gap)+1
+	var short_length:float=INF
+	var boxes:Array=[]
+	for node:String in view.sites:
+		if node==chain.nodes[0] or node==chain.nodes[-1]:continue
+		var r:Array=view.sites[node].rect;var box:=Rect2(r[0],r[1],r[2],r[3]).grow(int(view.get("city_trace_gap",2)));box.position-=Vector2(0.5,0.5);boxes.append(box)
 	for a:Dictionary in first:
 		for b:Dictionary in last:
 			if int(a.axis)==int(b.axis):
-				if int(a.sign)!=int(b.sign) and (int(b.fixed)-int(a.fixed))*int(a.sign)>0 and a.pins.any(func(pin):return b.pins.has(pin)):turns=0
+				if int(a.sign)!=int(b.sign) and (int(b.fixed)-int(a.fixed))*int(a.sign)>0:
+					for pin:int in a.pins:
+						if not b.pins.has(pin):continue
+						var path:Array=Tensor.flat(int(a.axis),[[a.fixed,pin],[b.fixed,pin]])
+						if not Tensor.marker_capacity(path,marker_count,first_lead,last_lead,pitch):continue
+						if relaxed_clear(path,boxes):turns=0;short_length=minf(short_length,Chains._length(path));break
 			else:
-				var along_a:int=int(b.pins.max()) if int(a.sign)>0 else int(b.pins.min());var along_b:int=int(a.pins.max()) if int(b.sign)>0 else int(a.pins.min())
-				if (along_a-int(a.fixed))*int(a.sign)>0 and (along_b-int(b.fixed))*int(b.sign)>0:turns=mini(turns,1)
+				if turns<=1:continue
+				for ap:int in a.pins:
+					if (ap-int(b.fixed))*int(b.sign)<=0:continue
+					for bp:int in b.pins:
+						if (bp-int(a.fixed))*int(a.sign)<=0:continue
+						var path:Array=Tensor.flat(int(a.axis),[[a.fixed,ap],[bp,ap],[bp,b.fixed]])
+						if not Tensor.marker_capacity(path,marker_count,first_lead,last_lead,pitch):continue
+						if relaxed_clear(path,boxes):turns=mini(turns,1);break
+					if turns==1:break
 	# Retained native strokes may terminate anywhere inside their circle,
 	# rather than at its centre. That hidden radial stub is not part of the
 	# measured length. Use the whole admissible contact extent in the bound.
-	var length:float=Tensor.distance_bound(first,last)
+	var length:float=short_length if turns==0 else Tensor.distance_bound(first,last)
+	if marker_count>0:length=maxf(length,first_lead+last_lead+(marker_count-1)*pitch)
 	for node:String in [chain.nodes[0],chain.nodes[-1]]:
 		if view.rings.has(node):length-=Chains.Metrics.RADIUS
-	return [turns,maxf(0.0,length)]
+	var result:Array=[turns,maxf(0.0,length)]
+	if bound_cache.size()>=2048:bound_cache.clear()
+	bound_cache[key]=result;return result
+
+static func relaxed_clear(path:Array,boxes:Array)->bool:
+	for k:int in range(0,path.size()-2,2):
+		var segment:=Rect2(Vector2(path[k],path[k+1]),Vector2.ZERO).expand(Vector2(path[k+2],path[k+3])).grow(0.01)
+		if boxes.any(func(box):return box.intersects(segment)):return false
+	return true
+
 
 static func group_box(view:Dictionary,cities:Array)->Rect2:
 	var result:Rect2;var first:bool=true

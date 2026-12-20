@@ -31,28 +31,36 @@ static func improve(source:Dictionary,abort:Callable=Callable())->Dictionary:
 		for centre:Vector2i in centres(source,node,fan):
 			if abort.is_valid() and abort.call():return {}
 			var lower:Array=lower_bound(source,node,fan,centre)
+			lower[1]=maxf(float(lower[1]),generated_length_bound(source,node,fan,centre))
 			if int(lower[0])>old_turns or int(lower[0])==old_turns and float(lower[1])>=old_length:continue
 			var opened:Dictionary=source.duplicate(true)
 			for chain:Dictionary in fan:Chains._hide(opened,chain)
 			opened._offline_native_degrees=native_degrees(source)
 			opened.rings[node]=[centre.x,centre.y];opened.slots[node].x=centre.x;opened.slots[node].y=centre.y
 			if not Router.System.Junctions._junction_fits(opened,node):continue
+			if not Tensor.Runtime.raw_valid(opened) or not Tensor.Runtime.Pixels.inspect_context(opened,source).is_empty():continue
 			var ordered:Array=fan.duplicate()
 			ordered.sort_custom(func(a,b):return rank(source,a,node,centre)<rank(source,b,node,centre))
 			var prefixes:Dictionary={}
 			for order:Array in permutations(ordered):
 				if abort.is_valid() and abort.call():return {}
-				var view:Dictionary=opened.duplicate(true);var complete:bool=true
-				for chain:Dictionary in order:
+				var view:Dictionary=opened.duplicate(true);var complete:bool=true;var spent_turns:int=0;var spent_length:float=0.0
+				for arm:int in order.size():
+					var chain:Dictionary=order[arm];var remaining:Array=lower_bound(view,node,order.slice(arm+1),centre)
+					var budget:int=old_turns-spent_turns-int(remaining[0])
+					if budget<0:complete=false;break
+					var remaining_length:float=generated_length_bound(view,node,order.slice(arm+1),centre)
+					var bound:Array=[0,3,INF] if budget>2 else [0,budget,old_length-spent_length-remaining_length]
+					var physical_base:Dictionary=view.duplicate(false);physical_base.rings=view.rings.duplicate();physical_base.traces=view.traces.duplicate();physical_base.trace_ends=view.trace_ends.duplicate()
 					Chains._restore(view,source,chain)
-					var token:String=JSON.stringify([view.rings,view.traces,view.trace_ends,chain.nodes])
+					var token:String=JSON.stringify([view.rings,view.traces,view.trace_ends,chain.nodes,bound])
 					var candidate:Dictionary
 					if prefixes.has(token):candidate=prefixes[token].duplicate(true)
 					else:
-						candidate=Tensor.best_choice(view,chain,[0,3,INF],true,abort)
+						candidate=Tensor.best_choice(view,chain,bound,true,abort,physical_base)
 						prefixes[token]=candidate.duplicate(true)
 					if candidate.is_empty():complete=false;break
-					view=candidate
+					view=candidate;var cost:Array=Rules.local_score(view,chain);spent_turns+=int(cost[1]);spent_length+=float(cost[2])
 				if complete and view.sites==source.sites and view.trace_ends==source.trace_ends and Policy.issues(view).is_empty() and Rules.valid(view) and Router.System.better(Rules.score(view),before):view.erase("_offline_native_degrees");return view
 	return {}
 
@@ -60,6 +68,30 @@ static func native_degrees(view:Dictionary)->Dictionary:
 	var result:Dictionary={}
 	for ends:Array in view.trace_ends:
 		for node:String in ends:result[node]=int(result.get(node,0))+1
+	return result
+
+# The tensor decoder explicitly starts/ends every generated ring arm at
+# its centre (Cells.place also verifies the joined path byte for byte).
+# Existing hand-authored strokes may stop inside a disc, so keep this
+# stronger bound separate from lower_bound's arbitrary-retained-road
+# contract. City contacts use the actual inset face-pin spans, never a
+# frame corner. This prunes exploration, not an accepted source drawing.
+static func generated_length_bound(view:Dictionary,node:String,fan:Array,centre:Vector2i)->float:
+	var result:float=0.0
+	for chain:Dictionary in fan:
+		var other:String=chain.nodes[-1] if chain.nodes[0]==node else chain.nodes[0]
+		var length:float
+		if view.sites.has(other):
+			var point:Array=[{"axis":0,"fixed":centre.x,"pins":[centre.y]}]
+			length=Tensor.distance_bound(point,Tensor.faces(view,other,chain.edges))
+		else:
+			var p:Array=view.rings[other];length=absi(centre.x-int(p[0]))+absi(centre.y-int(p[1]))
+		var count:int=chain.nodes.size()-2
+		if count>0:
+			var first:int=2*Chains.Metrics.RADIUS+int(view.ring_gap)+1
+			var last:int=Chains.Metrics.RADIUS+int(view.ring_city_gap)+1 if view.sites.has(other) else first
+			length=maxf(length,first+last+(count-1)*first)
+		result+=length
 	return result
 
 static func centres(source:Dictionary,node:String,fan:Array)->Array:
@@ -136,7 +168,7 @@ static func lower_bound(source:Dictionary,node:String,fan:Array,centre:Vector2i)
 		length+=maxf(0,maxf(box.position.x-centre.x,centre.x-(box.end.x-1)))+maxf(0,maxf(box.position.y-centre.y,centre.y-(box.end.y-1)))
 		var arms:Array=[]
 		for face:int in 4:
-			arms.append(lead_bound(source,other,box,lo,hi,centre,face))
+			arms.append(lead_bound(source,other,box,lo,hi,centre,face,chain.nodes.size()-2))
 		costs.append(arms)
 	var turns:int=1000000
 	for faces:Array in face_assignments:
@@ -145,17 +177,22 @@ static func lower_bound(source:Dictionary,node:String,fan:Array,centre:Vector2i)
 		turns=mini(turns,total)
 	return [turns,length]
 
-static func lead_bound(source:Dictionary,other:String,box:Rect2,lo:Vector2,hi:Vector2,centre:Vector2i,face:int)->int:
+static func lead_bound(source:Dictionary,other:String,box:Rect2,lo:Vector2,hi:Vector2,centre:Vector2i,face:int,markers:int=0)->int:
 	# A fixed city cannot be vacated by a different fan arm. Testing only
 	# these immutable rectangles strengthens the bound without assuming that
 	# another circle or prepared arm must stay in its old position.
-	var token:String=JSON.stringify([other,box,centre,face])
+	var token:String=JSON.stringify([other,box,centre,face,markers,source.get("ring_gap",4),source.get("ring_city_gap",4)])
 	if lead_cache.has(token):return int(lead_cache[token])
 	var axis:int=face%2;var sign:int=1 if face<2 else -1;var pin:int=centre[1-axis];var answer:int=2
+	var first_lead:int=2*Chains.Metrics.RADIUS+int(source.ring_gap)+1
+	var last_lead:int=Chains.Metrics.RADIUS+int(source.ring_city_gap)+1 if source.sites.has(other) else first_lead
+	var pitch:int=2*Chains.Metrics.RADIUS+int(source.ring_gap)+1
 	var straight:bool=pin>=lo[1-axis] and pin<=hi[1-axis] and ((box.position[axis]>centre[axis]) if sign>0 else (box.end[axis]-1<centre[axis]))
 	if straight:
 		var end:=Vector2(centre);end[axis]=box.position[axis] if sign>0 else box.end[axis]-1
-		if city_clear(other,[Vector2(centre),end]):answer=0
+		if not source.sites.has(other):end=Vector2(source.rings[other][0],source.rings[other][1])
+		var packed:bool=markers==0 or Vector2(centre).distance_to(end)>=first_lead+last_lead+(markers-1)*pitch
+		if packed and city_clear(other,[Vector2(centre),end]):answer=0
 	if answer!=0:
 		var outside:bool=centre[1-axis]<box.position[1-axis] or centre[1-axis]>=box.end[1-axis]
 		if outside:
@@ -164,6 +201,7 @@ static func lead_bound(source:Dictionary,other:String,box:Rect2,lo:Vector2,hi:Ve
 				var corner:=Vector2(centre);corner[axis]=lane;var end:Vector2=corner
 				end[1-axis]=box.position[1-axis] if centre[1-axis]<box.position[1-axis] else box.end[1-axis]-1
 				if not source.sites.has(other):end=Vector2(source.rings[other][0],source.rings[other][1])
+				if markers>0 and (Vector2(centre).distance_to(corner)<first_lead or corner.distance_to(end)<last_lead or Vector2(centre).distance_to(corner)+corner.distance_to(end)<first_lead+last_lead+(markers-1)*pitch):continue
 				if city_clear(other,[Vector2(centre),corner,end]):answer=1;break
 	if lead_cache.size()>=32768:lead_cache.clear()
 	lead_cache[token]=answer;return answer
