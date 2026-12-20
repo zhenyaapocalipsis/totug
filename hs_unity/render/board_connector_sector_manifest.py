@@ -198,6 +198,48 @@ def build_boundary_inventory():
         'unresolved_stroke_and_marker_pixels_not_key_fields':True,
         'cut_heading_and_coordinate_are_key_fields':True,
         'equal_keys_certify_whole_boards':False}
+    checkpoint=read(OUT/'sector_inputs/c8_rebound/current_checkpoint.json')
+    native=checkpoint.get('boundary_inventory_correction',{}).get('native_key_verification')
+    if native is not None:
+        checker=ROOT/'hs_unity/render/board_connector_boundary_state_test.gd'
+        if (native.get('python_descriptor_sha256')==result['geometry_key_contract']['sha256']
+                and checker.is_file() and native.get('checker_sha256')==digest(checker)):
+            from board_connector_sector_context_batch import sources
+            assert native['complete'] and native['native_sources']==sources(True)
+            assert digest(OUT/native['packet'])==native['packet_sha256']
+            assert digest(OUT/native['report'])==native['report_sha256']
+            receipt=read(OUT/native['report'])
+            assert receipt['checked_descriptors']==native['checked_descriptors']
+            assert receipt['repeated_keys_checked']==native['repeated_keys_checked']
+            assert receipt['checker_sha256']==native['checker_sha256']
+            result['geometry_key_contract']['native_regression']=native
+            # The replay contains every existing canonical input of this
+            # small interface, not just a seed sample. Retain the reusable
+            # grouping and its exact original native-member multiplicities.
+            from board_connector_requirements import token
+            packet=read(OUT/native['packet'])
+            tested={token(case['source']):next(value['key'] for value in case['expected']
+                if value['payload']['kind']=='unresolved_exterior') for case in packet['cases']}
+            shard_path=OUT/'sector_inputs/c8_rebound/all_active_contexts/inventory_26.json'
+            shard=read(shard_path);groups={}
+            for context,binding in shard['contexts'].items():
+                path=OUT/binding['file'];assert digest(path)==binding['sha256']
+                signature=tested[token(read(path))]
+                group=groups.setdefault(signature,dict(key=signature,representative=context,members=[]))
+                group['members'].append([context,binding['members']])
+            assert sum(len(group['members']) for group in groups.values())==shard['unique_contexts']
+            total_members=sum(count for group in groups.values() for _,count in group['members'])
+            result['closed_conditional_fragment_domains']=[dict(ordinal=26,
+                interface=shard['interface'],kind='unresolved_exterior',
+                canonical_input_contexts=shard['unique_contexts'],native_input_members=total_members,
+                boundary_classes=len(groups),groups=sorted(groups.values(),key=lambda g:g['key']),
+                input_inventory=shard_path.relative_to(OUT).as_posix(),input_inventory_sha256=digest(shard_path),
+                native_replay_packet_sha256=native['packet_sha256'],
+                conditional_input_coverage_complete=True,route_optimality_certified=False,
+                exterior_completion_certified=False,whole_board_compatibility_certified=False)]
+            # A bounded native replay is evidence about the descriptor.
+            # It cannot close all joint geometric input domains.
+            assert not result['boundary_case_inventory_complete']
     target=OUT/'sector_inputs/boundary_inventory_4.json';pending=target.with_suffix('.pending')
     write(pending,result);pending.replace(target)
     return result
