@@ -1,5 +1,45 @@
 extends RefCounted
 
+
+## An edge ends when it first enters its target city. A later excursion
+## out of that same body is a removable geometric loop, not a game link.
+## Symbolic compaction may repair a corner pin afterwards; direct drawing
+## cleanup only accepts entries already satisfying the open-face inset.
+static func trim_terminal_loops(source: Dictionary,edges: Array = [],symbolic:=false) -> Dictionary:
+	var result:=source;var copied:=false
+	for edge: int in (range(source.traces.size()) if edges.is_empty() else edges):
+		if source.trace_ends[edge].size()!=2:continue
+		for end in 2:
+			var id: String=source.trace_ends[edge][end]
+			if not source.sites.has(id):continue
+			var flat: Array=result.traces[edge];var path: Array=_reverse_path(flat) if end==0 else flat
+			if path.size()<6:continue
+			var r: Array=source.sites[id].rect;var body:=Rect2(r[0],r[1],r[2],r[3]);var lo:=body.position;var hi:=body.end-Vector2.ONE
+			# A frame-seed migration can still refer to the old endpoint body;
+			# let normalisation handle that reference instead of clipping it.
+			if not body.has_point(Vector2(path[-2],path[-1])):continue
+			for k in range(0,path.size()-2,2):
+				var a:=Vector2(path[k],path[k+1]);var b:=Vector2(path[k+2],path[k+3]);var pin:=Vector2.ZERO;var axis:=-1
+				if body.has_point(a):break
+				if a.y==b.y and a.y>=lo.y and a.y<=hi.y:
+					if a.x<lo.x and b.x>=lo.x:axis=0;pin=Vector2(lo.x+Metrics.CITY_PIN_INSET,a.y)
+					elif a.x>hi.x and b.x<=hi.x:axis=0;pin=Vector2(hi.x-Metrics.CITY_PIN_INSET,a.y)
+				elif a.x==b.x and a.x>=lo.x and a.x<=hi.x:
+					if a.y<lo.y and b.y>=lo.y:axis=1;pin=Vector2(a.x,lo.y+Metrics.CITY_PIN_INSET)
+					elif a.y>hi.y and b.y<=hi.y:axis=1;pin=Vector2(a.x,hi.y-Metrics.CITY_PIN_INSET)
+				if axis<0:continue
+				if k==path.size()-4:break
+				var across:=1-axis
+				if not symbolic and (pin[across]<lo[across]+Metrics.CITY_PIN_INSET or pin[across]>hi[across]-Metrics.CITY_PIN_INSET):break
+				if source.get("terminal_pins",{}).has(id) and pin[across]!=source.terminal_pins[id][across]:break
+				var window: Array=source.get("terminal_windows",{}).get(id,[])
+				if window.size()==3 and (window[0]!=across or pin[across]<window[1] or pin[across]>window[2]):break
+				var trimmed:=path.slice(0,k+2);trimmed.append_array([pin.x,pin.y]);trimmed=_simplify_path(trimmed)
+				if not copied:result=source.duplicate(true);copied=true
+				result.traces[edge]=_reverse_path(trimmed) if end==0 else trimmed
+				break
+	return result
+
 const Metrics = preload("res://core/map/board_metrics.gd")
 
 const Quality = preload("res://core/map/board_quality.gd")
@@ -8,6 +48,13 @@ const STEPS := [Vector2i.RIGHT, Vector2i.DOWN, Vector2i.LEFT, Vector2i.UP]
 ## Last pass on the exported pixels: reroute edges and, when necessary, move
 ## drawing nodes. Their IDs, troop slots and game graph remain unchanged.
 static func repair(s: Dictionary, allow_flatten := true, allow_move := true, work_budget: Dictionary = {}, bounded := false) -> Dictionary:
+	var started:=Time.get_ticks_msec()
+	var result:=_repair_impl(s,allow_flatten,allow_move,work_budget,bounded)
+	if OS.get_environment("SYSTEM_DETAIL")=="1" and Time.get_ticks_msec()-started>100:print("LEGACY REPAIR ms=",Time.get_ticks_msec()-started," move=",allow_move," bounded=",bounded," budget=",work_budget," score=",_score(Quality.inspect(result)))
+	return result
+
+
+static func _repair_impl(s: Dictionary, allow_flatten: bool, allow_move: bool, work_budget: Dictionary, bounded: bool) -> Dictionary:
 	# Node proposals and recursive repair share one deterministic search budget.
 	# Mandatory containment and ordinary wire repair still run when it is spent.
 	if work_budget.is_empty(): work_budget = {"left":10000000}
@@ -198,7 +245,7 @@ static func _contain_rings(s: Dictionary) -> Dictionary:
 		var rect := _node_rect(result,id)
 		var clear_at_start := bounds.encloses(rect)
 		for other: String in result["sites"].keys()+result["rings"].keys():
-			if other != id and rect.grow(2).intersects(_node_rect(result,other)):
+			if other != id and rect.grow(float(result.get("ring_city_gap",2) if result["sites"].has(other) else result.get("ring_gap",0))).intersects(_node_rect(result,other)):
 				clear_at_start = false;break
 		if clear_at_start: continue
 		var old: Array = result["rings"][id]
@@ -214,7 +261,7 @@ static func _contain_rings(s: Dictionary) -> Dictionary:
 				if not bounds.encloses(box): continue
 				var clear := true
 				for other: String in result["sites"].keys()+result["rings"].keys():
-					if other != id and box.grow(2).intersects(_node_rect(result,other)):
+					if other != id and box.grow(float(result.get("ring_city_gap",2) if result["sites"].has(other) else result.get("ring_gap",0))).intersects(_node_rect(result,other)):
 						clear = false;break
 				if not clear: continue
 				var candidate := result.duplicate(true)
@@ -240,13 +287,12 @@ static func _contain_rings(s: Dictionary) -> Dictionary:
 static func _contain_ports(s: Dictionary) -> Dictionary:
 	var frame: Array = s.get("frame_bounds",[])
 	if frame.size() != 4: return s
-	var bounds := Rect2(frame[0],frame[1],frame[2],frame[3]).grow(-2)
+	var bounds := Rect2(frame[0],frame[1],frame[2],frame[3])
 	for id: String in s["ports"]:
 		var old: Array = s["ports"][id]
 		var centre := Vector2(old[0],old[1])
 		var valid := bounds.has_point(centre)
-		for other: String in s["sites"].keys()+s["rings"].keys():
-			if _node_rect(s,other).grow(1).has_point(centre): valid=false;break
+		if not _port_clear(s,id,centre,1):valid=false
 		if valid: continue
 		var base := centre.clamp(bounds.position,bounds.end-Vector2.ONE)
 		var found := false
@@ -255,10 +301,7 @@ static func _contain_ports(s: Dictionary) -> Dictionary:
 				if distance > 0 and direction == Vector2.ZERO: continue
 				var at := base+direction*distance
 				if not bounds.has_point(at): continue
-				var clear := true
-				for other: String in s["sites"].keys()+s["rings"].keys():
-					if _node_rect(s,other).grow(2).has_point(at): clear=false;break
-				if not clear: continue
+				if not _port_clear(s,id,at,2):continue
 				s["ports"][id] = [at.x,at.y]
 				for edge in s["trace_ends"].size():
 					for endpoint in 2:
@@ -269,6 +312,40 @@ static func _contain_ports(s: Dictionary) -> Dictionary:
 				found=true;break
 			if found: break
 	return s
+
+
+## Move a hidden endpoint while preserving an orthogonal first leg.
+## This also handles a former straight segment when its endpoint moves
+## on both axes; no temporary diagonal is handed to the next solver.
+static func _move_endpoint(path: Array,first: bool,target: Vector2) -> Array:
+	var flat:=_simplify_path(path)
+	if not first:flat=_reverse_path(flat)
+	if flat.size()<4:return path.duplicate()
+	var horizontal: bool=flat[1]==flat[3]
+	flat[0]=target.x;flat[1]=target.y
+	if flat.size()==4:
+		if flat[0]!=flat[2] and flat[1]!=flat[3]:
+			flat=[flat[0],flat[1],flat[2],flat[1],flat[2],flat[3]] if horizontal else [flat[0],flat[1],flat[0],flat[3],flat[2],flat[3]]
+	else:
+		if horizontal:flat[3]=target.y
+		else:flat[2]=target.x
+	flat=_simplify_path(flat)
+	return flat if first else _reverse_path(flat)
+
+
+## A footprint-free join may remain on its own endpoint's rim. Relocating
+## that valid join would break the compact full-connection placement and
+## create diagonal half-edges before the next routing pass starts.
+static func _port_clear(s: Dictionary,id: String,at: Vector2,margin: float) -> bool:
+	for other: String in s["sites"].keys()+s["rings"].keys():
+		var box:=_node_rect(s,other)
+		if not box.grow(margin).has_point(at):continue
+		var own:=false
+		for ends: Array in s["trace_ends"]:
+			if ends.has(id) and ends.has(other):own=true;break
+		if own and not box.grow(-1).has_point(at):continue
+		return false
+	return true
 
 
 ## A crossing can be trapped by valid but tightly packed endpoint positions.
@@ -677,7 +754,8 @@ static func _route(s: Dictionary, edge: int, ignore: Array = [], node_gap := 2, 
 			own.append(box.grow(trace_gap))
 			_ring_gates(entry_grid,size,s,edge,id,ignore)
 		else:
-			_mark(hard_grid, size, box.grow(node_gap))
+			var footprint:=box.grow(maxi(node_gap,int(s.get("ring_trace_gap",Metrics.RING_TRACE_GAP))));footprint.size-=Vector2.ONE
+			_mark(hard_grid,size,footprint)
 	for id: String in ends:
 		if s["ports"].has(id):
 			var p: Array = s["ports"][id]

@@ -186,9 +186,10 @@ static func inspect(s: Dictionary) -> Dictionary:
 	var length := 0.0
 	var detour := 0.0
 	var bad_entries := 0
+	var incident:=_incident_index(s)
 	for edge in s["traces"].size():
 		var f: Array = _visible_route(s,edge)
-		bad_entries += _bad_entries(s,edge)
+		bad_entries += _bad_entries(s,edge,incident)
 		detour += _excess(f)
 		for k in range(0,f.size()-2,2):
 			length += Vector2(f[k],f[k+1]).distance_to(Vector2(f[k+2],f[k+3]))
@@ -196,9 +197,9 @@ static func inspect(s: Dictionary) -> Dictionary:
 			if not _hidden(s,edge,Vector2(f[k],f[k+1])):
 				bends += 1
 	for id: String in s["rings"]:
-		var incident := _incident(s,id)
-		if incident.size() == 2:
-			detour += _excess(_joined(s,id,incident))
+		var edges: Array=incident.get(id,[])
+		if edges.size() == 2:
+			detour += _excess(_joined(s,id,edges))
 	return {"bends":bends,"length":length,"detour":detour,"bad_entries":bad_entries,
 		"cost":bad_entries*1000.0+detour*10.0+bends*30.0+length*0.01}
 
@@ -293,8 +294,9 @@ static func _lane_clear(s: Dictionary, edge: int, path: Array) -> bool:
 static func _acceptable(s: Dictionary, _clearance: int, before: Dictionary = {}) -> bool:
 	if not _keeps_port_entries(before,s) or not Spacing._valid(s) or (not before.is_empty() and not Spacing._keeps_straight_links(before,s)): return false
 	if before.is_empty(): return true
+	var current_incident:=_incident_index(s);var old_incident:=_incident_index(before)
 	for edge in s["traces"].size():
-		if _bad_entries(s,edge) > _bad_entries(before,edge): return false
+		if _bad_entries(s,edge,current_incident) > _bad_entries(before,edge,old_incident): return false
 	var old: Dictionary = _spacing(before)["tight"]
 	var next: Dictionary = _spacing(s)["tight"]
 	for key: String in next:
@@ -592,12 +594,12 @@ static func _hidden(s: Dictionary, edge: int, p: Vector2) -> bool:
 
 ## A city is entered normally through a face, away from the corner, with
 ## a visible straight lead before the first outside bend.
-static func _bad_entries(s: Dictionary, edge: int) -> int:
+static func _bad_entries(s: Dictionary, edge: int, incident: Dictionary = {}) -> int:
 	var bad := 0
 	for id: String in s["trace_ends"][edge]:
 		if not s["sites"].has(id): continue
 		var rect := Repair._node_rect(s,id)
-		var f := _outward(s,edge,id)
+		var f := _outward_through_ports(s,edge,id,incident)
 		for k in range(0,f.size()-2,2):
 			var a := Vector2(f[k],f[k+1])
 			var b := Vector2(f[k+2],f[k+3])
@@ -611,6 +613,34 @@ static func _bad_entries(s: Dictionary, edge: int) -> int:
 			if pin < low+3 or pin > high-3 or lead < 6: bad += 1
 			break
 	return bad
+
+
+## A technical join is not the end of the visible straight approach. Count
+## its collinear continuation before judging the city stub's length.
+static func _outward_through_ports(s: Dictionary,edge: int,id: String,incident: Dictionary = {}) -> Array:
+	var flat:=_outward(s,edge,id).duplicate();var at:=id;var seen:={}
+	while not seen.has(edge):
+		seen[edge]=true
+		var ends: Array=s["trace_ends"][edge]
+		at=ends[1] if ends[0]==at else ends[0]
+		if not s["ports"].has(at):break
+		var onward:=-1
+		for other: int in (incident[at] if incident.has(at) else _incident(s,at)):
+			if other!=edge:
+				if onward>=0:return Repair._simplify_path(flat)
+				onward=other
+		if onward<0:break
+		flat.append_array(_outward(s,onward,at).slice(2));edge=onward
+	return Repair._simplify_path(flat)
+
+
+static func _incident_index(s: Dictionary) -> Dictionary:
+	var result:={}
+	for edge in s["trace_ends"].size():
+		for id: String in s["trace_ends"][edge]:
+			if not result.has(id):result[id]=[]
+			result[id].append(edge)
+	return result
 
 
 static func _fix_entry(s: Dictionary, edge: int, clearance: int, failed_cities: Dictionary = {}, work_budget: Dictionary = {}) -> Dictionary:

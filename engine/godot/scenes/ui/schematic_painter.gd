@@ -7,6 +7,8 @@ extends RefCounted
 ## the board itself does.
 
 const SiteText := preload("res://scenes/site_text.gd")
+const TraceGeometry=preload("res://core/map/board_trace_geometry.gd")
+const TraceRendering=preload("res://core/map/board_trace_rendering.gd")
 
 const BG := Color(0.05, 0.05, 0.07)
 const TRACE := Color("d9d2ea")
@@ -17,10 +19,9 @@ const MARKER_FILL := Color("f6e08a")
 const MARKER_EDGE := Color("e0a820")
 const TRACE_WIDTH := 1
 const SPACE_OUTLINE_WIDTH := 1
-## Скругление прямого угла: угол срезается на столько пикселей вдоль каждой
-## стороны, а срез заполняется диагональю. Больше 3 на пиксельной схеме уже не
-## «скругление», а заметный скос.
-const CORNER_R := 3.0
+## Прежнее скругление: срез угла до 3 px вдоль обеих сторон и диагональ.
+## Входы в физические узлы защищены прямыми участками.
+const CORNER_R := TraceGeometry.CORNER_RADIUS
 
 ## Stage 0 (см. memory project_board_packing / чат 2026-09-23): фон под схемой
 ## из арта отдельных гексов, PixelLab, dark fantasy card art. Сырой арт —
@@ -64,11 +65,15 @@ static func paint(schematic: Dictionary, show_art := false, show_objects := fals
 		_paint_background(img, schematic)
 	if show_objects:
 		_paint_objects(img, schematic)
-	for flat: Array in schematic.get("traces", []):
-		var points := PackedVector2Array()
-		for i in range(0, flat.size(), 2):
-			points.append(Vector2(flat[i], flat[i + 1]))
-		for seg: Array in rounded(points):
+	var stroke_bodies:Dictionary=TraceRendering.body_pixels(schematic) if int(schematic.get("trace_rendering_revision",0))>=1 else {}
+	for edge:int in schematic.get("traces", []).size():
+		var strokes:Array=[]
+		if int(schematic.get("trace_rendering_revision",0))>=1:strokes=TraceRendering.segments(schematic,edge,[],stroke_bodies)
+		else:
+			var points:=PackedVector2Array();var flat:Array=schematic.traces[edge]
+			for k:int in range(0,flat.size(),2):points.append(Vector2(flat[k],flat[k+1]))
+			strokes=rounded(points,TraceGeometry.entry_guards(schematic))
+		for seg:Array in strokes:
 			_line(img, seg[0], seg[1], TRACE)
 	for slot_id: String in (schematic.get("rings", {}) as Dictionary).keys():
 		var at: Array = schematic["rings"][slot_id]
@@ -76,38 +81,15 @@ static func paint(schematic: Dictionary, show_art := false, show_objects := fals
 		disc(img, c, BoardSchematic.RING_R, TRACE)
 		disc(img, c, BoardSchematic.RING_R - SPACE_OUTLINE_WIDTH, BG)
 	for site_id: String in (schematic.get("sites", {}) as Dictionary).keys():
+		if site_id in schematic.get("hidden_sites", []):continue
 		_site(img, schematic["sites"][site_id])
 	return img
 
 
-## Ломаная со скруглёнными углами, отрезками [от, до]. Каждый угол срезается
-## на CORNER_R вдоль обеих сторон (но не больше половины короткой стороны), а
-## сам срез рисуется диагональю: на пиксельной картинке это и читается как
-## скругление. Концы ломаной остаются на месте — трасса должна доходить до
-## рамки локации и до кольца.
-static func rounded(points: PackedVector2Array) -> Array:
-	var out: Array = []
-	if points.size() < 2:
-		return out
-	var at := points[0]
-	for i in range(1, points.size()):
-		var corner := points[i]
-		if i == points.size() - 1:
-			out.append([at, corner])
-			break
-		var into := (corner - at)
-		var out_of := (points[i + 1] - corner)
-		var r := minf(CORNER_R, minf(into.length(), out_of.length() * 0.5))
-		if r < 1.0:
-			out.append([at, corner])
-			at = corner
-			continue
-		var before := corner - into.normalized() * r
-		var after := corner + out_of.normalized() * r
-		out.append([at, before])
-		out.append([before, after])
-		at = after
-	return out
+## Ломаная с круговыми дугами, отрезками [от, до]. У физических узлов дуга
+## не меняет перпендикулярный вход в город или центральный диаметр кружка.
+static func rounded(points: PackedVector2Array,entry_guards: Array = []) -> Array:
+	return TraceGeometry.rounded(points,entry_guards)
 
 
 ## Filled pixel circle (the same shape the card tool uses).
@@ -175,7 +157,7 @@ static func _site(img: Image, site: Dictionary) -> void:
 		caption, ink)
 	var vp_at: Vector2 = box["vp_at"]
 	PixelFont.draw_text(img, rect.position.x + int(vp_at.x), rect.position.y + int(vp_at.y),
-		str(site["vp"]), ink, BoardSchematic.VP_SCALE)
+		str(int(site["vp"])), ink, BoardSchematic.VP_SCALE)
 	for slot_id: String in (site["slots"] as Dictionary).keys():
 		var at: Array = site["slots"][slot_id]
 		var c := Vector2i(roundi(at[0]), roundi(at[1]))

@@ -1,0 +1,23 @@
+{
+  "scope": "18 default tiles; ports and internal connections read from assets/hexes artwork, independently of BoardBuilder output",
+  "tiles": {
+    "A1": {"ports":{"N":"A1_route0","NE":"A1_route2","SE":"A1_route3","S":"A1_route5","SW":"A1_route4","NW":"A1_route1"},"spokes":6},
+    "A2": {"ports":{"N":"A2_site0","NE":"A2_site1","SE":"A2_site1","S":"A2_site2","SW":"A2_site2","NW":"A2_site0"},"edges":[["A2_site0","A2_site1"],["A2_site0","A2_site2"],["A2_site1","A2_site2"]]},
+    "A3": {"ports":{"N":"A3_site0","NE":"A3_site1","SE":"A3_site4","S":"A3_site5","SW":"A3_site3","NW":"A3_site2"},"edges":[["A3_site6","A3_site0"],["A3_site6","A3_site1"],["A3_site6","A3_site2"],["A3_site6","A3_site3"],["A3_site6","A3_site4"],["A3_site6","A3_site5"]]},
+    "A9": {"ports":{"N":"A9_site0","NE":"A9_site0","SE":"A9_site0","S":"A9_site0","SW":"A9_site0","NW":"A9_site0"},"edges":[]},
+    "B1": {"ports":{"N":"B1_route0","NE":"B1_route3","SE":"B1_route4","SW":"B1_route1","NW":"B1_route2"},"spokes":5},
+    "B2": {"ports":{"N":"B2_site1","NE":"B2_route0","SE":"B2_route2","SW":"B2_route3","NW":"B2_route1"},"spokes":4,"edges":[["B2_site0","B2_site1"]]},
+    "B3": {"ports":{"N":"B3_route0","NE":"B3_route3","SE":"B3_route4","SW":"B3_route1","NW":"B3_route2"},"spokes":5},
+    "B4": {"ports":{"N":"B4_route0","NE":"B4_route3","SE":"B4_route4","SW":"B4_route1","NW":"B4_route2"},"spokes":5},
+    "B5": {"ports":{"N":"B5_route0","NE":"B5_route3","SE":"B5_route4","SW":"B5_route1","NW":"B5_route2"},"spokes":5},
+    "B6": {"ports":{"N":"B6_route0","NE":"B6_route3","SE":"B6_route4","SW":"B6_route1","NW":"B6_route2"},"spokes":5},
+    "C1": {"ports":{"N":"C1_site0","NE":"C1_site2","SE":"C1_site2","S":"C1_route2"},"edges":[["C1_site0","C1_route0"],["C1_site1","C1_route0"],["C1_site1","C1_route1"],["C1_site2","C1_route1"],["C1_site1","C1_route2"],["C1_site0","C1_route3"],["C1_site2","C1_route3"]]},
+    "C2": {"ports":{"NE":"C2_site0","SE":"C2_route2","S":"C2_site1","SW":"C2_site1","NW":"C2_route0"},"edges":[["C2_site0","C2_route0"],["C2_site0","C2_route1"],["C2_site1","C2_route1"],["C2_site1","C2_route2"]]},
+    "C3": {"ports":{"N":"C3_site0","NE":"C3_route0","SE":"C3_site2","S":"C3_site2","SW":"C3_route1","NW":"C3_site0"},"edges":[["C3_site0","C3_site1"],["C3_site1","C3_site2"],["C3_site1","C3_route0"],["C3_site1","C3_route1"]]},
+    "C4": {"ports":{"NE":"C4_site1","SE":"C4_route2","S":"C4_route3","SW":"C4_site0","NW":"C4_site0"},"edges":[["C4_site0","C4_route0"],["C4_site3","C4_route0"],["C4_site1","C4_route1"],["C4_site3","C4_route1"],["C4_site3","C4_route2"],["C4_site3","C4_route3"],["C4_site0","C4_site2"],["C4_site1","C4_site2"]]},
+    "C5": {"ports":{"N":"C5_route0","NE":"C5_site1","SE":"C5_site1","S":"C5_route1"},"edges":[["C5_site0","C5_route0"],["C5_site0","C5_route1"]]},
+    "C6": {"ports":{"N":"C6_route2","SE":"C6_route0","S":"C6_route1","SW":"C6_site0","NW":"C6_route3"},"edges":[["C6_site0","C6_route1"],["C6_site0","C6_route3"],["C6_site0","C6_route4"],["C6_site1","C6_route4"],["C6_route0","C6_route4"],["C6_route2","C6_route4"]]},
+    "C7": {"ports":{"N":"C7_site0","NE":"C7_route3","SE":"C7_route2","S":"C7_site1","SW":"C7_route1","NW":"C7_route4"},"edges":[["C7_site0","C7_route0"],["C7_site1","C7_route0"],["C7_site0","C7_route3"],["C7_site0","C7_route4"],["C7_site1","C7_route1"],["C7_site1","C7_route2"]]},
+    "C8": {"ports":{"NE":"C8_route3","SE":"C8_route1","S":"C8_route0","SW":"C8_route1","NW":"C8_route2"},"edges":[["C8_site0","C8_route1"],["C8_site1","C8_route1"],["C8_site2","C8_route1"],["C8_site0","C8_route2"],["C8_site1","C8_route3"],["C8_site2","C8_route0"]]}
+  }
+}

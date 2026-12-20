@@ -215,7 +215,8 @@ func _init() -> void:
 	add_theme_stylebox_override("panel", style)
 	custom_minimum_size = Vector2(200, 120)
 	mouse_filter = Control.MOUSE_FILTER_STOP
-	clip_contents = true
+	# The frame constrains city/road geometry, not highlights or spy tokens.
+	clip_contents = false
 	set_process(false)
 
 
@@ -1772,8 +1773,6 @@ func _spy_spot(site_id: String, i: int, count: int) -> Variant:
 	if rect != null:
 		# on the box's top edge, never wider than the box: many spies overlap
 		pos = _to_screen(Vector2((rect as Rect2).get_center().x, (rect as Rect2).position.y))
-		if pos.y < d:
-			pos.y = _to_screen((rect as Rect2).end).y + d
 		var room: float = (rect as Rect2).size.x * _zoom - d * 2.0
 		var step: float = d * 2.4 if count < 2 else minf(d * 2.4, room / (count - 1))
 		return pos + Vector2((i - (count - 1) * 0.5) * step, 0)
@@ -1873,6 +1872,17 @@ func _notification(what: int) -> void:
 
 ## Единственное действие мышью: выбрать войско или локацию. Масштаба и
 ## перетаскивания у зафиксированной доски нет.
+func _has_point(point: Vector2) -> bool:
+	if Rect2(Vector2.ZERO,size).has_point(point):return true
+	var spies: Dictionary=_view.get("spies",{})
+	for site: String in spies:
+		var owners: Array=spies[site]
+		for i in owners.size():
+			var spot: Variant=_spy_spot(site,i,owners.size())
+			if spot!=null and point.distance_to(spot)<=maxf(spy_half()+3.0,6.0):return true
+	return false
+
+
 func _gui_input(event: InputEvent) -> void:
 	if not _schematic_error.is_empty(): return
 	var mb := event as InputEventMouseButton

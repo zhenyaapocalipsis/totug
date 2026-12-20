@@ -3,6 +3,7 @@ extends RefCounted
 const CITY_GAP := 10
 const Chains=preload("res://core/map/board_chain_layout.gd")
 const Quality=preload("res://core/map/board_quality.gd")
+const PIN:=Chains.Metrics.CITY_PIN_INSET
 
 
 ## A multi-city hub in the centre boundary column is anchored by its largest
@@ -60,7 +61,7 @@ static func frames_fit(s: Dictionary) -> bool:
 		var r: Array=city["rect"];var box:=Rect2(r[0],r[1],r[2],r[3])
 		if not frame.encloses(box):return false
 		for other: Rect2 in boxes:
-			if box.intersects(other):return false
+			if box.grow(float(s.get("city_gap",0))).intersects(other):return false
 		boxes.append(box)
 	return true
 
@@ -128,27 +129,26 @@ static func open_chain_corridor(s: Dictionary,main: Dictionary,work: Dictionary)
 
 
 static func _translate(s: Dictionary, shifts: Dictionary) -> void:
+	var faces:={}
+	for edge in s["traces"].size():
+		for end in 2:
+			var id: String=s["trace_ends"][edge][end]
+			if shifts.has(id):faces[Vector2i(edge,end)]=Quality.city_exit_side(s,edge,id)
 	for id: String in shifts:
 		var delta: Vector2=shifts[id]
-		var site: Dictionary=s["sites"][id]
-		site["rect"][0]+=delta.x;site["rect"][1]+=delta.y
-		if site.has("icons_at"):
-			site["icons_at"][0]+=delta.x;site["icons_at"][1]+=delta.y
-		for slot: String in site.get("slots",{}):
-			site["slots"][slot][0]+=delta.x;site["slots"][slot][1]+=delta.y
-			s["slots"][slot]["x"]+=delta.x;s["slots"][slot]["y"]+=delta.y
+		preload("res://core/map/board_tile_zones.gd").translate_frame(s,id,delta)
 	for edge in s["traces"].size():
 		var path: Array=s["traces"][edge]
+		var original:=path.duplicate()
 		for end in 2:
 			var id: String=s["trace_ends"][edge][end]
 			if not shifts.has(id):continue
-			var at:=0 if end==0 else path.size()-2
-			var adjacent:=2 if end==0 else path.size()-4
-			var horizontal: bool=path[at+1]==path[adjacent+1]
-			var delta: Vector2=shifts[id]
-			path[at]+=delta.x;path[at+1]+=delta.y
-			if path.size()>4:
-				if horizontal:path[adjacent+1]+=delta.y
-				else:path[adjacent]+=delta.x
-		if path.size()==4 and path[0]!=path[2] and path[1]!=path[3]:
-			s["traces"][edge]=[path[0],path[1],path[2],path[1],path[2],path[3]]
+			var at:=0 if end==0 else original.size()-2
+			var old:=Vector2(original[at],original[at+1]);var target: Vector2=old+shifts[id]
+			var r: Array=s["sites"][id]["rect"];var face: int=faces[Vector2i(edge,end)]
+			# Project the old pin onto the new open face. Parallel city motion
+			# does not drag a still-valid corridor sideways across the board.
+			if face==0 or face==2:target.y=clampf(old.y,r[1]+PIN,r[1]+r[3]-PIN-1)
+			elif face==1 or face==3:target.x=clampf(old.x,r[0]+PIN,r[0]+r[2]-PIN-1)
+			path=Chains.Repair._move_endpoint(path,end==0,target)
+		s["traces"][edge]=path

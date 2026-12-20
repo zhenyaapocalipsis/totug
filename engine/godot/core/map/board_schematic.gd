@@ -227,16 +227,31 @@ var _fallback_routes := 0            # tunnels not found in the tile table
 ## Layout, geometry validation and clearance polishing run once per game
 ## (StateView.board_snapshot). The dedicated server prepares boards off the
 ## main thread (NetSession._start_room and BoardStock).
+## Default tiles use the independently audited compact-module constructor.
+## Optional X tiles retain their existing renderer until their modules exist.
 static func build(state: GameState, polish := true, budget_ms := ROUTE_BUDGET_MS) -> Dictionary:
+	for tile: String in state.layout.get("hex_by_slot", {}).values():
+		if tile.begins_with("X"): return _legacy_build(state, polish, budget_ms)
+	return _constructor_script().new().build(state, polish, budget_ms)
+
+
+static func _legacy_build(state: GameState, polish := true, budget_ms := ROUTE_BUDGET_MS) -> Dictionary:
 	var drawing := _build(state,polish,budget_ms)
 	if drawing.is_empty(): return drawing
+	drawing=preload("res://core/map/board_system_routing.gd").optimise(drawing)
 	var topology := Quality.topology_issues(drawing,state.graph)
 	var quality := Quality.inspect(drawing,RING_R)
+	quality["rendered_entry_issues"]=Quality.rendered_entry_issues(drawing)
+	quality["system_routing_issues"]={}
+	var routed: Array=drawing.get("system_routing",{}).get("after",[])
+	if routed.size()>=3:
+		for index in 3:
+			if routed[index]>0:quality["system_routing_issues"][["visible_entries","entry_leads","marker_turns"][index]]=routed[index]
 	if not topology.is_empty(): quality["topology_issues"] = topology
 	if _drawing_score(drawing,quality) > 0 or not topology.is_empty():
 		drawing["quality_issues"] = quality
 		push_error("Final board audit failed: %s" % quality)
-	drawing["geometry_rules_version"] = 4
+	drawing["geometry_rules_version"] = 9
 	return drawing
 
 
@@ -251,6 +266,12 @@ static func _build(state: GameState, polish: bool, budget_ms: int) -> Dictionary
 	if result.is_empty():
 		return result
 	var quality := Quality.inspect(result, RING_R)
+	if OS.get_environment("SYSTEM_DETAIL")=="1":print("SYSTEM ASSEMBLY ",quality)
+	# The global integer model handles city clearance and all wire lanes
+	# together. Try it before the older sequence of independent local fixes.
+	var joint_first:=preload("res://core/map/board_city_spacing.gd").try_joint(result)
+	if joint_first.is_empty():joint_first=preload("res://core/map/board_city_spacing.gd").try_reframed(result)
+	if not joint_first.is_empty():return joint_first
 	if _drawing_score(result,quality) == 0:return _finish(result)
 	if quality["overlaps"] == 0 and quality["outside"] == 0 and quality["bad_traces"].size() <= 4:
 		var wired := RouteRepair.repair(result)
@@ -260,6 +281,10 @@ static func _build(state: GameState, polish: bool, budget_ms: int) -> Dictionary
 		if _drawing_score(wired,wired_quality) < _drawing_score(result,quality):result=wired;quality=wired_quality
 	var layout_source := result
 	var alternate_source := {}
+	# Try a bounded local template change before polishing the whole board.
+	# The same graph and fixed grid are audited again by the joint solver.
+	var quick_variant:=_variant_layout(state,result,budget_ms,2)
+	if not quick_variant.is_empty():return _finish(quick_variant)
 	# Compare the polished alternative only when clean assembly needs more
 	# than a small local repair. Normalise its marker centres before ranking.
 	if polish and _drawing_score(result, quality) > 0:
@@ -405,14 +430,13 @@ static func _build(state: GameState, polish: bool, budget_ms: int) -> Dictionary
 
 static func _finish(drawing: Dictionary) -> Dictionary:
 	drawing.erase("__chain_repair_signature")
-	# Global clearance placement precedes local boundary repairs. Running it
-	# afterwards could replace the newly simplified roads with longer stairs.
-	drawing=RouteCleanup.simplify(Spacing.optimise(drawing))
+	# Keep the valid assembly free for the joint solver. Prematurely fixing
+	# city pins and marker spacing here made complete connections detour.
 	# Boundary compaction is a placement candidate, not permission to break
 	# an otherwise valid board or to start an unbounded template search.
 	var best := {};var best_shape := {};var boundary_budget := {"left":100000}
 	var best_gap := -1
-	for parameters: Array in [[0,0],[-1,10],[1,10],[-1,6],[1,6],[-1,3],[1,3]]:
+	for parameters: Array in [[0,0],[-1,10],[1,10],[-1,8],[1,8]]:
 		if not best.is_empty() and int(parameters[1])<best_gap:break
 		var packed := preload("res://core/map/board_boundary_layout.gd").pack(drawing.duplicate(true),parameters[0],parameters[1])
 		if packed["sites"] == drawing["sites"]:continue
@@ -431,11 +455,7 @@ static func _finish(drawing: Dictionary) -> Dictionary:
 
 
 static func _finish_boundary(candidate: Dictionary) -> Dictionary:
-	var refined:=RouteCleanup.simplify(candidate,RouteCleanup.WORK_LIMIT,true)
-	# relax_boundary_routes already ran before straighten. Without any node
-	# or road change, repeating the same deterministic search is redundant.
-	if int(candidate.get("chain_cleanup_changes",0))==0 and refined["sites"]==candidate["sites"] and refined["rings"]==candidate["rings"] and refined["ports"]==candidate["ports"] and refined["traces"]==candidate["traces"]:return refined
-	return RouteCleanup.relax_boundary_routes(refined)
+	return candidate
 
 
 static func _repair_chain_routes(drawing: Dictionary, allow_boundary_repack := false) -> Dictionary:
@@ -471,7 +491,31 @@ static func _drawing_score(drawing: Dictionary, quality: Dictionary) -> int:
 
 
 static func _quality_score(quality: Dictionary) -> int:
-	return quality.get("layout_issues",[]).size() * 100000 + int(quality["crossings"]) * 10000 + int(quality["overlaps"]) * 1000 + int(quality["foreign_hits"]) + quality.get("close_nodes",[]).size()*100 + int(quality.get("outside",0))*100 + int(quality.get("diagonals",0))*100
+	return quality.get("system_routing_issues",{}).size()*100000 + quality.get("rendered_entry_issues",[]).size()*10000 + quality.get("layout_issues",[]).size() * 100000 + int(quality["crossings"]) * 10000 + int(quality["overlaps"]) * 1000 + int(quality["foreign_hits"]) + quality.get("close_nodes",[]).size()*100 + int(quality.get("outside",0))*100 + int(quality.get("diagonals",0))*100
+
+
+## Logical graph and native tile frame hints for the new joint constructor.
+## Deliberately skip the old repair/spread/wire-grid passes: their roads
+## would be discarded and their unbounded search cannot fit the 6s budget.
+## This is not a playable or routed drawing until the joint audit passes.
+static func frame_seed(state: GameState) -> Dictionary:
+	var hex_by_slot: Dictionary=state.layout.get("hex_by_slot",{})
+	if hex_by_slot.is_empty():return {}
+	var players:=int(state.layout.get("player_count",state.turn_order.size()));var schematic:=BoardSchematic.new()
+	schematic._collect(state.graph,BoardData.load_all().layouts[str(players)],hex_by_slot)
+	schematic._index_neighbourhoods();schematic._apply_tiles(_load_tiles(),hex_by_slot,state.layout.get("rotations",{}))
+	var hexes:=schematic._lattice_centre.keys();var mean:=Vector2.ZERO
+	for hex: String in hexes:mean+=schematic._lattice_centre[hex]
+	mean/=hexes.size();var middle: String=hexes[0]
+	for hex: String in hexes:
+		if (schematic._lattice_centre[hex] as Vector2).distance_squared_to(mean)<(schematic._lattice_centre[middle] as Vector2).distance_squared_to(mean):middle=hex
+	var row_step:=float(K)*sqrt(3.0)/SQUEEZE
+	for hex: String in hexes:
+		var relative: Vector2=schematic._lattice_centre[hex]-schematic._lattice_centre[middle]
+		var cell:=Vector2i(roundi(relative.x/K),roundi(relative.y/row_step))
+		schematic._column_by_hex[hex]=_sp_col(cell);schematic._row_by_hex[hex]=signi(cell.y)+1
+	var result:=schematic._export(state);result["frame_seed_only"]=true
+	return result
 
 
 static func _build_once(state: GameState, polish: bool, budget_ms: int, repair_cross_hex := false, overrides: Dictionary = {}) -> Dictionary:
@@ -502,7 +546,7 @@ static func _build_once(state: GameState, polish: bool, budget_ms: int, repair_c
 	return drawing if polish else RouteRepair._centre_marker_entries(drawing)
 
 
-static func _variant_layout(state: GameState, failed: Dictionary, budget_ms: int) -> Dictionary:
+static func _variant_layout(state: GameState, failed: Dictionary, budget_ms: int,job_limit := 0) -> Dictionary:
 	var table := _load_variants().get("tiles",{}) as Dictionary
 	var players := int(state.layout.get("player_count",state.turn_order.size()))
 	var repairable := []
@@ -548,7 +592,11 @@ static func _variant_layout(state: GameState, failed: Dictionary, budget_ms: int
 	var focus_hex := ""
 	var first_fit := {}
 	var tried_first_fit := false
+	var jobs_tested:=0
+	var seen_drawings:={}
+	seen_drawings[JSON.stringify([failed.sites,failed.rings,failed.traces,failed.trace_ends])]=true
 	while not jobs.is_empty():
+		if job_limit>0 and jobs_tested>=job_limit:return {}
 		if focused and not first_fit.is_empty() and not tried_first_fit and jobs[0]["hex"] != focus_hex:
 			tried_first_fit = true
 			var repaired := _repair_layout_variant(first_fit)
@@ -557,13 +605,17 @@ static func _variant_layout(state: GameState, failed: Dictionary, budget_ms: int
 		var hex: String = job["hex"]
 		var candidate := _build_once(state,false,budget_ms,false,{hex:job["entry"]})
 		if not candidate.get("grid",false): continue
-		candidate = RouteRepair.repair(candidate,true,false)
+		var signature:=JSON.stringify([candidate.sites,candidate.rings,candidate.traces,candidate.trace_ends])
+		if seen_drawings.has(signature):continue
+		seen_drawings[signature]=true;jobs_tested+=1
+		candidate = RouteRepair.repair(candidate,true,false,{"left":20000},true) if job_limit>0 else RouteRepair.repair(candidate,true,false)
 		var quality := Quality.inspect(candidate,RING_R)
 		var item := {"drawing":candidate,"score":_drawing_score(candidate,quality),"hex":hex,
 			"tile":job["tile"],"rotation":job["rotation"],"index":job["index"]}
 		if item["score"] == 0:
 			candidate["layout_variant"] = {"hex":hex,"tile":job["tile"],"rotation":job["rotation"],"index":job["index"]}
 			return candidate
+		if job_limit>0:continue
 		# Finish a nearly routed arrangement before replacing more tiles. One
 		# local crossing is cheap to resolve but can mislead a wider tile search.
 		if state.turn_order.size() == 4 and quality["overlaps"] == 0 and quality["outside"] == 0 and quality["diagonals"] == 0 and quality["bad_traces"].size() <= 2:
@@ -767,12 +819,20 @@ const TILES_PATH := "res://data/board/schematic_tiles.json"
 const VARIANTS_PATH := "res://data/board/schematic_variants.json"
 static var _tiles_cache: Dictionary = {}
 static var _variants_cache: Dictionary = {}
+static var _constructor_factory: GDScript
+
+
+static func _constructor_script() -> GDScript:
+	if _constructor_factory == null:
+		_constructor_factory = load("res://core/map/constructor/factory.gd")
+	return _constructor_factory
 
 
 ## Загрузить общие таблицы, которые build только читает. Выделенный сервер
 ## зовёт build из фонового потока (NetSession._start_room), а ленивая
 ## загрузка из двух потоков сразу — гонка; поэтому грузим в основном.
 static func warm_up(state: GameState) -> void:
+	_constructor_script()
 	_load_tiles()
 	_load_variants()
 	ControlMarkers.marked_sites(state)
@@ -1214,12 +1274,11 @@ func _push_apart() -> void:
 func _free_at(n: int, at: Vector2) -> bool:
 	var was := _pos[n]
 	_pos[n] = at
-	var rect := _node_rect(n, PUSH_GAP * 0.5)
 	var free := true
 	for m: int in _near[_hex[n]]:
 		if m == n or _kind[m] == Kind.PORT or (_repair_hex_only and _hex[m] != _hex[n]):
 			continue
-		var over := rect.intersection(_node_rect(m, PUSH_GAP * 0.5))
+		var over := _node_rect(n,PUSH_GAP*0.5).intersection(_node_rect(m,PUSH_GAP*0.5))
 		if over.size.x > 0.0 and over.size.y > 0.0:
 			free = false
 			break
@@ -2394,6 +2453,7 @@ const ROUTE_EDGE := 0.0
 
 var _column_axes: Array[float] = []
 var _column_by_hex := {}
+var _row_by_hex := {}
 var _edge_sites := {}
 
 
@@ -2454,6 +2514,7 @@ func _grid_try_packed(cell: Dictionary) -> bool:
 	var strict := {}
 	_column_axes.clear()
 	_column_by_hex.clear()
+	_row_by_hex.clear()
 	for col in 5: _column_axes.append(column_centre+(col-2)*step)
 	for key: Vector2i in slot:
 		var hex: String = slot[key]
@@ -2463,6 +2524,7 @@ func _grid_try_packed(cell: Dictionary) -> bool:
 		elif key.x == 4:
 			strict[hex] = r.end.x - (_sp_edge(hex,1) - _sp_edge(hex,4))
 		_column_by_hex[hex] = key.x
+		_row_by_hex[hex] = key.y+1
 	var choices: Array[Dictionary] = [strict]
 
 	# по y: верх и низ — к краям, средний ряд — где самая узкая щель шире всего
@@ -4929,10 +4991,13 @@ func _export(state: GameState) -> Dictionary:
 		"grid": _grid_ok,
 		"column_axes": _column_axes.map(func(x): return x+shift.x),
 		"column_by_hex": _column_by_hex,
+		"row_by_hex": _row_by_hex,
 		"edge_sites": _edge_sites,
+		"native_edge_sites": _edge_sites.duplicate(true),
 		"frame_margin": IMAGE_MARGIN,
 		"edge_snap": EDGE_SNAP,
 		"frame_bounds": [pad,pad,FRAME_SIZE.x,FRAME_SIZE.y] if _grid_ok else [],
+		"target_frame_bounds": [pad,pad,FRAME_SIZE.x,FRAME_SIZE.y],
 		"grid_routed": not _grid_paths.is_empty(),
 		"fixed_sites": _fixed_sites.keys().map(func(n): return _key[n]),
 		# табличка ярусов бонуса A2 [x, y, w, h]; пусто, если гекса A2 нет
