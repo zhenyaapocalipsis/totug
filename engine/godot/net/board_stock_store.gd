@@ -1,6 +1,8 @@
 extends RefCounted
 const FORMAT=1
-const MAX_ENTRIES=1000
+# The target counts FREE boards. Room reservations must not fill the
+# physical index and prevent replacement while those games are running.
+const MAX_ENTRIES=2048
 var directory:String
 var entries:Array=[]
 var draft:Dictionary={}

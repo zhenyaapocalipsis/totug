@@ -13,6 +13,7 @@ const SIZE := 2                  # чертежей в запасе на каж�
 const COUNTS: Array[int] = [2, 4]
 const BUDGET_MS := BoardSchematic.NO_BUDGET   # на один чертёж в запас — без спешки
 const Persistent=preload("res://net/board_stock_pool.gd")
+const SERVER_TARGET:=1000
 var persistent:RefCounted=null
 var pools:Dictionary={}
 var _next_pool:int=4
@@ -25,6 +26,10 @@ var _result := {}      # чертёж из фоновой задачи
 var _rng := RandomNumberGenerator.new()
 var _failures:Dictionary={}
 var _retry_after:Dictionary={}
+
+# Dedicated-server capacity is independent of the player's local reserve.
+static func server_settings()->Dictionary:
+	return {"target":clampi(int(ProjectSettings.get_setting("board/server_stock_target",SERVER_TARGET)),2,Persistent.MAX_TARGET)}
 
 
 func _init(directory:String="",options:Dictionary={}) -> void:

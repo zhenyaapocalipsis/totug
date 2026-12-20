@@ -3,6 +3,7 @@ const Store=preload("res://net/board_stock_store.gd")
 const Builder=preload("res://net/board_stock_builder.gd")
 const Bootstrap=preload("res://net/board_stock_bootstrap.gd")
 const HOT_SIZE=2
+const MAX_TARGET=1000
 var store:RefCounted
 var ready:Array=[]
 var epoch:String
@@ -32,7 +33,7 @@ func _init(directory:String,settings:Dictionary={}):
 	players=int(settings.get("players",4))
 	options=settings;store=Store.new(directory,players);rng.randomize()
 	epoch=String(settings.fingerprint) if settings.has("fingerprint") else Builder.fingerprint()
-	target=clampi(int(settings.get("target",ProjectSettings.get_setting("board/stock_target",32))),2,Store.MAX_ENTRIES)
+	target=clampi(int(settings.get("target",ProjectSettings.get_setting("board/stock_target",32))),2,MAX_TARGET)
 	budget_ms=maxi(1,int(settings.get("budget_ms",ProjectSettings.get_setting("board/stock_budget_ms",180000))))
 	pause_ms=maxi(0,int(settings.get("pause_ms",ProjectSettings.get_setting("board/stock_pause_ms",10000))))
 	rest_ms=maxi(0,int(settings.get("rest_ms",4)))

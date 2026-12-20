@@ -28,9 +28,9 @@ def run(seed, mode, pictures, budget_ms, group='', baseline=False, seeds=None):
         assert len(fixtures) >= 158
         payload['fixtures'] = fixtures
     try:
-        script = {'contract':'board_prepared_optimizer_contract.gd', 'corpus':'board_prepared_optimizer_corpus.gd','pair_corpus':'board_prepared_optimizer_corpus.gd','zones':'board_prepared_zone_probe.gd','embedding':'board_prepared_embedding_probe.gd','runtime':'board_prepared_runtime_probe.gd','stock':'board_prepared_stock_contract.gd','persistent_stock':'board_persistent_stock_contract.gd','seed_regression':'board_persistent_seed_regression.gd','persistent_net':'board_persistent_net_contract.gd','persistent_modes':'board_persistent_modes_contract.gd','persistent_two':'board_persistent_two_contract.gd','persistent_local':'board_persistent_local_contract.gd','bootstrap':'board_persistent_bootstrap_contract.gd','diagnostics':'board_persistent_diagnostics.gd','corner':'board_optimizer_corner_contract.gd','clearance_corpus':'board_optimizer_clearance_corpus.gd'}.get(mode,'board_prepared_optimizer_test.gd')
+        script = {'contract':'board_prepared_optimizer_contract.gd', 'corpus':'board_prepared_optimizer_corpus.gd','pair_corpus':'board_prepared_optimizer_corpus.gd','zones':'board_prepared_zone_probe.gd','embedding':'board_prepared_embedding_probe.gd','runtime':'board_prepared_runtime_probe.gd','stock':'board_prepared_stock_contract.gd','persistent_stock':'board_persistent_stock_contract.gd','seed_regression':'board_persistent_seed_regression.gd','persistent_net':'board_persistent_net_contract.gd','persistent_modes':'board_persistent_modes_contract.gd','persistent_two':'board_persistent_two_contract.gd','persistent_local':'board_persistent_local_contract.gd','bootstrap':'board_persistent_bootstrap_contract.gd','diagnostics':'board_persistent_diagnostics.gd','corner':'board_optimizer_corner_contract.gd','clearance_corpus':'board_optimizer_clearance_corpus.gd','capacity':'board_stock_capacity_contract.gd'}.get(mode,'board_prepared_optimizer_test.gd')
         sources = script_closure(ROOT/'hs_unity/render'/script)
-        if mode.startswith('persistent_') or mode in ('bootstrap','diagnostics','corner','clearance_corpus'):
+        if mode.startswith('persistent_') or mode in ('bootstrap','diagnostics','corner','clearance_corpus','capacity'):
             sources.update((ROOT/'engine/godot/net').glob('board_stock*.gd'))
             sources.update(ROOT/'engine/godot'/name for name in ('net/net_session.gd','scenes/ui/game_scene.gd','scenes/ui/game_screen.gd','data/board/prepared_manifest4.json'))
             if mode!='bootstrap':sources.add(ROOT/'engine/godot/data/board/prepared_stock_bootstrap.json')
@@ -53,7 +53,7 @@ def run(seed, mode, pictures, budget_ms, group='', baseline=False, seeds=None):
         proof['source_sha256']=payload['source_sha256']
         checkpoint = OUT / 'sector_inputs/c8_rebound/current_checkpoint.json'
         data = read(checkpoint)
-        checks=mode in ('contract','corpus','pair_corpus','zones','runtime','stock','embedding','persistent_stock','seed_regression','persistent_net','persistent_modes','persistent_two','persistent_local','bootstrap','diagnostics','corner','clearance_corpus')
+        checks=mode in ('contract','corpus','pair_corpus','zones','runtime','stock','embedding','persistent_stock','seed_regression','persistent_net','persistent_modes','persistent_two','persistent_local','bootstrap','diagnostics','corner','clearance_corpus','capacity')
         record = {
             **proof, 'report': reply.relative_to(OUT).as_posix(), 'report_sha256': digest(reply)
         }
@@ -87,7 +87,7 @@ def run(seed, mode, pictures, budget_ms, group='', baseline=False, seeds=None):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser()
     parser.add_argument('--seed', type=int, default=2026122007)
-    parser.add_argument('--mode', choices=['inspect', 'tensor', 'fan', 'pairs', 'cities', 'quick', 'full', 'contract', 'corpus','pair_corpus','zones','runtime','stock','embedding','persistent_stock','seed_regression','persistent_net','persistent_modes','persistent_two','persistent_local','bootstrap','diagnostics','corner','clearance_corpus'], default='inspect')
+    parser.add_argument('--mode', choices=['inspect', 'tensor', 'fan', 'pairs', 'cities', 'quick', 'full', 'contract', 'corpus','pair_corpus','zones','runtime','stock','embedding','persistent_stock','seed_regression','persistent_net','persistent_modes','persistent_two','persistent_local','bootstrap','diagnostics','corner','clearance_corpus','capacity'], default='inspect')
     parser.add_argument('--budget-ms', type=int, default=600000)
     parser.add_argument('--pictures', action='store_true')
     parser.add_argument('--group',default='')

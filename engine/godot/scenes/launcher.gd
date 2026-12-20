@@ -62,12 +62,14 @@ func _start_server(port: int) -> void:
 	var net := NetSession.new()
 	net.name = "Net"
 	get_tree().root.add_child(net)
-	var err := net.serve(port, true, BoardStock.new("user://board_stock/"))
+	var stock:=BoardStock.new("user://board_stock/",BoardStock.server_settings())
+	var err := net.serve(port, true, stock)
 	if err != OK:
 		printerr("Tyrants server: cannot open UDP port %d (error %d)" % [port, err])
 		get_tree().quit(1)
 		return
 	print("Tyrants server: listening on UDP port %d, protocol %d" % [port, NetSession.PROTOCOL])
+	print("Tyrants server: ready-board target %d per player count; hot cache %d per count" % [stock.persistent.target,BoardStock.Persistent.HOT_SIZE])
 	# партии из записей, которых ещё нет в профилях игроков (ProfileBook.backfill)
 	var added := net.ratings.profiles.backfill(net.records_dir, net.ratings.names)
 	if added > 0:
