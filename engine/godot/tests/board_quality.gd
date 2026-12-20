@@ -60,7 +60,7 @@ func _init() -> void:
 		verify(_slots_match(drawing,state),"slot identities and coordinates %s" % [pair])
 		verify(_links_match(drawing,state),"drawing preserves every actual game link %s" % [pair])
 		if pair[1]==3968790003 and OS.get_cmdline_user_args().has("--export-proof"):
-			var output:=ProjectSettings.globalize_path("res://../../hs_unity/render/board_frame/regression_4_3968790003")
+			var output:=ProjectSettings.globalize_path("res://../../tools/board/work/legacy/regression_4_3968790003")
 			var evidence:=FileAccess.open(output+".json",FileAccess.WRITE)
 			evidence.store_string(JSON.stringify(drawing));evidence.close()
 			SchematicPainter.paint(drawing).save_png(output+".png")

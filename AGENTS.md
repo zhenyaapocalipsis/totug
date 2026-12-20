@@ -3,6 +3,7 @@
 - Godot project: `engine/godot/` (rules engine `core/`, network layer `net/`, UI `scenes/`, tests `tests/`).
 - Reference data: rulebook PDFs, TTS mod data (`2745860709.json`, `engine/main_lua_script.lua`), card sheets in `cards/`.
 - Development plan and stage order: `Codex outputs/plan_dorabotki.md`.
+- Board tooling: `tools/board/README.md`; maintained constructor/optimizer sources are `engine/godot/core/map/prepared/`. Keep board experiments out of `hs_unity` (animation project). Do not recreate the obsolete exhaustive search bank or append probe data to SQLite archives. Probe sessions must be removed after exit; keep reports bounded.
 
 ## Commands
 - Tests: `"C:\godot\Godot_v4.7.2-stable_win64_console.exe" --headless --path "C:\tyrants of the underdark godot\engine\godot" --script res://tests/run_tests.gd` (last line: `пройдено: N, провалено: 0`).
