@@ -48,7 +48,7 @@ func _initialize():
 
 func boot():
 	server=session(0);server.ratings=RatingBook.new(directory+"ratings.json")
-	var stock:=BoardStock.new(directory,{"target":2,"generate":false,"rest_ms":0})
+	var stock:=BoardStock.new(directory,{"target":2,"generate":false,"rest_ms":0,"bootstrap":false})
 	if lan:server.board_stock=stock
 	if (server.host(port,players,GameSetup.MODE_STANDARD) if lan else server.serve(port,true,stock))!=OK:errors.append("Cannot bind local UDP test port");finish();return
 	for i:int in players:

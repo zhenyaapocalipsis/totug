@@ -19,6 +19,9 @@ var began:int
 var checks:int=0
 var errors:Array=[]
 var expected:Dictionary={}
+var empty_stock:bool=false
+var requested_at:int=0
+var timings:Array=[]
 
 func check(ok:bool,message:String):
 	checks+=1
@@ -26,6 +29,7 @@ func check(ok:bool,message:String):
 
 func _initialize():
 	var args:=OS.get_cmdline_user_args();packet=args[0];reply=args[1]
+	var job:Dictionary=JSON.parse_string(FileAccess.get_file_as_string(ROOT+packet));empty_stock=job.get("group","")=="empty"
 	directory=ProjectSettings.globalize_path(ROOT+reply.get_base_dir()+"/persistent_stock/local/")
 	PlayerProfile.path_override=directory+"profile.cfg"
 	var cache:Dictionary=FileAccess.open(Original.CACHE,FileAccess.READ).get_var(false)
@@ -37,12 +41,14 @@ func _initialize():
 			if drawing is Dictionary and drawing.get("trace_ends",[])==source.trace_ends and Builder.qualified(drawing) and builder.valid(drawing,source,state):expected[players]=drawing;break
 		assert(expected.has(players),"A genuinely ready fixture is required")
 		var stock_directory:String=directory+("two/" if players==2 else "")
-		assert(Store.new(stock_directory,players).save_entry(Builder.entry_for(state,expected[players],Builder.fingerprint()),true))
+		if not empty_stock:assert(Store.new(stock_directory,players).save_entry(Builder.entry_for(state,expected[players],Builder.fingerprint()),true))
 	began=Time.get_ticks_msec();call_deferred("boot")
 
 func boot():
 	scene=LocalGame.new();root.add_child(scene)
-	scene._local_stock=BoardStock.new(directory,{"generate":false,"rest_ms":0})
+	scene._local_stock=BoardStock.new(directory,{"generate":empty_stock,"rest_ms":4})
+	if empty_stock:check(not FileAccess.file_exists(directory+"index.bin") and not FileAccess.file_exists(directory+"two/index.bin"),"Empty-stock test started with a populated user directory")
+	requested_at=Time.get_ticks_msec()
 	scene._start_game(GameScreen.player_ids_for(4),103,GameSetup.MODE_STANDARD)
 	stage="hotseat"
 
@@ -59,11 +65,14 @@ func _process(_delta:float)->bool:
 	for child:Node in scene.get_children():
 		if child is GameScreen:screen=child;break
 	if stage=="between" and screen==null:
+		requested_at=Time.get_ticks_msec()
 		scene._start_game(GameScreen.player_ids_for(2),104,GameSetup.MODE_RANDOM_3,true)
 		stage="bots";return false
 	if screen==null or screen.server==null:return false
 	screen._local_pause=true
 	var players:int=4 if stage=="hotseat" else 2
+	var elapsed:int=Time.get_ticks_msec()-requested_at;timings.append({"players":players,"ms":elapsed})
+	check(elapsed<10000,"Ready local startup exceeded ten seconds")
 	check(screen.server.state.turn_order.size()==players,"Wrong number of local players")
 	check(screen.bots.size()==(1 if stage=="bots" else 0),"Bots/hotseat mode changed")
 	for field:String in ["sites","rings","traces","trace_ends"]:
@@ -82,9 +91,12 @@ func _process(_delta:float)->bool:
 
 func finish():
 	stage="finished"
+	var reopened:=BoardStock.new(directory,{"generate":false,"rest_ms":0});reopened.tick()
+	check(reopened.count(2)==0 and reopened.count(4)==0,"Restart resurrected a completed bundled board")
+	reopened.close()
 	for folder:String in [directory+"two/",directory]:
 		if not DirAccess.dir_exists_absolute(folder):continue
 		for name:String in DirAccess.get_files_at(folder):DirAccess.remove_absolute(folder+name)
 		DirAccess.remove_absolute(folder)
-	var report:Dictionary={"complete":errors.is_empty(),"checks":checks,"errors":errors,"packet_sha256":FileAccess.get_sha256(ROOT+packet)}
+	var report:Dictionary={"complete":errors.is_empty(),"checks":checks,"empty_stock":empty_stock,"timings":timings,"errors":errors,"packet_sha256":FileAccess.get_sha256(ROOT+packet)}
 	var file:=FileAccess.open(ROOT+reply,FileAccess.WRITE);file.store_string(JSON.stringify(report));file.close();print("PERSISTENT LOCAL ",report);quit(0 if errors.is_empty() else 1)

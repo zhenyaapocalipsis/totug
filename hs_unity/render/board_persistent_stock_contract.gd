@@ -77,7 +77,7 @@ func _initialize():
 	verify(store.save_entry(entry,true),"Cannot atomically save a board")
 	var reopened:=Store.new(directory)
 	verify(reopened.entries.size()==1 and reopened.load_entry(reopened.entries[0])==entry,"Board did not survive a fresh store instance")
-	var settings:Dictionary={"fingerprint":epoch,"target":2,"budget_ms":100,"pause_ms":0,"rest_ms":0,"generate":false}
+	var settings:Dictionary={"fingerprint":epoch,"target":2,"budget_ms":100,"pause_ms":0,"rest_ms":0,"generate":false,"bootstrap":false}
 	var pool:=Pool.new(directory,settings);pool.tick();wait_job(pool)
 	verify(pool.count()==1,"Disk board was not verified and warmed")
 	var taken:Dictionary=pool.take()

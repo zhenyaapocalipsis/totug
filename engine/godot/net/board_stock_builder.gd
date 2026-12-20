@@ -3,6 +3,21 @@ const Prepared=preload("res://core/map/prepared/constructor.gd")
 const Factory=preload("res://core/map/constructor/factory.gd")
 const VERSION=1
 
+# Independent of the bootstrap file and its containing manifest, avoiding
+# a circular digest. A bundled fixed-point proof must bind every current
+# geometry module, data input, renderer and optimisation revision.
+static func bootstrap_signature()->String:
+	var manifest=JSON.parse_string(FileAccess.get_file_as_string("res://data/board/prepared_manifest4.json"))
+	if not manifest is Dictionary:return ""
+	var sources:Dictionary={}
+	for path:String in manifest.files:
+		if path.ends_with("/prepared_stock_bootstrap.json"):continue
+		var resource:String="res://"+path.trim_prefix("engine/godot/")
+		sources[resource]=Prepared.Packets.source_digest(resource)
+	for path:String in manifest.get("runtime_geometry_source_sha256",{}):sources["res://"+path]=Prepared.Packets.source_digest("res://"+path)
+	for path:String in Prepared.Packets.data().get("data_sources",{}):sources["res://"+path]=FileAccess.get_sha256("res://"+path)
+	return JSON.stringify([VERSION,Prepared.Optimizer.MOVES_REVISION,sources],"",true,true).sha256_text()
+
 static func fingerprint()->String:
 	var sources:Dictionary=Prepared.Packets.geometry_sources()
 	var manifest=JSON.parse_string(FileAccess.get_file_as_string("res://data/board/prepared_manifest4.json"))
@@ -31,7 +46,7 @@ static func validate(state:GameState,drawing:Dictionary)->bool:
 
 static func qualified(drawing:Dictionary)->bool:
 	var proof:Dictionary=drawing.get("prepared_optimization",{})
-	return bool(proof.get("settled",false)) and int(proof.get("moves_revision",0))==Prepared.Optimizer.MOVES_REVISION and int(proof.get("rejected_amendments",0))==0 and proof.get("after",[])==Prepared.Strict.Rules.score(drawing)
+	return bool(proof.get("settled",false)) and int(proof.get("moves_revision",0))==Prepared.Optimizer.MOVES_REVISION and int(proof.get("rejected_amendments",0))==0 and Prepared.same_value(proof.get("after",[]),Prepared.Strict.Rules.score(drawing))
 
 static func build(state:GameState,entry:Dictionary,budget_ms:int,cancelled:Callable,epoch:String)->Dictionary:
 	Factory.prepared_mutex.lock()

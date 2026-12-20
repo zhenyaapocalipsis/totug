@@ -1,6 +1,7 @@
 extends RefCounted
 const Store=preload("res://net/board_stock_store.gd")
 const Builder=preload("res://net/board_stock_builder.gd")
+const Bootstrap=preload("res://net/board_stock_bootstrap.gd")
 const HOT_SIZE=2
 var store:RefCounted
 var ready:Array=[]
@@ -24,6 +25,8 @@ var next_yield:int=0
 var options:Dictionary={}
 var players:int=4
 var next_refresh:int=0
+var bootstrap:Array=[]
+var interrupted:bool=false
 
 func _init(directory:String,settings:Dictionary={}):
 	players=int(settings.get("players",4))
@@ -34,6 +37,7 @@ func _init(directory:String,settings:Dictionary={}):
 	pause_ms=maxi(0,int(settings.get("pause_ms",ProjectSettings.get_setting("board/stock_pause_ms",10000))))
 	rest_ms=maxi(0,int(settings.get("rest_ms",4)))
 	generating=bool(settings.get("generate",true))
+	if bool(settings.get("bootstrap",true)) and not settings.has("builder"):bootstrap=Bootstrap.entries(players)
 
 func count()->int:return ready.filter(func(entry):return store.available(entry.layout)).size()
 func stored_count()->int:return store.entries.size()
@@ -51,22 +55,36 @@ func complete_layout(layout:String)->bool:
 func release(layout:String):store.release(layout)
 
 func cancelled()->bool:
-	cancel_mutex.lock();var stopped:bool=closing;cancel_mutex.unlock()
+	cancel_mutex.lock();var stopped:bool=closing or interrupted;cancel_mutex.unlock()
 	if stopped:return true
 	var now:int=Time.get_ticks_msec()
 	if rest_ms>0 and now>=next_yield:OS.delay_msec(rest_ms);next_yield=Time.get_ticks_msec()+8
 	return false
 
+func yield_to_request():
+	cancel_mutex.lock();interrupted=true;cancel_mutex.unlock()
+
+func has_ready_candidate()->bool:
+	if bootstrap.any(func(entry):return store.available(String(entry.layout))):return true
+	return store.entries.any(func(item):return item.fingerprint==epoch and not store.completed.has(item.get("layout_id","")) and not store.reserved.has(item.get("layout_id","")))
+
 func tick():
 	if closing:return
 	if task>=0:
 		if not WorkerThreadPool.is_task_completed(task):return
-		WorkerThreadPool.wait_for_task_completion(task);task=-1;finish()
+		WorkerThreadPool.wait_for_task_completion(task);task=-1;finish();return
 	var now:int=Time.get_ticks_msec()
 	if not store.healthy:return
 	if store.history_pending and not store.save_index():return
 	if now>=next_refresh:store.refresh();next_refresh=now+1000
 	if now<retry_after:return
+	# A clean install must first validate an already optimised bundled board,
+	# rather than block the first match on hours of background stock filling.
+	if ready.size()<HOT_SIZE:
+		while not bootstrap.is_empty():
+			var entry:Dictionary=bootstrap.pop_front()
+			if not store.available(String(entry.layout)) or ready.any(func(old):return old.layout==entry.layout):continue
+			start({"seed":int(entry.seed),"bootstrap":entry});return
 	# Warm an existing disk entry before generating anything new. On every
 	# restart and every change of epoch it passes the current whole-board
 	# verifier in this single background worker, never in the server frame.
@@ -100,14 +118,26 @@ func start(job:Dictionary):
 
 func work(state:GameState,job:Dictionary):
 	var entry:Dictionary={}
-	if job.has("descriptor"):
+	if job.has("bootstrap"):
+		entry=job.bootstrap.duplicate(true)
+		if not Builder.qualified(entry.schematic) or not Builder.validate(state,entry.schematic):result={"error":"bootstrap_audit_failed"};return
+		# Only the sealed, source-bound bundle may inherit its completed
+		# optimisation proof. The full current native/raster audit still runs.
+		entry.fingerprint=epoch
+	elif job.has("descriptor"):
 		entry=store.load_entry(job.descriptor,bool(job.get("draft",false)))
 		if entry.is_empty():result={"error":"damaged_disk_entry"};return
 	if options.get("builder") is Callable:result=options.builder.call(state,entry,budget_ms,cancelled,epoch)
 	else:result=Builder.build(state,entry,budget_ms,cancelled,epoch)
+	cancel_mutex.lock();var yielded:bool=interrupted;cancel_mutex.unlock()
+	if yielded and result.is_empty():result={"cancelled":true}
 
 func finish():
 	var now:int=Time.get_ticks_msec();var entry:Dictionary=result.get("entry",{})
+	cancel_mutex.lock();interrupted=false;cancel_mutex.unlock()
+	if result.get("cancelled",false):
+		if result.get("draft") is Dictionary:store.save_entry(result.draft,false)
+		result={};building={};retry_after=now+pause_ms;return
 	if not entry.is_empty() and not store.available(String(entry.get("layout",""))):result={};building={};return
 	if not entry.is_empty() and store.save_entry(entry,bool(result.get("ready",false))):
 		failures=0;last_error=""

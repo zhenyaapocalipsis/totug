@@ -40,7 +40,7 @@ func _init(directory:String="",options:Dictionary={}) -> void:
 ## Готовый чертёж на players игроков: {"seed", "layout", "schematic"} или пусто.
 func take(players: int) -> Dictionary:
 	if persistent!=null:
-		_requested=players
+		request(players)
 		return pools[players].take() if pools.has(players) else {}
 	var list: Array = _ready.get(players, [])
 	return list.pop_front() if not list.is_empty() else {}
@@ -51,7 +51,13 @@ func count(players: int) -> int:
 	return (_ready.get(players, []) as Array).size()
 
 func request(players:int):
-	if players in COUNTS:_requested=players
+	if not players in COUNTS:return
+	_requested=players
+	if not pools.has(players) or count(players)>0:return
+	for other:int in pools:
+		var pool:RefCounted=pools[other]
+		var warming:bool=pool.building.has("bootstrap") or pool.building.get("descriptor",{}).get("fingerprint","")==pool.epoch
+		if pool.task>=0 and (other!=players or not warming and pools[players].has_ready_candidate()):pool.yield_to_request()
 
 func complete_layout(layout:Dictionary)->bool:
 	var players:int=int(layout.get("player_count",0))
@@ -80,6 +86,12 @@ func tick() -> void:
 		for pool:RefCounted in pools.values():
 			if pool.task>=0:pool.tick();return
 		var first:int=_requested if pools.has(_requested) and count(_requested)==0 else _next_pool
+		# Warm both sizes before spending a construction slice on the next
+		# background board. Switching tables must not wait behind that slice.
+		for players:int in [first,6-first]:
+			if count(players)==0 and pools[players].has_ready_candidate():
+				pools[players].tick()
+				if pools[players].task>=0:_next_pool=6-players;return
 		for players:int in [first,6-first]:
 			pools[players].tick()
 			if pools[players].task>=0:_next_pool=6-players;return

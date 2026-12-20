@@ -12693,10 +12693,10 @@
       "report_sha256": "1541af947b459b480605dfb0305da1e8ff912b09eb0d8392523f90b586c82bd8"
     },
     "persistent_stock": {
-      "background_ms": 171,
+      "background_ms": 187,
       "checks": 30,
       "complete": true,
-      "packet_sha256": "9754e65c46c992ebe6482147e86e41d7c8329a68945960b56bd1235ac58ff216",
+      "packet_sha256": "65c7522f361b3df1d9d13e63a1d10eba03d40df617422cbab262a3aeb3b67e5f",
       "score": [
         0,
         0,
@@ -12743,7 +12743,7 @@
         "engine/godot/core/map/constructor/compact_assembly.gd": "622c11c34d328f28c8260276563f540279449089974d3b9fc49dd6c2405dbecd",
         "engine/godot/core/map/constructor/corridor_connectivity.gd": "ea2b0d42ebfaaf6742e8321760b203d29ba476e3e38e5c64057086c91be93a0d",
         "engine/godot/core/map/constructor/dogleg_routes.gd": "bbac9f8757a81e0a12f3fb67f8a58bdcf218f60108bbf458c54a8ae98c862f62",
-        "engine/godot/core/map/constructor/factory.gd": "e94754bdea889cf227cf40c8a12df5991ce2c9987f43581e90b45ab4a575fa9b",
+        "engine/godot/core/map/constructor/factory.gd": "8352a0562f36565792814320554a5b1d9fdd8f26f52a85a2c44637357b04e22f",
         "engine/godot/core/map/constructor/interfaces.gd": "afe1eb9af51eff9ab8c5a1d39ce408c5255a15ccbacdd64f6372b4725e826f5b",
         "engine/godot/core/map/constructor/joint_boundary.gd": "148c707ba9796d6a7398e7e23dbf89a17a04ed74a3a93ebb4e22cfb520fb0455",
         "engine/godot/core/map/constructor/joint_compatibility.gd": "24cc2669506b9bb74a81181a4ed07b13ca0ecd42174108ce9c87315b69bbdec4",
@@ -12775,9 +12775,16 @@
         "engine/godot/core/map/prepared/score_terms.gd": "ea6453907ab454213b17c9e805c9cdb9bf17351e6d682c08899a8ea8fd5e5259",
         "engine/godot/core/map/prepared/scored_choice.gd": "5b54662d61dca7774c2e7466b3ca3193ed2bc4fbe75b0f7df5a2ec2880ff42ce",
         "engine/godot/core/map/prepared/shoulders.gd": "b667f24dce5592b917ce6ed02a874111ed5fea0ad2ad814ee749125521241b67",
-        "engine/godot/net/board_stock_builder.gd": "ee79de14f480ae9e7f75929754b33e26f289616c6c2c2f862f2885c4db7e9231",
-        "engine/godot/net/board_stock_pool.gd": "f0c159490a882469c4c352bee783ed97b529102df233b7525b4fc341c048d054",
+        "engine/godot/data/board/prepared_manifest4.json": "669454e23ada70c8d478d6397d87c2490b48729649b31ae58278c09ac4df2d63",
+        "engine/godot/data/board/prepared_stock_bootstrap.json": "4d4a9b4ef06e8d03cbcc4e1ed21cb05dbae62bb2629b9826b4b50606d1000d12",
+        "engine/godot/net/board_stock.gd": "06912c8794a9d53151ba9f3d2168e8e3340050adcdb6675f9e90eb4a1af187a5",
+        "engine/godot/net/board_stock_bootstrap.gd": "eee3a8624ba36a475da2f65684d02559ae8b7f86c82aecb9c75ce45acfe415ce",
+        "engine/godot/net/board_stock_builder.gd": "2beba2548b966cd2ac9cf0842647b0e3798998d61fbff4630526b8aaefc9b48f",
+        "engine/godot/net/board_stock_pool.gd": "7a6c6c9b4a6189d5b84ff3a56c892e50fef75cbfd1973b3283fd08225c234999",
         "engine/godot/net/board_stock_store.gd": "0a8ff6be860036c745a5997ab4982b25516ba51afffacd7d3ff503d394a9b0ec",
+        "engine/godot/net/net_session.gd": "23da20dbd4cc71f96391a31a2236def039f35f13a650df7b60bc6646e27ac439",
+        "engine/godot/scenes/ui/game_scene.gd": "18e3506d5a2bf3c179e5341501aa1a011f0fdc0df272a7eeb247954035a5881f",
+        "engine/godot/scenes/ui/game_screen.gd": "aed05ca8a5363fd8252639dc11cafd50d42443a0ae27e0d4996ee84dfe3cd110",
         "hs_unity/render/board_connector_city_alignment.gd": "4997e07550e3855aa9d42ad83214b52be12860c09c8d692431dc1e282735be6c",
         "hs_unity/render/board_connector_city_policy.gd": "fb18e93c23901c4df635db8640e5bc13ad3d70ac11a2642b1ce8a2be8bdd9108",
         "hs_unity/render/board_connector_compose.gd": "cdf227803d82f9589f98ded839818b0fca19977e338ee2c5cbe08d6b5bed91de",
@@ -12809,11 +12816,11 @@
         "hs_unity/render/board_constructor_compact_core.gd": "22bf6576dfed5314d271d7382697013de22c2c6aa496d851a41dde73587b85e1",
         "hs_unity/render/board_constructor_compact_lanes.gd": "bd783350c5cbb315f057de293af4ab6aa511b7688d73bd237257038a4d55884c",
         "hs_unity/render/board_constructor_compact_verify_probe.gd": "e08e902eed223678d776ecc6a8b81d9f2feda190ae749076e8b5aae23c0f0681",
-        "hs_unity/render/board_persistent_stock_contract.gd": "6e2e0a944c081c7dc7cebcb54cb60dc019723e9c779815d1f17c8dcb73ff4b8e",
-        "hs_unity/render/board_prepared_optimizer_test.py": "45695722a3b8bef0d07616d402d1d33595f19bd222d3e1663a9cae305e1d1b43"
+        "hs_unity/render/board_persistent_stock_contract.gd": "4deb6e4c36361cc02e6df9abcdb3b4c9d7e19c78fcdd036fd0fc51feba657284",
+        "hs_unity/render/board_prepared_optimizer_test.py": "e0fa276af7a9f55a2f3eb283ae4818fadadbc2c4c5f69d519ef666ac82782e03"
       },
-      "report": "sector_inputs/frontier_sessions/58d4d079e5ef4659a9eaf15bd793a6d6/reply_0.json",
-      "report_sha256": "5849836c7342d186eea97f17497c42b7a1394c0d25e3f46ba49b08c2300bc892"
+      "report": "sector_inputs/frontier_sessions/d8e06a0d3afa43809c2d916dc551eb44/reply_0.json",
+      "report_sha256": "b884d0bec2e73b9da58a970da11360e6f3f6f5e2c8a11bbb11a9fb414b21e876"
     },
     "seed_regression": {
       "complete": true,
@@ -12883,7 +12890,7 @@
       "complete": true,
       "errors": [],
       "lan": true,
-      "packet_sha256": "9e672739bc4625717c47521421dd6b51b54712ad3e85acc3efbdefc2b45df6f6",
+      "packet_sha256": "b85984e1f255f0420fffe039065c0ea5850f2d37fdd2ff95b7d7195aae12124f",
       "players": 4,
       "start_ms": 110,
       "source_sha256": {
@@ -12923,7 +12930,7 @@
         "engine/godot/core/map/constructor/compact_assembly.gd": "622c11c34d328f28c8260276563f540279449089974d3b9fc49dd6c2405dbecd",
         "engine/godot/core/map/constructor/corridor_connectivity.gd": "ea2b0d42ebfaaf6742e8321760b203d29ba476e3e38e5c64057086c91be93a0d",
         "engine/godot/core/map/constructor/dogleg_routes.gd": "bbac9f8757a81e0a12f3fb67f8a58bdcf218f60108bbf458c54a8ae98c862f62",
-        "engine/godot/core/map/constructor/factory.gd": "e94754bdea889cf227cf40c8a12df5991ce2c9987f43581e90b45ab4a575fa9b",
+        "engine/godot/core/map/constructor/factory.gd": "8352a0562f36565792814320554a5b1d9fdd8f26f52a85a2c44637357b04e22f",
         "engine/godot/core/map/constructor/interfaces.gd": "afe1eb9af51eff9ab8c5a1d39ce408c5255a15ccbacdd64f6372b4725e826f5b",
         "engine/godot/core/map/constructor/joint_boundary.gd": "148c707ba9796d6a7398e7e23dbf89a17a04ed74a3a93ebb4e22cfb520fb0455",
         "engine/godot/core/map/constructor/joint_compatibility.gd": "24cc2669506b9bb74a81181a4ed07b13ca0ecd42174108ce9c87315b69bbdec4",
@@ -12955,8 +12962,16 @@
         "engine/godot/core/map/prepared/score_terms.gd": "ea6453907ab454213b17c9e805c9cdb9bf17351e6d682c08899a8ea8fd5e5259",
         "engine/godot/core/map/prepared/scored_choice.gd": "5b54662d61dca7774c2e7466b3ca3193ed2bc4fbe75b0f7df5a2ec2880ff42ce",
         "engine/godot/core/map/prepared/shoulders.gd": "b667f24dce5592b917ce6ed02a874111ed5fea0ad2ad814ee749125521241b67",
-        "engine/godot/net/board_stock_builder.gd": "ee79de14f480ae9e7f75929754b33e26f289616c6c2c2f862f2885c4db7e9231",
+        "engine/godot/data/board/prepared_manifest4.json": "669454e23ada70c8d478d6397d87c2490b48729649b31ae58278c09ac4df2d63",
+        "engine/godot/data/board/prepared_stock_bootstrap.json": "4d4a9b4ef06e8d03cbcc4e1ed21cb05dbae62bb2629b9826b4b50606d1000d12",
+        "engine/godot/net/board_stock.gd": "06912c8794a9d53151ba9f3d2168e8e3340050adcdb6675f9e90eb4a1af187a5",
+        "engine/godot/net/board_stock_bootstrap.gd": "eee3a8624ba36a475da2f65684d02559ae8b7f86c82aecb9c75ce45acfe415ce",
+        "engine/godot/net/board_stock_builder.gd": "2beba2548b966cd2ac9cf0842647b0e3798998d61fbff4630526b8aaefc9b48f",
+        "engine/godot/net/board_stock_pool.gd": "7a6c6c9b4a6189d5b84ff3a56c892e50fef75cbfd1973b3283fd08225c234999",
         "engine/godot/net/board_stock_store.gd": "0a8ff6be860036c745a5997ab4982b25516ba51afffacd7d3ff503d394a9b0ec",
+        "engine/godot/net/net_session.gd": "23da20dbd4cc71f96391a31a2236def039f35f13a650df7b60bc6646e27ac439",
+        "engine/godot/scenes/ui/game_scene.gd": "18e3506d5a2bf3c179e5341501aa1a011f0fdc0df272a7eeb247954035a5881f",
+        "engine/godot/scenes/ui/game_screen.gd": "aed05ca8a5363fd8252639dc11cafd50d42443a0ae27e0d4996ee84dfe3cd110",
         "hs_unity/render/board_connector_city_alignment.gd": "4997e07550e3855aa9d42ad83214b52be12860c09c8d692431dc1e282735be6c",
         "hs_unity/render/board_connector_city_policy.gd": "fb18e93c23901c4df635db8640e5bc13ad3d70ac11a2642b1ce8a2be8bdd9108",
         "hs_unity/render/board_connector_compose.gd": "cdf227803d82f9589f98ded839818b0fca19977e338ee2c5cbe08d6b5bed91de",
@@ -12988,52 +13003,28 @@
         "hs_unity/render/board_constructor_compact_core.gd": "22bf6576dfed5314d271d7382697013de22c2c6aa496d851a41dde73587b85e1",
         "hs_unity/render/board_constructor_compact_lanes.gd": "bd783350c5cbb315f057de293af4ab6aa511b7688d73bd237257038a4d55884c",
         "hs_unity/render/board_constructor_compact_verify_probe.gd": "e08e902eed223678d776ecc6a8b81d9f2feda190ae749076e8b5aae23c0f0681",
-        "hs_unity/render/board_persistent_net_contract.gd": "a1b265d8d502882500983bc42cecae3c143d6dc196dbae01d057485b9a49395e",
-        "hs_unity/render/board_prepared_optimizer_test.py": "45695722a3b8bef0d07616d402d1d33595f19bd222d3e1663a9cae305e1d1b43"
+        "hs_unity/render/board_persistent_net_contract.gd": "41f10d56b4d8380b7ce1b15df99e42768e35155dbf29f2d786a3b769bb80bc52",
+        "hs_unity/render/board_prepared_optimizer_test.py": "e0fa276af7a9f55a2f3eb283ae4818fadadbc2c4c5f69d519ef666ac82782e03"
       },
-      "report": "sector_inputs/frontier_sessions/0d9f3e1ec6c047cca6d590c5e1833bea/reply_0.json",
-      "report_sha256": "8fc1317aa53f94034ed48638ceb73cd383cb30d80b3fab91f2fd6461e4f4732a"
+      "report": "sector_inputs/frontier_sessions/ca66b7fd176a4e82973a9a4c4940677c/reply_0.json",
+      "report_sha256": "dd9a5478bfc794ff1c9dac2e2fbc3893112a85b83dafb42eeb9f4006544e95db"
     },
     "persistent_modes": {
-      "checks": 27,
+      "checks": 21,
       "complete": true,
-      "packet_sha256": "709161e97d4e9be5871a19c5bfed5aabd3cf5d1f001a5c03d0f0af42b1e8f0d9",
+      "packet_sha256": "dbab88f531aab77e3dfa99e4da4abed94cbf0d6f138c855f868fef82f2b438fb",
       "two_player_trials": [
         {
-          "ms": 9265,
+          "ms": 9270,
           "players": 2,
           "score": [
             0,
             0,
             0,
             19,
-            1902.0
+            1901.0
           ],
           "seed": 2026122012.0
-        },
-        {
-          "ms": 9257,
-          "players": 2,
-          "score": [
-            0,
-            0,
-            0,
-            19,
-            1860.0
-          ],
-          "seed": 2026122013.0
-        },
-        {
-          "ms": 9305,
-          "players": 2,
-          "score": [
-            0,
-            0,
-            0,
-            18,
-            1837.0
-          ],
-          "seed": 2026122014.0
         }
       ],
       "source_sha256": {
@@ -13073,7 +13064,7 @@
         "engine/godot/core/map/constructor/compact_assembly.gd": "622c11c34d328f28c8260276563f540279449089974d3b9fc49dd6c2405dbecd",
         "engine/godot/core/map/constructor/corridor_connectivity.gd": "ea2b0d42ebfaaf6742e8321760b203d29ba476e3e38e5c64057086c91be93a0d",
         "engine/godot/core/map/constructor/dogleg_routes.gd": "bbac9f8757a81e0a12f3fb67f8a58bdcf218f60108bbf458c54a8ae98c862f62",
-        "engine/godot/core/map/constructor/factory.gd": "e94754bdea889cf227cf40c8a12df5991ce2c9987f43581e90b45ab4a575fa9b",
+        "engine/godot/core/map/constructor/factory.gd": "8352a0562f36565792814320554a5b1d9fdd8f26f52a85a2c44637357b04e22f",
         "engine/godot/core/map/constructor/interfaces.gd": "afe1eb9af51eff9ab8c5a1d39ce408c5255a15ccbacdd64f6372b4725e826f5b",
         "engine/godot/core/map/constructor/joint_boundary.gd": "148c707ba9796d6a7398e7e23dbf89a17a04ed74a3a93ebb4e22cfb520fb0455",
         "engine/godot/core/map/constructor/joint_compatibility.gd": "24cc2669506b9bb74a81181a4ed07b13ca0ecd42174108ce9c87315b69bbdec4",
@@ -13105,15 +13096,21 @@
         "engine/godot/core/map/prepared/score_terms.gd": "ea6453907ab454213b17c9e805c9cdb9bf17351e6d682c08899a8ea8fd5e5259",
         "engine/godot/core/map/prepared/scored_choice.gd": "5b54662d61dca7774c2e7466b3ca3193ed2bc4fbe75b0f7df5a2ec2880ff42ce",
         "engine/godot/core/map/prepared/shoulders.gd": "b667f24dce5592b917ce6ed02a874111ed5fea0ad2ad814ee749125521241b67",
-        "engine/godot/net/board_stock_builder.gd": "ee79de14f480ae9e7f75929754b33e26f289616c6c2c2f862f2885c4db7e9231",
-        "engine/godot/net/board_stock_pool.gd": "5852867f810b82ba09069e36f7e0bff88ed443ca967101ca675bcea7c61bcb7b",
+        "engine/godot/data/board/prepared_manifest4.json": "669454e23ada70c8d478d6397d87c2490b48729649b31ae58278c09ac4df2d63",
+        "engine/godot/data/board/prepared_stock_bootstrap.json": "4d4a9b4ef06e8d03cbcc4e1ed21cb05dbae62bb2629b9826b4b50606d1000d12",
+        "engine/godot/net/board_stock.gd": "06912c8794a9d53151ba9f3d2168e8e3340050adcdb6675f9e90eb4a1af187a5",
+        "engine/godot/net/board_stock_bootstrap.gd": "eee3a8624ba36a475da2f65684d02559ae8b7f86c82aecb9c75ce45acfe415ce",
+        "engine/godot/net/board_stock_builder.gd": "2beba2548b966cd2ac9cf0842647b0e3798998d61fbff4630526b8aaefc9b48f",
+        "engine/godot/net/board_stock_pool.gd": "7a6c6c9b4a6189d5b84ff3a56c892e50fef75cbfd1973b3283fd08225c234999",
         "engine/godot/net/board_stock_store.gd": "0a8ff6be860036c745a5997ab4982b25516ba51afffacd7d3ff503d394a9b0ec",
+        "engine/godot/net/net_session.gd": "23da20dbd4cc71f96391a31a2236def039f35f13a650df7b60bc6646e27ac439",
         "engine/godot/scenes/card_text.gd": "13d5beedaa2e9664b9c9c6381724ca79f3414f2993e8de7b91c67d4ff1281756",
         "engine/godot/scenes/localization.gd": "aa83fad7c30c2658212b87f44739117200768bb233760ce4c021e5adb5400d8a",
         "engine/godot/scenes/page_text.gd": "fa2e2f4093bf799c79ff7b348d42fe95156d7c9729dc7d23ce8622e5b692df9f",
         "engine/godot/scenes/term_text.gd": "71a9667757b772ddeee19492a91fc038b2bc40d037ab1bfa16c5da43ce825f3f",
         "engine/godot/scenes/ui/dealing_overlay.gd": "2dcb40c8fd19cf3b08ab4908d11fe1484ca1997f59439c08a0034183832de61c",
         "engine/godot/scenes/ui/game_scene.gd": "18e3506d5a2bf3c179e5341501aa1a011f0fdc0df272a7eeb247954035a5881f",
+        "engine/godot/scenes/ui/game_screen.gd": "aed05ca8a5363fd8252639dc11cafd50d42443a0ae27e0d4996ee84dfe3cd110",
         "engine/godot/scenes/ui/tutorial_offer_screen.gd": "9ca9e2b84d01eaa15d2fe0225deb0042761da3a07bb95fef89328c8d0889a5f4",
         "engine/godot/scenes/ui/underdark_bg.gd": "f86ea558cd6dc230c0ba73d9769e0de92b6b60294ae22f9c4d84ea00221f7795",
         "hs_unity/render/board_connector_city_alignment.gd": "4997e07550e3855aa9d42ad83214b52be12860c09c8d692431dc1e282735be6c",
@@ -13148,10 +13145,10 @@
         "hs_unity/render/board_constructor_compact_lanes.gd": "bd783350c5cbb315f057de293af4ab6aa511b7688d73bd237257038a4d55884c",
         "hs_unity/render/board_constructor_compact_verify_probe.gd": "e08e902eed223678d776ecc6a8b81d9f2feda190ae749076e8b5aae23c0f0681",
         "hs_unity/render/board_persistent_modes_contract.gd": "d9356d38da970b200ad0416bd4b68bbdac7748e6b971dbb953a41de61157e536",
-        "hs_unity/render/board_prepared_optimizer_test.py": "706d27191b52bac59851abd18a6c8efc51e61f99d79abc2978bcd9e5f60d5977"
+        "hs_unity/render/board_prepared_optimizer_test.py": "e0fa276af7a9f55a2f3eb283ae4818fadadbc2c4c5f69d519ef666ac82782e03"
       },
-      "report": "sector_inputs/frontier_sessions/518e3e8f7982463e99270f36612aca5a/reply_0.json",
-      "report_sha256": "965fb1bc981e57bad3eee139b23677177f54f763be9380b828a1eacd9d15719c"
+      "report": "sector_inputs/frontier_sessions/91b34c8fb26741f68f4e45a0f329f2be/reply_0.json",
+      "report_sha256": "f52203044847045965c4cfe058eed340753f87ff106fd38b41a6449e8cea7140"
     },
     "persistent_two": {
       "complete": true,
@@ -13275,10 +13272,21 @@
       "report_sha256": "fed5888bc7b7e00efb24a6bc5b571d4ca08cb518bb56c7a0ebe9daf0c53cf787"
     },
     "persistent_local": {
-      "checks": 18,
+      "checks": 22,
       "complete": true,
+      "empty_stock": true,
       "errors": [],
-      "packet_sha256": "b1472701ebb705a27d3faa1743cb57837cd1a23a2755e1f8450cd1cb6da23156",
+      "packet_sha256": "71dcdd10b50b19d0de251695b11863ae2cb518b9e68f194e9f695abaa958e0cf",
+      "timings": [
+        {
+          "ms": 601,
+          "players": 4
+        },
+        {
+          "ms": 312,
+          "players": 2
+        }
+      ],
       "source_sha256": {
         "engine/godot/core/map/board_boundary_layout.gd": "e30c04d4cbd43f9643afad290c091057f0000ed387df6931b3f177f4a847d378",
         "engine/godot/core/map/board_boundary_topology.gd": "36583a2d199352a53975adcb2a338d835caa45d85615fad54fffb81ea4058e81",
@@ -13316,7 +13324,7 @@
         "engine/godot/core/map/constructor/compact_assembly.gd": "622c11c34d328f28c8260276563f540279449089974d3b9fc49dd6c2405dbecd",
         "engine/godot/core/map/constructor/corridor_connectivity.gd": "ea2b0d42ebfaaf6742e8321760b203d29ba476e3e38e5c64057086c91be93a0d",
         "engine/godot/core/map/constructor/dogleg_routes.gd": "bbac9f8757a81e0a12f3fb67f8a58bdcf218f60108bbf458c54a8ae98c862f62",
-        "engine/godot/core/map/constructor/factory.gd": "e94754bdea889cf227cf40c8a12df5991ce2c9987f43581e90b45ab4a575fa9b",
+        "engine/godot/core/map/constructor/factory.gd": "8352a0562f36565792814320554a5b1d9fdd8f26f52a85a2c44637357b04e22f",
         "engine/godot/core/map/constructor/interfaces.gd": "afe1eb9af51eff9ab8c5a1d39ce408c5255a15ccbacdd64f6372b4725e826f5b",
         "engine/godot/core/map/constructor/joint_boundary.gd": "148c707ba9796d6a7398e7e23dbf89a17a04ed74a3a93ebb4e22cfb520fb0455",
         "engine/godot/core/map/constructor/joint_compatibility.gd": "24cc2669506b9bb74a81181a4ed07b13ca0ecd42174108ce9c87315b69bbdec4",
@@ -13348,8 +13356,14 @@
         "engine/godot/core/map/prepared/score_terms.gd": "ea6453907ab454213b17c9e805c9cdb9bf17351e6d682c08899a8ea8fd5e5259",
         "engine/godot/core/map/prepared/scored_choice.gd": "5b54662d61dca7774c2e7466b3ca3193ed2bc4fbe75b0f7df5a2ec2880ff42ce",
         "engine/godot/core/map/prepared/shoulders.gd": "b667f24dce5592b917ce6ed02a874111ed5fea0ad2ad814ee749125521241b67",
-        "engine/godot/net/board_stock_builder.gd": "ee79de14f480ae9e7f75929754b33e26f289616c6c2c2f862f2885c4db7e9231",
+        "engine/godot/data/board/prepared_manifest4.json": "669454e23ada70c8d478d6397d87c2490b48729649b31ae58278c09ac4df2d63",
+        "engine/godot/data/board/prepared_stock_bootstrap.json": "4d4a9b4ef06e8d03cbcc4e1ed21cb05dbae62bb2629b9826b4b50606d1000d12",
+        "engine/godot/net/board_stock.gd": "06912c8794a9d53151ba9f3d2168e8e3340050adcdb6675f9e90eb4a1af187a5",
+        "engine/godot/net/board_stock_bootstrap.gd": "eee3a8624ba36a475da2f65684d02559ae8b7f86c82aecb9c75ce45acfe415ce",
+        "engine/godot/net/board_stock_builder.gd": "2beba2548b966cd2ac9cf0842647b0e3798998d61fbff4630526b8aaefc9b48f",
+        "engine/godot/net/board_stock_pool.gd": "7a6c6c9b4a6189d5b84ff3a56c892e50fef75cbfd1973b3283fd08225c234999",
         "engine/godot/net/board_stock_store.gd": "0a8ff6be860036c745a5997ab4982b25516ba51afffacd7d3ff503d394a9b0ec",
+        "engine/godot/net/net_session.gd": "23da20dbd4cc71f96391a31a2236def039f35f13a650df7b60bc6646e27ac439",
         "engine/godot/scenes/card_text.gd": "13d5beedaa2e9664b9c9c6381724ca79f3414f2993e8de7b91c67d4ff1281756",
         "engine/godot/scenes/game_settings.gd": "ed983b5cad8a217a05814ec867fc7bfb72f754f0a7ed3c0f0d4ed9d1ed11d249",
         "engine/godot/scenes/game_text.gd": "ffd0fe5199cf6e777ea78cfa4c8d7be9c12c4c7511545c980dbe76ecc374fde6",
@@ -13399,20 +13413,20 @@
         "hs_unity/render/board_constructor_compact_core.gd": "22bf6576dfed5314d271d7382697013de22c2c6aa496d851a41dde73587b85e1",
         "hs_unity/render/board_constructor_compact_lanes.gd": "bd783350c5cbb315f057de293af4ab6aa511b7688d73bd237257038a4d55884c",
         "hs_unity/render/board_constructor_compact_verify_probe.gd": "e08e902eed223678d776ecc6a8b81d9f2feda190ae749076e8b5aae23c0f0681",
-        "hs_unity/render/board_persistent_local_contract.gd": "883592f6b1e7c4f57646028314e725d91d503cde7294c627414e10aa8b18a7ca",
-        "hs_unity/render/board_prepared_optimizer_test.py": "45695722a3b8bef0d07616d402d1d33595f19bd222d3e1663a9cae305e1d1b43"
+        "hs_unity/render/board_persistent_local_contract.gd": "2e3874d472b2f5b3b6e71b21c256b9624e93a536a3443582553ffde9231e6e3f",
+        "hs_unity/render/board_prepared_optimizer_test.py": "e0fa276af7a9f55a2f3eb283ae4818fadadbc2c4c5f69d519ef666ac82782e03"
       },
-      "report": "sector_inputs/frontier_sessions/c9f29e9b1bdf43f89245fddca0c5fdd4/reply_0.json",
-      "report_sha256": "67faa33bbd051d4eb427749be405cbd4d1a9a806a058ffdcdf58a2943041ba87"
+      "report": "sector_inputs/frontier_sessions/147c96931699477782d84bf067e99a8c/reply_0.json",
+      "report_sha256": "e73e3062b358401c1001b321e4183ce4a5a1a2abc94b6f580ce881c40b794686"
     },
     "persistent_net_four": {
       "clients": 4,
       "complete": true,
       "errors": [],
       "lan": false,
-      "packet_sha256": "ed3878e6bef92674141e2bbef426bc45475b0c8e598be3933715719cc815a544",
+      "packet_sha256": "d532f62bfdcaa785bc7ad9bd8a47a6f0cccd58a8702722a778d8bee63bcf4904",
       "players": 4,
-      "start_ms": 115,
+      "start_ms": 482,
       "source_sha256": {
         "engine/godot/core/map/board_boundary_layout.gd": "e30c04d4cbd43f9643afad290c091057f0000ed387df6931b3f177f4a847d378",
         "engine/godot/core/map/board_boundary_topology.gd": "36583a2d199352a53975adcb2a338d835caa45d85615fad54fffb81ea4058e81",
@@ -13450,7 +13464,7 @@
         "engine/godot/core/map/constructor/compact_assembly.gd": "622c11c34d328f28c8260276563f540279449089974d3b9fc49dd6c2405dbecd",
         "engine/godot/core/map/constructor/corridor_connectivity.gd": "ea2b0d42ebfaaf6742e8321760b203d29ba476e3e38e5c64057086c91be93a0d",
         "engine/godot/core/map/constructor/dogleg_routes.gd": "bbac9f8757a81e0a12f3fb67f8a58bdcf218f60108bbf458c54a8ae98c862f62",
-        "engine/godot/core/map/constructor/factory.gd": "e94754bdea889cf227cf40c8a12df5991ce2c9987f43581e90b45ab4a575fa9b",
+        "engine/godot/core/map/constructor/factory.gd": "8352a0562f36565792814320554a5b1d9fdd8f26f52a85a2c44637357b04e22f",
         "engine/godot/core/map/constructor/interfaces.gd": "afe1eb9af51eff9ab8c5a1d39ce408c5255a15ccbacdd64f6372b4725e826f5b",
         "engine/godot/core/map/constructor/joint_boundary.gd": "148c707ba9796d6a7398e7e23dbf89a17a04ed74a3a93ebb4e22cfb520fb0455",
         "engine/godot/core/map/constructor/joint_compatibility.gd": "24cc2669506b9bb74a81181a4ed07b13ca0ecd42174108ce9c87315b69bbdec4",
@@ -13482,8 +13496,16 @@
         "engine/godot/core/map/prepared/score_terms.gd": "ea6453907ab454213b17c9e805c9cdb9bf17351e6d682c08899a8ea8fd5e5259",
         "engine/godot/core/map/prepared/scored_choice.gd": "5b54662d61dca7774c2e7466b3ca3193ed2bc4fbe75b0f7df5a2ec2880ff42ce",
         "engine/godot/core/map/prepared/shoulders.gd": "b667f24dce5592b917ce6ed02a874111ed5fea0ad2ad814ee749125521241b67",
-        "engine/godot/net/board_stock_builder.gd": "ee79de14f480ae9e7f75929754b33e26f289616c6c2c2f862f2885c4db7e9231",
+        "engine/godot/data/board/prepared_manifest4.json": "669454e23ada70c8d478d6397d87c2490b48729649b31ae58278c09ac4df2d63",
+        "engine/godot/data/board/prepared_stock_bootstrap.json": "4d4a9b4ef06e8d03cbcc4e1ed21cb05dbae62bb2629b9826b4b50606d1000d12",
+        "engine/godot/net/board_stock.gd": "06912c8794a9d53151ba9f3d2168e8e3340050adcdb6675f9e90eb4a1af187a5",
+        "engine/godot/net/board_stock_bootstrap.gd": "eee3a8624ba36a475da2f65684d02559ae8b7f86c82aecb9c75ce45acfe415ce",
+        "engine/godot/net/board_stock_builder.gd": "2beba2548b966cd2ac9cf0842647b0e3798998d61fbff4630526b8aaefc9b48f",
+        "engine/godot/net/board_stock_pool.gd": "7a6c6c9b4a6189d5b84ff3a56c892e50fef75cbfd1973b3283fd08225c234999",
         "engine/godot/net/board_stock_store.gd": "0a8ff6be860036c745a5997ab4982b25516ba51afffacd7d3ff503d394a9b0ec",
+        "engine/godot/net/net_session.gd": "23da20dbd4cc71f96391a31a2236def039f35f13a650df7b60bc6646e27ac439",
+        "engine/godot/scenes/ui/game_scene.gd": "18e3506d5a2bf3c179e5341501aa1a011f0fdc0df272a7eeb247954035a5881f",
+        "engine/godot/scenes/ui/game_screen.gd": "aed05ca8a5363fd8252639dc11cafd50d42443a0ae27e0d4996ee84dfe3cd110",
         "hs_unity/render/board_connector_city_alignment.gd": "4997e07550e3855aa9d42ad83214b52be12860c09c8d692431dc1e282735be6c",
         "hs_unity/render/board_connector_city_policy.gd": "fb18e93c23901c4df635db8640e5bc13ad3d70ac11a2642b1ce8a2be8bdd9108",
         "hs_unity/render/board_connector_compose.gd": "cdf227803d82f9589f98ded839818b0fca19977e338ee2c5cbe08d6b5bed91de",
@@ -13515,18 +13537,18 @@
         "hs_unity/render/board_constructor_compact_core.gd": "22bf6576dfed5314d271d7382697013de22c2c6aa496d851a41dde73587b85e1",
         "hs_unity/render/board_constructor_compact_lanes.gd": "bd783350c5cbb315f057de293af4ab6aa511b7688d73bd237257038a4d55884c",
         "hs_unity/render/board_constructor_compact_verify_probe.gd": "e08e902eed223678d776ecc6a8b81d9f2feda190ae749076e8b5aae23c0f0681",
-        "hs_unity/render/board_persistent_net_contract.gd": "a1b265d8d502882500983bc42cecae3c143d6dc196dbae01d057485b9a49395e",
-        "hs_unity/render/board_prepared_optimizer_test.py": "45695722a3b8bef0d07616d402d1d33595f19bd222d3e1663a9cae305e1d1b43"
+        "hs_unity/render/board_persistent_net_contract.gd": "41f10d56b4d8380b7ce1b15df99e42768e35155dbf29f2d786a3b769bb80bc52",
+        "hs_unity/render/board_prepared_optimizer_test.py": "e0fa276af7a9f55a2f3eb283ae4818fadadbc2c4c5f69d519ef666ac82782e03"
       },
-      "report": "sector_inputs/frontier_sessions/3dd81622d4e14b2abd3058c0d6bf63bc/reply_0.json",
-      "report_sha256": "2be2eb6c01677381ed8c798037975b3e704c81139f2c0ed94e8d764cf3e501c0"
+      "report": "sector_inputs/frontier_sessions/c2229c52a1bf4001ad2cc16a7fd5dfd9/reply_0.json",
+      "report_sha256": "96d796030bd194d0da5bc979e324e5ce142898067d1a267a5feb9fc283307d59"
     },
     "persistent_net_two": {
       "clients": 2,
       "complete": true,
       "errors": [],
       "lan": false,
-      "packet_sha256": "35362a53858fcbddda62917c5fbd7141056bd1beabf9dbb0248503fd2f745055",
+      "packet_sha256": "21a2ce4e1c412b65a4b61f6c5ec26441ab6b8e20b0c77ffcbf731594bec217d7",
       "players": 2,
       "start_ms": 51,
       "source_sha256": {
@@ -13566,7 +13588,7 @@
         "engine/godot/core/map/constructor/compact_assembly.gd": "622c11c34d328f28c8260276563f540279449089974d3b9fc49dd6c2405dbecd",
         "engine/godot/core/map/constructor/corridor_connectivity.gd": "ea2b0d42ebfaaf6742e8321760b203d29ba476e3e38e5c64057086c91be93a0d",
         "engine/godot/core/map/constructor/dogleg_routes.gd": "bbac9f8757a81e0a12f3fb67f8a58bdcf218f60108bbf458c54a8ae98c862f62",
-        "engine/godot/core/map/constructor/factory.gd": "e94754bdea889cf227cf40c8a12df5991ce2c9987f43581e90b45ab4a575fa9b",
+        "engine/godot/core/map/constructor/factory.gd": "8352a0562f36565792814320554a5b1d9fdd8f26f52a85a2c44637357b04e22f",
         "engine/godot/core/map/constructor/interfaces.gd": "afe1eb9af51eff9ab8c5a1d39ce408c5255a15ccbacdd64f6372b4725e826f5b",
         "engine/godot/core/map/constructor/joint_boundary.gd": "148c707ba9796d6a7398e7e23dbf89a17a04ed74a3a93ebb4e22cfb520fb0455",
         "engine/godot/core/map/constructor/joint_compatibility.gd": "24cc2669506b9bb74a81181a4ed07b13ca0ecd42174108ce9c87315b69bbdec4",
@@ -13598,8 +13620,16 @@
         "engine/godot/core/map/prepared/score_terms.gd": "ea6453907ab454213b17c9e805c9cdb9bf17351e6d682c08899a8ea8fd5e5259",
         "engine/godot/core/map/prepared/scored_choice.gd": "5b54662d61dca7774c2e7466b3ca3193ed2bc4fbe75b0f7df5a2ec2880ff42ce",
         "engine/godot/core/map/prepared/shoulders.gd": "b667f24dce5592b917ce6ed02a874111ed5fea0ad2ad814ee749125521241b67",
-        "engine/godot/net/board_stock_builder.gd": "ee79de14f480ae9e7f75929754b33e26f289616c6c2c2f862f2885c4db7e9231",
+        "engine/godot/data/board/prepared_manifest4.json": "669454e23ada70c8d478d6397d87c2490b48729649b31ae58278c09ac4df2d63",
+        "engine/godot/data/board/prepared_stock_bootstrap.json": "4d4a9b4ef06e8d03cbcc4e1ed21cb05dbae62bb2629b9826b4b50606d1000d12",
+        "engine/godot/net/board_stock.gd": "06912c8794a9d53151ba9f3d2168e8e3340050adcdb6675f9e90eb4a1af187a5",
+        "engine/godot/net/board_stock_bootstrap.gd": "eee3a8624ba36a475da2f65684d02559ae8b7f86c82aecb9c75ce45acfe415ce",
+        "engine/godot/net/board_stock_builder.gd": "2beba2548b966cd2ac9cf0842647b0e3798998d61fbff4630526b8aaefc9b48f",
+        "engine/godot/net/board_stock_pool.gd": "7a6c6c9b4a6189d5b84ff3a56c892e50fef75cbfd1973b3283fd08225c234999",
         "engine/godot/net/board_stock_store.gd": "0a8ff6be860036c745a5997ab4982b25516ba51afffacd7d3ff503d394a9b0ec",
+        "engine/godot/net/net_session.gd": "23da20dbd4cc71f96391a31a2236def039f35f13a650df7b60bc6646e27ac439",
+        "engine/godot/scenes/ui/game_scene.gd": "18e3506d5a2bf3c179e5341501aa1a011f0fdc0df272a7eeb247954035a5881f",
+        "engine/godot/scenes/ui/game_screen.gd": "aed05ca8a5363fd8252639dc11cafd50d42443a0ae27e0d4996ee84dfe3cd110",
         "hs_unity/render/board_connector_city_alignment.gd": "4997e07550e3855aa9d42ad83214b52be12860c09c8d692431dc1e282735be6c",
         "hs_unity/render/board_connector_city_policy.gd": "fb18e93c23901c4df635db8640e5bc13ad3d70ac11a2642b1ce8a2be8bdd9108",
         "hs_unity/render/board_connector_compose.gd": "cdf227803d82f9589f98ded839818b0fca19977e338ee2c5cbe08d6b5bed91de",
@@ -13631,18 +13661,18 @@
         "hs_unity/render/board_constructor_compact_core.gd": "22bf6576dfed5314d271d7382697013de22c2c6aa496d851a41dde73587b85e1",
         "hs_unity/render/board_constructor_compact_lanes.gd": "bd783350c5cbb315f057de293af4ab6aa511b7688d73bd237257038a4d55884c",
         "hs_unity/render/board_constructor_compact_verify_probe.gd": "e08e902eed223678d776ecc6a8b81d9f2feda190ae749076e8b5aae23c0f0681",
-        "hs_unity/render/board_persistent_net_contract.gd": "a1b265d8d502882500983bc42cecae3c143d6dc196dbae01d057485b9a49395e",
-        "hs_unity/render/board_prepared_optimizer_test.py": "45695722a3b8bef0d07616d402d1d33595f19bd222d3e1663a9cae305e1d1b43"
+        "hs_unity/render/board_persistent_net_contract.gd": "41f10d56b4d8380b7ce1b15df99e42768e35155dbf29f2d786a3b769bb80bc52",
+        "hs_unity/render/board_prepared_optimizer_test.py": "e0fa276af7a9f55a2f3eb283ae4818fadadbc2c4c5f69d519ef666ac82782e03"
       },
-      "report": "sector_inputs/frontier_sessions/ef1ee7d323aa44978e155de297c4053d/reply_0.json",
-      "report_sha256": "ac0cebc15d8c90a7e6b773e5e6b6f6f710410258a0e6a7c3361d7af657ddf97d"
+      "report": "sector_inputs/frontier_sessions/acdefdab846b496084e7465667b71644/reply_0.json",
+      "report_sha256": "37222421c33054c0cbc765545bf04e7c82080ed1c76d8b720849e84a841d4d77"
     },
     "persistent_net_lan": {
       "clients": 4,
       "complete": true,
       "errors": [],
       "lan": true,
-      "packet_sha256": "9e672739bc4625717c47521421dd6b51b54712ad3e85acc3efbdefc2b45df6f6",
+      "packet_sha256": "b85984e1f255f0420fffe039065c0ea5850f2d37fdd2ff95b7d7195aae12124f",
       "players": 4,
       "start_ms": 110,
       "source_sha256": {
@@ -13682,7 +13712,7 @@
         "engine/godot/core/map/constructor/compact_assembly.gd": "622c11c34d328f28c8260276563f540279449089974d3b9fc49dd6c2405dbecd",
         "engine/godot/core/map/constructor/corridor_connectivity.gd": "ea2b0d42ebfaaf6742e8321760b203d29ba476e3e38e5c64057086c91be93a0d",
         "engine/godot/core/map/constructor/dogleg_routes.gd": "bbac9f8757a81e0a12f3fb67f8a58bdcf218f60108bbf458c54a8ae98c862f62",
-        "engine/godot/core/map/constructor/factory.gd": "e94754bdea889cf227cf40c8a12df5991ce2c9987f43581e90b45ab4a575fa9b",
+        "engine/godot/core/map/constructor/factory.gd": "8352a0562f36565792814320554a5b1d9fdd8f26f52a85a2c44637357b04e22f",
         "engine/godot/core/map/constructor/interfaces.gd": "afe1eb9af51eff9ab8c5a1d39ce408c5255a15ccbacdd64f6372b4725e826f5b",
         "engine/godot/core/map/constructor/joint_boundary.gd": "148c707ba9796d6a7398e7e23dbf89a17a04ed74a3a93ebb4e22cfb520fb0455",
         "engine/godot/core/map/constructor/joint_compatibility.gd": "24cc2669506b9bb74a81181a4ed07b13ca0ecd42174108ce9c87315b69bbdec4",
@@ -13714,8 +13744,16 @@
         "engine/godot/core/map/prepared/score_terms.gd": "ea6453907ab454213b17c9e805c9cdb9bf17351e6d682c08899a8ea8fd5e5259",
         "engine/godot/core/map/prepared/scored_choice.gd": "5b54662d61dca7774c2e7466b3ca3193ed2bc4fbe75b0f7df5a2ec2880ff42ce",
         "engine/godot/core/map/prepared/shoulders.gd": "b667f24dce5592b917ce6ed02a874111ed5fea0ad2ad814ee749125521241b67",
-        "engine/godot/net/board_stock_builder.gd": "ee79de14f480ae9e7f75929754b33e26f289616c6c2c2f862f2885c4db7e9231",
+        "engine/godot/data/board/prepared_manifest4.json": "669454e23ada70c8d478d6397d87c2490b48729649b31ae58278c09ac4df2d63",
+        "engine/godot/data/board/prepared_stock_bootstrap.json": "4d4a9b4ef06e8d03cbcc4e1ed21cb05dbae62bb2629b9826b4b50606d1000d12",
+        "engine/godot/net/board_stock.gd": "06912c8794a9d53151ba9f3d2168e8e3340050adcdb6675f9e90eb4a1af187a5",
+        "engine/godot/net/board_stock_bootstrap.gd": "eee3a8624ba36a475da2f65684d02559ae8b7f86c82aecb9c75ce45acfe415ce",
+        "engine/godot/net/board_stock_builder.gd": "2beba2548b966cd2ac9cf0842647b0e3798998d61fbff4630526b8aaefc9b48f",
+        "engine/godot/net/board_stock_pool.gd": "7a6c6c9b4a6189d5b84ff3a56c892e50fef75cbfd1973b3283fd08225c234999",
         "engine/godot/net/board_stock_store.gd": "0a8ff6be860036c745a5997ab4982b25516ba51afffacd7d3ff503d394a9b0ec",
+        "engine/godot/net/net_session.gd": "23da20dbd4cc71f96391a31a2236def039f35f13a650df7b60bc6646e27ac439",
+        "engine/godot/scenes/ui/game_scene.gd": "18e3506d5a2bf3c179e5341501aa1a011f0fdc0df272a7eeb247954035a5881f",
+        "engine/godot/scenes/ui/game_screen.gd": "aed05ca8a5363fd8252639dc11cafd50d42443a0ae27e0d4996ee84dfe3cd110",
         "hs_unity/render/board_connector_city_alignment.gd": "4997e07550e3855aa9d42ad83214b52be12860c09c8d692431dc1e282735be6c",
         "hs_unity/render/board_connector_city_policy.gd": "fb18e93c23901c4df635db8640e5bc13ad3d70ac11a2642b1ce8a2be8bdd9108",
         "hs_unity/render/board_connector_compose.gd": "cdf227803d82f9589f98ded839818b0fca19977e338ee2c5cbe08d6b5bed91de",
@@ -13747,11 +13785,719 @@
         "hs_unity/render/board_constructor_compact_core.gd": "22bf6576dfed5314d271d7382697013de22c2c6aa496d851a41dde73587b85e1",
         "hs_unity/render/board_constructor_compact_lanes.gd": "bd783350c5cbb315f057de293af4ab6aa511b7688d73bd237257038a4d55884c",
         "hs_unity/render/board_constructor_compact_verify_probe.gd": "e08e902eed223678d776ecc6a8b81d9f2feda190ae749076e8b5aae23c0f0681",
-        "hs_unity/render/board_persistent_net_contract.gd": "a1b265d8d502882500983bc42cecae3c143d6dc196dbae01d057485b9a49395e",
-        "hs_unity/render/board_prepared_optimizer_test.py": "45695722a3b8bef0d07616d402d1d33595f19bd222d3e1663a9cae305e1d1b43"
+        "hs_unity/render/board_persistent_net_contract.gd": "41f10d56b4d8380b7ce1b15df99e42768e35155dbf29f2d786a3b769bb80bc52",
+        "hs_unity/render/board_prepared_optimizer_test.py": "e0fa276af7a9f55a2f3eb283ae4818fadadbc2c4c5f69d519ef666ac82782e03"
       },
-      "report": "sector_inputs/frontier_sessions/0d9f3e1ec6c047cca6d590c5e1833bea/reply_0.json",
-      "report_sha256": "8fc1317aa53f94034ed48638ceb73cd383cb30d80b3fab91f2fd6461e4f4732a"
+      "report": "sector_inputs/frontier_sessions/ca66b7fd176a4e82973a9a4c4940677c/reply_0.json",
+      "report_sha256": "dd9a5478bfc794ff1c9dac2e2fbc3893112a85b83dafb42eeb9f4006544e95db"
+    },
+    "bootstrap": {
+      "boards": 2,
+      "complete": true,
+      "geometry_signature": "39eed71343bb45177719b90932525f6e82faf67082fa763461819998f7afe278",
+      "packet_sha256": "05ec25b496763f19a77fdd69ba13c0cea03cbd8ca8fe3d94f68a8dd55426b499",
+      "scores": [
+        [
+          0,
+          0,
+          0,
+          14,
+          1701.0
+        ],
+        [
+          0,
+          0,
+          0,
+          21,
+          2821.0
+        ]
+      ],
+      "source_sha256": {
+        "engine/godot/core/map/board_boundary_layout.gd": "e30c04d4cbd43f9643afad290c091057f0000ed387df6931b3f177f4a847d378",
+        "engine/godot/core/map/board_boundary_topology.gd": "36583a2d199352a53975adcb2a338d835caa45d85615fad54fffb81ea4058e81",
+        "engine/godot/core/map/board_chain_layout.gd": "15d5a2c299ebbf84f06f75e3af12d6d97c65380e6f911f57a1003c007e28130d",
+        "engine/godot/core/map/board_city_alignment.gd": "750c7bc5b253b7385c830b0a580fa2b256acacfcac18ddd24b20011d5844d67b",
+        "engine/godot/core/map/board_city_ports.gd": "1da47f921e378313f69d4c0af5b08d61a7c14110754258493c1a7865a3eeec44",
+        "engine/godot/core/map/board_city_spacing.gd": "4810b1a2bd901c967d80f75d6c5624e24dde029fd0b6cf3bceba034d285d5de8",
+        "engine/godot/core/map/board_connection_groups.gd": "cb5750efb9cac35265e41789c8bf017f43fa0dab9ce34861cd621f6e3d2b7093",
+        "engine/godot/core/map/board_difference_constraints.gd": "326efd39d298bc09e3bb49494faace9df7b6710cd7d2a5a9f02dcf2edd44cebd",
+        "engine/godot/core/map/board_embedding_repair.gd": "c86345a8104f11bab46a40888f3efd6f26f0a4799756e40a2fa26472efd7c309",
+        "engine/godot/core/map/board_entry_routes.gd": "8fab685da619d7977bff61e1f7e3bd71387bab6ec7fb33d340e4c7257cdfdcc0",
+        "engine/godot/core/map/board_frame_router.gd": "3c4c1ecd2158b712dfcbf96913d882de6377ef7e6cf4425edd68016c4d67d18c",
+        "engine/godot/core/map/board_initial_routes.gd": "019af72eb1034a31cce265c77fd46a5c8a11475722107809cc374d3358745120",
+        "engine/godot/core/map/board_integer_constraints.gd": "7dd8033d1b5f083a4e00bc6fbcd5a979c5e2acc9c74bbd9907afd36782a30a9f",
+        "engine/godot/core/map/board_joint_compaction.gd": "09f83746717bcc4481269d6d6ce15054440e0a7db71321a639472e439f7c1deb",
+        "engine/godot/core/map/board_junction_layout.gd": "940dcf4c5aab0339e93c9e7fd2d6d4d37a8ecc080995c182020bec4eac880451",
+        "engine/godot/core/map/board_metrics.gd": "6f9149cc174bc9589c816d625caac9abbb39fbe711eaba61b58fbcb1fc3bec53",
+        "engine/godot/core/map/board_planarity.gd": "dfb6ec19ae7c3654cbe944aaf2d374cfd52ec83f814b95dd08e21b64d8baf048",
+        "engine/godot/core/map/board_prepared_constructor.gd": "425cdb281f108019ad2e72076152c1e7e5c690b6081a67c926a44ce3a968e43c",
+        "engine/godot/core/map/board_prepared_optimizer.gd": "2200abc393ece5f83dbffcddfc112b5079df53050a4fa98f54982df3696538aa",
+        "engine/godot/core/map/board_prepared_router.gd": "1adcffba0322a9741f944b8ab529e679a07f7a5725e1455a406e5ded6417fae8",
+        "engine/godot/core/map/board_quality.gd": "55c208bf37208268470cbbf823aa96be71299278868a6bab3b242601f52b51d4",
+        "engine/godot/core/map/board_route_cleanup.gd": "f700d161cb9eb425d68e181cce21451239452cb33d2df5577ee7340923b37575",
+        "engine/godot/core/map/board_route_repair.gd": "77c772dde2428f48967c3f5e76831bd66fccf770279e7bcb0670d6c8025de769",
+        "engine/godot/core/map/board_spacing.gd": "0a6333d286334a8eef2c7bcdb6d59ade6aac151bd25666e5cdd1f0811ff00d98",
+        "engine/godot/core/map/board_system_routing.gd": "39e7dde96f3c3dbbc75d873b52b43591b886c48979b3dbe6a7cfcd8a9e7e80bf",
+        "engine/godot/core/map/board_tile_packing.gd": "74d271b1d52d87074cbd5d9013832989e12b21eaa9e715731e3db129d893dad9",
+        "engine/godot/core/map/board_tile_zones.gd": "93d0724b3f07fb2f88e803f0a59595552b53766b19bd55819fc353951a3d19e2",
+        "engine/godot/core/map/board_trace_geometry.gd": "67d69566274f12d2566fdfdf3bb35ea81d01b899415df851e475f5343057e614",
+        "engine/godot/core/map/board_trace_rendering.gd": "f1c448fc5c564df173582615ae5d548437b9821a8c87ed6c362ca60b5e75366f",
+        "engine/godot/core/map/board_visibility_routes.gd": "967e1cc936dfd6104ab30ac443094977b48f3ab5042e5e467f1397468ff36fd7",
+        "engine/godot/core/map/constructor/boundary_finish.gd": "c7fc6561a86a210e19793d463d745c81f544ae9530a876640bd9141ef630de9f",
+        "engine/godot/core/map/constructor/boundary_router.gd": "ffa3f6c96aed4db990e0adb2796a0ee794e0649c1a041b532e5d44a0a710c2a7",
+        "engine/godot/core/map/constructor/catalog.gd": "82d5d99c6fac57b5372cd94f76aed0bf58dc8ebae48b206e9322f153cfed748c",
+        "engine/godot/core/map/constructor/compact_assembly.gd": "622c11c34d328f28c8260276563f540279449089974d3b9fc49dd6c2405dbecd",
+        "engine/godot/core/map/constructor/corridor_connectivity.gd": "ea2b0d42ebfaaf6742e8321760b203d29ba476e3e38e5c64057086c91be93a0d",
+        "engine/godot/core/map/constructor/dogleg_routes.gd": "bbac9f8757a81e0a12f3fb67f8a58bdcf218f60108bbf458c54a8ae98c862f62",
+        "engine/godot/core/map/constructor/factory.gd": "8352a0562f36565792814320554a5b1d9fdd8f26f52a85a2c44637357b04e22f",
+        "engine/godot/core/map/constructor/interfaces.gd": "afe1eb9af51eff9ab8c5a1d39ce408c5255a15ccbacdd64f6372b4725e826f5b",
+        "engine/godot/core/map/constructor/joint_boundary.gd": "148c707ba9796d6a7398e7e23dbf89a17a04ed74a3a93ebb4e22cfb520fb0455",
+        "engine/godot/core/map/constructor/joint_compatibility.gd": "24cc2669506b9bb74a81181a4ed07b13ca0ecd42174108ce9c87315b69bbdec4",
+        "engine/godot/core/map/constructor/module_geometry.gd": "d4295dd5f16a4b47e19925565f80d9827757dab3caf7a85559c3012a65bc59b1",
+        "engine/godot/core/map/constructor/port_parameters.gd": "de49bf62e1d829c39a869546c22783973e53f45fbe183c7162f2c46f666080cd",
+        "engine/godot/core/map/constructor/rotation_windows.gd": "551eaa3cb98869e2603bb5e3590b93421f5cea0cdbae03ff684a32c791c2cfce",
+        "engine/godot/core/map/constructor/visibility_complete.gd": "e085198719804230d76625d69456ef2b593f16ca27a54a9779f1055e100df3ec",
+        "engine/godot/core/map/prepared/city_alignment.gd": "e58c4cd9b043b939112401c2f9b1018a12cd73158f36bbc366763f9a2a969275",
+        "engine/godot/core/map/prepared/city_policy.gd": "5307fe47a13e6da493adf80f686f20c33a756ba8cb4efa2b57a84543ca2c39b4",
+        "engine/godot/core/map/prepared/compose.gd": "e253540df77492555e6c8cc47771b7e89aed4b726f6c2c135fb7ec5ce48802db",
+        "engine/godot/core/map/prepared/constructor.gd": "bea2e37b7fa6c3b6125d388f092c844146ec4ed7301c2bfa59e72b5841d64055",
+        "engine/godot/core/map/prepared/drawing_rules.gd": "540af8ab278ddd45bd3eb44e6b8ec1f38f5a79ff2ba5a1d68148478810f768ae",
+        "engine/godot/core/map/prepared/entry_policy.gd": "7a2388bb9f7a1af05a02f76c87c58f870beac39b4ea5210ee0deebd17ccc58c9",
+        "engine/godot/core/map/prepared/geometry_states.gd": "86489e9b047617cf10f894584545155cced6e0171ef400c290ae010d94c2cfe7",
+        "engine/godot/core/map/prepared/identity.gd": "61739248b679d52c0c07fe48eecd81edca9f92002e8483db4d8a1ad03e5663dd",
+        "engine/godot/core/map/prepared/joint_fan_optimizer.gd": "116772cc0284e9eaac4a841b086210be67adcba834a44f4f708d40bbfae0db8b",
+        "engine/godot/core/map/prepared/joint_pair_optimizer.gd": "98e323cfc9c5afd22bc34ba774953577843972948d56633461d602545a1152b6",
+        "engine/godot/core/map/prepared/lane_rows.gd": "eeff5924ef492f216d99795c6691b41861027351d0cd60ff8af6c9fbdce77d2f",
+        "engine/godot/core/map/prepared/native_fragments.gd": "10fa88aa62eb34ef2f91a30bcf504ef0db3ed1a1d668cd36dfaace563eb6a402",
+        "engine/godot/core/map/prepared/optimizer.gd": "c229464fc3c10a9b2865bf58302a4de2de0c893fb054cfbdb319e7af4b4d869f",
+        "engine/godot/core/map/prepared/packets.gd": "d92ea917a18603479cd49ff1eeee9558a6af3455651286d29b8ba13611e230fd",
+        "engine/godot/core/map/prepared/painted_audit.gd": "22a6190b2e406305883e75400efa57840261e7bc0ce02ac56816b1e18a08729a",
+        "engine/godot/core/map/prepared/prepared_components.gd": "01fa1882f43ca853d26645b5fb464cb228713987d6e10c7ca51c69cd1e02959a",
+        "engine/godot/core/map/prepared/prepared_marker_cells.gd": "17e161e78359b9f4393145ba44736d8e00407b2fea79c839aa02b8541ba0e82d",
+        "engine/godot/core/map/prepared/prepared_tensor.gd": "eb2a5c42702e638834dd3b9f48a08bb97685881deb28d651a1e38ba85e1cbd04",
+        "engine/godot/core/map/prepared/projection_index.gd": "e9d49c1d969bbdc772851bdc0e93e105f0c8cf010564011dab62241081b52e4c",
+        "engine/godot/core/map/prepared/prune.gd": "7f657020cefae32a8de71b89a7cae8a28e998fde0a3ca331d9abf93a9af6d93f",
+        "engine/godot/core/map/prepared/router.gd": "7c3c2bed3c640ea51d5ecc5221f42346496b6699bfd060481ba64aff675a82a6",
+        "engine/godot/core/map/prepared/score_terms.gd": "ea6453907ab454213b17c9e805c9cdb9bf17351e6d682c08899a8ea8fd5e5259",
+        "engine/godot/core/map/prepared/scored_choice.gd": "5b54662d61dca7774c2e7466b3ca3193ed2bc4fbe75b0f7df5a2ec2880ff42ce",
+        "engine/godot/core/map/prepared/shoulders.gd": "b667f24dce5592b917ce6ed02a874111ed5fea0ad2ad814ee749125521241b67",
+        "engine/godot/net/board_stock_builder.gd": "2beba2548b966cd2ac9cf0842647b0e3798998d61fbff4630526b8aaefc9b48f",
+        "hs_unity/render/board_connector_city_alignment.gd": "4997e07550e3855aa9d42ad83214b52be12860c09c8d692431dc1e282735be6c",
+        "hs_unity/render/board_connector_city_policy.gd": "fb18e93c23901c4df635db8640e5bc13ad3d70ac11a2642b1ce8a2be8bdd9108",
+        "hs_unity/render/board_connector_compose.gd": "cdf227803d82f9589f98ded839818b0fca19977e338ee2c5cbe08d6b5bed91de",
+        "hs_unity/render/board_connector_drawing_rules.gd": "8f21aea8b25000ffeefd38be7a8819809268d3780b640e2d2a2f9841ed35cc8f",
+        "hs_unity/render/board_connector_entry_policy.gd": "7a2388bb9f7a1af05a02f76c87c58f870beac39b4ea5210ee0deebd17ccc58c9",
+        "hs_unity/render/board_connector_full_quality_templates.gd": "a2f076be52828f9325d2f861eb3bdbd23368eee10617675227dc731841bd1ffe",
+        "hs_unity/render/board_connector_geometry_states.gd": "5c782cd98ae99961536e3e356cc0c0b87405670fa1f554849af262fefaeaed1d",
+        "hs_unity/render/board_connector_joint_fan_optimizer.gd": "bf773b9b9933462c861c62e4530c4713df351a869fb3371774f25268a59128cf",
+        "hs_unity/render/board_connector_joint_pair_optimizer.gd": "8686e6ab8ae0cc8a4441e28c83467405e7d82989eed5cbf6bbc0bc871ed7924d",
+        "hs_unity/render/board_connector_lane_rows.gd": "eeff5924ef492f216d99795c6691b41861027351d0cd60ff8af6c9fbdce77d2f",
+        "hs_unity/render/board_connector_module_states_verify_probe.gd": "ad8af7d5e0b7965cd944c0b22ef777557a52d35a996d512dabf2c63fd0796b7c",
+        "hs_unity/render/board_connector_native_fragments.gd": "10fa88aa62eb34ef2f91a30bcf504ef0db3ed1a1d668cd36dfaace563eb6a402",
+        "hs_unity/render/board_connector_packet_contract.gd": "d3e9d0106e03305c9054060f220f42724a2e7bcef19e2c89aee33dda239a66fc",
+        "hs_unity/render/board_connector_painted_audit.gd": "d01fdb145dc0637cc3432023e60a6cc3a0b2e4e851eaf16f1b2cfe29ce8016ec",
+        "hs_unity/render/board_connector_prepared_components.gd": "01fa1882f43ca853d26645b5fb464cb228713987d6e10c7ca51c69cd1e02959a",
+        "hs_unity/render/board_connector_prepared_marker_cells.gd": "c2bf64503f7573b1c973b45f78e7ddc15c44bdb4e0999e2caf46175d4a9d09ef",
+        "hs_unity/render/board_connector_prepared_packets.gd": "643b75222b6cf1e4872ac253af1e61353ea8211f11f5645f374af8afd19b66f5",
+        "hs_unity/render/board_connector_prepared_tensor.gd": "84527aebc23449110ae548aeda5e1d2c2ebc5af68345e3380f672ca3b1d03b6f",
+        "hs_unity/render/board_connector_projection_index.gd": "e9d49c1d969bbdc772851bdc0e93e105f0c8cf010564011dab62241081b52e4c",
+        "hs_unity/render/board_connector_score_terms.gd": "3efffdc68f6e14a6e0020764f88042364829b7f6164a50b265e93a544c381ef5",
+        "hs_unity/render/board_connector_scored_choice.gd": "3ddfd2d985f51fdc38d075f88aef785846486c8eac4a60c5d4c7ef2cc78c8fc6",
+        "hs_unity/render/board_connector_sector_boundary_validation.gd": "d12ce99d11fd6a2d9d8ca1d6358c399278ebec84459d820941ca0e359b17b7ae",
+        "hs_unity/render/board_connector_sector_boundary_worker.gd": "decff908bcfc7f73bb31aa700fb80f522c7d69dbbb14d3910ac4c484444493a4",
+        "hs_unity/render/board_connector_sector_context_key.gd": "09755ff3a21b123db8b4cdae877a4434d915e376e78b748b7bac6ce2cfbbba0f",
+        "hs_unity/render/board_connector_sector_context_worker.gd": "900e23cf474531b375af48f3fe1badd5cda757e9c61e33eb18fb290f851bcf7d",
+        "hs_unity/render/board_connector_sector_prepared_routes.gd": "deb9f5bd47f7ec33e2f7b84ac4a6315e4f3705308a984618182472231f08ec23",
+        "hs_unity/render/board_connector_source_guard.gd": "61e5249fd6286da834e012ba1dd9d1ee30928ed7ca03fd994b896c8657feb545",
+        "hs_unity/render/board_constructor_bake_probe.gd": "caeb31782081b977e0e4c8a8f757de1a0aa02cf43cd555310ea0c9dc092e4261",
+        "hs_unity/render/board_constructor_compact_core.gd": "22bf6576dfed5314d271d7382697013de22c2c6aa496d851a41dde73587b85e1",
+        "hs_unity/render/board_constructor_compact_lanes.gd": "bd783350c5cbb315f057de293af4ab6aa511b7688d73bd237257038a4d55884c",
+        "hs_unity/render/board_constructor_compact_verify_probe.gd": "e08e902eed223678d776ecc6a8b81d9f2feda190ae749076e8b5aae23c0f0681",
+        "hs_unity/render/board_persistent_bootstrap_contract.gd": "23bf3ae88f96e4e9365f4081e2f02ca1d93429358685b66ea6de4d5973304030",
+        "hs_unity/render/board_prepared_optimizer_test.py": "c7059425bd6f05a3e71a844c253e09642f9d87dcd953649b58639f99adc437b6"
+      },
+      "report": "sector_inputs/frontier_sessions/a9a0d12e57154983bc39db733308492a/reply_0.json",
+      "report_sha256": "2c3bd4739b57ca6429242f5d2f536c66291be8153ed56c31f83f234dad14e15b"
+    },
+    "persistent_local_empty": {
+      "checks": 22,
+      "complete": true,
+      "empty_stock": true,
+      "errors": [],
+      "packet_sha256": "71dcdd10b50b19d0de251695b11863ae2cb518b9e68f194e9f695abaa958e0cf",
+      "timings": [
+        {
+          "ms": 601,
+          "players": 4
+        },
+        {
+          "ms": 312,
+          "players": 2
+        }
+      ],
+      "source_sha256": {
+        "engine/godot/core/map/board_boundary_layout.gd": "e30c04d4cbd43f9643afad290c091057f0000ed387df6931b3f177f4a847d378",
+        "engine/godot/core/map/board_boundary_topology.gd": "36583a2d199352a53975adcb2a338d835caa45d85615fad54fffb81ea4058e81",
+        "engine/godot/core/map/board_chain_layout.gd": "15d5a2c299ebbf84f06f75e3af12d6d97c65380e6f911f57a1003c007e28130d",
+        "engine/godot/core/map/board_city_alignment.gd": "750c7bc5b253b7385c830b0a580fa2b256acacfcac18ddd24b20011d5844d67b",
+        "engine/godot/core/map/board_city_ports.gd": "1da47f921e378313f69d4c0af5b08d61a7c14110754258493c1a7865a3eeec44",
+        "engine/godot/core/map/board_city_spacing.gd": "4810b1a2bd901c967d80f75d6c5624e24dde029fd0b6cf3bceba034d285d5de8",
+        "engine/godot/core/map/board_connection_groups.gd": "cb5750efb9cac35265e41789c8bf017f43fa0dab9ce34861cd621f6e3d2b7093",
+        "engine/godot/core/map/board_difference_constraints.gd": "326efd39d298bc09e3bb49494faace9df7b6710cd7d2a5a9f02dcf2edd44cebd",
+        "engine/godot/core/map/board_embedding_repair.gd": "c86345a8104f11bab46a40888f3efd6f26f0a4799756e40a2fa26472efd7c309",
+        "engine/godot/core/map/board_entry_routes.gd": "8fab685da619d7977bff61e1f7e3bd71387bab6ec7fb33d340e4c7257cdfdcc0",
+        "engine/godot/core/map/board_frame_router.gd": "3c4c1ecd2158b712dfcbf96913d882de6377ef7e6cf4425edd68016c4d67d18c",
+        "engine/godot/core/map/board_initial_routes.gd": "019af72eb1034a31cce265c77fd46a5c8a11475722107809cc374d3358745120",
+        "engine/godot/core/map/board_integer_constraints.gd": "7dd8033d1b5f083a4e00bc6fbcd5a979c5e2acc9c74bbd9907afd36782a30a9f",
+        "engine/godot/core/map/board_joint_compaction.gd": "09f83746717bcc4481269d6d6ce15054440e0a7db71321a639472e439f7c1deb",
+        "engine/godot/core/map/board_junction_layout.gd": "940dcf4c5aab0339e93c9e7fd2d6d4d37a8ecc080995c182020bec4eac880451",
+        "engine/godot/core/map/board_metrics.gd": "6f9149cc174bc9589c816d625caac9abbb39fbe711eaba61b58fbcb1fc3bec53",
+        "engine/godot/core/map/board_planarity.gd": "dfb6ec19ae7c3654cbe944aaf2d374cfd52ec83f814b95dd08e21b64d8baf048",
+        "engine/godot/core/map/board_prepared_constructor.gd": "425cdb281f108019ad2e72076152c1e7e5c690b6081a67c926a44ce3a968e43c",
+        "engine/godot/core/map/board_prepared_optimizer.gd": "2200abc393ece5f83dbffcddfc112b5079df53050a4fa98f54982df3696538aa",
+        "engine/godot/core/map/board_prepared_router.gd": "1adcffba0322a9741f944b8ab529e679a07f7a5725e1455a406e5ded6417fae8",
+        "engine/godot/core/map/board_quality.gd": "55c208bf37208268470cbbf823aa96be71299278868a6bab3b242601f52b51d4",
+        "engine/godot/core/map/board_route_cleanup.gd": "f700d161cb9eb425d68e181cce21451239452cb33d2df5577ee7340923b37575",
+        "engine/godot/core/map/board_route_repair.gd": "77c772dde2428f48967c3f5e76831bd66fccf770279e7bcb0670d6c8025de769",
+        "engine/godot/core/map/board_spacing.gd": "0a6333d286334a8eef2c7bcdb6d59ade6aac151bd25666e5cdd1f0811ff00d98",
+        "engine/godot/core/map/board_system_routing.gd": "39e7dde96f3c3dbbc75d873b52b43591b886c48979b3dbe6a7cfcd8a9e7e80bf",
+        "engine/godot/core/map/board_tile_packing.gd": "74d271b1d52d87074cbd5d9013832989e12b21eaa9e715731e3db129d893dad9",
+        "engine/godot/core/map/board_tile_zones.gd": "93d0724b3f07fb2f88e803f0a59595552b53766b19bd55819fc353951a3d19e2",
+        "engine/godot/core/map/board_trace_geometry.gd": "67d69566274f12d2566fdfdf3bb35ea81d01b899415df851e475f5343057e614",
+        "engine/godot/core/map/board_trace_rendering.gd": "f1c448fc5c564df173582615ae5d548437b9821a8c87ed6c362ca60b5e75366f",
+        "engine/godot/core/map/board_visibility_routes.gd": "967e1cc936dfd6104ab30ac443094977b48f3ab5042e5e467f1397468ff36fd7",
+        "engine/godot/core/map/constructor/boundary_finish.gd": "c7fc6561a86a210e19793d463d745c81f544ae9530a876640bd9141ef630de9f",
+        "engine/godot/core/map/constructor/boundary_router.gd": "ffa3f6c96aed4db990e0adb2796a0ee794e0649c1a041b532e5d44a0a710c2a7",
+        "engine/godot/core/map/constructor/catalog.gd": "82d5d99c6fac57b5372cd94f76aed0bf58dc8ebae48b206e9322f153cfed748c",
+        "engine/godot/core/map/constructor/compact_assembly.gd": "622c11c34d328f28c8260276563f540279449089974d3b9fc49dd6c2405dbecd",
+        "engine/godot/core/map/constructor/corridor_connectivity.gd": "ea2b0d42ebfaaf6742e8321760b203d29ba476e3e38e5c64057086c91be93a0d",
+        "engine/godot/core/map/constructor/dogleg_routes.gd": "bbac9f8757a81e0a12f3fb67f8a58bdcf218f60108bbf458c54a8ae98c862f62",
+        "engine/godot/core/map/constructor/factory.gd": "8352a0562f36565792814320554a5b1d9fdd8f26f52a85a2c44637357b04e22f",
+        "engine/godot/core/map/constructor/interfaces.gd": "afe1eb9af51eff9ab8c5a1d39ce408c5255a15ccbacdd64f6372b4725e826f5b",
+        "engine/godot/core/map/constructor/joint_boundary.gd": "148c707ba9796d6a7398e7e23dbf89a17a04ed74a3a93ebb4e22cfb520fb0455",
+        "engine/godot/core/map/constructor/joint_compatibility.gd": "24cc2669506b9bb74a81181a4ed07b13ca0ecd42174108ce9c87315b69bbdec4",
+        "engine/godot/core/map/constructor/module_geometry.gd": "d4295dd5f16a4b47e19925565f80d9827757dab3caf7a85559c3012a65bc59b1",
+        "engine/godot/core/map/constructor/port_parameters.gd": "de49bf62e1d829c39a869546c22783973e53f45fbe183c7162f2c46f666080cd",
+        "engine/godot/core/map/constructor/rotation_windows.gd": "551eaa3cb98869e2603bb5e3590b93421f5cea0cdbae03ff684a32c791c2cfce",
+        "engine/godot/core/map/constructor/visibility_complete.gd": "e085198719804230d76625d69456ef2b593f16ca27a54a9779f1055e100df3ec",
+        "engine/godot/core/map/prepared/city_alignment.gd": "e58c4cd9b043b939112401c2f9b1018a12cd73158f36bbc366763f9a2a969275",
+        "engine/godot/core/map/prepared/city_policy.gd": "5307fe47a13e6da493adf80f686f20c33a756ba8cb4efa2b57a84543ca2c39b4",
+        "engine/godot/core/map/prepared/compose.gd": "e253540df77492555e6c8cc47771b7e89aed4b726f6c2c135fb7ec5ce48802db",
+        "engine/godot/core/map/prepared/constructor.gd": "bea2e37b7fa6c3b6125d388f092c844146ec4ed7301c2bfa59e72b5841d64055",
+        "engine/godot/core/map/prepared/drawing_rules.gd": "540af8ab278ddd45bd3eb44e6b8ec1f38f5a79ff2ba5a1d68148478810f768ae",
+        "engine/godot/core/map/prepared/entry_policy.gd": "7a2388bb9f7a1af05a02f76c87c58f870beac39b4ea5210ee0deebd17ccc58c9",
+        "engine/godot/core/map/prepared/geometry_states.gd": "86489e9b047617cf10f894584545155cced6e0171ef400c290ae010d94c2cfe7",
+        "engine/godot/core/map/prepared/identity.gd": "61739248b679d52c0c07fe48eecd81edca9f92002e8483db4d8a1ad03e5663dd",
+        "engine/godot/core/map/prepared/joint_fan_optimizer.gd": "116772cc0284e9eaac4a841b086210be67adcba834a44f4f708d40bbfae0db8b",
+        "engine/godot/core/map/prepared/joint_pair_optimizer.gd": "98e323cfc9c5afd22bc34ba774953577843972948d56633461d602545a1152b6",
+        "engine/godot/core/map/prepared/lane_rows.gd": "eeff5924ef492f216d99795c6691b41861027351d0cd60ff8af6c9fbdce77d2f",
+        "engine/godot/core/map/prepared/native_fragments.gd": "10fa88aa62eb34ef2f91a30bcf504ef0db3ed1a1d668cd36dfaace563eb6a402",
+        "engine/godot/core/map/prepared/optimizer.gd": "c229464fc3c10a9b2865bf58302a4de2de0c893fb054cfbdb319e7af4b4d869f",
+        "engine/godot/core/map/prepared/packets.gd": "d92ea917a18603479cd49ff1eeee9558a6af3455651286d29b8ba13611e230fd",
+        "engine/godot/core/map/prepared/painted_audit.gd": "22a6190b2e406305883e75400efa57840261e7bc0ce02ac56816b1e18a08729a",
+        "engine/godot/core/map/prepared/prepared_components.gd": "01fa1882f43ca853d26645b5fb464cb228713987d6e10c7ca51c69cd1e02959a",
+        "engine/godot/core/map/prepared/prepared_marker_cells.gd": "17e161e78359b9f4393145ba44736d8e00407b2fea79c839aa02b8541ba0e82d",
+        "engine/godot/core/map/prepared/prepared_tensor.gd": "eb2a5c42702e638834dd3b9f48a08bb97685881deb28d651a1e38ba85e1cbd04",
+        "engine/godot/core/map/prepared/projection_index.gd": "e9d49c1d969bbdc772851bdc0e93e105f0c8cf010564011dab62241081b52e4c",
+        "engine/godot/core/map/prepared/prune.gd": "7f657020cefae32a8de71b89a7cae8a28e998fde0a3ca331d9abf93a9af6d93f",
+        "engine/godot/core/map/prepared/router.gd": "7c3c2bed3c640ea51d5ecc5221f42346496b6699bfd060481ba64aff675a82a6",
+        "engine/godot/core/map/prepared/score_terms.gd": "ea6453907ab454213b17c9e805c9cdb9bf17351e6d682c08899a8ea8fd5e5259",
+        "engine/godot/core/map/prepared/scored_choice.gd": "5b54662d61dca7774c2e7466b3ca3193ed2bc4fbe75b0f7df5a2ec2880ff42ce",
+        "engine/godot/core/map/prepared/shoulders.gd": "b667f24dce5592b917ce6ed02a874111ed5fea0ad2ad814ee749125521241b67",
+        "engine/godot/data/board/prepared_manifest4.json": "669454e23ada70c8d478d6397d87c2490b48729649b31ae58278c09ac4df2d63",
+        "engine/godot/data/board/prepared_stock_bootstrap.json": "4d4a9b4ef06e8d03cbcc4e1ed21cb05dbae62bb2629b9826b4b50606d1000d12",
+        "engine/godot/net/board_stock.gd": "06912c8794a9d53151ba9f3d2168e8e3340050adcdb6675f9e90eb4a1af187a5",
+        "engine/godot/net/board_stock_bootstrap.gd": "eee3a8624ba36a475da2f65684d02559ae8b7f86c82aecb9c75ce45acfe415ce",
+        "engine/godot/net/board_stock_builder.gd": "2beba2548b966cd2ac9cf0842647b0e3798998d61fbff4630526b8aaefc9b48f",
+        "engine/godot/net/board_stock_pool.gd": "7a6c6c9b4a6189d5b84ff3a56c892e50fef75cbfd1973b3283fd08225c234999",
+        "engine/godot/net/board_stock_store.gd": "0a8ff6be860036c745a5997ab4982b25516ba51afffacd7d3ff503d394a9b0ec",
+        "engine/godot/net/net_session.gd": "23da20dbd4cc71f96391a31a2236def039f35f13a650df7b60bc6646e27ac439",
+        "engine/godot/scenes/card_text.gd": "13d5beedaa2e9664b9c9c6381724ca79f3414f2993e8de7b91c67d4ff1281756",
+        "engine/godot/scenes/game_settings.gd": "ed983b5cad8a217a05814ec867fc7bfb72f754f0a7ed3c0f0d4ed9d1ed11d249",
+        "engine/godot/scenes/game_text.gd": "ffd0fe5199cf6e777ea78cfa4c8d7be9c12c4c7511545c980dbe76ecc374fde6",
+        "engine/godot/scenes/localization.gd": "aa83fad7c30c2658212b87f44739117200768bb233760ce4c021e5adb5400d8a",
+        "engine/godot/scenes/network_text.gd": "18f2e711bd5709ed91737633c713e8bb97ebd497fc7ac0d177893805476ffad1",
+        "engine/godot/scenes/page_text.gd": "fa2e2f4093bf799c79ff7b348d42fe95156d7c9729dc7d23ce8622e5b692df9f",
+        "engine/godot/scenes/phrase_text.gd": "815e5233cca0c316d80d38cb8852f88227e264a03e6750fd9a05f013c8ee75a6",
+        "engine/godot/scenes/site_text.gd": "4e8c1de1d14874f757c671f00ad8f14e3e2a20a1a21af5d9ec6df7b0114bca92",
+        "engine/godot/scenes/term_text.gd": "71a9667757b772ddeee19492a91fc038b2bc40d037ab1bfa16c5da43ce825f3f",
+        "engine/godot/scenes/ui/dealing_overlay.gd": "2dcb40c8fd19cf3b08ab4908d11fe1484ca1997f59439c08a0034183832de61c",
+        "engine/godot/scenes/ui/game_scene.gd": "18e3506d5a2bf3c179e5341501aa1a011f0fdc0df272a7eeb247954035a5881f",
+        "engine/godot/scenes/ui/game_screen.gd": "aed05ca8a5363fd8252639dc11cafd50d42443a0ae27e0d4996ee84dfe3cd110",
+        "engine/godot/scenes/ui/played_card_flight.gd": "00bdeed7be3fb0a8f64d47494cf8f46469fcdfaea65b5a4603fdbd0b7554eba5",
+        "engine/godot/scenes/ui/replay_bar.gd": "b8eed4616becc918a6d65d550627a438e5e2cdd54eccd55ebf0eb70cfd499240",
+        "engine/godot/scenes/ui/replay_stats_panel.gd": "141292d16cfc45f7fb571b403a393c469c2dfc80129b56c14bb35cb1f6d495e6",
+        "engine/godot/scenes/ui/turn_banner.gd": "07ba5bd01b4a633fdf9154e860db01641b97120865d8e5581e862708210d0e40",
+        "engine/godot/scenes/ui/tutorial_offer_screen.gd": "9ca9e2b84d01eaa15d2fe0225deb0042761da3a07bb95fef89328c8d0889a5f4",
+        "engine/godot/scenes/ui/underdark_bg.gd": "f86ea558cd6dc230c0ba73d9769e0de92b6b60294ae22f9c4d84ea00221f7795",
+        "hs_unity/render/board_connector_city_alignment.gd": "4997e07550e3855aa9d42ad83214b52be12860c09c8d692431dc1e282735be6c",
+        "hs_unity/render/board_connector_city_policy.gd": "fb18e93c23901c4df635db8640e5bc13ad3d70ac11a2642b1ce8a2be8bdd9108",
+        "hs_unity/render/board_connector_compose.gd": "cdf227803d82f9589f98ded839818b0fca19977e338ee2c5cbe08d6b5bed91de",
+        "hs_unity/render/board_connector_drawing_rules.gd": "8f21aea8b25000ffeefd38be7a8819809268d3780b640e2d2a2f9841ed35cc8f",
+        "hs_unity/render/board_connector_entry_policy.gd": "7a2388bb9f7a1af05a02f76c87c58f870beac39b4ea5210ee0deebd17ccc58c9",
+        "hs_unity/render/board_connector_full_quality_templates.gd": "a2f076be52828f9325d2f861eb3bdbd23368eee10617675227dc731841bd1ffe",
+        "hs_unity/render/board_connector_geometry_states.gd": "5c782cd98ae99961536e3e356cc0c0b87405670fa1f554849af262fefaeaed1d",
+        "hs_unity/render/board_connector_joint_fan_optimizer.gd": "bf773b9b9933462c861c62e4530c4713df351a869fb3371774f25268a59128cf",
+        "hs_unity/render/board_connector_joint_pair_optimizer.gd": "8686e6ab8ae0cc8a4441e28c83467405e7d82989eed5cbf6bbc0bc871ed7924d",
+        "hs_unity/render/board_connector_lane_rows.gd": "eeff5924ef492f216d99795c6691b41861027351d0cd60ff8af6c9fbdce77d2f",
+        "hs_unity/render/board_connector_module_states_verify_probe.gd": "ad8af7d5e0b7965cd944c0b22ef777557a52d35a996d512dabf2c63fd0796b7c",
+        "hs_unity/render/board_connector_native_fragments.gd": "10fa88aa62eb34ef2f91a30bcf504ef0db3ed1a1d668cd36dfaace563eb6a402",
+        "hs_unity/render/board_connector_packet_contract.gd": "d3e9d0106e03305c9054060f220f42724a2e7bcef19e2c89aee33dda239a66fc",
+        "hs_unity/render/board_connector_painted_audit.gd": "d01fdb145dc0637cc3432023e60a6cc3a0b2e4e851eaf16f1b2cfe29ce8016ec",
+        "hs_unity/render/board_connector_prepared_components.gd": "01fa1882f43ca853d26645b5fb464cb228713987d6e10c7ca51c69cd1e02959a",
+        "hs_unity/render/board_connector_prepared_marker_cells.gd": "c2bf64503f7573b1c973b45f78e7ddc15c44bdb4e0999e2caf46175d4a9d09ef",
+        "hs_unity/render/board_connector_prepared_packets.gd": "643b75222b6cf1e4872ac253af1e61353ea8211f11f5645f374af8afd19b66f5",
+        "hs_unity/render/board_connector_prepared_tensor.gd": "84527aebc23449110ae548aeda5e1d2c2ebc5af68345e3380f672ca3b1d03b6f",
+        "hs_unity/render/board_connector_projection_index.gd": "e9d49c1d969bbdc772851bdc0e93e105f0c8cf010564011dab62241081b52e4c",
+        "hs_unity/render/board_connector_score_terms.gd": "3efffdc68f6e14a6e0020764f88042364829b7f6164a50b265e93a544c381ef5",
+        "hs_unity/render/board_connector_scored_choice.gd": "3ddfd2d985f51fdc38d075f88aef785846486c8eac4a60c5d4c7ef2cc78c8fc6",
+        "hs_unity/render/board_connector_sector_boundary_validation.gd": "d12ce99d11fd6a2d9d8ca1d6358c399278ebec84459d820941ca0e359b17b7ae",
+        "hs_unity/render/board_connector_sector_boundary_worker.gd": "decff908bcfc7f73bb31aa700fb80f522c7d69dbbb14d3910ac4c484444493a4",
+        "hs_unity/render/board_connector_sector_context_key.gd": "09755ff3a21b123db8b4cdae877a4434d915e376e78b748b7bac6ce2cfbbba0f",
+        "hs_unity/render/board_connector_sector_context_worker.gd": "900e23cf474531b375af48f3fe1badd5cda757e9c61e33eb18fb290f851bcf7d",
+        "hs_unity/render/board_connector_sector_prepared_routes.gd": "deb9f5bd47f7ec33e2f7b84ac4a6315e4f3705308a984618182472231f08ec23",
+        "hs_unity/render/board_connector_source_guard.gd": "61e5249fd6286da834e012ba1dd9d1ee30928ed7ca03fd994b896c8657feb545",
+        "hs_unity/render/board_constructor_bake_probe.gd": "caeb31782081b977e0e4c8a8f757de1a0aa02cf43cd555310ea0c9dc092e4261",
+        "hs_unity/render/board_constructor_compact_core.gd": "22bf6576dfed5314d271d7382697013de22c2c6aa496d851a41dde73587b85e1",
+        "hs_unity/render/board_constructor_compact_lanes.gd": "bd783350c5cbb315f057de293af4ab6aa511b7688d73bd237257038a4d55884c",
+        "hs_unity/render/board_constructor_compact_verify_probe.gd": "e08e902eed223678d776ecc6a8b81d9f2feda190ae749076e8b5aae23c0f0681",
+        "hs_unity/render/board_persistent_local_contract.gd": "2e3874d472b2f5b3b6e71b21c256b9624e93a536a3443582553ffde9231e6e3f",
+        "hs_unity/render/board_prepared_optimizer_test.py": "e0fa276af7a9f55a2f3eb283ae4818fadadbc2c4c5f69d519ef666ac82782e03"
+      },
+      "report": "sector_inputs/frontier_sessions/147c96931699477782d84bf067e99a8c/reply_0.json",
+      "report_sha256": "e73e3062b358401c1001b321e4183ce4a5a1a2abc94b6f580ce881c40b794686"
+    },
+    "diagnostics": {
+      "boards": [
+        {
+          "corner_chains": [
+            {
+              "nodes": [
+                "b1:B1_site0",
+                "b1:B1_route0",
+                "c_s2:C6_route1",
+                "c_s2:C6_site0"
+              ],
+              "score": [
+                0,
+                2,
+                193.0
+              ],
+              "skipped_by_road_optimizer": false
+            },
+            {
+              "nodes": [
+                "b1:B1_site0",
+                "b1:B1_route2",
+                "c8:C8_route1"
+              ],
+              "score": [
+                0,
+                5,
+                259.0
+              ],
+              "skipped_by_road_optimizer": true
+            },
+            {
+              "nodes": [
+                "b1:B1_site0",
+                "b1:B1_route3",
+                "c_s1:C4_site1"
+              ],
+              "score": [
+                0,
+                0,
+                70.0
+              ],
+              "skipped_by_road_optimizer": false
+            },
+            {
+              "nodes": [
+                "c_s3:C2_site0",
+                "c_s3:C2_route0",
+                "corner60:B2_route1",
+                "corner60:B2_site0"
+              ],
+              "score": [
+                0,
+                0,
+                72.0
+              ],
+              "skipped_by_road_optimizer": false
+            },
+            {
+              "nodes": [
+                "corner60:B2_site0",
+                "corner60:B2_route0",
+                "c8:C8_route1"
+              ],
+              "score": [
+                0,
+                3,
+                249.0
+              ],
+              "skipped_by_road_optimizer": false
+            },
+            {
+              "nodes": [
+                "corner60:B2_site0",
+                "corner60:B2_site1"
+              ],
+              "score": [
+                0,
+                0,
+                5.0
+              ],
+              "skipped_by_road_optimizer": false
+            }
+          ],
+          "draft": false,
+          "optimization_ms": 442263,
+          "players": 4,
+          "qualified": true,
+          "right_roads": [
+            {
+              "ends": [
+                "b1:B1_site0",
+                "b1:B1_route0"
+              ],
+              "points": [
+                574.0,
+                29.0,
+                574.0,
+                40.0
+              ]
+            },
+            {
+              "ends": [
+                "b1:B1_site0",
+                "b1:B1_route2"
+              ],
+              "points": [
+                583,
+                26,
+                583,
+                96,
+                525,
+                96
+              ]
+            },
+            {
+              "ends": [
+                "b1:B1_site0",
+                "b1:B1_route3"
+              ],
+              "points": [
+                571.0,
+                10.0,
+                560.0,
+                10.0
+              ]
+            },
+            {
+              "ends": [
+                "c_s2:C6_site0",
+                "c_s2:C6_route1"
+              ],
+              "points": [
+                497.0,
+                145.0,
+                497.0,
+                40.0
+              ]
+            },
+            {
+              "ends": [
+                "c_s2:C6_site0",
+                "c_s2:C6_route3"
+              ],
+              "points": [
+                506.0,
+                170.0,
+                506.0,
+                243.0
+              ]
+            },
+            {
+              "ends": [
+                "c_s3:C2_site0",
+                "c_s3:C2_route0"
+              ],
+              "points": [
+                499.0,
+                273.0,
+                510.0,
+                273.0
+              ]
+            },
+            {
+              "ends": [
+                "corner60:B2_site0",
+                "corner60:B2_route0"
+              ],
+              "points": [
+                606,
+                273,
+                606,
+                227
+              ]
+            },
+            {
+              "ends": [
+                "corner60:B2_site0",
+                "corner60:B2_route1"
+              ],
+              "points": [
+                571.0,
+                273.0,
+                527.0,
+                273.0
+              ]
+            },
+            {
+              "ends": [
+                "corner60:B2_site0",
+                "corner60:B2_site1"
+              ],
+              "points": [
+                574,
+                270,
+                574,
+                265
+              ]
+            },
+            {
+              "ends": [
+                "c8:C8_site0",
+                "c8:C8_route1"
+              ],
+              "points": [
+                595,
+                132,
+                595,
+                157,
+                580,
+                157
+              ]
+            },
+            {
+              "ends": [
+                "c8:C8_site1",
+                "c8:C8_route1"
+              ],
+              "points": [
+                580,
+                180,
+                580,
+                157
+              ]
+            },
+            {
+              "ends": [
+                "c8:C8_site2",
+                "c8:C8_route0"
+              ],
+              "points": [
+                539.0,
+                134.0,
+                506.0,
+                134.0
+              ]
+            },
+            {
+              "ends": [
+                "c8:C8_site2",
+                "c8:C8_route1"
+              ],
+              "points": [
+                580,
+                143,
+                580,
+                157
+              ]
+            },
+            {
+              "ends": [
+                "c_s1:C4_site1",
+                "b1:B1_route3"
+              ],
+              "points": [
+                501.0,
+                10.0,
+                560.0,
+                10.0
+              ]
+            },
+            {
+              "ends": [
+                "c_s2:C6_route1",
+                "b1:B1_route0"
+              ],
+              "points": [
+                497.0,
+                40.0,
+                574.0,
+                40.0
+              ]
+            },
+            {
+              "ends": [
+                "c_s2:C6_route3",
+                "corner60:B2_site1"
+              ],
+              "points": [
+                506.0,
+                243.0,
+                545.0,
+                243.0
+              ]
+            },
+            {
+              "ends": [
+                "c_s2:C6_site0",
+                "c8:C8_route0"
+              ],
+              "points": [
+                506.0,
+                145.0,
+                506.0,
+                134.0
+              ]
+            },
+            {
+              "ends": [
+                "c_s3:C2_route0",
+                "corner60:B2_route1"
+              ],
+              "points": [
+                510.0,
+                273.0,
+                527.0,
+                273.0
+              ]
+            },
+            {
+              "ends": [
+                "b1:B1_route2",
+                "c8:C8_route1"
+              ],
+              "points": [
+                525,
+                96,
+                525,
+                110,
+                589,
+                110,
+                589,
+                148,
+                580,
+                157
+              ]
+            },
+            {
+              "ends": [
+                "corner60:B2_route0",
+                "c8:C8_route1"
+              ],
+              "points": [
+                606,
+                227,
+                525,
+                227,
+                525,
+                157,
+                580,
+                157
+              ]
+            }
+          ],
+          "score": [
+            0,
+            0,
+            0,
+            27,
+            3082.0
+          ],
+          "seed": 2595513743,
+          "settled": true,
+          "valid": true
+        }
+      ],
+      "complete": true,
+      "packet_sha256": "6b7218ae95f40e46e514b34f38007004ed31b2edd56aaa6a4979f43144f23d0a",
+      "source_sha256": {
+        "engine/godot/core/map/board_boundary_layout.gd": "e30c04d4cbd43f9643afad290c091057f0000ed387df6931b3f177f4a847d378",
+        "engine/godot/core/map/board_boundary_topology.gd": "36583a2d199352a53975adcb2a338d835caa45d85615fad54fffb81ea4058e81",
+        "engine/godot/core/map/board_chain_layout.gd": "15d5a2c299ebbf84f06f75e3af12d6d97c65380e6f911f57a1003c007e28130d",
+        "engine/godot/core/map/board_city_alignment.gd": "750c7bc5b253b7385c830b0a580fa2b256acacfcac18ddd24b20011d5844d67b",
+        "engine/godot/core/map/board_city_ports.gd": "1da47f921e378313f69d4c0af5b08d61a7c14110754258493c1a7865a3eeec44",
+        "engine/godot/core/map/board_city_spacing.gd": "4810b1a2bd901c967d80f75d6c5624e24dde029fd0b6cf3bceba034d285d5de8",
+        "engine/godot/core/map/board_connection_groups.gd": "cb5750efb9cac35265e41789c8bf017f43fa0dab9ce34861cd621f6e3d2b7093",
+        "engine/godot/core/map/board_difference_constraints.gd": "326efd39d298bc09e3bb49494faace9df7b6710cd7d2a5a9f02dcf2edd44cebd",
+        "engine/godot/core/map/board_embedding_repair.gd": "c86345a8104f11bab46a40888f3efd6f26f0a4799756e40a2fa26472efd7c309",
+        "engine/godot/core/map/board_entry_routes.gd": "8fab685da619d7977bff61e1f7e3bd71387bab6ec7fb33d340e4c7257cdfdcc0",
+        "engine/godot/core/map/board_frame_router.gd": "3c4c1ecd2158b712dfcbf96913d882de6377ef7e6cf4425edd68016c4d67d18c",
+        "engine/godot/core/map/board_initial_routes.gd": "019af72eb1034a31cce265c77fd46a5c8a11475722107809cc374d3358745120",
+        "engine/godot/core/map/board_integer_constraints.gd": "7dd8033d1b5f083a4e00bc6fbcd5a979c5e2acc9c74bbd9907afd36782a30a9f",
+        "engine/godot/core/map/board_joint_compaction.gd": "09f83746717bcc4481269d6d6ce15054440e0a7db71321a639472e439f7c1deb",
+        "engine/godot/core/map/board_junction_layout.gd": "940dcf4c5aab0339e93c9e7fd2d6d4d37a8ecc080995c182020bec4eac880451",
+        "engine/godot/core/map/board_metrics.gd": "6f9149cc174bc9589c816d625caac9abbb39fbe711eaba61b58fbcb1fc3bec53",
+        "engine/godot/core/map/board_planarity.gd": "dfb6ec19ae7c3654cbe944aaf2d374cfd52ec83f814b95dd08e21b64d8baf048",
+        "engine/godot/core/map/board_quality.gd": "55c208bf37208268470cbbf823aa96be71299278868a6bab3b242601f52b51d4",
+        "engine/godot/core/map/board_route_cleanup.gd": "f700d161cb9eb425d68e181cce21451239452cb33d2df5577ee7340923b37575",
+        "engine/godot/core/map/board_route_repair.gd": "77c772dde2428f48967c3f5e76831bd66fccf770279e7bcb0670d6c8025de769",
+        "engine/godot/core/map/board_spacing.gd": "0a6333d286334a8eef2c7bcdb6d59ade6aac151bd25666e5cdd1f0811ff00d98",
+        "engine/godot/core/map/board_system_routing.gd": "39e7dde96f3c3dbbc75d873b52b43591b886c48979b3dbe6a7cfcd8a9e7e80bf",
+        "engine/godot/core/map/board_tile_packing.gd": "74d271b1d52d87074cbd5d9013832989e12b21eaa9e715731e3db129d893dad9",
+        "engine/godot/core/map/board_tile_zones.gd": "93d0724b3f07fb2f88e803f0a59595552b53766b19bd55819fc353951a3d19e2",
+        "engine/godot/core/map/board_trace_geometry.gd": "67d69566274f12d2566fdfdf3bb35ea81d01b899415df851e475f5343057e614",
+        "engine/godot/core/map/board_trace_rendering.gd": "f1c448fc5c564df173582615ae5d548437b9821a8c87ed6c362ca60b5e75366f",
+        "engine/godot/core/map/board_visibility_routes.gd": "967e1cc936dfd6104ab30ac443094977b48f3ab5042e5e467f1397468ff36fd7",
+        "engine/godot/core/map/constructor/boundary_finish.gd": "c7fc6561a86a210e19793d463d745c81f544ae9530a876640bd9141ef630de9f",
+        "engine/godot/core/map/constructor/boundary_router.gd": "ffa3f6c96aed4db990e0adb2796a0ee794e0649c1a041b532e5d44a0a710c2a7",
+        "engine/godot/core/map/constructor/catalog.gd": "82d5d99c6fac57b5372cd94f76aed0bf58dc8ebae48b206e9322f153cfed748c",
+        "engine/godot/core/map/constructor/compact_assembly.gd": "622c11c34d328f28c8260276563f540279449089974d3b9fc49dd6c2405dbecd",
+        "engine/godot/core/map/constructor/corridor_connectivity.gd": "ea2b0d42ebfaaf6742e8321760b203d29ba476e3e38e5c64057086c91be93a0d",
+        "engine/godot/core/map/constructor/dogleg_routes.gd": "bbac9f8757a81e0a12f3fb67f8a58bdcf218f60108bbf458c54a8ae98c862f62",
+        "engine/godot/core/map/constructor/factory.gd": "8352a0562f36565792814320554a5b1d9fdd8f26f52a85a2c44637357b04e22f",
+        "engine/godot/core/map/constructor/interfaces.gd": "afe1eb9af51eff9ab8c5a1d39ce408c5255a15ccbacdd64f6372b4725e826f5b",
+        "engine/godot/core/map/constructor/joint_boundary.gd": "148c707ba9796d6a7398e7e23dbf89a17a04ed74a3a93ebb4e22cfb520fb0455",
+        "engine/godot/core/map/constructor/joint_compatibility.gd": "24cc2669506b9bb74a81181a4ed07b13ca0ecd42174108ce9c87315b69bbdec4",
+        "engine/godot/core/map/constructor/module_geometry.gd": "d4295dd5f16a4b47e19925565f80d9827757dab3caf7a85559c3012a65bc59b1",
+        "engine/godot/core/map/constructor/port_parameters.gd": "de49bf62e1d829c39a869546c22783973e53f45fbe183c7162f2c46f666080cd",
+        "engine/godot/core/map/constructor/rotation_windows.gd": "551eaa3cb98869e2603bb5e3590b93421f5cea0cdbae03ff684a32c791c2cfce",
+        "engine/godot/core/map/constructor/visibility_complete.gd": "e085198719804230d76625d69456ef2b593f16ca27a54a9779f1055e100df3ec",
+        "engine/godot/core/map/prepared/city_alignment.gd": "e58c4cd9b043b939112401c2f9b1018a12cd73158f36bbc366763f9a2a969275",
+        "engine/godot/core/map/prepared/city_policy.gd": "5307fe47a13e6da493adf80f686f20c33a756ba8cb4efa2b57a84543ca2c39b4",
+        "engine/godot/core/map/prepared/compose.gd": "e253540df77492555e6c8cc47771b7e89aed4b726f6c2c135fb7ec5ce48802db",
+        "engine/godot/core/map/prepared/constructor.gd": "bea2e37b7fa6c3b6125d388f092c844146ec4ed7301c2bfa59e72b5841d64055",
+        "engine/godot/core/map/prepared/drawing_rules.gd": "540af8ab278ddd45bd3eb44e6b8ec1f38f5a79ff2ba5a1d68148478810f768ae",
+        "engine/godot/core/map/prepared/entry_policy.gd": "7a2388bb9f7a1af05a02f76c87c58f870beac39b4ea5210ee0deebd17ccc58c9",
+        "engine/godot/core/map/prepared/geometry_states.gd": "86489e9b047617cf10f894584545155cced6e0171ef400c290ae010d94c2cfe7",
+        "engine/godot/core/map/prepared/identity.gd": "61739248b679d52c0c07fe48eecd81edca9f92002e8483db4d8a1ad03e5663dd",
+        "engine/godot/core/map/prepared/joint_fan_optimizer.gd": "116772cc0284e9eaac4a841b086210be67adcba834a44f4f708d40bbfae0db8b",
+        "engine/godot/core/map/prepared/joint_pair_optimizer.gd": "98e323cfc9c5afd22bc34ba774953577843972948d56633461d602545a1152b6",
+        "engine/godot/core/map/prepared/lane_rows.gd": "eeff5924ef492f216d99795c6691b41861027351d0cd60ff8af6c9fbdce77d2f",
+        "engine/godot/core/map/prepared/native_fragments.gd": "10fa88aa62eb34ef2f91a30bcf504ef0db3ed1a1d668cd36dfaace563eb6a402",
+        "engine/godot/core/map/prepared/optimizer.gd": "c229464fc3c10a9b2865bf58302a4de2de0c893fb054cfbdb319e7af4b4d869f",
+        "engine/godot/core/map/prepared/packets.gd": "d92ea917a18603479cd49ff1eeee9558a6af3455651286d29b8ba13611e230fd",
+        "engine/godot/core/map/prepared/painted_audit.gd": "22a6190b2e406305883e75400efa57840261e7bc0ce02ac56816b1e18a08729a",
+        "engine/godot/core/map/prepared/prepared_components.gd": "01fa1882f43ca853d26645b5fb464cb228713987d6e10c7ca51c69cd1e02959a",
+        "engine/godot/core/map/prepared/prepared_marker_cells.gd": "17e161e78359b9f4393145ba44736d8e00407b2fea79c839aa02b8541ba0e82d",
+        "engine/godot/core/map/prepared/prepared_tensor.gd": "eb2a5c42702e638834dd3b9f48a08bb97685881deb28d651a1e38ba85e1cbd04",
+        "engine/godot/core/map/prepared/projection_index.gd": "e9d49c1d969bbdc772851bdc0e93e105f0c8cf010564011dab62241081b52e4c",
+        "engine/godot/core/map/prepared/prune.gd": "7f657020cefae32a8de71b89a7cae8a28e998fde0a3ca331d9abf93a9af6d93f",
+        "engine/godot/core/map/prepared/router.gd": "7c3c2bed3c640ea51d5ecc5221f42346496b6699bfd060481ba64aff675a82a6",
+        "engine/godot/core/map/prepared/score_terms.gd": "ea6453907ab454213b17c9e805c9cdb9bf17351e6d682c08899a8ea8fd5e5259",
+        "engine/godot/core/map/prepared/scored_choice.gd": "5b54662d61dca7774c2e7466b3ca3193ed2bc4fbe75b0f7df5a2ec2880ff42ce",
+        "engine/godot/core/map/prepared/shoulders.gd": "b667f24dce5592b917ce6ed02a874111ed5fea0ad2ad814ee749125521241b67",
+        "engine/godot/net/board_stock_builder.gd": "2beba2548b966cd2ac9cf0842647b0e3798998d61fbff4630526b8aaefc9b48f",
+        "engine/godot/net/board_stock_store.gd": "0a8ff6be860036c745a5997ab4982b25516ba51afffacd7d3ff503d394a9b0ec",
+        "hs_unity/render/board_persistent_diagnostics.gd": "7b46a1ad2a128a6359e084d700b79dabe2caae919bcfd6c59fe3fa83df1b7dc3",
+        "hs_unity/render/board_prepared_optimizer_test.py": "299a07f77b7d407f907e5dd1e4122e6d15f8b7e5d77b90162b8eb579d34788f9"
+      },
+      "report": "sector_inputs/frontier_sessions/80a5141bf3084b4e94381544ff86bb6f/reply_0.json",
+      "report_sha256": "de21fe05463f416e8ac9eb490112ccfd1a707540e720d137f79f34bc9c0085b0"
     }
   },
   "prepared_optimizer_stage": {

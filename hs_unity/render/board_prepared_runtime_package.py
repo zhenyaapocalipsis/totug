@@ -143,6 +143,17 @@ def stage():
     write(DATA/'prepared_road_tensor.json',json.dumps(tensor,ensure_ascii=False,separators=(',',':')))
     provider_source=ROOT/'hs_unity/render/board_prepared_runtime_provider.gd'
     sources[provider_source.relative_to(ROOT).as_posix()] = sha(provider_source)
+    bootstrap=DATA/'prepared_stock_bootstrap.json'
+    if bootstrap.is_file():
+        bundle=read(bootstrap)
+        geometry={'res://'+path.removeprefix('engine/godot/'):value for path,value in files.items()}
+        geometry['res://core/map/board_trace_rendering.gd']=sha(PROJECT/'core/map/board_trace_rendering.gd')
+        geometry.update({'res://'+path:sha(PROJECT/path) for path in payload['data_sources']})
+        revision=int(re.search(r'MOVES_REVISION\s*=\s*(\d+)',(OUT/'optimizer.gd').read_text(encoding='utf-8')).group(1))
+        signature=hashlib.sha256(json.dumps([1,revision,geometry],sort_keys=True,separators=(',',':'),ensure_ascii=False).encode()).hexdigest()
+        assert bundle['format']==1 and bundle['geometry_signature']==signature, 'Regenerate and audit the ready starter boards after geometry changes'
+        assert {int(entry['players']) for entry in bundle['entries']}=={2,4}
+        write(bootstrap,bootstrap.read_bytes())
     manifest=dict(schema=1,players=4,supported_players=[2,4],families=len(families),packet_count=len(packets),catalogue_sha256=sha(DATA/'prepared_catalogue4.json'),
                   raw_packets_byte_identical=True,source_sha256=sources,files=files,
                   runtime_geometry_source_sha256={'core/map/board_trace_rendering.gd':sha(PROJECT/'core/map/board_trace_rendering.gd')},
