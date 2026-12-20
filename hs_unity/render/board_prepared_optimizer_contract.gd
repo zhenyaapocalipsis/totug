@@ -3,11 +3,21 @@ const Constructor=preload("res://core/map/board_prepared_constructor.gd")
 const Optimizer=preload("res://core/map/board_prepared_optimizer.gd")
 const ROOT=Constructor.Packets.ROOT
 
+static func axis_contract()->int:
+	var source:Dictionary={"sites":{"test:p":{"rect":[4,30,20,20],"slots":{}},"test:q":{"rect":[40,60,20,20],"slots":{}}},"rings":{},"slots":{},"trace_ends":[],"frame_bounds":[4,4,630,306],"tile_cells":{"test":[0,0]}}
+	var policy=Constructor.CityPolicy;var zones:Dictionary=policy.zones(source)
+	var moved:Dictionary=policy.move(source,{"test:q":Vector2i(8,0)})
+	assert(policy.valid(source,moved,zones),"A border pin must release group centring on its own axis")
+	assert(not policy.valid(source,policy.move(source,{"test:p":Vector2i(1,0)}),zones),"The actual border city remains pinned")
+	assert(not policy.valid(source,policy.move(source,{"test:q":Vector2i(0,2)}),zones),"The unpinned axis must remain centred")
+	assert(not policy.valid(source,policy.move(source,{"test:q":Vector2i(100,0)}),zones),"A movable city must remain inside its tile zone")
+	return 4
+
 func _initialize():
 	var args:=OS.get_cmdline_user_args()
 	var job:Dictionary=JSON.parse_string(FileAccess.get_file_as_string(ROOT+args[0]))
 	var cache:Dictionary=FileAccess.open(Constructor.CACHE,FileAccess.READ).get_var(false)
-	var tested:int=0;var rejected:int=0;var shifted:int=0;var five_way:int=0
+	var tested:int=0;var rejected:int=0;var shifted:int=0;var five_way:int=0;var axis_tests:int=axis_contract()
 	for seed in job.seeds:
 		var state:=GameSetup.new_game(GameScreen.player_ids_for(4),int(seed))
 		var builder:=Constructor.new();var references:Array=[builder.seed_drawing(state,true),builder.seed_drawing(state,false)]
@@ -36,8 +46,11 @@ func _initialize():
 			if int(degrees.get(node,0))==5:five_way+=1
 		var optimizer:=Optimizer.new();var interrupted:Dictionary=optimizer.optimise(source,guard,0)
 		assert(interrupted.drawing==source and not interrupted.settled and interrupted.operations.is_empty(),"A zero budget changed the source or claimed convergence")
+		optimizer.operations.append({"obsolete":true});optimizer.rejected_amendments=17
+		interrupted=optimizer.optimise(source,guard,0)
+		assert(interrupted.operations.is_empty() and interrupted.rejected_amendments==0,"An optimiser instance leaked a previous run's verdict")
 		tested+=1
 	assert(tested==job.seeds.size() and shifted>0 and five_way>0)
-	var report:Dictionary={"complete":true,"boards":tested,"rejected_mutations":rejected,"moved_cities":shifted,"native_five_way_junctions":five_way,"packet_sha256":FileAccess.get_sha256(ROOT+args[0])}
+	var report:Dictionary={"complete":true,"boards":tested,"rejected_mutations":rejected,"axis_contracts":axis_tests,"moved_cities":shifted,"native_five_way_junctions":five_way,"packet_sha256":FileAccess.get_sha256(ROOT+args[0])}
 	var file:=FileAccess.open(ROOT+args[1],FileAccess.WRITE);file.store_string(JSON.stringify(report));file.close()
 	print("OPT CONTRACT ",JSON.stringify(report));quit()

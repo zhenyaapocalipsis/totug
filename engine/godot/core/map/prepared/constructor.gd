@@ -130,7 +130,7 @@ func build(state:GameState,budget_ms:int=10000,use_cache:bool=true)->Dictionary:
 	var until:int=started+budget_ms
 	if OS.has_feature("editor"):assert(FileAccess.get_sha256("res://core/map/board_frame_router.gd")==Search.PARENT_SHA,"Prepared search must be reviewed after parent search changes")
 	var epoch:Dictionary=Packets.geometry_sources()
-	for path:String in ["res://core/map/prepared/constructor.gd","res://core/map/prepared/router.gd","res://core/map/prepared/optimizer.gd","res://core/map/prepared/joint_fan_optimizer.gd","res://core/map/prepared/city_alignment.gd","res://core/map/prepared/prepared_tensor.gd","res://core/map/prepared/scored_choice.gd","res://core/map/prepared/drawing_rules.gd","res://core/map/prepared/identity.gd","res://core/map/prepared/city_policy.gd","res://core/map/board_trace_rendering.gd"]:epoch[path]=FileAccess.get_sha256(path) if FileAccess.file_exists(path) else "compiled"
+	for path:String in ["res://core/map/prepared/constructor.gd","res://core/map/prepared/router.gd","res://core/map/prepared/optimizer.gd","res://core/map/prepared/joint_fan_optimizer.gd","res://core/map/prepared/joint_pair_optimizer.gd","res://core/map/prepared/city_alignment.gd","res://core/map/prepared/prepared_tensor.gd","res://core/map/prepared/scored_choice.gd","res://core/map/prepared/drawing_rules.gd","res://core/map/prepared/identity.gd","res://core/map/prepared/city_policy.gd","res://core/map/board_trace_rendering.gd"]:epoch[path]=FileAccess.get_sha256(path) if FileAccess.file_exists(path) else "compiled"
 	var candidates:Array=[];var keys:Dictionary={}
 	for optimized:bool in [true,false]:
 		var source:Dictionary=seed_drawing(state,optimized)
@@ -154,7 +154,8 @@ func build(state:GameState,budget_ms:int=10000,use_cache:bool=true)->Dictionary:
 				if (retained.is_empty() or Search.System.better(score,retained_score)) and valid(old,candidate.source,state):retained={"drawing":old,"key":candidate.key,"optimized":candidate.optimized};retained_score=score
 		if not retained.is_empty():
 			store(cache,retained.key,retained.drawing)
-			return {"complete":true,"drawing":retained.drawing,"cache_hit":true,"ms":Time.get_ticks_msec()-started,"key":retained.key,"optimized_body":retained.optimized,"optimization_settled":retained.drawing.get("prepared_optimization",{}).get("settled",false)}
+			var proof:Dictionary=retained.drawing.get("prepared_optimization",{})
+			return {"complete":true,"drawing":retained.drawing,"cache_hit":true,"ms":Time.get_ticks_msec()-started,"key":retained.key,"optimized_body":retained.optimized,"optimization_settled":int(proof.get("moves_revision",0))==Optimizer.MOVES_REVISION and proof.get("settled",false)}
 	for candidate:Dictionary in candidates:
 		if use_cache and cache.has(candidate.key) and cache[candidate.key] is Dictionary and valid(cache[candidate.key],candidate.source,state):
 			return {"complete":true,"drawing":cache[candidate.key],"cache_hit":true,"ms":Time.get_ticks_msec()-started,"key":candidate.key,"optimized_body":candidate.optimized}

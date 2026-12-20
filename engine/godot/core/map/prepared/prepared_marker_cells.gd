@@ -231,13 +231,18 @@ static func place(source:Dictionary,chain:Dictionary,path:Array,work:Dictionary)
 	# Offline atomic fan construction may need a locally longer arm before
 	# the complete fan improves. Physical/entry validity still applies; only
 	# the strict cost descent is deferred to that complete native amendment.
-	started=Time.get_ticks_msec();var valid:bool=intermediate_valid(candidate,chain,work.get("painted_reference",{})) if work.get("intermediate",false) else Runtime.admissible(candidate,source);work.stats.validation_ms+=Time.get_ticks_msec()-started
+	var reference:Dictionary=work.get("painted_reference",{})
+	# The incremental raw audit above already covers every new marker and
+	# changed edge, including all sibling entry faces. Reuse it only for a
+	# verified pure addition to a raw-valid unchanged outside context.
+	var raw_addition:bool=work.get("intermediate",false) and raw.get("city_entries",[]).is_empty() and raw.get("ring_entries",[]).is_empty() and Runtime.Pixels.compatible_addition(candidate,reference) and Runtime.raw_valid(reference)
+	started=Time.get_ticks_msec();var valid:bool=intermediate_valid(candidate,chain,reference,raw_addition) if work.get("intermediate",false) else Runtime.admissible(candidate,source);work.stats.validation_ms+=Time.get_ticks_msec()-started
 	if valid:return candidate
 	if work.get("intermediate",false):return {}
 	if not work.stats.has("first_pixel_rejection"):work.stats.first_pixel_rejection={"score":Rules.score(candidate),"entries":Rules.Rendering.entry_issues(candidate),"pixels":Rules.Rendering.inspect(candidate).slice(0,4)}
 	started=Time.get_ticks_msec();var rebound:Dictionary=rebind_blockers(source,candidate,chain);work.stats.rebind_ms+=Time.get_ticks_msec()-started;return rebound
 
-static func intermediate_valid(view:Dictionary,chain:Dictionary,painted_reference:Dictionary={})->bool:
+static func intermediate_valid(view:Dictionary,chain:Dictionary,painted_reference:Dictionary={},raw_addition:bool=false)->bool:
 	# Hiding unfinished fan arms can temporarily turn a real junction into
 	# a degree-two node. Do not apply marker coverage to that false merged
 	# chain. The actual arm's coverage and every physical/entry gate stay
@@ -247,7 +252,7 @@ static func intermediate_valid(view:Dictionary,chain:Dictionary,painted_referenc
 		if int(view.get("_offline_native_degrees",{}).get(issue[1],0))!=5:return false
 	began=Time.get_ticks_usec();var style:bool=Rules.local_score(view,chain)[0]==0 and Rules.Router.System.Entries.style_issues(view,chain)==0;measured("style_us",began)
 	if not style:return false
-	began=Time.get_ticks_usec();var raw:bool=Runtime.raw_valid(view);measured("raw_us",began)
+	began=Time.get_ticks_usec();var raw:bool=raw_addition or Runtime.raw_valid(view);measured("raw_us",began)
 	if not raw:return false
 	began=Time.get_ticks_usec();var entries:bool=Runtime.Pixels.entry_addition(view,painted_reference).is_empty();measured("entries_us",began)
 	if not entries:return false

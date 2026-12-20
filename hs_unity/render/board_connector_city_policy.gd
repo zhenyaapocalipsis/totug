@@ -41,8 +41,17 @@ static func move(source:Dictionary,movements:Dictionary)->Dictionary:
 	return result
 
 static func placement_valid(source:Dictionary,moved:Dictionary,cities:Array,old_box:Rect2,zone:Array)->bool:
-	if group_box(moved,cities).get_center()!=old_box.get_center():return false
-	var bounds:=Rect2(zone[0],zone[1],zone[2],zone[3]);var frame:Array=source.frame_bounds
+	var centre:Vector2=group_box(moved,cities).get_center();var centred:Array=[true,true];var frame:Array=source.frame_bounds
+	for node:String in cities:
+		var r:Array=source.sites[node].rect
+		for axis:int in 2:
+			if r[axis]==frame[axis] or r[axis]+r[axis+2]==frame[axis]+frame[axis+2]:centred[axis]=false
+	# A boundary pin takes priority only on its own axis. On the other
+	# axes use the SAME native-pixel tolerance as BoardTileZones. Keeping
+	# the original envelope centre on a pinned axis was an extra restriction.
+	for axis:int in 2:
+		if centred[axis] and absf(centre[axis]-float(zone[axis])-float(zone[axis+2])*0.5)>0.5001:return false
+	var bounds:=Rect2(zone[0],zone[1],zone[2],zone[3])
 	for node:String in cities:
 		var before:Array=source.sites[node].rect;var after:Array=moved.sites[node].rect
 		if not bounds.encloses(Rect2(after[0],after[1],after[2],after[3])):return false

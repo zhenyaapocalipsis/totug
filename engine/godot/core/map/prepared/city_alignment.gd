@@ -319,13 +319,4 @@ static func move(source:Dictionary,movements:Dictionary)->Dictionary:
 	return result
 
 static func placement_valid(source:Dictionary,moved:Dictionary,cities:Array,old_box:Rect2,zone:Array)->bool:
-	var new_box:Rect2=group_box(moved,cities)
-	if new_box.get_center()!=old_box.get_center():return false
-	var bounds:=Rect2(zone[0],zone[1],zone[2],zone[3]);var frame:Array=source.frame_bounds
-	for node:String in cities:
-		var before:Array=source.sites[node].rect;var after:Array=moved.sites[node].rect
-		if not bounds.encloses(Rect2(after[0],after[1],after[2],after[3])):return false
-		for axis:int in 2:
-			if before[axis]==frame[axis] and after[axis]!=before[axis]:return false
-			if before[axis]+before[axis+2]==frame[axis]+frame[axis+2] and after[axis]!=before[axis]:return false
-	return Rules.Router.Quality.city_spacing_issues(moved,4.0).is_empty()
+	return Policy.placement_valid(source,moved,cities,old_box,zone)

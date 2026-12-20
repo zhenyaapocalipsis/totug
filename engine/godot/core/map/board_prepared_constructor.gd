@@ -130,7 +130,7 @@ func build(state:GameState,budget_ms:int=10000,use_cache:bool=true)->Dictionary:
 	var until:int=started+budget_ms
 	assert(FileAccess.get_sha256("res://core/map/board_frame_router.gd")==Search.PARENT_SHA,"Prepared search must be reviewed after parent search changes")
 	var epoch:Dictionary=Packets.geometry_sources()
-	for path:String in ["res://core/map/board_prepared_constructor.gd","res://core/map/board_prepared_router.gd","res://core/map/board_prepared_optimizer.gd","res://../../hs_unity/render/board_connector_joint_fan_optimizer.gd","res://../../hs_unity/render/board_connector_city_alignment.gd","res://../../hs_unity/render/board_connector_prepared_tensor.gd","res://../../hs_unity/render/board_connector_scored_choice.gd","res://../../hs_unity/render/board_connector_drawing_rules.gd","res://../../hs_unity/render/board_connector_sector_prepared_routes.gd","res://../../hs_unity/render/board_connector_city_policy.gd","res://core/map/board_trace_rendering.gd"]:epoch[path]=FileAccess.get_sha256(path)
+	for path:String in ["res://core/map/board_prepared_constructor.gd","res://core/map/board_prepared_router.gd","res://core/map/board_prepared_optimizer.gd","res://../../hs_unity/render/board_connector_joint_fan_optimizer.gd","res://../../hs_unity/render/board_connector_joint_pair_optimizer.gd","res://../../hs_unity/render/board_connector_city_alignment.gd","res://../../hs_unity/render/board_connector_prepared_tensor.gd","res://../../hs_unity/render/board_connector_scored_choice.gd","res://../../hs_unity/render/board_connector_drawing_rules.gd","res://../../hs_unity/render/board_connector_sector_prepared_routes.gd","res://../../hs_unity/render/board_connector_city_policy.gd","res://core/map/board_trace_rendering.gd"]:epoch[path]=FileAccess.get_sha256(path)
 	var candidates:Array=[];var keys:Dictionary={}
 	for optimized:bool in [true,false]:
 		var source:Dictionary=seed_drawing(state,optimized)
@@ -154,7 +154,8 @@ func build(state:GameState,budget_ms:int=10000,use_cache:bool=true)->Dictionary:
 				if (retained.is_empty() or Search.System.better(score,retained_score)) and valid(old,candidate.source,state):retained={"drawing":old,"key":candidate.key,"optimized":candidate.optimized};retained_score=score
 		if not retained.is_empty():
 			store(cache,retained.key,retained.drawing)
-			return {"complete":true,"drawing":retained.drawing,"cache_hit":true,"ms":Time.get_ticks_msec()-started,"key":retained.key,"optimized_body":retained.optimized,"optimization_settled":retained.drawing.get("prepared_optimization",{}).get("settled",false)}
+			var proof:Dictionary=retained.drawing.get("prepared_optimization",{})
+			return {"complete":true,"drawing":retained.drawing,"cache_hit":true,"ms":Time.get_ticks_msec()-started,"key":retained.key,"optimized_body":retained.optimized,"optimization_settled":int(proof.get("moves_revision",0))==Optimizer.MOVES_REVISION and proof.get("settled",false)}
 	for candidate:Dictionary in candidates:
 		if use_cache and cache.has(candidate.key) and cache[candidate.key] is Dictionary and valid(cache[candidate.key],candidate.source,state):
 			return {"complete":true,"drawing":cache[candidate.key],"cache_hit":true,"ms":Time.get_ticks_msec()-started,"key":candidate.key,"optimized_body":candidate.optimized}

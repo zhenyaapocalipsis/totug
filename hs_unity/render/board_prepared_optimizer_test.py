@@ -9,14 +9,15 @@ from board_connector_compact_store import archive_artifacts
 from board_prepared_runtime_package import script_closure
 
 
-def run(seed, mode, pictures, budget_ms, group='', baseline=False):
+def run(seed, mode, pictures, budget_ms, group='', baseline=False, seeds=None):
     folder = OUT / 'sector_inputs/frontier_sessions' / uuid4().hex
     folder.mkdir()
     packet, reply = folder / 'source_0.json', folder / 'reply_0.json'
     payload = dict(seed=seed, mode=mode, pictures=pictures, budget_ms=budget_ms, group=group, baseline=baseline,
                    seeds=[2026122007,2026122008,2026122009,2026122010,2026122011])
     if mode=='runtime':payload['seeds']=[2026122007,2026122012,2026122013,2026122014,2026122015,2026122016]
-    if mode in ('corpus','zones','embedding'):
+    if seeds:payload['seeds']=seeds
+    if mode in ('corpus','pair_corpus','zones','embedding'):
         fixtures = []
         for directory in ('tensor_runtime','independent_tensor_holdout'):
             for path in sorted((OUT/directory).glob('4_*.json')):
@@ -26,7 +27,7 @@ def run(seed, mode, pictures, budget_ms, group='', baseline=False):
         assert len(fixtures) >= 158
         payload['fixtures'] = fixtures
     try:
-        script = {'contract':'board_prepared_optimizer_contract.gd', 'corpus':'board_prepared_optimizer_corpus.gd','zones':'board_prepared_zone_probe.gd','embedding':'board_prepared_embedding_probe.gd','runtime':'board_prepared_runtime_probe.gd','stock':'board_prepared_stock_contract.gd'}.get(mode,'board_prepared_optimizer_test.gd')
+        script = {'contract':'board_prepared_optimizer_contract.gd', 'corpus':'board_prepared_optimizer_corpus.gd','pair_corpus':'board_prepared_optimizer_corpus.gd','zones':'board_prepared_zone_probe.gd','embedding':'board_prepared_embedding_probe.gd','runtime':'board_prepared_runtime_probe.gd','stock':'board_prepared_stock_contract.gd'}.get(mode,'board_prepared_optimizer_test.gd')
         sources = script_closure(ROOT/'hs_unity/render'/script)
         sources.add(ROOT/'hs_unity/render/board_prepared_optimizer_test.py')
         payload['source_sha256']={path.relative_to(ROOT).as_posix():digest(path) for path in sorted(sources)}
@@ -47,7 +48,7 @@ def run(seed, mode, pictures, budget_ms, group='', baseline=False):
         proof['source_sha256']=payload['source_sha256']
         checkpoint = OUT / 'sector_inputs/c8_rebound/current_checkpoint.json'
         data = read(checkpoint)
-        checks=mode in ('contract','corpus','zones','runtime','stock','embedding')
+        checks=mode in ('contract','corpus','pair_corpus','zones','runtime','stock','embedding')
         record = {
             **proof, 'report': reply.relative_to(OUT).as_posix(), 'report_sha256': digest(reply)
         }
@@ -72,11 +73,12 @@ def run(seed, mode, pictures, budget_ms, group='', baseline=False):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser()
     parser.add_argument('--seed', type=int, default=2026122007)
-    parser.add_argument('--mode', choices=['inspect', 'tensor', 'fan', 'cities', 'quick', 'full', 'contract', 'corpus','zones','runtime','stock','embedding'], default='inspect')
+    parser.add_argument('--mode', choices=['inspect', 'tensor', 'fan', 'pairs', 'cities', 'quick', 'full', 'contract', 'corpus','pair_corpus','zones','runtime','stock','embedding'], default='inspect')
     parser.add_argument('--budget-ms', type=int, default=600000)
     parser.add_argument('--pictures', action='store_true')
     parser.add_argument('--group',default='')
     parser.add_argument('--baseline',action='store_true')
+    parser.add_argument('--seeds',help='Comma-separated fresh four-player runtime seeds')
     args = parser.parse_args()
     kernel = ctypes.WinDLL('kernel32')
     kernel.GetCurrentProcess.restype = ctypes.c_void_p
@@ -84,4 +86,6 @@ if __name__ == '__main__':
     kernel.SetProcessAffinityMask.argtypes = [ctypes.c_void_p, ctypes.c_size_t]
     assert kernel.SetPriorityClass(kernel.GetCurrentProcess(), 16384)
     assert kernel.SetProcessAffinityMask(kernel.GetCurrentProcess(), 0xf000)
-    run(args.seed, args.mode, args.pictures, args.budget_ms, args.group, args.baseline)
+    seeds=[int(value) for value in args.seeds.split(',')] if args.seeds else None
+    assert seeds is None or 1<=len(seeds)<=32
+    run(args.seed, args.mode, args.pictures, args.budget_ms, args.group, args.baseline, seeds)

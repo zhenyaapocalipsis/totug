@@ -46,9 +46,25 @@ func _initialize():
 			Optimizer.Tensor.Runtime.Pixels.cache.clear();Optimizer.Tensor.Runtime.Pixels.cached_issues=0
 			assert(Optimizer.Tensor.Runtime.Pixels.inspect_addition(source,partial).is_empty()==Optimizer.Rules.Rendering.inspect(source).is_empty())
 			assert(Optimizer.Tensor.Runtime.Pixels.entry_addition(source,partial)==Optimizer.Rules.Rendering.entry_issues(source))
+			assert(Optimizer.Tensor.Runtime.raw_valid(partial))
+			var nodes:Dictionary={};var edges:Dictionary={}
+			for node:String in chain.nodes.slice(1,-1):nodes[node]=true
+			for edge:int in chain.edges:edges[edge]=true
+			var raw:Dictionary=Optimizer.Rules.Router.Quality.inspect(source,Optimizer.Tensor.Chains.Metrics.RADIUS,nodes,edges)
+			assert(Optimizer.Tensor.Chains._quality_valid(raw) and raw.city_entries.is_empty() and raw.ring_entries.is_empty())
+			var changed:Dictionary=source.duplicate(true);var edge:int=int(chain.edges[0]);changed.traces[edge]=[-10,-10,-10,0]
+			var incremental:Dictionary=Optimizer.Rules.Router.Quality.inspect(changed,Optimizer.Tensor.Chains.Metrics.RADIUS,nodes,edges)
+			assert(not Optimizer.Tensor.Chains._quality_valid(incremental) and not Optimizer.Tensor.Runtime.raw_valid(changed),"A bad added edge escaped the incremental raw gate")
 		var guard:Callable=func(candidate):return builder.valid(candidate,source,state)
-		var optimizer:=Optimizer.new();var trial:Dictionary=optimizer.optimise(source,guard,int(job.get("budget_ms",1000)))
+		var began:int=Time.get_ticks_msec();var trial:Dictionary
+		if job.mode=="pair_corpus":
+			var candidate:Dictionary=Optimizer.Pair.improve(source,func():return Time.get_ticks_msec()-began>=int(job.get("budget_ms",1000)))
+			if candidate.is_empty():candidate=source
+			trial={"drawing":candidate,"before":Optimizer.Rules.score(source),"after":Optimizer.Rules.score(candidate),"ms":Time.get_ticks_msec()-began,"settled":candidate==source and not Optimizer.Pair.stats.truncated}
+		else:
+			var optimizer:=Optimizer.new();trial=optimizer.optimise(source,guard,int(job.get("budget_ms",1000)))
 		assert(guard.call(trial.drawing) and not Constructor.Search.System.better(trial.before,trial.after))
+		assert(Optimizer.Rules.Rendering.inspect(trial.drawing).is_empty() and Optimizer.Rules.Rendering.entry_issues(trial.drawing).is_empty(),"Independent final raster gate failed")
 		if Constructor.Search.System.better(trial.after,trial.before):improved+=1
 		reports.append({"seed":fixture.seed,"path":fixture.path,"before":trial.before,"after":trial.after,"ms":trial.ms,"settled":trial.settled})
 		if reports.size()%20==0:print("OPT CORPUS ",reports.size()," improved=",improved," invalid_sources=",failures.size())

@@ -80,7 +80,7 @@ def stage():
     provider = (ROOT/'hs_unity/render/board_prepared_runtime_provider.gd').read_text(encoding='utf-8')
     write(OUT/'packets.gd',provider)
     names = ('city_alignment','city_policy','compose','drawing_rules','entry_policy',
-             'joint_fan_optimizer','lane_rows','native_fragments','painted_audit',
+             'joint_fan_optimizer','joint_pair_optimizer','lane_rows','native_fragments','painted_audit',
              'prepared_components','prepared_marker_cells','prepared_tensor',
              'projection_index','score_terms','scored_choice','geometry_states')
     mapping = {f'res://../../hs_unity/render/board_connector_{name}.gd':f'res://core/map/prepared/{name}.gd' for name in names}

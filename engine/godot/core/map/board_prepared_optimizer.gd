@@ -2,51 +2,76 @@ extends RefCounted
 const Tensor=preload("res://../../hs_unity/render/board_connector_prepared_tensor.gd")
 const Alignment=preload("res://../../hs_unity/render/board_connector_city_alignment.gd")
 const Fan=Alignment.Fan
+const Pair=preload("res://../../hs_unity/render/board_connector_joint_pair_optimizer.gd")
+const MOVES_REVISION=2
 const Policy=Alignment.Policy
 const Rules=Tensor.Rules
 const System=Rules.Router.System
 var operations:Array=[]
 var rejected_amendments:int=0
+var stage_reports:Array=[]
 
 # Roads, branch fans and balanced city moves share one strict objective.
 # No tile names, seed numbers or coordinates select special-case repairs.
 # A deadline only interrupts exploration; incomplete drafts never escape.
 func optimise(source:Dictionary,validator:Callable,budget_ms:int=600000)->Dictionary:
-	operations=[];rejected_amendments=0
+	operations=[];rejected_amendments=0;stage_reports=[]
 	if not validator.call(source):return {"drawing":source,"settled":false,"invalid_input":true,"operations":[]}
 	var began:int=Time.get_ticks_msec();var until:int=began+budget_ms
 	var abort:Callable=func():return Time.get_ticks_msec()>=until
 	var result:Dictionary=source;var settled:bool=false;var passes:int=0
 	while not abort.call():
-		passes+=1;var changed:bool=false
-		for stage:String in ["roads","city_translation","cities","junctions"]:
+		passes+=1;var changed:bool=false;var interrupted:bool=false
+		var stages:Array=["roads","city_translation","cities","junctions","connected_fans"]
+		var weights:Array=[15,10,35,15,25]
+		for index:int in stages.size():
+			var stage:String=stages[index]
 			if abort.call():break
 			var started:int=Time.get_ticks_msec();var candidate:Dictionary={}
-			if stage=="roads":candidate=Tensor.select(result,abort)
-			elif stage=="city_translation":candidate=Alignment.quick_improve(result,Policy.zones(source),abort)
+			# Every transformation gets a share of the same absolute deadline.
+			# A truncated stage cannot certify a local fixed point. With a long
+			# offline budget these shares are correspondingly large; the search
+			# neighbourhood and strict acceptance rule do not change.
+			var remaining_weight:int=0
+			for weight:int in weights.slice(index):remaining_weight+=weight
+			var stage_until:int=mini(until,started+maxi(1,(until-started)*int(weights[index])/remaining_weight))
+			var stage_abort:Callable=func():return Time.get_ticks_msec()>=stage_until
+			if stage=="roads":candidate=Tensor.select(result,stage_abort)
+			elif stage=="connected_fans":candidate=Pair.improve(result,stage_abort)
+			elif stage=="city_translation":candidate=Alignment.quick_improve(result,Policy.zones(source),stage_abort)
 			elif stage=="cities":
 				var groups:Dictionary={}
 				for node:String in result.sites:groups[node.get_slice(":",0)]=true
 				var sweep:Dictionary=result
-				for group:String in Alignment.priority_groups(sweep):
+				var group_sizes:Dictionary={}
+				for node:String in result.sites:
+					var id:String=node.get_slice(":",0);group_sizes[id]=int(group_sizes.get(id,0))+1
+				var ordered_groups:Array=Alignment.priority_groups(sweep).filter(func(group):return group!="a" and int(group_sizes.get(group,0))>=2)
+				for group_index:int in ordered_groups.size():
+					var group:String=ordered_groups[group_index]
 					var group_began:int=Time.get_ticks_msec()
-					while not abort.call():
-						var amendment:Dictionary=Alignment.improve(sweep,Policy.zones(source),group,abort)
+					var group_until:int=mini(stage_until,group_began+maxi(1,(stage_until-group_began)/(ordered_groups.size()-group_index)))
+					var group_abort:Callable=func():return Time.get_ticks_msec()>=group_until
+					while not group_abort.call():
+						var amendment:Dictionary=Alignment.improve(sweep,Policy.zones(source),group,group_abort)
 						if amendment.is_empty() or not System.better(Rules.score(amendment),Rules.score(sweep)):break
 						if not validator.call(amendment):rejected_amendments+=1;break
 						sweep=amendment
+					if group_abort.call():interrupted=true
 					if OS.get_environment("PREPARED_OPT_PROFILE")=="1":print("OPT GROUP ",group," ms=",Time.get_ticks_msec()-group_began)
 				candidate=sweep
-			else:candidate=Fan.improve(result,abort)
+			else:candidate=Fan.improve(result,stage_abort)
+			var cut:bool=stage_abort.call();interrupted=interrupted or cut
+			stage_reports.append({"stage":stage,"pass":passes,"ms":Time.get_ticks_msec()-started,"truncated":cut})
 			if candidate.is_empty() or not System.better(Rules.score(candidate),Rules.score(result)):continue
 			if not validator.call(candidate):rejected_amendments+=1;continue
 			operations.append({"stage":stage,"before":Rules.score(result),"after":Rules.score(candidate),"ms":Time.get_ticks_msec()-started})
 			result=candidate;changed=true
 			print("PREPARED OPT ",stage," ",Rules.score(result))
-		if not changed and not abort.call():settled=true;break
+		if not changed and not interrupted and not abort.call():settled=true;break
 	var moves:Array=[]
 	for node:String in source.sites:
 		var a:Array=source.sites[node].rect;var b:Array=result.sites[node].rect
 		if a[0]!=b[0] or a[1]!=b[1]:moves.append({"city":node,"delta":[b[0]-a[0],b[1]-a[1]]})
 	return {"drawing":result,"before":Rules.score(source),"after":Rules.score(result),"ms":Time.get_ticks_msec()-began,
-		"settled":settled and rejected_amendments==0,"global_optimum_proven":false,"passes":passes,"operations":operations.duplicate(true),"city_moves":moves,"rejected_amendments":rejected_amendments}
+		"settled":settled and rejected_amendments==0,"moves_revision":MOVES_REVISION,"global_optimum_proven":false,"passes":passes,"operations":operations.duplicate(true),"stage_reports":stage_reports,"city_moves":moves,"rejected_amendments":rejected_amendments}

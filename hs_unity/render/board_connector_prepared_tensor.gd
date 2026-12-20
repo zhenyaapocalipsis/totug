@@ -32,19 +32,27 @@ static func select(source:Dictionary,abort:Callable=Callable())->Dictionary:
 	result.prepared_tensor_selection={"accepted":accepted,"before":before,"after":Rules.score(result),"elapsed_ms":Time.get_ticks_msec()-started,"routing_called":false,"storage":"factorised finite native coordinate matrices"}
 	return result
 
-static func best_choice(view:Dictionary,chain:Dictionary,bound:Array=[],intermediate:bool=false,abort:Callable=Callable(),painted_reference:Dictionary={})->Dictionary:
+static func best_choice(view:Dictionary,chain:Dictionary,bound:Array=[],intermediate:bool=false,abort:Callable=Callable(),painted_reference:Dictionary={},face_domains:Dictionary={})->Dictionary:
 	var began:int=Time.get_ticks_usec()
 	Cells.last_stats={}
-	var result:Dictionary=choose(view,chain,bound,intermediate,abort,painted_reference)
+	var result:Dictionary=choose(view,chain,bound,intermediate,abort,painted_reference,face_domains)
 	record("calls",1);record("total_us",Time.get_ticks_usec()-began)
 	for key:String in ["placement_ms","raw_ms","validation_ms","raw_rejected","empty"]:record("cells_"+key,int(Cells.last_stats.get(key,0)))
 	return result
 
-static func choose(view:Dictionary,chain:Dictionary,bound:Array=[],intermediate:bool=false,abort:Callable=Callable(),painted_reference:Dictionary={})->Dictionary:
+# The geometric projection is a necessary condition, not a placed road.
+# It uses the same finite 0/1/2-turn family, capacity and obstacle columns
+# as choose(), but does not run marker DP or claim painted validity.
+static func corridor(view:Dictionary,chain:Dictionary,abort:Callable=Callable(),face_domains:Dictionary={})->Dictionary:
+	return choose(view,chain,[0,3,INF],true,abort,{},face_domains,true)
+
+static func choose(view:Dictionary,chain:Dictionary,bound:Array=[],intermediate:bool=false,abort:Callable=Callable(),painted_reference:Dictionary={},face_domains:Dictionary={},geometry_only:bool=false)->Dictionary:
 	if abort.is_valid() and abort.call():return {}
 	var old:Array=Rules.local_score(view,chain) if bound.is_empty() else bound
 	var marker_count:int=chain.nodes.slice(1,-1).filter(func(node):return view.rings.has(node)).size()
 	var first:Array=faces(view,chain.nodes[0],chain.edges);var last:Array=faces(view,chain.nodes[-1],chain.edges)
+	if face_domains.has(chain.nodes[0]):first=first.filter(func(face):return int(face.axis)+(0 if int(face.sign)>0 else 2) in face_domains[chain.nodes[0]])
+	if face_domains.has(chain.nodes[-1]):last=last.filter(func(face):return int(face.axis)+(0 if int(face.sign)>0 else 2) in face_domains[chain.nodes[-1]])
 	if first.is_empty() or last.is_empty():return {}
 	var lower:float=distance_bound(first,last)
 	if int(old[1])==0 and float(old[2])<=lower:return {}
@@ -59,6 +67,7 @@ static func choose(view:Dictionary,chain:Dictionary,bound:Array=[],intermediate:
 		var cost:Array=Rules.Router.System.path_score(view,chain,path)
 		if not Rules.Router.System.better(cost,best[0]):return
 		if reenters(view,chain,path):return
+		if geometry_only:best[0]=cost;drawing[0]={"path":path,"cost":cost};return
 		var placed_at:int=Time.get_ticks_usec();var candidate:Dictionary=Cells.place(view,chain,path,work)
 		record("place_us",Time.get_ticks_usec()-placed_at);record("placements",1)
 		if not candidate.is_empty():best[0]=Rules.local_score(candidate,chain);drawing[0]=candidate
