@@ -1,6 +1,7 @@
 # Game server (VPS)
 
 - Export dependency note: runtime card rendering uses `res://tools/pixel_cards.gd`; do not exclude the whole `tools/` directory. `Board Source Provenance` is an enabled export plugin that adds the genuine `board_frame_router.gd` source beside its normal compiled remap. This preserves the existing source-checksum assertion on the VPS's editor-capable Godot binary without substituting a digest or changing geometry rules.
+- `deploy.sh` tests the actual packaged runtime before publication (`release-smoke.gd`): both ready starter boards, their full geometry audit, cold constructor calls, timer constants and server reserve. Checks use ordinary conditions, so they also run on release engines where GDScript assertions are disabled. Script errors or a missing success marker stop publication.
 
 - Host: `129.101.123.70` (Ubuntu 24.04), SSH as root with key `~/.ssh/tyrants_vps` (no password login needed).
 - Game: `/opt/tyrants/godot` (official Godot 4.7.2 Linux build) + `/opt/tyrants/tyrants_server.pck`, run as user `tyrants`.

@@ -75,6 +75,14 @@ else
   read -r BUILD SHA REST < "$BUILD_DIR/version.txt"
 fi
 node "$ROOT/server/update_patches.cjs" validate "$(cygpath -m "$BUILD_DIR")"
+echo "== packaged runtime smoke"
+SMOKE_LOG="$BUILD_DIR/packaged-smoke.log"
+if ! "$GODOT" --headless --path "$(cygpath -m "$BUILD_DIR")" --main-pack "$(cygpath -m "$BUILD_DIR/TyrantsOfTheUnderdark.pck")" --script "$(cygpath -m "$ROOT/server/release-smoke.gd")" --log-file "$(cygpath -m "$SMOKE_LOG")" --quit-after 1 >"$SMOKE_LOG.stdout" 2>&1; then
+  tail -n 80 "$SMOKE_LOG.stdout"; exit 1
+fi
+if ! grep -q '^RELEASE SMOKE PASSED' "$SMOKE_LOG" || grep -q 'SCRIPT ERROR' "$SMOKE_LOG"; then
+  tail -n 80 "$SMOKE_LOG"; exit 1
+fi
 if [ "$BUILD_ONLY" = true ]; then
   echo "== local build ready: $BUILD (no server changes)"
   exit 0
