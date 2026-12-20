@@ -6,6 +6,8 @@ const Native=preload("res://../../hs_unity/render/board_connector_native_fragmen
 const Strict=preload("res://../../hs_unity/render/board_connector_scored_choice.gd")
 const Identity=preload("res://../../hs_unity/render/board_connector_sector_prepared_routes.gd")
 const Compose=preload("res://../../hs_unity/render/board_connector_compose.gd")
+const CityPolicy=preload("res://../../hs_unity/render/board_connector_city_policy.gd")
+const Optimizer=preload("res://core/map/board_prepared_optimizer.gd")
 const CACHE=Packets.ROOT+"constructor_cache.bin"
 var profiles:Array=[]
 
@@ -85,7 +87,14 @@ func valid(drawing:Dictionary,source:Dictionary,state:GameState)->bool:
 	if drawing.get("traces",[]).size()!=source.trace_ends.size():return false
 	for path:Array in drawing.traces:
 		if path.size()<4:return false
-	return not drawing.is_empty() and same_value(drawing.get("sites",{}),source.sites) and drawing.get("trace_ends",[])==source.trace_ends \
+	for field:String in ["size","frame_bounds","tile_cells","city_gap","ring_gap","ring_city_gap","city_trace_gap","parallel_trace_gap","ring_trace_gap","city_corner_gap","normal_city_entries","short_diagonal_ring_nodes"]:
+		if not same_value(drawing.get(field),source.get(field)):return false
+	for node:String in source.rings:
+		if not drawing.get("rings",{}).has(node) or not drawing.get("slots",{}).has(node):return false
+		var expected:Dictionary=source.slots[node].duplicate(true)
+		expected.x=drawing.rings[node][0];expected.y=drawing.rings[node][1]
+		if not same_value(expected,drawing.slots[node]):return false
+	return not drawing.is_empty() and CityPolicy.valid(source,drawing,CityPolicy.zones(source)) and drawing.get("trace_ends",[])==source.trace_ends \
 		and Native.matches_drawing(drawing,profiles) and Search.Quality.topology_issues(drawing,state.graph).is_empty() \
 		and Identity.identity_entry_issues(drawing).is_empty() and Strict.valid(drawing) and Strict.no_shoulders(drawing)
 
@@ -94,7 +103,7 @@ func build(state:GameState,budget_ms:int=10000,use_cache:bool=true)->Dictionary:
 	var until:int=started+budget_ms
 	assert(FileAccess.get_sha256("res://core/map/board_frame_router.gd")==Search.PARENT_SHA,"Prepared search must be reviewed after parent search changes")
 	var epoch:Dictionary=Packets.geometry_sources()
-	for path:String in ["res://core/map/board_prepared_constructor.gd","res://core/map/board_prepared_router.gd","res://../../hs_unity/render/board_connector_scored_choice.gd","res://../../hs_unity/render/board_connector_drawing_rules.gd","res://../../hs_unity/render/board_connector_sector_prepared_routes.gd","res://core/map/board_trace_rendering.gd"]:epoch[path]=FileAccess.get_sha256(path)
+	for path:String in ["res://core/map/board_prepared_constructor.gd","res://core/map/board_prepared_router.gd","res://core/map/board_prepared_optimizer.gd","res://../../hs_unity/render/board_connector_joint_fan_optimizer.gd","res://../../hs_unity/render/board_connector_city_alignment.gd","res://../../hs_unity/render/board_connector_prepared_tensor.gd","res://../../hs_unity/render/board_connector_scored_choice.gd","res://../../hs_unity/render/board_connector_drawing_rules.gd","res://../../hs_unity/render/board_connector_sector_prepared_routes.gd","res://../../hs_unity/render/board_connector_city_policy.gd","res://core/map/board_trace_rendering.gd"]:epoch[path]=FileAccess.get_sha256(path)
 	var candidates:Array=[];var keys:Dictionary={}
 	for optimized:bool in [true,false]:
 		var source:Dictionary=seed_drawing(state,optimized)
@@ -105,6 +114,20 @@ func build(state:GameState,budget_ms:int=10000,use_cache:bool=true)->Dictionary:
 	if FileAccess.file_exists(CACHE):
 		var stored=FileAccess.open(CACHE,FileAccess.READ).get_var(false)
 		if stored is Dictionary:cache=stored
+	# A previously improved drawing remains useful across decoder changes,
+	# but never inherits its old verdict. Recheck the exact native graph,
+	# balanced city policy and every current physical rule before reuse.
+	if use_cache:
+		var retained:Dictionary={};var retained_score:Array=[]
+		for candidate:Dictionary in candidates:
+			for old in cache.values():
+				if not old is Dictionary or not old.has("sites") or old.get("trace_ends",[])!=candidate.source.trace_ends:continue
+				if not CityPolicy.valid(candidate.source,old,CityPolicy.zones(candidate.source)):continue
+				var score:Array=Strict.Rules.score(old)
+				if (retained.is_empty() or Search.System.better(score,retained_score)) and valid(old,candidate.source,state):retained={"drawing":old,"key":candidate.key,"optimized":candidate.optimized};retained_score=score
+		if not retained.is_empty():
+			store(cache,retained.key,retained.drawing)
+			return {"complete":true,"drawing":retained.drawing,"cache_hit":true,"ms":Time.get_ticks_msec()-started,"key":retained.key,"optimized_body":retained.optimized,"optimization_settled":retained.drawing.get("prepared_optimization",{}).get("settled",false)}
 	for candidate:Dictionary in candidates:
 		if use_cache and cache.has(candidate.key) and cache[candidate.key] is Dictionary and valid(cache[candidate.key],candidate.source,state):
 			return {"complete":true,"drawing":cache[candidate.key],"cache_hit":true,"ms":Time.get_ticks_msec()-started,"key":candidate.key,"optimized_body":candidate.optimized}
@@ -116,9 +139,10 @@ func build(state:GameState,budget_ms:int=10000,use_cache:bool=true)->Dictionary:
 		var score:Array=Strict.Rules.score(candidate.source)
 		if direct.is_empty() or Search.System.better(score,direct_score):direct=candidate;direct_score=score
 	if not direct.is_empty():
-		store(cache,direct.key,direct.source)
-		return {"complete":true,"drawing":direct.source,"cache_hit":false,"ms":Time.get_ticks_msec()-started,
-			"key":direct.key,"optimized_body":direct.optimized,"routing_strategy":"validated_prepared_composition","optimization_complete":false}
+		var drawing:Dictionary=refine(direct.source,direct.source,state,until)
+		store(cache,direct.key,drawing)
+		return {"complete":true,"drawing":drawing,"cache_hit":false,"ms":Time.get_ticks_msec()-started,
+			"key":direct.key,"optimized_body":direct.optimized,"routing_strategy":"validated_prepared_composition","optimization_settled":drawing.get("prepared_optimization",{}).get("settled",false)}
 	var attempts:Array=[];var result:Dictionary={}
 	var prepared_ms:int=Time.get_ticks_msec()-started
 	for index:int in candidates.size():
@@ -129,6 +153,7 @@ func build(state:GameState,budget_ms:int=10000,use_cache:bool=true)->Dictionary:
 		result=solver.build_prepared(state,candidate.source,maxi(1,remaining/(candidates.size()-index)))
 		result.phase_ms=solver.timings;result.prepared_ms=prepared_ms
 		if result.complete and valid(result.drawing,candidate.source,state):
+			result.drawing=refine(result.drawing,candidate.source,state,until)
 			store(cache,candidate.key,result.drawing)
 			result.cache_hit=false;result.key=candidate.key;result.optimized_body=candidate.optimized;result.ms=Time.get_ticks_msec()-started
 			return result
@@ -151,8 +176,20 @@ func build(state:GameState,budget_ms:int=10000,use_cache:bool=true)->Dictionary:
 	result.attempts=attempts;result.ms=Time.get_ticks_msec()-started
 	return result
 
+func refine(drawing:Dictionary,reference:Dictionary,state:GameState,until:int)->Dictionary:
+	var available:int=until-Time.get_ticks_msec()-500
+	if available<=0:return drawing
+	var optimizer:=Optimizer.new()
+	var refinement:Dictionary=optimizer.optimise(drawing,func(value):return valid(value,reference,state),available)
+	var result:Dictionary=refinement.drawing;refinement.erase("drawing");result.prepared_optimization=refinement
+	assert(valid(result,reference,state))
+	return result
+
 static func store(cache:Dictionary,key:String,drawing:Dictionary)->void:
-	if cache.size()>=32:cache.clear()
 	cache[key]=drawing
+	while cache.size()>32:
+		var oldest:String=cache.keys()[0]
+		if oldest==key:oldest=cache.keys()[1]
+		cache.erase(oldest)
 	var file:=FileAccess.open(CACHE+".pending",FileAccess.WRITE);assert(file!=null);file.store_var(cache,false);file.close()
 	assert(DirAccess.rename_absolute(ProjectSettings.globalize_path(CACHE+".pending"),ProjectSettings.globalize_path(CACHE))==OK)

@@ -1,4 +1,4 @@
-"""One fresh four-player board, one CPU, no image or per-seed output files."""
+"""One cold four-player build, bounded CPU affinity and a reusable preview."""
 import ctypes
 import subprocess
 from uuid import uuid4

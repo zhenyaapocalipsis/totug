@@ -9,7 +9,7 @@ func _initialize():
 	var report:Dictionary=cold.duplicate();report.erase("drawing");report.seed=packet.seed;report.players=4
 	if cold.complete:
 		var warm:=Constructor.new();var repeat:Dictionary=warm.build(state,int(packet.budget_ms))
-		assert(repeat.complete and repeat.cache_hit and repeat.drawing==cold.drawing)
+		assert(repeat.complete and repeat.cache_hit and not Constructor.Search.System.better(Constructor.Strict.Rules.score(cold.drawing),Constructor.Strict.Rules.score(repeat.drawing)))
 		report.warm_ms=repeat.ms;report.warm_cache_hit=repeat.cache_hit
 		var source:Dictionary=warm.seed_drawing(state,cold.optimized_body);var damaged:Dictionary=cold.drawing.duplicate(true)
 		damaged.traces[0]=[];assert(not warm.valid(damaged,source,state))
@@ -31,7 +31,7 @@ func _initialize():
 					for old in saved.values():
 						if not old is Dictionary or not old.has("sites") or not old.has("traces"):continue
 						for reference:Dictionary in references:
-							if not Constructor.same_value(old.sites,reference.sites) or old.get("trace_ends",[])!=reference.trace_ends:continue
+							if old.get("trace_ends",[])!=reference.trace_ends or not Constructor.CityPolicy.valid(reference,old,Constructor.CityPolicy.zones(reference)):continue
 							var score:Array=Constructor.Strict.Rules.score(old)
 							if Constructor.Search.System.better(score,shown_score) and warm.valid(old,reference,state):shown=old;shown_score=score
 			# The preview certificate survives eviction of the bounded runtime
