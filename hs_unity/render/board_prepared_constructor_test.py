@@ -6,12 +6,10 @@ from board_connector_requirements import OUT,ROOT,read,digest
 from board_connector_tensor_validation import write
 from board_connector_compact_store import archive_artifacts
 
-def run():
-    seed=2026122007
-    while (OUT/('general_quality/4_'+str(seed)+'_input.json')).exists():seed+=1
+def run(seed=2026122007,budget_ms=10000):
     folder=OUT/'sector_inputs/frontier_sessions'/uuid4().hex;folder.mkdir()
     packet=folder/'source_0.json';report=folder/'reply_0.json'
-    write(packet,dict(seed=seed,budget_ms=30000))
+    write(packet,dict(seed=seed,budget_ms=budget_ms,force_cold=True,preview='previews/constructor_4_'+str(seed)+'.png'))
     try:
         with (folder/'engine_stdout.log').open('w',encoding='utf-8') as log:
             code=subprocess.run(['C:/godot/Godot_v4.7.2-stable_win64_console.exe','--headless','--quit-after','1',
@@ -25,8 +23,11 @@ def run():
         print(proof,flush=True)
         checkpoint=OUT/'sector_inputs/c8_rebound/current_checkpoint.json';data=read(checkpoint)
         data['constructor_with_cache']={**proof,'report':report.relative_to(OUT).as_posix(),'report_sha256':digest(report)}
+        trial=data.setdefault('constructor_trials',{}).setdefault(str(seed),{})
+        trial['cached' if proof.get('cache_hit') else 'cold']=data['constructor_with_cache']
         write(checkpoint,data)
-        assert code==0 and proof['complete'] and proof['warm_cache_hit'],proof
+        assert code==0 and proof['complete'] and proof['warm_cache_hit'] and not proof['cache_hit'],proof
+        assert proof['ms']<10000,proof
     finally:
         archive_artifacts([packet]+([report] if report.is_file() else []))
         for name in ('engine.log','engine_stdout.log'):
@@ -35,7 +36,10 @@ def run():
         if not list(folder.iterdir()):folder.rmdir()
 
 if __name__=='__main__':
+    import argparse
+    parser=argparse.ArgumentParser();parser.add_argument('--seed',type=int,default=2026122007)
+    parser.add_argument('--budget-ms',type=int,default=10000);args=parser.parse_args()
     k=ctypes.WinDLL('kernel32');k.GetCurrentProcess.restype=ctypes.c_void_p
     k.SetPriorityClass.argtypes=[ctypes.c_void_p,ctypes.c_ulong];k.SetProcessAffinityMask.argtypes=[ctypes.c_void_p,ctypes.c_size_t]
-    assert k.SetPriorityClass(k.GetCurrentProcess(),16384) and k.SetProcessAffinityMask(k.GetCurrentProcess(),0x8000)
-    run()
+    assert k.SetPriorityClass(k.GetCurrentProcess(),16384) and k.SetProcessAffinityMask(k.GetCurrentProcess(),0xf000)
+    run(args.seed,args.budget_ms)

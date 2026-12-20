@@ -5,6 +5,7 @@ const States=preload("res://../../hs_unity/render/board_connector_geometry_state
 const Native=preload("res://../../hs_unity/render/board_connector_native_fragments.gd")
 const Strict=preload("res://../../hs_unity/render/board_connector_scored_choice.gd")
 const Identity=preload("res://../../hs_unity/render/board_connector_sector_prepared_routes.gd")
+const Compose=preload("res://../../hs_unity/render/board_connector_compose.gd")
 const CACHE=Packets.ROOT+"constructor_cache.bin"
 var profiles:Array=[]
 
@@ -20,7 +21,7 @@ func seed_drawing(state:GameState,optimized:bool=true)->Dictionary:
 		"traces":[],"trace_ends":[],"normal_city_entries":true,"city_gap":4,"ring_gap":4,"ring_city_gap":4,
 		"city_trace_gap":2,"parallel_trace_gap":2,"ring_trace_gap":2,"city_corner_gap":2,"short_diagonal_ring_nodes":[],
 		"tile_cells":inputs.layouts["4"].cells,"grid":false}
-	profiles=[];var local_profiles:Dictionary={};var builder:=BoardData.make_builder()
+	profiles=[];var local_profiles:Dictionary={};var assets:Dictionary={};var builder:=BoardData.make_builder()
 	for slot:String in state.layout.hex_by_slot:
 		var tile:String=state.layout.hex_by_slot[slot];var angle:int=int(state.layout.rotations[slot])
 		var family:Dictionary=families[slot+"/"+tile+"/"+str(angle)]
@@ -29,6 +30,7 @@ func seed_drawing(state:GameState,optimized:bool=true)->Dictionary:
 		var choices:Array=States.available(family,mask,profile)
 		if choices.is_empty():return {}
 		var asset:Dictionary=choices[-1] if optimized else choices[0]
+		assets[slot]=asset
 		var part:Dictionary=asset.prefab;local_profiles[slot]=profile;profiles.append({"prefix":slot,"profile":profile})
 		for node:String in part.sites:
 			var city:Dictionary=part.sites[node].duplicate(true);var troop:Dictionary={}
@@ -47,7 +49,17 @@ func seed_drawing(state:GameState,optimized:bool=true)->Dictionary:
 		var b:String=wire.b+":"+local_profiles[wire.b].ports[opposite]
 		result.trace_ends.append([a,b]);var pa:=Search.Chains.Repair._node_rect(result,a).get_center().floor()
 		var pb:=Search.Chains.Repair._node_rect(result,b).get_center().floor()
-		result.traces.append([pa.x,pa.y,pb.x,pa.y,pb.x,pb.y])
+		var left:Array=assets[wire.a].exits[wire.dir].points
+		var right:Array=Identity.Key.reverse(assets[wire.b].exits[opposite].points)
+		var ga:Array=left.slice(-2);var gb:Array=right.slice(0,2);var joined:Array=[]
+		if ga==gb:joined=Compose.join(left,right)
+		else:
+			for middle:Array in [[ga[0],ga[1],gb[0],ga[1],gb[0],gb[1]],[ga[0],ga[1],ga[0],gb[1],gb[0],gb[1]]]:
+				var first:Array=Compose.join(left,Compose.normalise(middle))
+				if first.is_empty():continue
+				var proposal:Array=Compose.join(first,right)
+				if not proposal.is_empty() and (joined.is_empty() or proposal.size()<joined.size()):joined=proposal
+		result.traces.append(joined if not joined.is_empty() else [pa.x,pa.y,pb.x,pa.y,pb.x,pb.y])
 	assert(Native.matches_drawing(result,profiles))
 	result.fixed_sites=result.sites.keys()
 	return result
@@ -77,8 +89,9 @@ func valid(drawing:Dictionary,source:Dictionary,state:GameState)->bool:
 		and Native.matches_drawing(drawing,profiles) and Search.Quality.topology_issues(drawing,state.graph).is_empty() \
 		and Identity.identity_entry_issues(drawing).is_empty() and Strict.valid(drawing) and Strict.no_shoulders(drawing)
 
-func build(state:GameState,budget_ms:int=30000)->Dictionary:
+func build(state:GameState,budget_ms:int=10000,use_cache:bool=true)->Dictionary:
 	var started:int=Time.get_ticks_msec()
+	var until:int=started+budget_ms
 	assert(FileAccess.get_sha256("res://core/map/board_frame_router.gd")==Search.PARENT_SHA,"Prepared search must be reviewed after parent search changes")
 	var epoch:Dictionary=Packets.geometry_sources()
 	for path:String in ["res://core/map/board_prepared_constructor.gd","res://core/map/board_prepared_router.gd","res://../../hs_unity/render/board_connector_scored_choice.gd","res://../../hs_unity/render/board_connector_drawing_rules.gd","res://../../hs_unity/render/board_connector_sector_prepared_routes.gd","res://core/map/board_trace_rendering.gd"]:epoch[path]=FileAccess.get_sha256(path)
@@ -93,17 +106,30 @@ func build(state:GameState,budget_ms:int=30000)->Dictionary:
 		var stored=FileAccess.open(CACHE,FileAccess.READ).get_var(false)
 		if stored is Dictionary:cache=stored
 	for candidate:Dictionary in candidates:
-		if cache.has(candidate.key) and cache[candidate.key] is Dictionary and valid(cache[candidate.key],candidate.source,state):
+		if use_cache and cache.has(candidate.key) and cache[candidate.key] is Dictionary and valid(cache[candidate.key],candidate.source,state):
 			return {"complete":true,"drawing":cache[candidate.key],"cache_hit":true,"ms":Time.get_ticks_msec()-started,"key":candidate.key,"optimized_body":candidate.optimized}
-	var attempts:Array=[];var result:Dictionary={}
+	# A failed search on body A must not delay an already valid drawing B.
+	# Check every complete prepared composition before expanding any roads.
+	var direct:Dictionary={};var direct_score:Array=[]
 	for candidate:Dictionary in candidates:
+		if not valid(candidate.source,candidate.source,state):continue
+		var score:Array=Strict.Rules.score(candidate.source)
+		if direct.is_empty() or Search.System.better(score,direct_score):direct=candidate;direct_score=score
+	if not direct.is_empty():
+		store(cache,direct.key,direct.source)
+		return {"complete":true,"drawing":direct.source,"cache_hit":false,"ms":Time.get_ticks_msec()-started,
+			"key":direct.key,"optimized_body":direct.optimized,"routing_strategy":"validated_prepared_composition","optimization_complete":false}
+	var attempts:Array=[];var result:Dictionary={}
+	var prepared_ms:int=Time.get_ticks_msec()-started
+	for index:int in candidates.size():
+		var candidate:Dictionary=candidates[index]
+		var remaining:int=until-Time.get_ticks_msec()-200
+		if remaining<=0:break
 		var solver:=Search.new();solver.extra_port_seed=true
-		result=solver.build_prepared(state,candidate.source,budget_ms)
+		result=solver.build_prepared(state,candidate.source,maxi(1,remaining/(candidates.size()-index)))
+		result.phase_ms=solver.timings;result.prepared_ms=prepared_ms
 		if result.complete and valid(result.drawing,candidate.source,state):
-			if cache.size()>=32:cache.clear()
-			cache[candidate.key]=result.drawing
-			var file:=FileAccess.open(CACHE+".pending",FileAccess.WRITE);assert(file!=null);file.store_var(cache,false);file.close()
-			assert(DirAccess.rename_absolute(ProjectSettings.globalize_path(CACHE+".pending"),ProjectSettings.globalize_path(CACHE))==OK)
+			store(cache,candidate.key,result.drawing)
 			result.cache_hit=false;result.key=candidate.key;result.optimized_body=candidate.optimized;result.ms=Time.get_ticks_msec()-started
 			return result
 		var audit:Dictionary={}
@@ -121,5 +147,12 @@ func build(state:GameState,budget_ms:int=30000)->Dictionary:
 		for i:int in solver.bank.size():
 			if solver.bank[i].is_empty():result.empty_groups.append(solver.connections[i].nodes)
 		attempts.append({"optimized_body":candidate.optimized,"reason":result.get("reason","strict_final_audit"),"ms":result.ms,"empty_groups":result.empty_groups,"audit":audit})
+	if result.is_empty():result={"complete":false,"reason":"deadline"}
 	result.attempts=attempts;result.ms=Time.get_ticks_msec()-started
 	return result
+
+static func store(cache:Dictionary,key:String,drawing:Dictionary)->void:
+	if cache.size()>=32:cache.clear()
+	cache[key]=drawing
+	var file:=FileAccess.open(CACHE+".pending",FileAccess.WRITE);assert(file!=null);file.store_var(cache,false);file.close()
+	assert(DirAccess.rename_absolute(ProjectSettings.globalize_path(CACHE+".pending"),ProjectSettings.globalize_path(CACHE))==OK)
