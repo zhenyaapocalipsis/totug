@@ -1,0 +1,125 @@
+extends RefCounted
+const Search=preload("res://core/map/board_prepared_router.gd")
+const Packets=preload("res://../../hs_unity/render/board_connector_prepared_packets.gd")
+const States=preload("res://../../hs_unity/render/board_connector_geometry_states.gd")
+const Native=preload("res://../../hs_unity/render/board_connector_native_fragments.gd")
+const Strict=preload("res://../../hs_unity/render/board_connector_scored_choice.gd")
+const Identity=preload("res://../../hs_unity/render/board_connector_sector_prepared_routes.gd")
+const CACHE=Packets.ROOT+"constructor_cache.bin"
+var profiles:Array=[]
+
+func seed_drawing(state:GameState,optimized:bool=true)->Dictionary:
+	assert(state.layout.player_count==4)
+	var catalogue:Dictionary=JSON.parse_string(FileAccess.get_file_as_string(Packets.ROOT+"prefab_bodies.json"))
+	var inputs:Dictionary=JSON.parse_string(FileAccess.get_file_as_string(Packets.ROOT+"../inputs.json"))
+	var native:Dictionary=JSON.parse_string(FileAccess.get_file_as_string(Packets.ROOT+"native_fragments.json"))
+	var families:Dictionary={}
+	for family:Dictionary in catalogue.families:
+		if int(family.players)==4:families[family.slot+"/"+family.tile+"/"+str(int(family.rotation))]=family
+	var result:Dictionary={"size":[641,314],"frame_bounds":[4,4,633,306],"sites":{},"rings":{},"slots":{},"ports":{},
+		"traces":[],"trace_ends":[],"normal_city_entries":true,"city_gap":4,"ring_gap":4,"ring_city_gap":4,
+		"city_trace_gap":2,"parallel_trace_gap":2,"ring_trace_gap":2,"city_corner_gap":2,"short_diagonal_ring_nodes":[],
+		"tile_cells":inputs.layouts["4"].cells,"grid":false}
+	profiles=[];var local_profiles:Dictionary={};var builder:=BoardData.make_builder()
+	for slot:String in state.layout.hex_by_slot:
+		var tile:String=state.layout.hex_by_slot[slot];var angle:int=int(state.layout.rotations[slot])
+		var family:Dictionary=families[slot+"/"+tile+"/"+str(angle)]
+		var mask:int=Native.effective_mask(state,slot,inputs.layouts["4"],builder)
+		var profile:Dictionary=native.profiles[tile+"/"+str(angle)][str(mask)]
+		var choices:Array=States.available(family,mask,profile)
+		if choices.is_empty():return {}
+		var asset:Dictionary=choices[-1] if optimized else choices[0]
+		var part:Dictionary=asset.prefab;local_profiles[slot]=profile;profiles.append({"prefix":slot,"profile":profile})
+		for node:String in part.sites:
+			var city:Dictionary=part.sites[node].duplicate(true);var troop:Dictionary={}
+			for member:String in city.slots:troop[renamed(member,slot)]=city.slots[member]
+			city.slots=troop;result.sites[renamed(node,slot)]=city
+		for node:String in part.rings:result.rings[renamed(node,slot)]=part.rings[node].duplicate()
+		for node:String in part.slots:result.slots[renamed(node,slot)]=part.slots[node].duplicate(true)
+		for i:int in part.trace_ends.size():
+			result.trace_ends.append(part.trace_ends[i].map(func(node):return renamed(node,slot)))
+			result.traces.append(part.traces[i].duplicate())
+		for node:String in profile.rendering.short_diagonal_ring_nodes:result.short_diagonal_ring_nodes.append(slot+":"+node)
+	for wire:Dictionary in inputs.layouts["4"].adjacency:
+		var opposite:String=BoardBuilder.OPPOSITE_DIR[wire.dir]
+		if not local_profiles[wire.a].ports.has(wire.dir) or not local_profiles[wire.b].ports.has(opposite):continue
+		var a:String=wire.a+":"+local_profiles[wire.a].ports[wire.dir]
+		var b:String=wire.b+":"+local_profiles[wire.b].ports[opposite]
+		result.trace_ends.append([a,b]);var pa:=Search.Chains.Repair._node_rect(result,a).get_center().floor()
+		var pb:=Search.Chains.Repair._node_rect(result,b).get_center().floor()
+		result.traces.append([pa.x,pa.y,pb.x,pa.y,pb.x,pb.y])
+	assert(Native.matches_drawing(result,profiles))
+	result.fixed_sites=result.sites.keys()
+	return result
+
+static func renamed(node:String,slot:String)->String:return slot+":"+node.get_slice(":",1)
+
+static func same_value(a,b)->bool:
+	if (a is int or a is float) and (b is int or b is float):return a==b
+	if typeof(a)!=typeof(b):return false
+	if a is Array:
+		if a.size()!=b.size():return false
+		for i:int in a.size():
+			if not same_value(a[i],b[i]):return false
+		return true
+	if a is Dictionary:
+		if a.size()!=b.size():return false
+		for key in a:
+			if not b.has(key) or not same_value(a[key],b[key]):return false
+		return true
+	return a==b
+
+func valid(drawing:Dictionary,source:Dictionary,state:GameState)->bool:
+	if drawing.get("traces",[]).size()!=source.trace_ends.size():return false
+	for path:Array in drawing.traces:
+		if path.size()<4:return false
+	return not drawing.is_empty() and same_value(drawing.get("sites",{}),source.sites) and drawing.get("trace_ends",[])==source.trace_ends \
+		and Native.matches_drawing(drawing,profiles) and Search.Quality.topology_issues(drawing,state.graph).is_empty() \
+		and Identity.identity_entry_issues(drawing).is_empty() and Strict.valid(drawing) and Strict.no_shoulders(drawing)
+
+func build(state:GameState,budget_ms:int=30000)->Dictionary:
+	var started:int=Time.get_ticks_msec()
+	assert(FileAccess.get_sha256("res://core/map/board_frame_router.gd")==Search.PARENT_SHA,"Prepared search must be reviewed after parent search changes")
+	var epoch:Dictionary=Packets.geometry_sources()
+	for path:String in ["res://core/map/board_prepared_constructor.gd","res://core/map/board_prepared_router.gd","res://../../hs_unity/render/board_connector_scored_choice.gd","res://../../hs_unity/render/board_connector_drawing_rules.gd","res://../../hs_unity/render/board_connector_sector_prepared_routes.gd","res://core/map/board_trace_rendering.gd"]:epoch[path]=FileAccess.get_sha256(path)
+	var candidates:Array=[];var keys:Dictionary={}
+	for optimized:bool in [true,false]:
+		var source:Dictionary=seed_drawing(state,optimized)
+		if source.is_empty():return {"complete":false,"reason":"prepared_module_missing"}
+		var key:String=JSON.stringify([source,epoch],"",true,true).sha256_text()
+		if not keys.has(key):candidates.append({"source":source,"key":key,"optimized":optimized});keys[key]=true
+	var cache:Dictionary={}
+	if FileAccess.file_exists(CACHE):
+		var stored=FileAccess.open(CACHE,FileAccess.READ).get_var(false)
+		if stored is Dictionary:cache=stored
+	for candidate:Dictionary in candidates:
+		if cache.has(candidate.key) and cache[candidate.key] is Dictionary and valid(cache[candidate.key],candidate.source,state):
+			return {"complete":true,"drawing":cache[candidate.key],"cache_hit":true,"ms":Time.get_ticks_msec()-started,"key":candidate.key,"optimized_body":candidate.optimized}
+	var attempts:Array=[];var result:Dictionary={}
+	for candidate:Dictionary in candidates:
+		var solver:=Search.new();solver.extra_port_seed=true
+		result=solver.build_prepared(state,candidate.source,budget_ms)
+		if result.complete and valid(result.drawing,candidate.source,state):
+			if cache.size()>=32:cache.clear()
+			cache[candidate.key]=result.drawing
+			var file:=FileAccess.open(CACHE+".pending",FileAccess.WRITE);assert(file!=null);file.store_var(cache,false);file.close()
+			assert(DirAccess.rename_absolute(ProjectSettings.globalize_path(CACHE+".pending"),ProjectSettings.globalize_path(CACHE))==OK)
+			result.cache_hit=false;result.key=candidate.key;result.optimized_body=candidate.optimized;result.ms=Time.get_ticks_msec()-started
+			return result
+		var audit:Dictionary={}
+		if result.has("drawing"):
+			var d:Dictionary=result.drawing
+			var moves:Array=[]
+			for id:String in d.sites:
+				if not same_value(d.sites[id].rect,candidate.source.sites[id].rect):moves.append([id,candidate.source.sites[id].rect,d.sites[id].rect])
+			audit={"same_cities":d.sites==candidate.source.sites,"same_edge_order":d.trace_ends==candidate.source.trace_ends,
+				"native":Native.matches_drawing(d,profiles),"topology":Search.Quality.topology_issues(d,state.graph).slice(0,3),
+				"identity":Identity.identity_entry_issues(d).slice(0,3),"raw":Strict.raw_valid(d),"score":Strict.Rules.score(d),
+				"painted":Strict.Rules.Rendering.inspect(d).slice(0,3),"entries":Strict.Rules.Rendering.entry_issues(d).slice(0,3),"no_shoulders":Strict.no_shoulders(d),"city_moves":moves.slice(0,5)}
+		result.erase("drawing");result.complete=false
+		result.empty_groups=[]
+		for i:int in solver.bank.size():
+			if solver.bank[i].is_empty():result.empty_groups.append(solver.connections[i].nodes)
+		attempts.append({"optimized_body":candidate.optimized,"reason":result.get("reason","strict_final_audit"),"ms":result.ms,"empty_groups":result.empty_groups,"audit":audit})
+	result.attempts=attempts;result.ms=Time.get_ticks_msec()-started
+	return result
