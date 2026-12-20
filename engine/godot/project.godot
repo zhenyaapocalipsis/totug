@@ -9,6 +9,10 @@ config/name="Tyrants of the Underdark"
 config/features=PackedStringArray("4.7", "GDScript")
 run/main_scene="res://scenes/launcher.tscn"
 
+[editor_plugins]
+
+enabled=PackedStringArray("res://addons/board_source_provenance/plugin.cfg")
+
 [debug]
 
 gdscript/warnings/untyped_declaration=1

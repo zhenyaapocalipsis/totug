@@ -21,6 +21,10 @@ engine/godot/build_info.gd.uid
 engine/build/version.txt
 engine/build/patches/
 engine/build/releases/
+engine/build/deploy-source/
+engine/build/deploy-release/
+engine/build/release_source_paths.json
+engine/build/published-release.json
 *.tdpatch
 
 # Update signing private key (lives in ~/.ssh, never in git)

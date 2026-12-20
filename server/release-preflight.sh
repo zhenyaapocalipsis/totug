@@ -10,6 +10,7 @@ echo 'LIVE BUILD'
 cut -d' ' -f1,2 /opt/tyrants/www/version.txt
 echo 'ENGINE'
 /opt/tyrants/godot --version
+stat -c 'Engine bytes: %s' /opt/tyrants/godot
 echo 'RECENT SERVER LOG'
 journalctl -u tyrants -n 8 --no-pager -o cat
 REMOTE
