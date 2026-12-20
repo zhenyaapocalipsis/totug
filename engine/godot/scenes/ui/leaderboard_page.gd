@@ -19,7 +19,7 @@ const COLUMNS := [["#", 26], ["NAME", 150], ["RANK", 80], ["RATING", 48], ["GAME
 
 ## Мировые рекорды (RecordBook, владелец 2026-10-11): кто первым поставил.
 const RECORD_COLUMNS := [["RECORD", 140], ["BEST", 40], ["HOLDER", 130], ["DATE", 70]]
-const MODES := {"players": "PLAYERS", "team": "PLAYERS 2V2", "2": "RECORDS 2P", "3": "RECORDS 3P",
+const MODES := {"players": "PLAYERS", "team": "PLAYERS 2V2", "2": "RECORDS 2P",
 	"4": "RECORDS 4P", "2v2": "RECORDS 2V2"}
 ## Таблицы игроков (остальные режимы — рекорды): обычный рейтинг и 2v2 (Team-5).
 const PLAYER_MODES := ["players", "team"]

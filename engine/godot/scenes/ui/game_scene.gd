@@ -14,7 +14,7 @@ const PageText := preload("res://scenes/page_text.gd")
 ## Файлом, а не глобальным именем класса: так экран виден и без кэша редактора.
 const TutorialOfferScreen := preload("res://scenes/ui/tutorial_offer_screen.gd")
 const DealingOverlay := preload("res://scenes/ui/dealing_overlay.gd")
-var _board_thread: Thread
+var _local_stock: BoardStock
 var _building := false
 var _pending_game := {}
 
@@ -40,7 +40,7 @@ func _ready() -> void:
 		elif arg == "--bots":
 			bots = true
 
-	if players >= GameScreen.MIN_PLAYERS:
+	if players in GameScreen.AVAILABLE_PLAYER_COUNTS:
 		_start_game(GameScreen.player_ids_for(players), game_seed, mode, bots, teams, god)
 		return
 
@@ -106,6 +106,7 @@ func _clear() -> void:
 ## вопроса).
 func _show_lobby(kind: String, count: int = 2, mode: String = GameSetup.MODE_STANDARD,
 		address: String = "", invite: String = "", teams: bool = false) -> void:
+	_close_local_stock()
 	for child in get_children():
 		child.queue_free()
 	_close_net()
@@ -210,7 +211,7 @@ func _start_replay(file: String) -> void:
 
 func _start_game(player_ids: Array[String], game_seed: int, mode: String, bots: bool = false,
 		teams: bool = false, god: bool = false) -> void:
-	if _building: return
+	if _building or not player_ids.size() in GameScreen.AVAILABLE_PLAYER_COUNTS:return
 	_building = true
 	for child in get_children():
 		child.queue_free()
@@ -229,33 +230,29 @@ func _start_game(player_ids: Array[String], game_seed: int, mode: String, bots: 
 				PlayerProfile.seats[pid] = BotNames.profile(pid)
 	var loading := DealingOverlay.new()
 	add_child(loading)
-	# Render the loading screen before preparing the state; route on a worker
-	# so its animated indicator and the window keep responding throughout.
-	await get_tree().process_frame
-	await get_tree().process_frame
-	var state := GameSetup.new_game(player_ids,game_seed,[],false,true,true,mode,teams)
-	BoardSchematic.warm_up(state)
-	_pending_game = {"state":state,"ids":player_ids,"seed":game_seed,"mode":mode,"bots":bots,"bot_ids":bot_ids,"teams":teams,"god":god}
-	_board_thread = Thread.new()
-	var error := _board_thread.start(func(): return BoardSchematic.build(state))
-	if error != OK:
-		_board_thread = null
-		_building = false
-		push_error("Board worker could not start: %d" % error)
-		_show_setup(game_seed)
+	if _local_stock==null:_local_stock=BoardStock.new("user://local_board_stock/")
+	_local_stock.request(player_ids.size())
+	_pending_game = {"ids":player_ids,"seed":game_seed,"mode":mode,"bots":bots,"bot_ids":bot_ids,"teams":teams,"god":god}
 
 
 func _process(_delta: float) -> void:
-	if _board_thread == null or _board_thread.is_alive(): return
-	var schematic: Dictionary = _board_thread.wait_to_finish()
-	_board_thread = null
+	if _local_stock==null:return
+	_local_stock.tick()
+	if not _building:return
+	var entry:Dictionary=_local_stock.take((_pending_game.ids as Array).size())
+	if entry.is_empty():return
 	_building = false
 	var job := _pending_game
 	_pending_game = {}
-	var state: GameState = job["state"]
-	var prepared := {"state":state,"board":StateView.board_snapshot(state,schematic)}
+	var state:=GameSetup.new_game(job.ids,job.seed,[],false,true,true,job.mode,job.teams,[],[],[],entry.seed)
+	if not BoardStock.same_layout(entry,state):
+		_local_stock.release_layout(state.layout);push_error("Local stock layout mismatch");_show_setup(job.seed);return
+	var prepared := {"state":state,"board":StateView.board_snapshot(state,entry.schematic)}
 	_clear()
 	var screen := GameScreen.new(job["seed"],[],job["ids"],job["mode"],{},job["bot_ids"],job["teams"],job["god"],prepared)
+	var stock:BoardStock=_local_stock
+	screen.local_game_completed.connect(func():stock.complete_layout(state.layout))
+	screen.tree_exiting.connect(func():stock.release_layout(state.layout))
 	if job["god"]:
 		screen.board_generation_requested.connect(func():
 			var next_seed := randi()
@@ -268,9 +265,10 @@ func _process(_delta: float) -> void:
 
 
 func _exit_tree() -> void:
-	if _board_thread != null:
-		_board_thread.wait_to_finish()
-		_board_thread = null
+	_close_local_stock()
+
+func _close_local_stock():
+	if _local_stock!=null:_local_stock.close();_local_stock=null
 
 
 ## WATCH во вкладке FRIENDS — режим зрителя: просим сервер по связи меню,

@@ -23,7 +23,7 @@ static func reference_for(builder:RefCounted,state:GameState,drawing:Dictionary)
 	return {}
 
 static func validate(state:GameState,drawing:Dictionary)->bool:
-	if drawing.is_empty() or int(state.layout.get("player_count",0))!=4:return false
+	if drawing.is_empty() or not int(state.layout.get("player_count",0)) in [2,4]:return false
 	Factory.prepared_mutex.lock()
 	var builder:=Prepared.new();var reference:Dictionary=reference_for(builder,state,drawing)
 	var good:bool=not reference.is_empty() and Prepared.Zones.issues(drawing).is_empty() and Prepared.Strict.Rules.Rendering.inspect(drawing).is_empty() and Prepared.Strict.Rules.Rendering.entry_issues(drawing).is_empty()
@@ -72,4 +72,4 @@ static func build_locked(state:GameState,entry:Dictionary,budget_ms:int,cancelle
 	return {"ready":ready,"entry":saved,"ms":Time.get_ticks_msec()-started}
 
 static func entry_for(state:GameState,drawing:Dictionary,epoch:String)->Dictionary:
-	return {"players":4,"seed":int(state.layout.seed),"layout":layout_key(state.layout),"fingerprint":epoch,"independent_deal":true,"schematic":drawing}
+	return {"players":int(state.layout.player_count),"seed":int(state.layout.seed),"layout":layout_key(state.layout),"fingerprint":epoch,"independent_deal":true,"schematic":drawing}

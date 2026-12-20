@@ -36,24 +36,25 @@ func for_game(result:Dictionary,state:GameState)->Dictionary:
 	return drawing
 
 func seed_drawing(state:GameState,optimized:bool=true)->Dictionary:
-	assert(state.layout.player_count==4)
+	assert(int(state.layout.player_count) in [2,4])
+	var players:int=int(state.layout.player_count)
 	var catalogue:Dictionary=Packets.catalogue()
 	if catalogue.get("families",[]).is_empty():return {}
 	var inputs:Dictionary=Packets.inputs()
 	var native:Dictionary=Packets.native()
 	var families:Dictionary={}
 	for family:Dictionary in catalogue.families:
-		if int(family.players)==4:families[family.slot+"/"+family.tile+"/"+str(int(family.rotation))]=family
+		if int(family.players)==players:families[family.slot+"/"+family.tile+"/"+str(int(family.rotation))]=family
 	var result:Dictionary={"size":[641,314],"frame_bounds":[4,4,633,306],"sites":{},"rings":{},"slots":{},"ports":{},
 		"traces":[],"trace_ends":[],"normal_city_entries":true,"city_gap":4,"ring_gap":4,"ring_city_gap":4,
 		"city_trace_gap":2,"parallel_trace_gap":2,"ring_trace_gap":2,"city_corner_gap":2,"short_diagonal_ring_nodes":[],
-		"tile_cells":inputs.layouts["4"].cells,"grid":false}
+		"tile_cells":inputs.layouts[str(players)].cells,"grid":false}
 	profiles=[];var local_profiles:Dictionary={};var assets:Dictionary={};var builder:=BoardData.make_builder()
 	for slot:String in state.layout.hex_by_slot:
 		var tile:String=state.layout.hex_by_slot[slot];var angle:int=int(state.layout.rotations[slot])
 		var family:Dictionary=families.get(slot+"/"+tile+"/"+str(angle),{})
 		if family.is_empty():return {}
-		var mask:int=Native.effective_mask(state,slot,inputs.layouts["4"],builder)
+		var mask:int=Native.effective_mask(state,slot,inputs.layouts[str(players)],builder)
 		var profile:Dictionary=native.get("profiles",{}).get(tile+"/"+str(angle),{}).get(str(mask),{})
 		if profile.is_empty():return {}
 		var choices:Array=States.available(family,mask,profile)
@@ -71,7 +72,7 @@ func seed_drawing(state:GameState,optimized:bool=true)->Dictionary:
 			result.trace_ends.append(part.trace_ends[i].map(func(node):return renamed(node,slot)))
 			result.traces.append(part.traces[i].duplicate())
 		for node:String in profile.rendering.short_diagonal_ring_nodes:result.short_diagonal_ring_nodes.append(slot+":"+node)
-	for wire:Dictionary in inputs.layouts["4"].adjacency:
+	for wire:Dictionary in inputs.layouts[str(players)].adjacency:
 		var opposite:String=BoardBuilder.OPPOSITE_DIR[wire.dir]
 		if not local_profiles[wire.a].ports.has(wire.dir) or not local_profiles[wire.b].ports.has(opposite):continue
 		var a:String=wire.a+":"+local_profiles[wire.a].ports[wire.dir]

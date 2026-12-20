@@ -22,9 +22,12 @@ var cancel_mutex:=Mutex.new()
 var closing:bool=false
 var next_yield:int=0
 var options:Dictionary={}
+var players:int=4
+var next_refresh:int=0
 
 func _init(directory:String,settings:Dictionary={}):
-	options=settings;store=Store.new(directory);rng.randomize()
+	players=int(settings.get("players",4))
+	options=settings;store=Store.new(directory,players);rng.randomize()
 	epoch=String(settings.fingerprint) if settings.has("fingerprint") else Builder.fingerprint()
 	target=clampi(int(settings.get("target",ProjectSettings.get_setting("board/stock_target",32))),2,Store.MAX_ENTRIES)
 	budget_ms=maxi(1,int(settings.get("budget_ms",ProjectSettings.get_setting("board/stock_budget_ms",180000))))
@@ -32,12 +35,20 @@ func _init(directory:String,settings:Dictionary={}):
 	rest_ms=maxi(0,int(settings.get("rest_ms",4)))
 	generating=bool(settings.get("generate",true))
 
-func count()->int:return ready.size()
+func count()->int:return ready.filter(func(entry):return store.available(entry.layout)).size()
 func stored_count()->int:return store.entries.size()
 
 func take()->Dictionary:
-	if ready.is_empty():return {}
-	var entry:Dictionary=ready.pop_front();store.touch(int(entry.seed));return entry.duplicate(true)
+	while not ready.is_empty():
+		var entry:Dictionary=ready.pop_front()
+		if store.reserve(entry.layout):store.touch(int(entry.seed));return entry.duplicate(true)
+	return {}
+
+func complete_layout(layout:String)->bool:
+	ready=ready.filter(func(entry):return String(entry.layout)!=layout)
+	return store.complete_layout(layout)
+
+func release(layout:String):store.release(layout)
 
 func cancelled()->bool:
 	cancel_mutex.lock();var stopped:bool=closing;cancel_mutex.unlock()
@@ -52,6 +63,9 @@ func tick():
 		if not WorkerThreadPool.is_task_completed(task):return
 		WorkerThreadPool.wait_for_task_completion(task);task=-1;finish()
 	var now:int=Time.get_ticks_msec()
+	if not store.healthy:return
+	if store.history_pending and not store.save_index():return
+	if now>=next_refresh:store.refresh();next_refresh=now+1000
 	if now<retry_after:return
 	# Warm an existing disk entry before generating anything new. On every
 	# restart and every change of epoch it passes the current whole-board
@@ -60,11 +74,13 @@ func tick():
 	candidates.sort_custom(func(a,b):return int(a.get("uses",0))<int(b.get("uses",0)))
 	if ready.size()<HOT_SIZE:
 		for item:Dictionary in candidates:
+			if store.completed.has(item.get("layout_id","")) or store.reserved.has(item.get("layout_id","")):continue
 			if ready.any(func(old):return int(old.seed)==int(item.seed)) or now<int(blocked.get(item.seed,0)):continue
 			start({"descriptor":item,"draft":false});return
 	if not generating:return
 	if not store.draft.is_empty():start({"descriptor":store.draft,"draft":true});return
-	if store.entries.size()>=target:return
+	var available_count:int=store.entries.filter(func(item):return not store.reserved.has(item.get("layout_id","")) and not store.completed.has(item.get("layout_id",""))).size()
+	if available_count>=target:return
 	var seed_value:int=rng.randi()
 	while store.entries.any(func(item):return int(item.seed)==seed_value):seed_value=rng.randi()
 	start({"seed":seed_value})
@@ -72,7 +88,12 @@ func tick():
 func start(job:Dictionary):
 	var seed_value:int=int(job.get("seed",job.get("descriptor",{}).get("seed",0)))
 	var ids:Array[String]=["red","blue","green","purple"]
+	ids=ids.slice(0,players)
 	var state:=GameSetup.new_game(ids,seed_value)
+	var layout:String=Builder.layout_key(state.layout)
+	if not store.available(layout):
+		if job.has("descriptor") and store.completed.has(Store.layout_id(layout)):store.discard(seed_value,bool(job.get("draft",false)))
+		retry_after=Time.get_ticks_msec()+100;return
 	building=job.duplicate(true);building.seed=seed_value
 	next_yield=Time.get_ticks_msec()+8
 	task=WorkerThreadPool.add_task(work.bind(state,job),false)
@@ -87,6 +108,7 @@ func work(state:GameState,job:Dictionary):
 
 func finish():
 	var now:int=Time.get_ticks_msec();var entry:Dictionary=result.get("entry",{})
+	if not entry.is_empty() and not store.available(String(entry.get("layout",""))):result={};building={};return
 	if not entry.is_empty() and store.save_entry(entry,bool(result.get("ready",false))):
 		failures=0;last_error=""
 		if result.get("ready",false):
@@ -107,4 +129,8 @@ func close():
 		WorkerThreadPool.wait_for_task_completion(task);task=-1
 		if result.get("draft") is Dictionary:store.save_entry(result.draft,false)
 		elif not result.get("entry",{}).is_empty():store.save_entry(result.entry,bool(result.get("ready",false)))
+	if store.history_pending:
+		for attempt:int in 20:
+			if store.save_index():break
+			OS.delay_msec(5)
 	result={};building={}

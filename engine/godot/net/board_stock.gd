@@ -10,10 +10,13 @@ extends RefCounted
 ## доску (раскладку всё равно сверяем: same_layout).
 
 const SIZE := 2                  # чертежей в запасе на каждое число игроков
-const COUNTS: Array[int] = [2, 3, 4]
+const COUNTS: Array[int] = [2, 4]
 const BUDGET_MS := BoardSchematic.NO_BUDGET   # на один чертёж в запас — без спешки
 const Persistent=preload("res://net/board_stock_pool.gd")
 var persistent:RefCounted=null
+var pools:Dictionary={}
+var _next_pool:int=4
+var _requested:int=4
 
 var _ready := {}       # число игроков -> [{"seed", "layout", "schematic"}]
 var _task := -1
@@ -28,19 +31,39 @@ func _init(directory:String="",options:Dictionary={}) -> void:
 	_rng.randomize()
 	for n: int in COUNTS:
 		_ready[n] = []
-	if directory!="":persistent=Persistent.new(directory,options)
+	if directory!="":
+		persistent=Persistent.new(directory,options);pools[4]=persistent
+		var two:Dictionary=options.duplicate();two.players=2
+		pools[2]=Persistent.new(directory.trim_suffix("/")+"/two/",two)
 
 
 ## Готовый чертёж на players игроков: {"seed", "layout", "schematic"} или пусто.
 func take(players: int) -> Dictionary:
-	if persistent!=null:return persistent.take() if players==4 else {}
+	if persistent!=null:
+		_requested=players
+		return pools[players].take() if pools.has(players) else {}
 	var list: Array = _ready.get(players, [])
 	return list.pop_front() if not list.is_empty() else {}
 
 
 func count(players: int) -> int:
-	if persistent!=null:return persistent.count() if players==4 else 0
+	if persistent!=null:return pools[players].count() if pools.has(players) else 0
 	return (_ready.get(players, []) as Array).size()
+
+func request(players:int):
+	if players in COUNTS:_requested=players
+
+func complete_layout(layout:Dictionary)->bool:
+	var players:int=int(layout.get("player_count",0))
+	return pools[players].complete_layout(Persistent.Builder.layout_key(layout)) if pools.has(players) else false
+
+func release_layout(layout:Dictionary):
+	var players:int=int(layout.get("player_count",0))
+	if pools.has(players):pools[players].release(Persistent.Builder.layout_key(layout))
+
+func reserve_layout(layout:Dictionary):
+	var players:int=int(layout.get("player_count",0))
+	if pools.has(players):pools[players].store.reserve(Persistent.Builder.layout_key(layout))
 
 
 ## Раскладка партии та же, что у чертежа из запаса.
@@ -52,7 +75,15 @@ static func same_layout(entry: Dictionary, state: GameState) -> bool:
 ## Каждый кадр сервера: забрать достроенный чертёж, начать следующий.
 ## Строится по одному за раз — ядро одно.
 func tick() -> void:
-	if persistent!=null:persistent.tick();return
+	if persistent!=null:
+		# One construction worker across both sizes, including warm-up.
+		for pool:RefCounted in pools.values():
+			if pool.task>=0:pool.tick();return
+		var first:int=_requested if pools.has(_requested) and count(_requested)==0 else _next_pool
+		for players:int in [first,6-first]:
+			pools[players].tick()
+			if pools[players].task>=0:_next_pool=6-players;return
+		return
 	if _task >= 0:
 		if not WorkerThreadPool.is_task_completed(_task):
 			return
@@ -97,7 +128,9 @@ func _build(state: GameState) -> void:
 
 ## Сервер закрывается: фоновую задачу дождаться (бросить поток нельзя).
 func close() -> void:
-	if persistent!=null:persistent.close();return
+	if persistent!=null:
+		for pool:RefCounted in pools.values():pool.close()
+		return
 	if _task >= 0:
 		WorkerThreadPool.wait_for_task_completion(_task)
 		_task = -1

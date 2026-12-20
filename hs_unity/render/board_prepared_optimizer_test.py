@@ -28,14 +28,14 @@ def run(seed, mode, pictures, budget_ms, group='', baseline=False, seeds=None):
         assert len(fixtures) >= 158
         payload['fixtures'] = fixtures
     try:
-        script = {'contract':'board_prepared_optimizer_contract.gd', 'corpus':'board_prepared_optimizer_corpus.gd','pair_corpus':'board_prepared_optimizer_corpus.gd','zones':'board_prepared_zone_probe.gd','embedding':'board_prepared_embedding_probe.gd','runtime':'board_prepared_runtime_probe.gd','stock':'board_prepared_stock_contract.gd','persistent_stock':'board_persistent_stock_contract.gd','seed_regression':'board_persistent_seed_regression.gd','persistent_net':'board_persistent_net_contract.gd'}.get(mode,'board_prepared_optimizer_test.gd')
+        script = {'contract':'board_prepared_optimizer_contract.gd', 'corpus':'board_prepared_optimizer_corpus.gd','pair_corpus':'board_prepared_optimizer_corpus.gd','zones':'board_prepared_zone_probe.gd','embedding':'board_prepared_embedding_probe.gd','runtime':'board_prepared_runtime_probe.gd','stock':'board_prepared_stock_contract.gd','persistent_stock':'board_persistent_stock_contract.gd','seed_regression':'board_persistent_seed_regression.gd','persistent_net':'board_persistent_net_contract.gd','persistent_modes':'board_persistent_modes_contract.gd','persistent_two':'board_persistent_two_contract.gd','persistent_local':'board_persistent_local_contract.gd'}.get(mode,'board_prepared_optimizer_test.gd')
         sources = script_closure(ROOT/'hs_unity/render'/script)
         sources.add(ROOT/'hs_unity/render/board_prepared_optimizer_test.py')
         payload['source_sha256']={path.relative_to(ROOT).as_posix():digest(path) for path in sorted(sources)}
         write(packet, payload)
         code = subprocess.run([
             'C:/godot/Godot_v4.7.2-stable_win64_console.exe', '--headless',
-            *([] if mode=='persistent_net' else ['--quit-after','1']), '--path', str(ROOT / 'engine/godot'),
+            *([] if mode in ('persistent_net','persistent_local') else ['--quit-after','1']), '--path', str(ROOT / 'engine/godot'),
             '--log-file', str(folder / 'engine.log'), '--script',
             'res://../../hs_unity/render/' + script, '--',
             packet.relative_to(OUT).as_posix(), reply.relative_to(OUT).as_posix()
@@ -49,12 +49,13 @@ def run(seed, mode, pictures, budget_ms, group='', baseline=False, seeds=None):
         proof['source_sha256']=payload['source_sha256']
         checkpoint = OUT / 'sector_inputs/c8_rebound/current_checkpoint.json'
         data = read(checkpoint)
-        checks=mode in ('contract','corpus','pair_corpus','zones','runtime','stock','embedding','persistent_stock','seed_regression','persistent_net')
+        checks=mode in ('contract','corpus','pair_corpus','zones','runtime','stock','embedding','persistent_stock','seed_regression','persistent_net','persistent_modes','persistent_two','persistent_local')
         record = {
             **proof, 'report': reply.relative_to(OUT).as_posix(), 'report_sha256': digest(reply)
         }
         if checks:
             data.setdefault('optimizer_checks',{})[mode]=record
+            if mode=='persistent_net':data['optimizer_checks'][mode+'_'+(group or 'four')]=record
         else:
             probes=data.setdefault('optimizer_probes',{})
             probes[f'{seed}/{mode}/{"baseline" if baseline else "best"}']=record
@@ -82,7 +83,7 @@ def run(seed, mode, pictures, budget_ms, group='', baseline=False, seeds=None):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser()
     parser.add_argument('--seed', type=int, default=2026122007)
-    parser.add_argument('--mode', choices=['inspect', 'tensor', 'fan', 'pairs', 'cities', 'quick', 'full', 'contract', 'corpus','pair_corpus','zones','runtime','stock','embedding','persistent_stock','seed_regression','persistent_net'], default='inspect')
+    parser.add_argument('--mode', choices=['inspect', 'tensor', 'fan', 'pairs', 'cities', 'quick', 'full', 'contract', 'corpus','pair_corpus','zones','runtime','stock','embedding','persistent_stock','seed_regression','persistent_net','persistent_modes','persistent_two','persistent_local'], default='inspect')
     parser.add_argument('--budget-ms', type=int, default=600000)
     parser.add_argument('--pictures', action='store_true')
     parser.add_argument('--group',default='')

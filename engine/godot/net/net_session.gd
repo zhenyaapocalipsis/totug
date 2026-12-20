@@ -188,6 +188,7 @@ var rooms: Dictionary = {}      # code -> GameRoom
 ## по желанию). close() его дожидается и убирает.
 var board_stock: BoardStock = null
 var _waiting_for_stock:Dictionary={}
+var _completed_stock_rooms:Dictionary={}
 var peer_room: Dictionary = {}  # peer id -> code
 ## Поиск игры: число игроков -> очередь peer id (по порядку прихода) и кто
 ## стоит в очереди: peer id -> {needed, name, emblem, key}.
@@ -279,7 +280,7 @@ func _process(delta: float) -> void:
 	if not is_host:
 		_tick_watch(delta)
 		return
-	if board_stock != null and dedicated:
+	if board_stock != null:
 		board_stock.tick()
 		_tick_stock_waiters()
 	if not _dropping.is_empty():
@@ -287,6 +288,10 @@ func _process(delta: float) -> void:
 	if Time.get_ticks_msec() >= _next_sweep:
 		_sweep()
 	for room: GameRoom in rooms.values():
+		if room.started and room.server.state.game_over and not _completed_stock_rooms.has(room.code):
+			if _complete_board(room):
+				GameJournal.erase(room.code,saves_dir)
+				if room.seats.is_empty():rooms.erase(room.code);_completed_stock_rooms.erase(room.code)
 		# Настоящее время: скорость анимаций (Engine.time_scale) паузу не торопит.
 		var real := delta / Engine.time_scale if Engine.time_scale > 0.0 else 0.0
 		if room.tick_bans(real):
@@ -301,11 +306,13 @@ func _process(delta: float) -> void:
 
 ## Принимать подключения. dedicated — выделенный сервер: комнаты заводят
 ## сами игроки, сам сервер не играет.
-func serve(port: int, is_dedicated: bool = false) -> int:
+func serve(port: int, is_dedicated: bool = false, stock:BoardStock=null) -> int:
 	close()
+	board_stock=stock
 	var peer := ENetMultiplayerPeer.new()
 	var err := peer.create_server(port, MAX_SERVER_PEERS if is_dedicated else GameRoom.MAX_PLAYERS)
 	if err != OK:
+		if board_stock!=null:board_stock.close();board_stock=null
 		return err
 	multiplayer.multiplayer_peer = peer
 	is_host = true
@@ -328,15 +335,19 @@ func _load_saved_rooms() -> void:
 			continue
 		var room := GameRoom.restore(saved["header"], saved["intents"])
 		if room.server.state.game_over:
-			GameJournal.erase(code, saves_dir)
+			if _complete_board(room):GameJournal.erase(code, saves_dir)
 			continue
+		if board_stock!=null:board_stock.reserve_layout(room.server.state.layout)
 		rooms[room.code] = room
 		_log("room %s restored: %d moves replayed" % [room.code, (saved["intents"] as Array).size()])
 
 
 ## Хост по IP: одна комната, хост сидит за первым цветом.
 func host(port: int, player_count: int, mode: String, teams: bool = false) -> int:
-	var err := serve(port)
+	if not player_count in [2,4]:return ERR_INVALID_PARAMETER
+	var stock:BoardStock=board_stock;board_stock=null
+	if stock==null:stock=BoardStock.new("user://local_board_stock/")
+	var err := serve(port,false,stock)
 	if err != OK:
 		return err
 	var room := _new_room(player_count, mode, teams)
@@ -488,6 +499,7 @@ func close() -> void:
 			room.board_task = -1
 	rooms.clear()
 	_waiting_for_stock.clear()
+	_completed_stock_rooms.clear()
 	peer_room.clear()
 	queues.clear()
 	queued.clear()
@@ -750,6 +762,8 @@ func _create(version: int, player_count: int, mode: String, teams: bool) -> void
 	var peer := multiplayer.get_remote_sender_id()
 	if not _check_newcomer(peer, version):
 		return
+	if not player_count in [2,4]:
+		_refuse(peer,"Only 2-player and 4-player games are available");return
 	if rooms.size() >= MAX_ROOMS:
 		_refuse(peer, "The server is full, try again later")
 		return
@@ -767,6 +781,8 @@ func _queue(version: int, player_count: int, player_name: String, emblem: String
 	var peer := multiplayer.get_remote_sender_id()
 	if not _check_newcomer(peer, version):
 		return
+	if not player_count in [2,4]:
+		_refuse(peer,"Only 2-player and 4-player games are available");return
 	if not _name_free(peer, player_name, key):
 		return
 	# Очередь: ключ — размер стола, у 2 на 2 своя (queue_key).
@@ -820,7 +836,7 @@ func _match(needed: int) -> void:
 ## сида зависят полуколоды, которые игроки видят и банят.
 func _begin_bans(room: GameRoom) -> void:
 	room.stocked = board_stock.take(room.needed) if board_stock != null else {}
-	var independent:bool=room.stocked.get("independent_deal",false) or board_stock!=null and board_stock.persistent!=null and room.needed==4
+	var independent:bool=room.stocked.get("independent_deal",false) or board_stock!=null and board_stock.persistent!=null and room.needed in [2,4]
 	room.begin_bans(int(room.stocked["seed"]) if not room.stocked.is_empty() and not independent else _rng.randi(),room.stocked.get("seed",0) if independent else null)
 	_log("room %s bans: %s" % [room.code, room.ban_decks])
 	_broadcast_bans(room)
@@ -1039,11 +1055,14 @@ func _on_peer_disconnected(id: int) -> void:
 			_send(peer, "_left", [gone])
 		_broadcast_pause(room)
 		if room.seats.is_empty() and room.server.state.game_over:
+			if not _complete_board(room):return
 			rooms.erase(room.code)
+			_completed_stock_rooms.erase(room.code)
 			GameJournal.erase(room.code, saves_dir)
 			_log("room %s closed (finished)" % room.code)
 		return
 	if room.ban_phase:
+		_release_stocked(room)
 		# Ушёл из лобби банов: стол без него не раздать — остальные снова ищут.
 		for peer: int in room.seats:
 			peer_room.erase(peer)
@@ -1052,6 +1071,7 @@ func _on_peer_disconnected(id: int) -> void:
 		_log("room %s cancelled in bans (%s left)" % [room.code, gone])
 		return
 	if room.seats.is_empty() or (not dedicated and id == 1):
+		_release_stocked(room)
 		rooms.erase(room.code)
 		GameJournal.erase(room.code, saves_dir)
 		_log("room %s closed" % room.code)
@@ -1136,7 +1156,7 @@ func _start_room(room: GameRoom, game_seed: int) -> void:
 	if room.ban_phase:
 		return  # START в фазе банов не раздаёт: сначала баны
 	if not room.ban_order.is_empty():game_seed=room.ban_seed
-	if not dedicated:
+	if not dedicated and board_stock==null:
 		var dealt: Dictionary = room.start(game_seed)
 		_deliver(room, dealt["board"], dealt["views"])
 		return
@@ -1150,14 +1170,15 @@ func _start_room(room: GameRoom, game_seed: int) -> void:
 	# Стол поиска: запас доски взят ещё к лобби банов — его сид и раздаём.
 	var stocked: Dictionary = room.stocked if not room.ban_order.is_empty() \
 		else (board_stock.take(room.needed) if board_stock != null else {})
-	if stocked.is_empty() and board_stock!=null and board_stock.persistent!=null and room.needed==4:
-		stocked=board_stock.take(4)
+	if stocked.is_empty() and board_stock!=null and board_stock.persistent!=null and room.needed in [2,4]:
+		stocked=board_stock.take(room.needed)
 		if stocked.is_empty():
 			if not _waiting_for_stock.has(room.code):
 				_waiting_for_stock[room.code]=game_seed
 				for peer:int in room.seats:_send(peer,"_dealing",[])
 			return
 	_waiting_for_stock.erase(room.code)
+	room.stocked=stocked
 	if not stocked.is_empty():
 		if stocked.get("independent_deal",false):room.board_seed=int(stocked.seed)
 		else:game_seed = int(stocked["seed"])
@@ -1311,7 +1332,8 @@ func _room_apply(sender: int, d: Dictionary) -> void:
 		return
 	_feed_watchers(room, result["events"])
 	if room.server.state.game_over:
-		GameJournal.erase(room.code, saves_dir)
+		if _complete_board(room):GameJournal.erase(room.code, saves_dir)
+		else:_save_room(room)
 		_send_replay(room)
 		if not room.rated:
 			_rate_room(room)
@@ -1323,7 +1345,8 @@ func _room_apply(sender: int, d: Dictionary) -> void:
 ## рейтинг не меняется (решение владельца, 2026-09-27).
 func _abandon_room(room: GameRoom, pid: String) -> void:
 	var result := room.abandon(pid)
-	GameJournal.erase(room.code, saves_dir)
+	if _complete_board(room):GameJournal.erase(room.code, saves_dir)
+	else:_save_room(room)
 	var views: Dictionary = result["views"]
 	for peer: int in room.seats:
 		_send(peer, "_result", [GameServer.Error.OK, StateView.events_for(result["events"], room.seats[peer]),
@@ -1401,6 +1424,17 @@ func _room_pause(sender: int, on: bool) -> void:
 
 
 ## Партия в комнате окончена — пересчитать рейтинг (только выделенный сервер).
+func _complete_board(room:GameRoom)->bool:
+	if _completed_stock_rooms.has(room.code):return true
+	if room.needed in [2,4] and board_stock!=null and board_stock.persistent!=null and not board_stock.complete_layout(room.server.state.layout):return false
+	_completed_stock_rooms[room.code]=true
+	return true
+
+func _release_stocked(room:GameRoom):
+	if board_stock==null or room.stocked.is_empty():return
+	var players:int=int(room.stocked.get("players",room.needed))
+	if board_stock.pools.has(players):board_stock.pools[players].release(String(room.stocked.get("layout","")))
+
 func _rate_room(room: GameRoom) -> void:
 	room.rated = true
 	if ratings == null:

@@ -77,13 +77,14 @@ func _initialize():
 	verify(store.save_entry(entry,true),"Cannot atomically save a board")
 	var reopened:=Store.new(directory)
 	verify(reopened.entries.size()==1 and reopened.load_entry(reopened.entries[0])==entry,"Board did not survive a fresh store instance")
-	var settings:Dictionary={"fingerprint":epoch,"target":2,"budget_ms":100,"pause_ms":0,"rest_ms":0}
+	var settings:Dictionary={"fingerprint":epoch,"target":2,"budget_ms":100,"pause_ms":0,"rest_ms":0,"generate":false}
 	var pool:=Pool.new(directory,settings);pool.tick();wait_job(pool)
 	verify(pool.count()==1,"Disk board was not verified and warmed")
 	var taken:Dictionary=pool.take()
 	verify(taken.seed==seed_value and taken.independent_deal and BoardStock.same_layout(taken,first),"Ready board was not served with independent deal metadata")
 	verify(pool.count()==0 and pool.stored_count()==1,"Taking a reusable board deleted it from disk")
-	pool.tick();wait_job(pool);verify(pool.count()==1,"Reusable board was not warmed again");pool.close()
+	pool.tick();wait_job(pool);verify(pool.count()==0,"Reserved board was issued to another game")
+	pool.release(String(taken.layout));pool.tick();wait_job(pool);verify(pool.count()==1,"Unfinished board was not released");pool.close()
 	var session:=CaptureSession.new();session.dedicated=true;session.is_host=true;session.saves_dir=ProjectSettings.globalize_path(directory)
 	session.board_stock=BoardStock.new(directory,settings)
 	var waiting:=GameRoom.new("WAIT",4,GameSetup.MODE_STANDARD)

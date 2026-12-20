@@ -1,9 +1,13 @@
 {
   "schema": 1,
   "players": 4,
-  "families": 420,
-  "packet_count": 708,
-  "catalogue_sha256": "73030f5e5073eaff57f59a1be2567d5f612e11dff228d1c81c632656467ba6e0",
+  "supported_players": [
+    2,
+    4
+  ],
+  "families": 672,
+  "packet_count": 960,
+  "catalogue_sha256": "a52a02d81350dff3b8221eba1bcbd4c7b5299bafb16eb2eab5e3415f777bf6ce",
   "raw_packets_byte_identical": true,
   "source_sha256": {
     "hs_unity/render/board_connector_city_alignment.gd": "4997e07550e3855aa9d42ad83214b52be12860c09c8d692431dc1e282735be6c",
@@ -25,11 +29,11 @@
     "hs_unity/render/board_connector_geometry_states.gd": "5c782cd98ae99961536e3e356cc0c0b87405670fa1f554849af262fefaeaed1d",
     "engine/godot/core/map/board_prepared_optimizer.gd": "2200abc393ece5f83dbffcddfc112b5079df53050a4fa98f54982df3696538aa",
     "engine/godot/core/map/board_prepared_router.gd": "1adcffba0322a9741f944b8ab529e679a07f7a5725e1455a406e5ded6417fae8",
-    "engine/godot/core/map/board_prepared_constructor.gd": "d8462912195ce9dfb66d63be15f51a99464fccdbb1908ad0d6fadc1b0470e403",
+    "engine/godot/core/map/board_prepared_constructor.gd": "425cdb281f108019ad2e72076152c1e7e5c690b6081a67c926a44ce3a968e43c",
     "hs_unity/render/board_prepared_runtime_provider.gd": "d92ea917a18603479cd49ff1eeee9558a6af3455651286d29b8ba13611e230fd"
   },
   "files": {
-    "engine/godot/data/board/prepared_catalogue4.json": "73030f5e5073eaff57f59a1be2567d5f612e11dff228d1c81c632656467ba6e0",
+    "engine/godot/data/board/prepared_catalogue4.json": "a52a02d81350dff3b8221eba1bcbd4c7b5299bafb16eb2eab5e3415f777bf6ce",
     "engine/godot/data/board/prepared_coordinate_pool.json": "8cc18ecdae6a37678e739981c38cf9ca72ef549002ae3d41d2650a44d58d61d2",
     "engine/godot/data/board/prepared_road_tensor.json": "ec7975b299c985a59bfc4d13835c1fc028f38e4b9152cc94dc84a39cab2ebf1f",
     "engine/godot/core/map/prepared/packets.gd": "d92ea917a18603479cd49ff1eeee9558a6af3455651286d29b8ba13611e230fd",
@@ -52,7 +56,7 @@
     "engine/godot/core/map/prepared/geometry_states.gd": "86489e9b047617cf10f894584545155cced6e0171ef400c290ae010d94c2cfe7",
     "engine/godot/core/map/prepared/optimizer.gd": "c229464fc3c10a9b2865bf58302a4de2de0c893fb054cfbdb319e7af4b4d869f",
     "engine/godot/core/map/prepared/router.gd": "7c3c2bed3c640ea51d5ecc5221f42346496b6699bfd060481ba64aff675a82a6",
-    "engine/godot/core/map/prepared/constructor.gd": "b8b5625945053266c5709259d6e29f5f506ce731de145e921205b01beb127b50",
+    "engine/godot/core/map/prepared/constructor.gd": "bea2e37b7fa6c3b6125d388f092c844146ec4ed7301c2bfa59e72b5841d64055",
     "engine/godot/core/map/prepared/prune.gd": "7f657020cefae32a8de71b89a7cae8a28e998fde0a3ca331d9abf93a9af6d93f",
     "engine/godot/core/map/prepared/identity.gd": "61739248b679d52c0c07fe48eecd81edca9f92002e8483db4d8a1ad03e5663dd",
     "engine/godot/core/map/prepared/shoulders.gd": "b667f24dce5592b917ce6ed02a874111ed5fea0ad2ad814ee749125521241b67"

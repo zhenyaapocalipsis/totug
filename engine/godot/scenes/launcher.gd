@@ -62,7 +62,7 @@ func _start_server(port: int) -> void:
 	var net := NetSession.new()
 	net.name = "Net"
 	get_tree().root.add_child(net)
-	var err := net.serve(port, true)
+	var err := net.serve(port, true, BoardStock.new("user://board_stock/"))
 	if err != OK:
 		printerr("Tyrants server: cannot open UDP port %d (error %d)" % [port, err])
 		get_tree().quit(1)
@@ -74,4 +74,3 @@ func _start_server(port: int) -> void:
 		net.ratings.profiles.save()
 		print("Tyrants server: %d recorded games added to player profiles" % added)
 	# запас готовых досок: партия стартует сразу, доска всегда в сетке
-	net.board_stock = BoardStock.new("user://board_stock/")

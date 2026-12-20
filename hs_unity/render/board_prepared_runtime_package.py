@@ -40,7 +40,7 @@ def stage():
     catalogue = read(WORK/'connector_bank/prefab_bodies.json')
     families, packets = [], {}
     for family in catalogue['families']:
-        if family['players'] != 4:
+        if family['players'] not in (2,4):
             continue
         record = {key:family[key] for key in ('key','players','slot','tile','rotation','max_mask')}
         record['assets'] = {}
@@ -62,8 +62,8 @@ def stage():
             packets[sha(path)] = raw
         assert record['assets'], family['key']
         families.append(record)
-    assert len(families) == 420
-    payload = dict(schema=1, players=4, families=families, packets=packets,
+    assert len(families) == 672
+    payload = dict(schema=1, players=4, supported_players=[2,4], families=families, packets=packets,
                    inputs=inputs, native=native,
                    data_sources={key:value for key,value in inputs['source_sha256'].items() if key.startswith('data/board/') and key.endswith('.json')})
     files = {}
@@ -143,7 +143,7 @@ def stage():
     write(DATA/'prepared_road_tensor.json',json.dumps(tensor,ensure_ascii=False,separators=(',',':')))
     provider_source=ROOT/'hs_unity/render/board_prepared_runtime_provider.gd'
     sources[provider_source.relative_to(ROOT).as_posix()] = sha(provider_source)
-    manifest=dict(schema=1,players=4,families=len(families),packet_count=len(packets),catalogue_sha256=sha(DATA/'prepared_catalogue4.json'),
+    manifest=dict(schema=1,players=4,supported_players=[2,4],families=len(families),packet_count=len(packets),catalogue_sha256=sha(DATA/'prepared_catalogue4.json'),
                   raw_packets_byte_identical=True,source_sha256=sources,files=files,
                   runtime_geometry_source_sha256={'core/map/board_trace_rendering.gd':sha(PROJECT/'core/map/board_trace_rendering.gd')},
                   runtime_enabled=False,ten_second_full_optimization_certified=False)
@@ -171,7 +171,7 @@ def stage():
         for ref in re.findall(r'(?:preload|load)\("(res://[^"\n]+\.gd)"',path.read_text(encoding='utf-8')):
             dependency=(PROJECT/ref.removeprefix('res://')).resolve()
             assert dependency.is_relative_to(PROJECT) and dependency.is_file(), (path,ref)
-    print('Staged exportable four-player resources:',len(files),'files;',len(families),'families;',len(packets),'audited packets;',sum((ROOT/p).stat().st_size for p in files),'bytes')
+    print('Staged exportable two/four-player resources:',len(files),'files;',len(families),'families;',len(packets),'audited packets;',sum((ROOT/p).stat().st_size for p in files),'bytes')
 
 
 def script_closure(start=None):

@@ -19,11 +19,13 @@ extends Control
 ## (его показывает обёртка game_scene.gd).
 signal board_generation_requested
 signal main_menu_requested
+signal local_game_completed
 
 ## Все цвета, за какие можно сесть, в порядке рассадки: партия на N человек
 ## берёт первые N. Цвета — те же, что у фишек на доске (BoardPanel.PLAYER_COLORS).
 const ALL_PLAYER_IDS: Array[String] = ["red", "blue", "green", "purple"]
 const MIN_PLAYERS := 2
+const AVAILABLE_PLAYER_COUNTS: Array[int] = [2,4]
 const MAX_PLAYERS := 4
 ## Задник экрана подключён файлом, а не по глобальному имени класса:
 ## глобальные имена собирает редактор, а проект часто запускается из
@@ -244,6 +246,7 @@ var _preview: CardPreview
 var _pause_menu: PauseMenu
 var _game_over_panel: GameOverPanel
 var _game_over_heard := false
+var _local_completion_recorded := false
 ## Связь оборвалась (только сетевая партия): кнопка вручную повторить попытку.
 var _reconnect_banner: PanelContainer
 var _reconnect_status: Label
@@ -1306,6 +1309,7 @@ func send(intent: Intent) -> void:
 		net.send_intent(intent)
 		return
 	var result: Dictionary = server.apply_intent(intent)
+	_record_local_completion()
 	if int(result["error"]) == GameServer.Error.OK:
 		_replay_log.append(intent.to_dict())
 
@@ -1334,6 +1338,7 @@ func send_god(action: Dictionary) -> void:
 	if not action.has("player_id"):
 		action["player_id"] = viewer_id
 	var result: Dictionary = server.apply_god(action)
+	_record_local_completion()
 	if not server.state.game_over:
 		viewer_id = _local_viewer()
 	var view: Dictionary = (result["views"] as Dictionary).get(viewer_id, {})
@@ -2302,6 +2307,7 @@ func _hitstop(seconds: float) -> void:
 
 
 func _exit_tree() -> void:
+	_record_local_completion()
 	# Экран закрыли посреди стоп-кадра — время не должно остаться стоящим.
 	Engine.time_scale = 1.0
 	# Бот ещё думает — дождаться (не дольше его бюджета), иначе поток
@@ -2534,10 +2540,16 @@ static func music_mood(view: Dictionary, viewer: String, hotseat: bool) -> Strin
 
 ## Конец партии звучит один раз: победная мелодия или грустная. В хотсите
 ## «проигравшего» за экраном нет — всегда победная.
+func _record_local_completion() -> void:
+	if _local_completion_recorded or net!=null or replay_bar!=null or server==null or not server.state.game_over:return
+	_local_completion_recorded=true
+	local_game_completed.emit()
+
 func _sound_game_over(view: Dictionary) -> void:
 	if _game_over_heard or not bool(view.get("game_over", false)):
 		return
 	_game_over_heard = true
+	_record_local_completion()
 	var won := net == null or (view.get("winners", []) as Array).has(viewer_id)
 	Sfx.play("victory" if won else "defeat")
 

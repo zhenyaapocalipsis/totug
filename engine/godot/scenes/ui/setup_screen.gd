@@ -471,7 +471,7 @@ func _build_online() -> void:
 	_col.add_child(HSeparator.new())
 	var counts: Array = []
 	var group := ButtonGroup.new()
-	for count in range(GameScreen.MIN_PLAYERS, GameScreen.MAX_PLAYERS + 1):
+	for count in GameScreen.AVAILABLE_PLAYER_COUNTS:
 		var b := _toggle(str(count), group, count == _match_count and not _match_teams, 24)
 		b.pressed.connect(func():
 			_match_count = count
@@ -704,7 +704,7 @@ func _add_game_options(with_teams: bool = false) -> void:
 	group = ButtonGroup.new()
 	with_teams = with_teams and TEAMS_ENABLED
 	_teams_shown = with_teams
-	for count in range(GameScreen.MIN_PLAYERS, GameScreen.MAX_PLAYERS + 1):
+	for count in GameScreen.AVAILABLE_PLAYER_COUNTS:
 		var b := _toggle(str(count), group, count == _count and not (with_teams and _teams), 24)
 		b.pressed.connect(func(): _select_count(count))
 		counts.append(b)
@@ -759,6 +759,7 @@ func _chosen_mode() -> String:
 
 
 func _select_count(count: int, teams: bool = false) -> void:
+	if not count in GameScreen.AVAILABLE_PLAYER_COUNTS:return
 	_count = count
 	_teams = teams
 	_refresh_dots()
