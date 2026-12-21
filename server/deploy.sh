@@ -19,8 +19,8 @@ for arg in "$@"; do
     *) echo "Usage: bash server/deploy.sh [--client-only] [--build-only | --publish-only]" >&2; exit 1 ;;
   esac
 done
-if [ "$PUBLISH_ONLY" = true ] && { [ "$BUILD_ONLY" = true ] || [ "$CLIENT_ONLY" = false ]; }; then
-  echo "--publish-only requires --client-only and cannot be combined with --build-only" >&2; exit 1
+if [ "$PUBLISH_ONLY" = true ] && [ "$BUILD_ONLY" = true ]; then
+  echo "--publish-only cannot be combined with --build-only" >&2; exit 1
 fi
 HOST=root@129.101.123.70
 KEY=~/.ssh/tyrants_vps
@@ -37,6 +37,8 @@ if [ "$PUBLISH_ONLY" = false ] && [ ! -f "$UPDATE_KEY" ]; then
 fi
 command -v node >/dev/null || { echo "Node.js is required to build update patches." >&2; exit 1; }
 if [ "$PUBLISH_ONLY" = false ]; then
+echo "== complete test suites"
+node "$ROOT/server/run-tests.cjs" "$(cygpath -m "$GODOT")"
 # Keep exact exported bytes: patches also work for players who skipped releases.
 node "$ROOT/server/update_patches.cjs" archive "$(cygpath -m "$BUILD_DIR")"
 
@@ -73,6 +75,7 @@ cp "$BUILD_DIR/TyrantsOfTheUnderdark.exe" "$BUILD_DIR/TyrantsOfTheUnderdark.pck"
 powershell.exe -NoProfile -Command "Compress-Archive -Force -Path '$(cygpath -w "$OUT/TyrantsOfTheUnderdark.exe")','$(cygpath -w "$OUT/TyrantsOfTheUnderdark.pck")','$(cygpath -w "$OUT/README.txt")' -DestinationPath '$(cygpath -w "$OUT/TyrantsOfTheUnderdark.zip")'"
 else
   read -r BUILD SHA REST < "$BUILD_DIR/version.txt"
+  node "$ROOT/server/release-verification.cjs" check "$([ "$CLIENT_ONLY" = true ] && echo client-only || echo full)"
 fi
 node "$ROOT/server/update_patches.cjs" validate "$(cygpath -m "$BUILD_DIR")"
 echo "== packaged runtime smoke"
@@ -82,6 +85,16 @@ if ! "$GODOT" --headless --path "$(cygpath -m "$BUILD_DIR")" --main-pack "$(cygp
 fi
 if ! grep -q '^RELEASE SMOKE PASSED' "$SMOKE_LOG" || grep -q 'SCRIPT ERROR' "$SMOKE_LOG"; then
   tail -n 80 "$SMOKE_LOG"; exit 1
+fi
+BANK_LOG="$BUILD_DIR/release_checks/packaged-bank.log"
+if ! "$GODOT" --headless --path "$(cygpath -m "$BUILD_DIR")" --main-pack "$(cygpath -m "$BUILD_DIR/TyrantsOfTheUnderdark.pck")" --script "$(cygpath -m "$ROOT/tools/board/fixed_bank_audit.gd")" >"$BANK_LOG" 2>&1; then
+  tail -n 80 "$BANK_LOG"; exit 1
+fi
+if ! grep -q '^FIXED BANK FULL AUDIT boards=8 failures=0' "$BANK_LOG" || grep -q 'SCRIPT ERROR' "$BANK_LOG"; then
+  tail -n 80 "$BANK_LOG"; exit 1
+fi
+if [ "$PUBLISH_ONLY" = false ]; then
+  node "$ROOT/server/release-verification.cjs" record "$([ "$CLIENT_ONLY" = true ] && echo client-only || echo full)"
 fi
 if [ "$BUILD_ONLY" = true ]; then
   echo "== local build ready: $BUILD (no server changes)"
@@ -94,6 +107,11 @@ ssh -i $KEY $HOST 'mkdir -p /opt/tyrants/www/patches'
 scp -i $KEY -q -r "$BUILD_DIR/patches/$BUILD" "$HOST:/opt/tyrants/www/patches/"
 if [ "$CLIENT_ONLY" = false ]; then
   scp -i $KEY -q "$BUILD_DIR/tyrants_server.pck" "$HOST:/opt/tyrants/tyrants_server.pck.new"
+  ssh -i $KEY $HOST 'mkdir -p /opt/tyrants/release-checks'
+  scp -i $KEY -q "$ROOT/server/release-smoke.gd" "$HOST:/opt/tyrants/release-checks/release-smoke.gd"
+  scp -i $KEY -q "$ROOT/tools/board/fixed_bank_audit.gd" "$HOST:/opt/tyrants/release-checks/fixed_bank_audit.gd"
+  scp -i $KEY -q "$BUILD_DIR/release_checks/artifacts.json" "$HOST:/opt/tyrants/release-checks/artifacts.json"
+  scp -i $KEY -q "$BUILD_DIR/release_checks/tests.json" "$HOST:/opt/tyrants/release-checks/tests.json"
 fi
 scp -i $KEY -q "$BUILD_DIR/TyrantsOfTheUnderdark.pck" "$HOST:/opt/tyrants/www/game.pck.new"
 scp -i $KEY -q "$BUILD_DIR/version.txt" "$HOST:/opt/tyrants/www/version.txt.new"
@@ -128,9 +146,56 @@ echo "Game server PID unchanged: $PID_BEFORE"
 REMOTE_CLIENT
 else
 ssh -i $KEY $HOST bash -s <<'REMOTE_SERVER'
-set -e
+set -euo pipefail
 cd /opt/tyrants
+OLD_BUILD=$(cut -d' ' -f1 www/version.txt)
+NEW_BUILD=$(cut -d' ' -f1 www/version.txt.new)
+test "$OLD_BUILD" -lt "$NEW_BUILD" || { echo "Refusing to replace an equal or newer release" >&2; exit 1; }
+python3 - <<'VERIFY_UPLOAD'
+import hashlib,json
+from pathlib import Path
+report=json.loads(Path('release-checks/artifacts.json').read_text())
+tests=json.loads(Path('release-checks/tests.json').read_text())
+assert tests['passed'] and len(tests['suites'])==7 and all(row['passed'] for row in tests['suites'])
+paths={
+ 'engine/build/tyrants_server.pck':'tyrants_server.pck.new',
+ 'engine/build/TyrantsOfTheUnderdark.pck':'www/game.pck.new',
+ 'engine/build/version.txt':'www/version.txt.new',
+ 'GAME online/TyrantsOfTheUnderdark.zip':'www/TyrantsOfTheUnderdark.zip.new',
+ 'engine/build/release_checks/tests.json':'release-checks/tests.json'}
+for source,destination in paths.items():
+    with open(destination,'rb') as stream:actual=hashlib.file_digest(stream,'sha256').hexdigest()
+    assert actual==report['files'][source],destination
+print('Uploaded artifacts match the fully tested build',report['version'])
+VERIFY_UPLOAD
+ROLLBACK=".rollback-$NEW_BUILD"
+mkdir "$ROLLBACK"
+cp -p tyrants_server.pck "$ROLLBACK/tyrants_server.pck"
+cp -p www/game.pck www/version.txt www/TyrantsOfTheUnderdark.zip "$ROLLBACK/"
+cp -p /etc/systemd/system/tyrants.service "$ROLLBACK/tyrants.service"
+rollback_release() {
+  echo 'Publication failed; restoring previous release' >&2
+  cp -p "$ROLLBACK/tyrants_server.pck" tyrants_server.pck
+  cp -p "$ROLLBACK/game.pck" www/game.pck
+  cp -p "$ROLLBACK/version.txt" www/version.txt
+  cp -p "$ROLLBACK/TyrantsOfTheUnderdark.zip" www/TyrantsOfTheUnderdark.zip
+  cp -p "$ROLLBACK/tyrants.service" /etc/systemd/system/tyrants.service
+  chown tyrants:tyrants tyrants_server.pck www/game.pck www/version.txt www/TyrantsOfTheUnderdark.zip
+  systemctl daemon-reload
+  systemctl restart tyrants
+}
+trap rollback_release ERR
+systemctl stop tyrants
 mv tyrants_server.pck.new tyrants_server.pck
+chown -R tyrants:tyrants tyrants_server.pck release-checks
+# Verify the actual installed Linux pack while the old service is stopped;
+# never run two resource-heavy Godot processes concurrently on this VPS.
+runuser -u tyrants -- env HOME=/opt/tyrants ./godot --headless --path /opt/tyrants --main-pack /opt/tyrants/tyrants_server.pck --script /opt/tyrants/release-checks/release-smoke.gd >release-checks/installed-smoke.log 2>&1
+grep -q '^RELEASE SMOKE PASSED' release-checks/installed-smoke.log
+if grep -q 'SCRIPT ERROR' release-checks/installed-smoke.log; then cat release-checks/installed-smoke.log; false; fi
+runuser -u tyrants -- env HOME=/opt/tyrants ./godot --headless --path /opt/tyrants --main-pack /opt/tyrants/tyrants_server.pck --script /opt/tyrants/release-checks/fixed_bank_audit.gd >release-checks/installed-bank.log 2>&1
+grep -q '^FIXED BANK FULL AUDIT boards=8 failures=0' release-checks/installed-bank.log
+if grep -q 'SCRIPT ERROR' release-checks/installed-bank.log; then cat release-checks/installed-bank.log; false; fi
 # Сначала игра, потом номер версии: клиент не должен увидеть новый номер
 # раньше, чем появится файл.
 mv www/game.pck.new www/game.pck
@@ -142,9 +207,12 @@ ufw allow 80/tcp >/dev/null
 nginx -t -q && systemctl reload nginx
 systemctl daemon-reload
 systemctl enable tyrants >/dev/null 2>&1
-systemctl restart tyrants
+systemctl start tyrants
 sleep 3
 systemctl is-active tyrants
+trap - ERR
+grep '^RELEASE SMOKE PASSED' release-checks/installed-smoke.log
+grep '^FIXED BANK FULL AUDIT' release-checks/installed-bank.log
 journalctl -u tyrants -n 5 --no-pager -o cat
 REMOTE_SERVER
 fi

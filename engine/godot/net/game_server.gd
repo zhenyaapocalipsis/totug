@@ -248,6 +248,11 @@ func _apply(intent: Intent) -> int:
 			return Error.AWAITING_DECISION
 		if intent.player_id != resolver.pending.player_id:
 			return Error.NOT_YOUR_TURN
+		# A delayed market-mulligan reply can arrive after this player has
+		# advanced to choosing a starting site. Reject it without consuming
+		# the new question or deploying a troop at an invalid location.
+		if resolver.pending.tag == "starting_site" and (not intent.answer is String or not resolver.pending.legal_options.has(intent.answer)):
+			return Error.INVALID_ACTION
 		resolver.resume(state, intent.answer)
 		if not resolver.is_waiting() and _end_turn_pending_for != "":
 			_finish_pending_end_turn()

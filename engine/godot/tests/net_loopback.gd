@@ -14,7 +14,7 @@ extends SceneTree
 ##             и оба поднимаются из GameJournal.
 ##   server4 — тот же выделенный сервер, но комната на четверых (этап 8):
 ##             рассадка, срезы рук и стартовые сайты не завязаны на «ровно 2».
-##   match   — поиск игры: очереди на 2 и на 3 игрока, стол RANDOM 4
+##   match   — поиск игры: очереди на 2 и на 4 игрока
 ##             собирается и раздаётся сервером сам, ушедший из очереди убран.
 ##   pause   — общая пауза кнопкой, отказ в ходе на паузе; отключившийся не
 ##             вернулся — партия кончается по текущему счёту без рейтинга.
@@ -37,7 +37,7 @@ const ABUSE_PORT := 7795
 ## "server" — самый длинный сценарий: раздача, чат, переподключение и
 ## «перезапуск» сервера (этап 7) в одном TIMEOUT-окне без сброса _elapsed.
 const TIMEOUT := 30.0
-const BOARD_TIMEOUT := 300.0
+var _board_limit_ms := 10000
 
 var passed := 0
 var failed := 0
@@ -129,16 +129,16 @@ func _initialize() -> void:
 
 
 func _process(delta: float) -> bool:
-	# Board geometry runs asynchronously and has its own bounded wait. A
-	# difficult layout must not consume the protocol's 30-second watchdog.
+	# Loading an approved board has a strict ten-second watchdog, separate
+	# from the protocol's thirty-second watchdog.
 	var building:=false
 	if server!=null:
 		for room: GameRoom in server.rooms.values():
 			if room.board_task>=0:building=true
 	if building:_board_elapsed+=delta
 	else:_elapsed+=delta
-	if _board_elapsed>BOARD_TIMEOUT:
-		check(false,"[%s] board generation exceeded %d s"%[_scenario,int(BOARD_TIMEOUT)])
+	if _board_limit_ms>0 and _board_elapsed*1000.0>_board_limit_ms:
+		check(false,"[%s] board generation exceeded %d ms"%[_scenario,_board_limit_ms])
 		return _finish()
 	if _elapsed > TIMEOUT:
 		check(false, "[%s] шаг «%s» не завершился за %d с" % [_scenario, _step, int(TIMEOUT)])
@@ -179,7 +179,7 @@ func _process(delta: float) -> bool:
 					"[%s] чертёж доски пришёл" % _scenario)
 				if _scenario == "server" and server.board_stock != null:
 					var room: GameRoom = server.rooms.values()[0]
-					check(_stock_seed >= 0 and room.game_seed == _stock_seed,
+					check(_stock_seed >= 0 and int(room.board_seed) == _stock_seed,
 						"[server] партия взяла доску из запаса сервера")
 					check(bool(boards[players[0]]["schematic"].get("grid", false)),
 						"[server] доска из запаса легла в сетку")
@@ -483,7 +483,7 @@ func _process(delta: float) -> bool:
 				else:
 					waiting = players[i]
 			if seated.size() == 2 and queue_seen.get(waiting, []) == [1, 2] \
-					and queue_seen.get(players[3], []) == [1, 3]:
+					and queue_seen.get(players[3], []) == [1, 4]:
 				var room: GameRoom = server.rooms.values()[0]
 				check(server.rooms.size() == 1, "[match] из очереди собран ровно один стол")
 				check(room.mode == GameSetup.MODE_STANDARD and room.needed == 2,
@@ -510,7 +510,7 @@ func _process(delta: float) -> bool:
 					"[match] забаненных полуколод нет в рынке (%s)" % [room.server.state.half_decks])
 				var odd_ban := "x"
 				for q: Dictionary in server.queued.values():
-					if int(q["needed"]) == 3:
+					if int(q["needed"]) == 4:
 						odd_ban = String(q.get("ban", "x"))
 				check(odd_ban == "", "[match] неизвестный бан сервер отбросил")
 				check(String((seated[1].profiles.get(seated[0].seat, {}) as Dictionary).get("shader", "")) == "gilded",
@@ -529,7 +529,7 @@ func _process(delta: float) -> bool:
 		"match_leave":
 			if server.queued.size() == 1 and (server.queues[2] as Array).is_empty() and lost.has(_impostor):
 				check(String(lost[_impostor]).contains("is taken"), "[match] занятое имя в очереди — отказ: %s" % lost[_impostor])
-				check(server.queued.has(server.queues[3][0]), "[match] ушедший убран из очереди, ждущий троих остался")
+				check(server.queued.has(server.queues[4][0]), "[match] ушедший убран из очереди, ждущий четверых остался")
 				_start_match4()
 		"match4_wait":
 			if players.all(func(p): return not views[p].is_empty()):
@@ -683,9 +683,9 @@ func _process(delta: float) -> bool:
 	return false
 
 
-## Поиск игры: трое ищут стол на двоих, один — на троих. Первые двое садятся
+## Поиск игры: трое ищут стол на двоих, один — на четверых. Первые двое садятся
 ## за стол RANDOM 4 и сразу получают раздачу, третий видит «1 из 2», четвёртый
-## — «1 из 3». Третий закрывает поиск — сервер убирает его из очереди.
+## — «1 из 4». Третий закрывает поиск — сервер убирает его из очереди.
 func _start_match() -> void:
 	for p in players:
 		p.close()
@@ -703,7 +703,7 @@ func _start_match() -> void:
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(RATINGS_PATH.get_basename() + extra + ".json"))
 	server.ratings = RatingBook.new(RATINGS_PATH)
 	server.saves_dir = SAVES_DIR
-	check(server.serve(MATCH_PORT, true) == OK, "[match] сервер открыл порт")
+	check(server.serve(MATCH_PORT, true, BoardStock.new("user://fixed_bank_net_test_unused/")) == OK, "[match] сервер открыл порт")
 	var ps: Array[NetSession] = []
 	for i in 4:
 		ps.append(_session())
@@ -713,7 +713,7 @@ func _start_match() -> void:
 	# Предпочтительный бан: у каждого свой; чужое имя полуколоды сервер отбрасывает.
 	for i in 3:
 		players[i].find_match("127.0.0.1", MATCH_PORT, 2, false, MATCH_BANS[i])
-	players[3].find_match("127.0.0.1", MATCH_PORT, 3, false, "no_such_deck")
+	players[3].find_match("127.0.0.1", MATCH_PORT, 4, false, "no_such_deck")
 	_step = "match_wait"
 
 
@@ -756,7 +756,7 @@ func _start_pause() -> void:
 	server.ratings = RatingBook.new(RATINGS_PATH)
 	server.saves_dir = SAVES_DIR
 	server.abandon_seconds = 1.5
-	check(server.serve(PAUSE_PORT, true) == OK, "[pause] сервер открыл порт")
+	check(server.serve(PAUSE_PORT, true, BoardStock.new("user://fixed_bank_net_test_unused/")) == OK, "[pause] сервер открыл порт")
 	var a := _session()
 	var b := _session()
 	players = [a, b]
@@ -785,7 +785,7 @@ func _start_abuse() -> void:
 	server.ratings = RatingBook.new(RATINGS_PATH)
 	server.saves_dir = SAVES_DIR
 	server.accounts_per_ip = 2
-	check(server.serve(ABUSE_PORT, true) == OK, "[abuse] сервер открыл порт")
+	check(server.serve(ABUSE_PORT, true, BoardStock.new("user://fixed_bank_net_test_unused/")) == OK, "[abuse] сервер открыл порт")
 	var a := _session()
 	_track(a)
 	players = [a]
@@ -831,7 +831,7 @@ func _start_server_restart() -> void:
 	server = _session()
 	server.ratings = RatingBook.new(RATINGS_PATH)
 	server.saves_dir = SAVES_DIR
-	check(server.serve(SERVER_PORT, true) == OK, "[server] сервер «перезапущен» на том же порту")
+	check(server.serve(SERVER_PORT, true, BoardStock.new("user://fixed_bank_net_test_unused/")) == OK, "[server] сервер «перезапущен» на том же порту")
 	check(server.rooms.has(code), "[server] партия восстановлена из сохранения после «перезапуска»")
 	var a2 := _session()
 	var b3 := _session()
@@ -866,7 +866,7 @@ func _start_server_four() -> void:
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(RATINGS_PATH.get_basename() + extra + ".json"))
 	server.ratings = RatingBook.new(RATINGS_PATH)
 	server.saves_dir = SAVES_DIR
-	check(server.serve(SERVER4_PORT, true) == OK, "[server4] сервер открыл порт")
+	check(server.serve(SERVER4_PORT, true, BoardStock.new("user://fixed_bank_net_test_unused/")) == OK, "[server4] сервер открыл порт")
 	var ps: Array[NetSession] = []
 	for i in 4:
 		ps.append(_session())
@@ -931,17 +931,16 @@ func _start_server() -> void:
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(RATINGS_PATH.get_basename() + extra + ".json"))
 	server.ratings = RatingBook.new(RATINGS_PATH)
 	server.saves_dir = SAVES_DIR
-	check(server.serve(SERVER_PORT, true) == OK, "[server] сервер открыл порт")
-	# запас досок: один чертёж на двоих готов заранее — партия должна взять его
-	var stock := BoardStock.new()
+	check(server.serve(SERVER_PORT, true, BoardStock.new("user://fixed_bank_net_test_unused/")) == OK, "[server] сервер открыл порт")
+	# The production server receives the same reusable provider from Launcher.
+	var stock := server.board_stock
+	stock.request(2)
 	var waited := Time.get_ticks_msec()
-	while stock.count(2) < 1 and Time.get_ticks_msec() - waited < 60000:
+	while stock.count(2) < 1 and (_board_limit_ms <= 0 or Time.get_ticks_msec() - waited < _board_limit_ms):
 		stock.tick()
 		OS.delay_msec(5)
-	stock.close()
-	var ready_stock: Array = stock._ready[2]
-	_stock_seed = int(ready_stock[0]["seed"]) if not ready_stock.is_empty() else -1
-	server.board_stock = stock
+	check(stock.count(2) == 1, "[server] готовая доска загружена за десять секунд")
+	_stock_seed = int(stock.fixed_bank.ready[2]["seed"]) if stock.count(2) == 1 else -1
 	var a := _session()
 	var b := _session()
 	players = [a, b]
@@ -1057,6 +1056,9 @@ func _check_hidden_hands() -> void:
 func _answer_setup(next_step: String = "spoof") -> void:
 	var pd: Dictionary = views[players[0]].get("pending_decision", {})
 	if pd.is_empty():
+		for p in players:
+			if not views[p].get("pending_decision", {}).is_empty() or views[p].get("current_player") != views[players[0]].get("current_player"):
+				return
 		_turn_player = String(views[players[0]]["current_player"])
 		_step = next_step
 		return
@@ -1065,6 +1067,8 @@ func _answer_setup(next_step: String = "spoof") -> void:
 		if p.seat != chooser:
 			continue
 		var mine: Dictionary = views[p]["pending_decision"]
+		if mine.get("tag", "") != pd.get("tag", "") or mine.get("choice_type", "") != pd.get("choice_type", ""):
+			continue
 		var seen: int = errors[players[0]].size()
 		if _answered_at != seen and String(mine.get("player_id", "")) == chooser \
 				and not (mine["legal_options"] as Array).is_empty():

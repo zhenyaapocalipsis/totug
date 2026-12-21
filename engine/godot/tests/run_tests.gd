@@ -121,6 +121,7 @@ func _initialize() -> void:
 	test_ironscale_hydra()
 	test_presence_slots_explain_refusal()
 	test_no_actions_while_decision_pending()
+	test_starting_site_stale_answer()
 	test_cross_hex_site_to_site_presence()
 	test_edge_ports_follow_art()
 
@@ -4204,125 +4205,86 @@ func test_no_actions_while_decision_pending() -> void:
 	check_eq(DecisionDialog.market_label(0, [""]), "Market slot 1", "пустой слот маркета — номером")
 
 
-## Схема доски: правила владельца (2026-09-16) проверяются геометрически на
-## нескольких настоящих раскладках. Трассы — только по осям, изгиб —
-## ровно 90 градусов, через ребро гекса — посередине встречно, у каждой связи
-## графа есть трасса, рамки локаций не налезают друг на друга.
+func test_starting_site_stale_answer() -> void:
+	section("Стартовый город: запоздалый ответ не портит новый вопрос")
+	var state := GameSetup.new_game(["red", "blue"], 7, [], false, true, true)
+	var server := GameServer.new(state, false)
+	var pending := server.resolver.pending
+	check(pending != null and pending.tag == "starting_site", "сервер ждёт выбор стартового города")
+	if pending == null:
+		return
+	var before := StateCopy.fingerprint(state)
+	for answer in [0, false, [], "", "missing-site"]:
+		var result := server.apply_intent(Intent.make_decision(pending.player_id, answer))
+		check_eq(result.error, GameServer.Error.INVALID_ACTION, "неподходящий ответ отклонён")
+		check(server.resolver.pending == pending and StateCopy.fingerprint(state) == before,
+			"неподходящий ответ не потребляет вопрос и не меняет партию")
+	var valid := server.apply_intent(Intent.make_decision(pending.player_id, pending.legal_options[0]))
+	check_eq(valid.error, GameServer.Error.OK, "после отклонения принимается правильный город")
+
+
+## The shipped catalogue, rather than the retired arbitrary-seed generator,
+## is the source of every playable board. Exercise every approved entry.
+func _test_bank_entry(players: int, index: int = 0) -> Dictionary:
+	var bank = preload("res://net/board_fixed_bank.gd").new()
+	if bank.error != "" or index >= bank.entries[players].size():
+		check(false, "готовый банк доступен для %d игроков" % players)
+		bank.close()
+		return {}
+	var row: Dictionary = bank.entries[players][index]
+	var state := GameSetup.new_game(GameScreen.player_ids_for(players), int(row.seed))
+	bank.load_entry(row, state)
+	var entry: Dictionary = bank.result.duplicate(true)
+	bank.close()
+	return entry
+
+
 func test_board_schematic() -> void:
-	section("Схема доски: трассы по правилам разводки")
-	for run: Array in [[2, 1], [2, 7], [2, 42], [3, 5], [3, 9], [4, 3], [4, 11], [4, 23]]:
-		var ids: Array[String] = []
-		ids.assign(["red", "blue", "green", "purple"].slice(0, int(run[0])))
-		var state := GameSetup.new_game(ids, int(run[1]))
-		var started := Time.get_ticks_msec()
-		var s := BoardSchematic.build(state)
-		var took := Time.get_ticks_msec() - started
-		var tag := "%dp seed %d" % [run[0], run[1]]
-		# доводка всей доски (решение владельца 2026-09-22): несколько секунд на партию
-		check(took < 6000, "%s: схема собирается за приемлемое время (%d мс)" % [tag, took])
-		check_eq(int(s["fallback_routes"]), 0, "%s: все трассы взяты из таблицы тайлов" % tag)
-		# владелец, 2026-10-03: «дорожки не должны пересекаться» — ни петель,
-		# ни пересечений трасс, у которых нет общего конца
-		check_eq(_trace_crossings(s), 0, "%s: трассы не пересекаются и не делают петель" % tag)
-
-		var slots: Dictionary = s["slots"]
-		var missing := 0
-		for slot_id: String in state.graph.slots.keys():
-			if not slots.has(slot_id):
-				missing += 1
-		check_eq(missing, 0, "%s: у каждого места под войско есть точка на схеме" % tag)
-		check_eq((s["sites"] as Dictionary).size(), state.graph.site_count(), "%s: все локации на схеме" % tag)
-
-		# только по осям и только повороты на 90
-		var bad_angle := 0
-		var bad_turn := 0
-		var dir_at_port := {}   # port -> направления трасс, выходящих из него
-		var ends: Dictionary = {}
-		for t in (s["traces"] as Array).size():
-			var flat: Array = s["traces"][t]
-			var pair: Array = s["trace_ends"][t]
-			ends[str(pair[0]) + "|" + str(pair[1])] = true
-			ends[str(pair[1]) + "|" + str(pair[0])] = true
-			var prev := -1
-			for i in range(0, flat.size() - 2, 2):
-				var d := Vector2(flat[i + 2] - flat[i], flat[i + 3] - flat[i + 1])
-				if not (is_zero_approx(d.x) or is_zero_approx(d.y)):
-					bad_angle += 1
-					continue
-				var dir := BoardSchematic.DIRS.find(Vector2(signf(d.x), signf(d.y)))
-				if prev >= 0:
-					var steps := absi(dir - prev)
-					if mini(steps, 4 - steps) != 1:
-						bad_turn += 1
-				prev = dir
-			if String(pair[0]).begins_with("port:"):
-				var list: Array = dir_at_port.get(pair[0], [])
-				list.append(Vector2(flat[2] - flat[0], flat[3] - flat[1]).normalized())
-				dir_at_port[pair[0]] = list
-		check_eq(bad_angle, 0, "%s: отрезки трасс идут только по осям" % tag)
-		check_eq(bad_turn, 0, "%s: каждый изгиб трассы — ровно 90 градусов" % tag)
-
-		# через ребро: в точке сходятся трассы ровно двух гексов, и сходятся
-		# встречно (перпендикулярность ребру ушла вместе с трассами под 45°,
-		# решение владельца 2026-09-22; на доске на четверых гексы раздвинуты,
-		# и точка лежит в щели между ними, см. BoardSchematic._spread)
-		var hexes_at_port := {}   # port -> {hex: true}
-		for t in (s["trace_ends"] as Array).size():
-			var pair2: Array = s["trace_ends"][t]
-			if String(pair2[0]).begins_with("port:"):
-				var seen: Dictionary = hexes_at_port.get(pair2[0], {})
-				seen[String(pair2[1]).get_slice(":", 0)] = true
-				hexes_at_port[pair2[0]] = seen
-		var bad_port := 0
-		for port: String in (s["ports"] as Dictionary).keys():
-			var dirs: Array = dir_at_port.get(port, [])
-			var neighbour_found := (hexes_at_port.get(port, {}) as Dictionary).size() == 2
-			if dirs.size() != 2 or not neighbour_found \
-					or not (dirs[0] as Vector2).is_equal_approx(-(dirs[1] as Vector2)):
-				bad_port += 1
-		check_eq(bad_port, 0, "%s: трассы сходятся встречно в середине ребра гекса" % tag)
-
-		# у каждой связи графа есть трасса (напрямую или через середину ребра)
-		var node_of := func(slot_id: String) -> String:
-			var site := state.graph.site_of_slot(slot_id)
-			return site if site != "" else slot_id
-		var unlinked := 0
-		for slot_id: String in state.graph.slots.keys():
-			for other: String in state.graph.adjacent_slots(slot_id):
-				var a: String = node_of.call(slot_id)
-				var b: String = node_of.call(other)
-				if a == b or ends.has(a + "|" + b):
-					continue
-				var via_port := false
-				for port: String in (s["ports"] as Dictionary).keys():
-					if ends.has(a + "|" + port) and ends.has(b + "|" + port):
-						via_port = true
-				if not via_port:
-					unlinked += 1
-		check_eq(unlinked, 0, "%s: у каждой связи графа есть трасса" % tag)
-
-		var rects: Array = []
-		for site_id: String in (s["sites"] as Dictionary).keys():
-			var r: Array = s["sites"][site_id]["rect"]
-			rects.append(Rect2(r[0], r[1], r[2], r[3]))
-		for ring_id: String in (s["rings"] as Dictionary).keys():
-			var p: Array = s["rings"][ring_id]
-			rects.append(Rect2(p[0] - BoardSchematic.RING_R, p[1] - BoardSchematic.RING_R,
-				BoardSchematic.RING_R * 2, BoardSchematic.RING_R * 2))
-		var overlaps := 0
-		for i in rects.size():
-			for j in range(i + 1, rects.size()):
-				if (rects[i] as Rect2).intersects(rects[j]):
-					overlaps += 1
-		check_eq(overlaps, 0, "%s: рамки локаций и кольца не налезают друг на друга" % tag)
-
-	var board := StateView.board_snapshot(GameSetup.new_game(["red", "blue"], 5))
-	var image := SchematicPainter.paint(board["schematic"])
-	check(image.get_width() > 200 and image.get_height() > 100, "схема рисуется в картинку")
-
-	# Подсветка мест (Deploy, Assassinate, цели решения) не должна вылезать за
-	# половину шага между местами: в локации с девятью местами (Wells of
-	# Darkness) широкие кольца сливались в зелёное пятно поверх названия.
+	section("Схема доски: все восемь утверждённых раскладок")
+	const Builder = preload("res://net/board_stock_builder.gd")
+	const Quality = preload("res://core/map/board_quality.gd")
+	var bank = preload("res://net/board_fixed_bank.gd").new()
+	check_eq(bank.error, "", "манифест банка корректен")
+	var checked := 0
+	for players: int in [2, 4]:
+		check_eq(bank.entries[players].size(), 4, "%d игрока: четыре доски в банке" % players)
+		for row: Dictionary in bank.entries[players]:
+			var state := GameSetup.new_game(GameScreen.player_ids_for(players), int(row.seed))
+			var began := Time.get_ticks_msec()
+			bank.result = {}
+			bank.load_entry(row, state)
+			var entry: Dictionary = bank.result
+			var tag := "%dp seed %d" % [players, int(row.seed)]
+			check(Time.get_ticks_msec() - began < 10000, tag + ": загрузка быстрее десяти секунд")
+			check(not entry.is_empty(), tag + ": файл прошёл полную проверку")
+			if entry.is_empty():
+				continue
+			var s: Dictionary = entry.schematic
+			check(Builder.validate(state, s), tag + ": исходные игровые связи и полная геометрия")
+			check(Builder.qualified(s), tag + ": завершён актуальный проход оптимизатора")
+			check(Quality.topology_issues(s, state.graph).is_empty(), tag + ": у каждой игровой связи есть трасса")
+			check(Quality.city_spacing_issues(s).is_empty(), tag + ": между городами четыре пустых пикселя")
+			check(Builder.Prepared.Zones.issues(s).is_empty(), tag + ": города в собственных зонах тайлов")
+			check(Builder.Prepared.Strict.Rules.Rendering.inspect(s).is_empty(), tag + ": нет пересечений и нарушений пиксельных зазоров")
+			check(Builder.Prepared.Strict.Rules.Rendering.entry_issues(s).is_empty(), tag + ": допустимые входы в города и кружки")
+			check(Builder.Prepared.Strict.EntryPolicy.straight_lead_issues(s).is_empty(), tag + ": скосы не примыкают к городам и кружкам")
+			check_eq(s.sites.size(), state.graph.site_count(), tag + ": все города сохранены")
+			var missing := 0
+			for slot_id: String in state.graph.slots:
+				if not s.slots.has(slot_id):
+					missing += 1
+			check_eq(missing, 0, tag + ": все места под войска доступны")
+			for field: String in ["city_gap", "ring_gap", "ring_city_gap"]:
+				check_eq(int(s[field]), 4, tag + ": зазор " + field)
+			for field: String in ["city_corner_gap", "city_trace_gap", "parallel_trace_gap", "ring_trace_gap"]:
+				check_eq(int(s[field]), 2, tag + ": зазор " + field)
+			var board := StateView.board_snapshot(state, s)
+			check_eq(board.schematic, s, tag + ": интерфейс использует готовую схему")
+			var image := SchematicPainter.paint(board.schematic)
+			check(image.get_width() > 200 and image.get_height() > 100, tag + ": схема рисуется в картинку")
+			checked += 1
+	bank.close()
+	check_eq(checked, 8, "проверены все восемь досок")
 	check(BoardPanel.highlight_radius_world(false) * 2.0 <= BoardSchematic.SLOT_PITCH,
 		"кольцо подсветки пустого места уже шага между местами")
 	check(BoardPanel.highlight_radius_world(true) * 2.0 <= BoardSchematic.SLOT_PITCH,
@@ -4714,17 +4676,18 @@ func test_main_menu() -> void:
 	check_eq(menu.current_page(), SetupScreen.PAGE_ONLINE, "PLAY возвращает в последний раздел")
 	_find_button(menu, "HOTSEAT").pressed.emit()
 	check_eq(menu.current_page(), SetupScreen.PAGE_HOTSEAT, "HOTSEAT открывает хотсит")
-	_find_button(menu, "3").pressed.emit()
+	check(_find_button(menu, "3") == null, "хотсит на троих скрыт")
+	_find_button(menu, "4").pressed.emit()
 	_find_button(menu, "RANDOM 4").pressed.emit()
 	_find_button(menu, "START").pressed.emit()
-	check_eq(got.get("start"), [3, GameSetup.MODE_RANDOM_4, false], "START в углу: 3 игрока, режим RANDOM 4")
+	check_eq(got.get("start"), [4, GameSetup.MODE_RANDOM_4, false], "START в углу: 4 игрока, режим RANDOM 4")
 	_find_button(menu, "BOTS").pressed.emit()
 	_find_button(menu, "START").pressed.emit()
-	check_eq(got.get("start"), [3, GameSetup.MODE_RANDOM_4, true], "BOTS: соперники — боты")
+	check_eq(got.get("start"), [4, GameSetup.MODE_RANDOM_4, true], "BOTS: соперники — боты")
 	_find_button(menu, "PEOPLE").pressed.emit()
 	_find_button(menu, "GOD MODE").button_pressed = true
 	_find_button(menu, "START").pressed.emit()
-	check_eq(got.get("start"), [3, GameSetup.MODE_RANDOM_4, false, "god"], "GOD MODE: хотсит в режиме бога")
+	check_eq(got.get("start"), [4, GameSetup.MODE_RANDOM_4, false, "god"], "GOD MODE: хотсит в режиме бога")
 	_find_button(menu, "PEOPLE").pressed.emit()
 	if SetupScreen.TEAMS_ENABLED:
 		_find_button(menu, "2V2").pressed.emit()
@@ -4732,16 +4695,14 @@ func test_main_menu() -> void:
 		check_eq(got.get("start"), [4, GameSetup.MODE_RANDOM_4, false, "2v2"], "2V2: четверо, команды")
 	else:
 		check(_find_button(menu, "2V2") == null, "2V2 спрятан: кнопки нет")
-	_find_button(menu, "3").pressed.emit()
+	_find_button(menu, "4").pressed.emit()
 
 	_find_button(menu, "ONLINE").pressed.emit()
 	check_eq(menu.current_page(), SetupScreen.PAGE_ONLINE, "ONLINE открывает поиск игры")
 	_find_button(menu, "2").pressed.emit()
 	_find_button(menu, "SEARCH").pressed.emit()
 	check_eq(got.get("online"), ["find", 2, GameSetup.MODE_STANDARD, ""], "SEARCH: на 2 игроков — режим STANDARD")
-	_find_button(menu, "3").pressed.emit()
-	_find_button(menu, "SEARCH").pressed.emit()
-	check_eq(got.get("online"), ["find", 3, GameSetup.MODE_RANDOM_3, ""], "SEARCH: на 3 игроков — режим RANDOM 3")
+	check(_find_button(menu, "3") == null, "поиск на троих скрыт")
 	_find_button(menu, "4").pressed.emit()
 	_find_button(menu, "SEARCH").pressed.emit()
 	check_eq(got.get("online"), ["find", 4, GameSetup.MODE_RANDOM_4, ""], "SEARCH: на 4 игроков — режим RANDOM 4")
@@ -4750,8 +4711,8 @@ func test_main_menu() -> void:
 	check(_find_button(menu, "CREATE") != null and _find_button(menu, "JOIN") != null,
 		"в LOBBY сверху выбор: CREATE или JOIN")
 	_find_button(menu, "CREATE ROOM").pressed.emit()
-	check_eq(got.get("online"), ["create", 3, GameSetup.MODE_RANDOM_4, ""],
-		"CREATE ROOM в углу: 3 игрока и режим запомнены, выбор стола для поиска их не трогает")
+	check_eq(got.get("online"), ["create", 4, GameSetup.MODE_RANDOM_4, ""],
+		"CREATE ROOM в углу: 4 игрока и режим запомнены, выбор стола для поиска их не трогает")
 	_find_button(menu, "DIRECT IP").pressed.emit()
 	check(_find_button(menu, "CREATE ROOM") == null, "связь DIRECT IP: кнопка в углу уже не CREATE ROOM")
 	_find_button(menu, "HOST").pressed.emit()
@@ -4884,7 +4845,11 @@ func test_game_journal_replay() -> void:
 
 	var ids: Array[String] = ["red", "blue"]
 	var seed_value := 777
-	var state := GameSetup.new_game(ids, seed_value, [], false, true, true, GameSetup.MODE_STANDARD)
+	var entry := _test_bank_entry(2)
+	check(not entry.is_empty(), "для журнала выбрана готовая доска")
+	if entry.is_empty():
+		return
+	var state := GameSetup.new_game(ids, seed_value, [], false, true, true, GameSetup.MODE_STANDARD, false, [], [], [], int(entry.seed))
 	var live := GameServer.new(state)
 	var log: Array = []
 
@@ -4902,7 +4867,8 @@ func test_game_journal_replay() -> void:
 	log.append(end_intent.to_dict())
 
 	var header := {"code": code, "ids": ids, "mode": GameSetup.MODE_STANDARD, "seed": seed_value,
-		"profiles": {}, "accounts": {}, "keys": {}, "matched": true, "mulligan": true}
+		"profiles": {}, "accounts": {}, "keys": {}, "matched": true, "mulligan": true,
+		"board_seed": int(entry.seed), "board_schematic": entry.schematic}
 	GameJournal.save(code, header, log, dir)
 	var loaded := GameJournal.load_game(code, dir)
 	check(not loaded.is_empty(), "журнал читается обратно")
@@ -4921,6 +4887,11 @@ func test_game_journal_replay() -> void:
 	check_eq(restored.server.state.troops, state.troops, "войска на доске совпадают после восстановления")
 	check(not (restored.cached_board.get("schematic", {}) as Dictionary).is_empty(),
 		"восстановленный снимок доски посчитан")
+	var restored_shape: Dictionary = restored.cached_board.schematic
+	var same_shape: bool = restored_shape.traces == entry.schematic.traces and restored_shape.rings == entry.schematic.rings
+	for site: String in entry.schematic.sites:
+		same_shape = same_shape and restored_shape.sites[site].rect == entry.schematic.sites[site].rect
+	check(same_shape, "журнал сохраняет трассы, кружки и рамки утверждённой доски при изменении владельцев войск")
 
 	GameJournal.erase(code, dir)
 	check(GameJournal.load_game(code, dir).is_empty(), "erase убирает файл журнала")
@@ -7224,27 +7195,32 @@ func test_card_live() -> void:
 
 
 func test_board_stock() -> void:
-	section("Запас досок сервера (BoardStock)")
-	var stock := BoardStock.new()
-	var started := Time.get_ticks_msec()
-	while stock.count(2) < 1 and Time.get_ticks_msec() - started < 60000:
-		stock.tick()
-		OS.delay_msec(5)
-	var entry := stock.take(2)
-	stock.close()
-	check(not entry.is_empty(), "в запасе появился чертёж на 2 игроков")
-	if entry.is_empty():
+	section("Готовый переиспользуемый банк (BoardStock)")
+	var stock := BoardStock.new("user://fixed_bank_core_test_unused/")
+	check(stock.fixed_bank != null and stock.pools.is_empty(), "готовый банк не запускает сборщики")
+	if stock.fixed_bank == null:
+		stock.close()
 		return
-	check(bool(entry["schematic"].get("grid", false)), "в запасе только доски, что легли в сетку")
-	check_eq(stock.count(2), 0, "чертёж из запаса выдаётся один раз")
-	# комната раздаёт с этим сидом по-своему: другие цвета, режим, интерактивный старт
-	var ids: Array[String] = ["purple", "green"]
-	var state := GameSetup.new_game(ids, int(entry["seed"]), [], false, true, true, GameSetup.MODE_RANDOM_4)
-	check(BoardStock.same_layout(entry, state), "раздача с сидом из запаса даёт ту же доску")
-	check(not BoardStock.same_layout(entry, GameSetup.new_game(ids, int(entry["seed"]) + 1)),
-		"другой сид — другая доска (сверка раскладки работает)")
-	var board := StateView.board_snapshot(state, entry["schematic"])
-	check(board["schematic"] == entry["schematic"], "снимок доски берёт готовый чертёж")
+	var entry: Dictionary = {}
+	for game: int in 2:
+		stock.request(2)
+		var began := Time.get_ticks_msec()
+		while stock.count(2) == 0 and Time.get_ticks_msec() - began < 10000:
+			stock.tick()
+			OS.delay_msec(5)
+		entry = stock.take(2)
+		check(not entry.is_empty(), "банк выдаёт готовую доску менее чем за десять секунд")
+		if entry.is_empty():
+			stock.close()
+			return
+		var ids: Array[String] = ["purple", "green"]
+		var state := GameSetup.new_game(ids, 500 + game, [], false, true, true, GameSetup.MODE_RANDOM_4, false, [], [], [], int(entry.seed))
+		check(BoardStock.same_layout(entry, state), "выбранная доска не зависит от цветов и RNG карт")
+		var board := StateView.board_snapshot(state, entry.schematic)
+		check_eq(board.schematic, entry.schematic, "снимок использует готовый чертёж")
+		check(stock.complete_layout(state.layout), "завершённая доска остаётся в банке")
+		check_eq(stock.fixed_bank.entries[2].size(), 4, "завершение партии не сокращает банк")
+	stock.close()
 
 
 

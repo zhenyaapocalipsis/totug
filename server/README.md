@@ -21,10 +21,17 @@
 - Update signing key (Stage Sec-1): clients install an update only if `version.txt` carries a valid RSA signature of "<build> <sha256>" (`scenes/update_sign.gd`). The private key is `~/.ssh/tyrants_update.key` on the owner's PC only — never in git, keep a backup copy (USB stick). If it is lost, installed games can no longer be updated (players re-download the zip). The public half is `engine/godot/scenes/update_key.gd`. Create once: `"C:\godot\Godot_v4.7.2-stable_win64_console.exe" --headless --path engine/godot --script res://tools/sign_update.gd -- --genkey` (refuses to overwrite an existing key). `deploy.sh` signs automatically and stops if the key is missing.
 # Reusable board bank
 
-The current approved-for-review candidate contains eight bundled boards:
+The owner-approved bank (2026-12-21) contains eight bundled boards:
 one A1/A2/A3/A9 for two players and the same for four. The server and local
 game use the same `data/board/fixed_bank/manifest.json` provider. Selection
 is random with replacement, and completed games do not consume boards.
 When this manifest is installed there is no background replenishment;
-legacy reserve targets do not apply. Deployment awaits the owner's visual
-approval. See `tools/board/BANK.md` for the inventory and validation.
+legacy reserve targets do not apply. See `tools/board/BANK.md` for the
+inventory and validation.
+
+Every build runs `node server/run-tests.cjs`: the complete core and network
+suites, fixed-bank contracts/audit, actual local game startup, and both
+updater integration suites. Failure or a script error prevents export and
+publication. Logs and counts are replaced in `engine/build/release_checks`.
+`--build-only` also supports the full server/client build; a subsequent
+`--publish-only` publishes those exact tested artifacts without rebuilding.
