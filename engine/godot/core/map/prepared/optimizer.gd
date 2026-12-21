@@ -3,7 +3,8 @@ const Tensor=preload("res://core/map/prepared/prepared_tensor.gd")
 const Alignment=preload("res://core/map/prepared/city_alignment.gd")
 const Fan=Alignment.Fan
 const Pair=preload("res://core/map/prepared/joint_pair_optimizer.gd")
-const MOVES_REVISION=3
+const Shortcuts=preload("res://core/map/prepared/path_shortcuts.gd")
+const MOVES_REVISION=4
 const Policy=Alignment.Policy
 const Rules=Tensor.Rules
 const System=Rules.Router.System
@@ -22,8 +23,8 @@ func optimise(source:Dictionary,validator:Callable,budget_ms:int=600000,cancelle
 	var result:Dictionary=Tensor.repair_leads(source,abort);var settled:bool=false;var passes:int=0
 	while not abort.call():
 		passes+=1;var changed:bool=false;var interrupted:bool=false
-		var stages:Array=["roads","clearance","junction_clearance","city_translation","cities","junctions","connected_fans"]
-		var weights:Array=[10,10,15,5,30,10,20]
+		var stages:Array=["shortcuts","roads","clearance","junction_clearance","city_translation","cities","junctions","connected_fans"]
+		var weights:Array=[10,10,10,15,5,30,10,20]
 		for index:int in stages.size():
 			var stage:String=stages[index]
 			if abort.call():break
@@ -36,7 +37,8 @@ func optimise(source:Dictionary,validator:Callable,budget_ms:int=600000,cancelle
 			for weight:int in weights.slice(index):remaining_weight+=weight
 			var stage_until:int=mini(until,started+maxi(1,(until-started)*int(weights[index])/remaining_weight))
 			var stage_abort:Callable=func():return Time.get_ticks_msec()>=stage_until or cancelled.is_valid() and cancelled.call()
-			if stage=="roads":candidate=Tensor.select(result,stage_abort)
+			if stage=="shortcuts":candidate=Shortcuts.improve(result,stage_abort)
+			elif stage=="roads":candidate=Tensor.select(result,stage_abort)
 			elif stage=="clearance":candidate=Alignment.clearance_improve(result,Policy.zones(source),stage_abort)
 			elif stage=="junction_clearance":candidate=Alignment.junction_clearance(result,Policy.zones(source),stage_abort)
 			elif stage=="connected_fans":candidate=Pair.improve(result,stage_abort)
