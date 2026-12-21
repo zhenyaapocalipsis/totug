@@ -37,7 +37,7 @@
     "engine/godot/data/board/prepared_coordinate_pool.json": "8cc18ecdae6a37678e739981c38cf9ca72ef549002ae3d41d2650a44d58d61d2",
     "engine/godot/data/board/prepared_road_tensor.json": "ec7975b299c985a59bfc4d13835c1fc028f38e4b9152cc94dc84a39cab2ebf1f",
     "engine/godot/core/map/prepared/packets.gd": "d92ea917a18603479cd49ff1eeee9558a6af3455651286d29b8ba13611e230fd",
-    "engine/godot/core/map/prepared/city_alignment.gd": "7543444aea725db733387735da19ef96e296993c0cd0c8e9d626fc47d96e926d",
+    "engine/godot/core/map/prepared/city_alignment.gd": "f8fb0669ab0d71034060baa9cda193500860b974334d53328dd883c739b8dfd8",
     "engine/godot/core/map/prepared/city_policy.gd": "5307fe47a13e6da493adf80f686f20c33a756ba8cb4efa2b57a84543ca2c39b4",
     "engine/godot/core/map/prepared/compose.gd": "e253540df77492555e6c8cc47771b7e89aed4b726f6c2c135fb7ec5ce48802db",
     "engine/godot/core/map/prepared/drawing_rules.gd": "540af8ab278ddd45bd3eb44e6b8ec1f38f5a79ff2ba5a1d68148478810f768ae",

@@ -10,6 +10,20 @@ static var atomic_stats:Dictionary={}
 
 static func timed(key:String,started:int):stats[key]=int(stats.get(key,0))+Time.get_ticks_usec()-started
 
+# The affected roads pay only the remaining length needed to beat the
+# incumbent complete drawing. A bend reduction keeps priority over length.
+static func incumbent_length(before:Array,best:Array,old_plan_length:float)->float:
+	if int(before[3])!=int(best[3]):return old_plan_length
+	return old_plan_length-maxf(0.0,float(before[4])-float(best[4]))
+
+# Initial construction may still need lead repair. A city amendment must
+# not introduce a new defect that the publication gate would reject.
+static func lead_safe(source:Dictionary,candidate:Dictionary)->bool:
+	var issues:Array=Tensor.Runtime.EntryPolicy.straight_lead_issues(candidate)
+	if issues.is_empty():return true
+	var previous:Array=Tensor.Runtime.EntryPolicy.straight_lead_issues(source)
+	return issues.all(func(issue):return previous.has(issue))
+
 static func priority_groups(source:Dictionary)->Array:
 	var priorities:Dictionary={}
 	for node:String in source.sites:priorities[node.get_slice(":",0)]=0
@@ -26,7 +40,7 @@ static func priority_groups(source:Dictionary)->Array:
 # the tile group's two centre axes and every externally pinned direction.
 # No city, seed or tile ID is singled out by this optimizer.
 static func improve(source:Dictionary,zones:Dictionary,target_group:String="",abort:Callable=Callable())->Dictionary:
-	stats={"moves":0,"orders":0,"arms":0,"tensor_us":0,"raw_us":0,"bounds_us":0,"fallback_us":0,"final_us":0,"copy_us":0,"key_us":0}
+	stats={"moves":0,"orders":0,"arms":0,"incumbent_prunes":0,"tensor_us":0,"raw_us":0,"bounds_us":0,"fallback_us":0,"final_us":0,"copy_us":0,"key_us":0}
 	if Tensor.bank.is_empty():Tensor.bank=JSON.parse_string(FileAccess.get_file_as_string(Tensor.Runtime.Prepared.ROOT+"prepared_road_tensor.json"))
 	var groups:Dictionary={};var roads:Array=Chains.chains(source);var before:Array=Rules.score(source);var best:Array=before;var selected:Dictionary={}
 	for node:String in source.sites:
@@ -85,7 +99,9 @@ static func improve(source:Dictionary,zones:Dictionary,target_group:String="",ab
 							var optimistic_turns:int=0;var optimistic_length:float=0.0
 							for chain:Dictionary in plan:
 								var optimistic:Array=arm_bound(opened,chain,not Rules.adapter_points(source,chain).is_empty());optimistic_turns+=int(optimistic[0]);optimistic_length+=float(optimistic[1])
-							if optimistic_turns>plan_turns or optimistic_turns==plan_turns and optimistic_length>=plan_length:continue
+							var plan_ceiling:float=incumbent_length(before,best,plan_length)
+							if optimistic_turns>plan_turns or optimistic_turns==plan_turns and optimistic_length>=plan_ceiling:
+								stats.incumbent_prunes+=1;continue
 							# Every retained body must already fit the changed city
 							# frames. Hidden affected circles are reassigned below.
 							clock=Time.get_ticks_usec();var raw_ok:bool=Rules.Router.new()._raw_valid(opened);timed("raw_us",clock)
@@ -103,6 +119,7 @@ static func improve(source:Dictionary,zones:Dictionary,target_group:String="",ab
 								if tested_orders.has(order_token):continue
 								tested_orders[order_token]=true
 								stats.orders+=1
+								plan_ceiling=incumbent_length(before,best,plan_length)
 								var view:Dictionary=opened.duplicate(true);var complete:bool=true;var spent_turns:int=0;var spent_length:float=0.0
 								for arm:int in order.size():
 									stats.arms+=1;clock=Time.get_ticks_usec()
@@ -114,7 +131,7 @@ static func improve(source:Dictionary,zones:Dictionary,target_group:String="",ab
 									timed("bounds_us",clock)
 									var budget:int=plan_turns-spent_turns-remaining_turns
 									if budget<0:complete=false;break
-									var bound:Array=[0,3,INF] if budget>2 else [0,budget,plan_length-spent_length-remaining_length]
+									var bound:Array=[0,3,INF] if budget>2 else [0,budget,plan_ceiling-spent_length-remaining_length]
 									var physical_base:Dictionary=view.duplicate(false)
 									physical_base.traces=view.traces.duplicate();physical_base.trace_ends=view.trace_ends.duplicate();physical_base.rings=view.rings.duplicate()
 									Chains._restore(view,moved,chain)
@@ -138,6 +155,7 @@ static func improve(source:Dictionary,zones:Dictionary,target_group:String="",ab
 									if next.is_empty():complete=false;break
 									view=next;var cost:Array=Rules.local_score(view,chain);spent_turns+=int(cost[1]);spent_length+=float(cost[2])
 								if complete and Policy.valid(source,view,zones) and Tensor.Runtime.valid(view) and Tensor.Runtime.no_shoulders(view):
+									if not lead_safe(source,view):continue
 									view.erase("_offline_native_degrees")
 									var cost:Array=Rules.score(view)
 									if Rules.Router.System.better(cost,best):selected=view;best=cost
@@ -201,7 +219,7 @@ static func quick_improve(source:Dictionary,zones:Dictionary,abort:Callable=Call
 						var plan:Array=roads.filter(func(chain):return movement.has(chain.nodes[0]) or movement.has(chain.nodes[-1]))
 						var candidate:Dictionary=translate_roads(source,movement,plan,abort)
 						if candidate.is_empty() or not Rules.Router.System.better(Rules.score(candidate),original):continue
-						if Policy.valid(source,candidate,zones) and Tensor.Runtime.valid(candidate) and Tensor.Runtime.no_shoulders(candidate):return extend_translation(source,candidate,zones,abort)
+						if Policy.valid(source,candidate,zones) and Tensor.Runtime.valid(candidate) and Tensor.Runtime.no_shoulders(candidate) and lead_safe(source,candidate):return extend_translation(source,candidate,zones,abort)
 	return {}
 
 # A city's best immediate move can be neutral or slightly longer while it
@@ -251,7 +269,7 @@ static func clearance_improve(source:Dictionary,zones:Dictionary,abort:Callable=
 							var candidate:Dictionary=atomic_plan(source,movement,plan,abort)
 							if candidate.is_empty() or not Tensor.Runtime.valid(candidate):continue
 							candidate=Tensor.select(candidate,abort)
-							if Policy.valid(source,candidate,zones) and Rules.Router.System.better(Rules.score(candidate),before) and Tensor.Runtime.valid(candidate) and Tensor.Runtime.no_shoulders(candidate):return candidate
+							if Policy.valid(source,candidate,zones) and Rules.Router.System.better(Rules.score(candidate),before) and Tensor.Runtime.valid(candidate) and Tensor.Runtime.no_shoulders(candidate) and lead_safe(source,candidate):return candidate
 	return {}
 
 static func atomic_plan(source:Dictionary,movement:Dictionary,plan:Array,abort:Callable)->Dictionary:
@@ -327,7 +345,7 @@ static func junction_clearance(source:Dictionary,zones:Dictionary,abort:Callable
 					var candidate:Dictionary=atomic_plan(source,movement,plan,abort)
 					if candidate.is_empty():continue
 					candidate=Tensor.select(candidate,abort)
-					if Policy.valid(source,candidate,zones) and Rules.Router.System.better(Rules.score(candidate),Rules.score(source)) and Tensor.Runtime.valid(candidate) and Tensor.Runtime.no_shoulders(candidate):return candidate
+					if Policy.valid(source,candidate,zones) and Rules.Router.System.better(Rules.score(candidate),Rules.score(source)) and Tensor.Runtime.valid(candidate) and Tensor.Runtime.no_shoulders(candidate) and lead_safe(source,candidate):return candidate
 	return {}
 
 # A successful small translation often lies on a long straight interval
@@ -368,7 +386,7 @@ static func extend_translation(source:Dictionary,choice:Dictionary,zones:Diction
 		if not Policy.valid(source,candidate,zones) or not Tensor.Runtime.raw_valid(candidate):continue
 		var cost:Array=Rules.score(candidate)
 		if not Rules.Router.System.better(cost,best):continue
-		if Tensor.Runtime.valid(candidate) and Tensor.Runtime.no_shoulders(candidate):selected=candidate;best=cost
+		if Tensor.Runtime.valid(candidate) and Tensor.Runtime.no_shoulders(candidate) and lead_safe(source,candidate):selected=candidate;best=cost
 	return selected
 
 # Optimistic endpoint bound for a still hidden arm. No foreign body,
