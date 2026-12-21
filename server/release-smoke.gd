@@ -23,5 +23,16 @@ func _initialize():
 		check(cold.has("complete"),"Compiled cold constructor did not return a result")
 		print("RELEASE COLD players=",players," complete=",cold.complete," reason=",cold.get("reason",""))
 	check(BoardStock.SERVER_TARGET==1000)
+	# This release must carry the owner's complete reusable bank. A missing
+	# JSON include filter must not silently restore the old background stock.
+	var bank_path:String="res://data/board/fixed_bank/manifest.json"
+	check(FileAccess.file_exists(bank_path),"The reusable board bank is not included in this release")
+	if FileAccess.file_exists(bank_path):
+		var stock:=BoardStock.new("user://fixed_bank_release_unused/")
+		check(stock.fixed_bank!=null and stock.pools.is_empty(),"Release started legacy generation pools")
+		if stock.fixed_bank!=null:
+			check(stock.fixed_bank.error=="","Release bank manifest failed validation")
+			for players:int in [2,4]:check(stock.fixed_bank.entries[players].size()>=4,"Release bank is below the approved initial capacity")
+		stock.close()
 	print("RELEASE SMOKE ","FAILED" if failed else "PASSED","; protocol=",NetSession.PROTOCOL," timer=90/+10/max300 editor=",OS.has_feature("editor"))
 	quit(1 if failed else 0)

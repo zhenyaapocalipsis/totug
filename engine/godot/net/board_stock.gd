@@ -13,8 +13,10 @@ const SIZE := 2                  # чертежей в запасе на каж�
 const COUNTS: Array[int] = [2, 4]
 const BUDGET_MS := BoardSchematic.NO_BUDGET   # на один чертёж в запас — без спешки
 const Persistent=preload("res://net/board_stock_pool.gd")
+const FixedBank=preload("res://net/board_fixed_bank.gd")
 const SERVER_TARGET:=1000
 var persistent:RefCounted=null
+var fixed_bank:RefCounted=null
 var pools:Dictionary={}
 var _next_pool:int=4
 var _requested:int=4
@@ -34,6 +36,10 @@ static func server_settings()->Dictionary:
 
 func _init(directory:String="",options:Dictionary={}) -> void:
 	_rng.randomize()
+	# Activated atomically by the complete offline manifest. Existing caches
+	# and completion history are preserved, but never filter this reusable bank.
+	if directory!="" and FileAccess.file_exists(FixedBank.MANIFEST) and not options.has("builder") and not options.has("fingerprint"):
+		fixed_bank=FixedBank.new();persistent=fixed_bank;return
 	for n: int in COUNTS:
 		_ready[n] = []
 	if directory!="":
@@ -44,6 +50,7 @@ func _init(directory:String="",options:Dictionary={}) -> void:
 
 ## Готовый чертёж на players игроков: {"seed", "layout", "schematic"} или пусто.
 func take(players: int) -> Dictionary:
+	if fixed_bank!=null:return fixed_bank.take(players)
 	if persistent!=null:
 		request(players)
 		return pools[players].take() if pools.has(players) else {}
@@ -52,10 +59,12 @@ func take(players: int) -> Dictionary:
 
 
 func count(players: int) -> int:
+	if fixed_bank!=null:return fixed_bank.count(players)
 	if persistent!=null:return pools[players].count() if pools.has(players) else 0
 	return (_ready.get(players, []) as Array).size()
 
 func request(players:int):
+	if fixed_bank!=null:fixed_bank.request(players);return
 	if not players in COUNTS:return
 	_requested=players
 	if not pools.has(players) or count(players)>0:return
@@ -65,14 +74,17 @@ func request(players:int):
 		if pool.task>=0 and (other!=players or not warming and pools[players].has_ready_candidate()):pool.yield_to_request()
 
 func complete_layout(layout:Dictionary)->bool:
+	if fixed_bank!=null:return true
 	var players:int=int(layout.get("player_count",0))
 	return pools[players].complete_layout(Persistent.Builder.layout_key(layout)) if pools.has(players) else false
 
 func release_layout(layout:Dictionary):
+	if fixed_bank!=null:return
 	var players:int=int(layout.get("player_count",0))
 	if pools.has(players):pools[players].release(Persistent.Builder.layout_key(layout))
 
 func reserve_layout(layout:Dictionary):
+	if fixed_bank!=null:return
 	var players:int=int(layout.get("player_count",0))
 	if pools.has(players):pools[players].store.reserve(Persistent.Builder.layout_key(layout))
 
@@ -86,6 +98,7 @@ static func same_layout(entry: Dictionary, state: GameState) -> bool:
 ## Каждый кадр сервера: забрать достроенный чертёж, начать следующий.
 ## Строится по одному за раз — ядро одно.
 func tick() -> void:
+	if fixed_bank!=null:fixed_bank.tick();return
 	if persistent!=null:
 		# One construction worker across both sizes, including warm-up.
 		for pool:RefCounted in pools.values():
@@ -145,6 +158,7 @@ func _build(state: GameState) -> void:
 
 ## Сервер закрывается: фоновую задачу дождаться (бросить поток нельзя).
 func close() -> void:
+	if fixed_bank!=null:fixed_bank.close();return
 	if persistent!=null:
 		for pool:RefCounted in pools.values():pool.close()
 		return

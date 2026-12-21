@@ -61,7 +61,7 @@
     "engine/godot/core/map/prepared/prune.gd": "7f657020cefae32a8de71b89a7cae8a28e998fde0a3ca331d9abf93a9af6d93f",
     "engine/godot/core/map/prepared/identity.gd": "61739248b679d52c0c07fe48eecd81edca9f92002e8483db4d8a1ad03e5663dd",
     "engine/godot/core/map/prepared/shoulders.gd": "b667f24dce5592b917ce6ed02a874111ed5fea0ad2ad814ee749125521241b67",
-    "engine/godot/data/board/prepared_stock_bootstrap.json": "74041dce9a2a1f77276d89ceff94dddec7cb60a2613bf468cf1d2491713c16b5"
+    "engine/godot/data/board/prepared_stock_bootstrap.json": "d940e05fe9417867ead5804e14c1d9aeb7583eb0edc22050f26061d4fbd1feff"
   },
   "runtime_geometry_source_sha256": {
     "core/map/board_trace_rendering.gd": "f1c448fc5c564df173582615ae5d548437b9821a8c87ed6c362ca60b5e75366f"
