@@ -51,11 +51,15 @@ echo "== export"
 mkdir -p "$BUILD_DIR"
 cd "$ROOT/engine/godot"
 if [ "$CLIENT_ONLY" = false ]; then
-  "$GODOT" --headless --path . --export-pack "Linux Game" ../build/tyrants_server.pck >/dev/null 2>&1
+  if ! "$GODOT" --headless --path . --export-pack "Linux Game" ../build/tyrants_server.pck >"$BUILD_DIR/release_checks/export-linux.log" 2>&1; then
+    tail -n 80 "$BUILD_DIR/release_checks/export-linux.log"; exit 1
+  fi
 fi
 # Игра для Windows — два файла: exe (движок) и .pck рядом (сама игра). Этот
 # же .pck и скачивают игроки при автообновлении.
-"$GODOT" --headless --path . --export-release "Windows Game" ../build/TyrantsOfTheUnderdark.exe >/dev/null 2>&1
+if ! "$GODOT" --headless --path . --export-release "Windows Game" ../build/TyrantsOfTheUnderdark.exe >"$BUILD_DIR/release_checks/export-windows.log" 2>&1; then
+  tail -n 80 "$BUILD_DIR/release_checks/export-windows.log"; exit 1
+fi
 SHA=$(sha256sum "$BUILD_DIR/TyrantsOfTheUnderdark.pck" | cut -d' ' -f1)
 # Подпись "<номер> <sha256>"; старые клиенты третье поле не читают.
 SIG=$("$GODOT" --headless --path . --script res://tools/sign_update.gd -- --sign "$(cygpath -m "$UPDATE_KEY")" "$BUILD" "$SHA" | sed -n 's/^SIG://p' | tr -d '\r')
@@ -170,15 +174,19 @@ print('Uploaded artifacts match the fully tested build',report['version'])
 VERIFY_UPLOAD
 ROLLBACK=".rollback-$NEW_BUILD"
 mkdir "$ROLLBACK"
-cp -p tyrants_server.pck "$ROLLBACK/tyrants_server.pck"
-cp -p www/game.pck www/version.txt www/TyrantsOfTheUnderdark.zip "$ROLLBACK/"
+# Packs are immutable and replaced by rename. Hard links retain the old
+# bytes for rollback without allocating another full set on the small VPS.
+ln tyrants_server.pck "$ROLLBACK/tyrants_server.pck"
+ln www/game.pck "$ROLLBACK/game.pck"
+ln www/TyrantsOfTheUnderdark.zip "$ROLLBACK/TyrantsOfTheUnderdark.zip"
+cp -p www/version.txt "$ROLLBACK/version.txt"
 cp -p /etc/systemd/system/tyrants.service "$ROLLBACK/tyrants.service"
 rollback_release() {
   echo 'Publication failed; restoring previous release' >&2
-  cp -p "$ROLLBACK/tyrants_server.pck" tyrants_server.pck
-  cp -p "$ROLLBACK/game.pck" www/game.pck
+  if [ ! "$ROLLBACK/tyrants_server.pck" -ef tyrants_server.pck ]; then cp -p "$ROLLBACK/tyrants_server.pck" tyrants_server.pck; fi
+  if [ ! "$ROLLBACK/game.pck" -ef www/game.pck ]; then cp -p "$ROLLBACK/game.pck" www/game.pck; fi
   cp -p "$ROLLBACK/version.txt" www/version.txt
-  cp -p "$ROLLBACK/TyrantsOfTheUnderdark.zip" www/TyrantsOfTheUnderdark.zip
+  if [ ! "$ROLLBACK/TyrantsOfTheUnderdark.zip" -ef www/TyrantsOfTheUnderdark.zip ]; then cp -p "$ROLLBACK/TyrantsOfTheUnderdark.zip" www/TyrantsOfTheUnderdark.zip; fi
   cp -p "$ROLLBACK/tyrants.service" /etc/systemd/system/tyrants.service
   chown tyrants:tyrants tyrants_server.pck www/game.pck www/version.txt www/TyrantsOfTheUnderdark.zip
   systemctl daemon-reload
