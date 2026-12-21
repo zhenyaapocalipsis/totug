@@ -4892,6 +4892,19 @@ func test_game_journal_replay() -> void:
 	for site: String in entry.schematic.sites:
 		same_shape = same_shape and restored_shape.sites[site].rect == entry.schematic.sites[site].rect
 	check(same_shape, "журнал сохраняет трассы, кружки и рамки утверждённой доски при изменении владельцев войск")
+	# Journals predating independent map/deal seeds must keep their original
+	# RNG behaviour, while retaining the already validated drawing on save.
+	var legacy := GameRoom.restore({"code": "OLDT", "ids": ids, "seed": int(entry.seed), "board_schematic": entry.schematic}, [])
+	check(legacy.board_seed == null and not legacy.cached_board.get("schematic", {}).is_empty(),
+		"старый журнал сохраняет прежний RNG и восстанавливает готовую схему")
+	var net := NetSession.new()
+	net.saves_dir = dir
+	net._save_room(legacy)
+	var legacy_saved := GameJournal.load_game("OLDT", dir)
+	check(legacy_saved.header.get("board_seed") == null and not legacy_saved.header.get("board_schematic", {}).is_empty(),
+		"повторное сохранение старой партии не теряет схему и не меняет сид раздачи")
+	net.free()
+	GameJournal.erase("OLDT", dir)
 
 	GameJournal.erase(code, dir)
 	check(GameJournal.load_game(code, dir).is_empty(), "erase убирает файл журнала")

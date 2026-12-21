@@ -13,7 +13,7 @@ async function digest(name) {
 }
 (async () => {
   const tests = JSON.parse(fs.readFileSync(path.join(build, 'release_checks/tests.json')));
-  if (tests.passed !== true || tests.suites.length !== 7 || tests.suites.some(row => !row.passed)) throw Error('Complete release tests have not passed');
+  if (tests.passed !== true || tests.suites.length !== 8 || tests.suites.some(row => !row.passed)) throw Error('Complete release tests have not passed');
   const names = ['engine/build/version.txt', 'engine/build/TyrantsOfTheUnderdark.pck', 'engine/build/TyrantsOfTheUnderdark.exe', 'GAME online/TyrantsOfTheUnderdark.zip', 'engine/build/release_checks/tests.json'];
   if (!clientOnly) names.push('engine/build/tyrants_server.pck');
   const files = {};

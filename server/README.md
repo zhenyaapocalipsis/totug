@@ -33,5 +33,9 @@ Every build runs `node server/run-tests.cjs`: the complete core and network
 suites, fixed-bank contracts/audit, actual local game startup, and both
 updater integration suites. Failure or a script error prevents export and
 publication. Logs and counts are replaced in `engine/build/release_checks`.
+The actual dedicated-server launcher is tested as well, both on source and
+on the installed Linux pack. The live service must announce the complete
+4+4 bank without script errors before publication is accepted. Previously
+saved drawings are retained even for games predating independent map seeds.
 `--build-only` also supports the full server/client build; a subsequent
 `--publish-only` publishes those exact tested artifacts without rebuilding.

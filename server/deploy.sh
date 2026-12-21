@@ -113,6 +113,7 @@ if [ "$CLIENT_ONLY" = false ]; then
   scp -i $KEY -q "$BUILD_DIR/tyrants_server.pck" "$HOST:/opt/tyrants/tyrants_server.pck.new"
   ssh -i $KEY $HOST 'mkdir -p /opt/tyrants/release-checks'
   scp -i $KEY -q "$ROOT/server/release-smoke.gd" "$HOST:/opt/tyrants/release-checks/release-smoke.gd"
+  scp -i $KEY -q "$ROOT/server/launcher-smoke.gd" "$HOST:/opt/tyrants/release-checks/launcher-smoke.gd"
   scp -i $KEY -q "$ROOT/tools/board/fixed_bank_audit.gd" "$HOST:/opt/tyrants/release-checks/fixed_bank_audit.gd"
   scp -i $KEY -q "$BUILD_DIR/release_checks/artifacts.json" "$HOST:/opt/tyrants/release-checks/artifacts.json"
   scp -i $KEY -q "$BUILD_DIR/release_checks/tests.json" "$HOST:/opt/tyrants/release-checks/tests.json"
@@ -160,7 +161,7 @@ import hashlib,json
 from pathlib import Path
 report=json.loads(Path('release-checks/artifacts.json').read_text())
 tests=json.loads(Path('release-checks/tests.json').read_text())
-assert tests['passed'] and len(tests['suites'])==7 and all(row['passed'] for row in tests['suites'])
+assert tests['passed'] and len(tests['suites'])==8 and all(row['passed'] for row in tests['suites'])
 paths={
  'engine/build/tyrants_server.pck':'tyrants_server.pck.new',
  'engine/build/TyrantsOfTheUnderdark.pck':'www/game.pck.new',
@@ -204,6 +205,9 @@ if grep -q 'SCRIPT ERROR' release-checks/installed-smoke.log; then cat release-c
 runuser -u tyrants -- env HOME=/opt/tyrants ./godot --headless --path /opt/tyrants --main-pack /opt/tyrants/tyrants_server.pck --script /opt/tyrants/release-checks/fixed_bank_audit.gd >release-checks/installed-bank.log 2>&1
 grep -q '^FIXED BANK FULL AUDIT boards=8 failures=0' release-checks/installed-bank.log
 if grep -q 'SCRIPT ERROR' release-checks/installed-bank.log; then cat release-checks/installed-bank.log; false; fi
+runuser -u tyrants -- env HOME=/opt/tyrants ./godot --headless --path /opt/tyrants --main-pack /opt/tyrants/tyrants_server.pck --script /opt/tyrants/release-checks/launcher-smoke.gd >release-checks/installed-launcher.log 2>&1
+grep -q '^SERVER LAUNCHER PASSED' release-checks/installed-launcher.log
+if grep -q 'SCRIPT ERROR' release-checks/installed-launcher.log; then cat release-checks/installed-launcher.log; false; fi
 # Сначала игра, потом номер версии: клиент не должен увидеть новый номер
 # раньше, чем появится файл.
 mv www/game.pck.new www/game.pck
@@ -215,12 +219,20 @@ ufw allow 80/tcp >/dev/null
 nginx -t -q && systemctl reload nginx
 systemctl daemon-reload
 systemctl enable tyrants >/dev/null 2>&1
+STARTED_AT=$(date +%s)
 systemctl start tyrants
-sleep 3
+for attempt in $(seq 1 30); do
+  journalctl -u tyrants --since "@$STARTED_AT" --no-pager -o cat >release-checks/service-startup.log
+  if grep -q '^Tyrants server: reusable bank 4 two-player / 4 four-player boards; generation disabled' release-checks/service-startup.log; then break; fi
+  sleep 1
+done
 systemctl is-active tyrants
+grep -q '^Tyrants server: reusable bank 4 two-player / 4 four-player boards; generation disabled' release-checks/service-startup.log
+if grep -q -E '^SCRIPT ERROR|^ERROR:' release-checks/service-startup.log; then cat release-checks/service-startup.log; false; fi
 trap - ERR
 grep '^RELEASE SMOKE PASSED' release-checks/installed-smoke.log
 grep '^FIXED BANK FULL AUDIT' release-checks/installed-bank.log
+grep '^SERVER LAUNCHER PASSED' release-checks/installed-launcher.log
 journalctl -u tyrants -n 5 --no-pager -o cat
 REMOTE_SERVER
 fi

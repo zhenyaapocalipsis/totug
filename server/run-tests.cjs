@@ -10,6 +10,7 @@ fs.mkdirSync(output, { recursive: true });
 const suites = [
   ['core', godot, ['--headless', '--path', project, '--script', 'res://tests/run_tests.gd'], /пройдено: (\d+), провалено: 0/],
   ['network', godot, ['--headless', '--path', project, '--script', 'res://tests/net_loopback.gd'], /сеть: пройдено (\d+), провалено 0/],
+  ['server-launcher', godot, ['--headless', '--path', project, '--script', path.join(root, 'server/launcher-smoke.gd')], /SERVER LAUNCHER PASSED/],
   ['bank-contract', godot, ['--headless', '--path', project, '--script', path.join(root, 'tools/board/fixed_bank_contract.gd')], /FIXED BANK CONTRACT/],
   ['bank-audit', godot, ['--headless', '--path', project, '--script', path.join(root, 'tools/board/fixed_bank_audit.gd')], /FIXED BANK FULL AUDIT boards=8 failures=0/],
   ['local-startup', godot, ['--headless', '--path', project, '--script', path.join(root, 'tools/board/fixed_bank_local_contract.gd')], /LOCAL BANK STARTUP PASSED/],

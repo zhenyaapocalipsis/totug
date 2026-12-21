@@ -1229,7 +1229,7 @@ func _save_room(room: GameRoom) -> void:
 		"teams": room.teams,
 		"seed": room.game_seed,
 		"board_seed": room.board_seed,
-		"board_schematic": room.cached_board.get("schematic",{}) if room.board_seed!=null else {},
+		"board_schematic": room.cached_board.get("schematic",{}),
 		"profiles": room.profiles,
 		"accounts": room.accounts,
 		"keys": room.keys,

@@ -59,7 +59,7 @@ func _ready() -> void:
 ## без окна и меню, только комнаты с кодами. Узел связи — в /root/Net, как у
 ## игроков, иначе RPC не найдут друг друга.
 func _start_server(port: int) -> void:
-	var net := NetSession.new()
+	var net := _create_server_session()
 	net.name = "Net"
 	get_tree().root.add_child(net)
 	var stock:=BoardStock.new("user://board_stock/",BoardStock.server_settings())
@@ -69,10 +69,17 @@ func _start_server(port: int) -> void:
 		get_tree().quit(1)
 		return
 	print("Tyrants server: listening on UDP port %d, protocol %d" % [port, NetSession.PROTOCOL])
-	print("Tyrants server: ready-board target %d per player count; hot cache %d per count" % [stock.persistent.target,BoardStock.Persistent.HOT_SIZE])
+	if stock.fixed_bank != null:
+		print("Tyrants server: reusable bank %d two-player / %d four-player boards; generation disabled" % [stock.fixed_bank.entries[2].size(),stock.fixed_bank.entries[4].size()])
+	else:
+		print("Tyrants server: ready-board target %d per player count; hot cache %d per count" % [stock.persistent.target,BoardStock.Persistent.HOT_SIZE])
 	# партии из записей, которых ещё нет в профилях игроков (ProfileBook.backfill)
 	var added := net.ratings.profiles.backfill(net.records_dir, net.ratings.names)
 	if added > 0:
 		net.ratings.profiles.save()
 		print("Tyrants server: %d recorded games added to player profiles" % added)
 	# запас готовых досок: партия стартует сразу, доска всегда в сетке
+
+
+func _create_server_session() -> NetSession:
+	return NetSession.new()
