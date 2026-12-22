@@ -166,11 +166,31 @@ const TEAM_STOCK := 23
 const RANDOM_MARKET := 29
 
 
-## Only the current protocol can be replayed. Keep the optional arguments
-## for history/profile callers which also pass the original game mode.
+## Protocol 49 introduced the current bank and independent board seed.
+## Protocol 50 only stores its drawing in the replay; the game rules match.
+const BANK_PROTOCOL := 49
 static func same_rules(protocol: int, _teams: bool = false, _mode: String = "") -> bool:
-	# Board-bank and deal changes invalidate all previous recordings.
-	return protocol == NetSession.PROTOCOL
+	return protocol == NetSession.PROTOCOL or protocol == BANK_PROTOCOL
+
+
+## Version 49 stored the bank seed, but not the drawing. Read that exact
+## entry from the bundled bank; never construct or substitute another board.
+static func board_drawing(replay: Dictionary) -> Dictionary:
+	var header: Dictionary = replay.get("header", {})
+	var saved: Dictionary = header.get("board_schematic", {})
+	if not saved.is_empty():
+		return saved
+	if int(header.get("protocol", -1)) != BANK_PROTOCOL:
+		return {}
+	var players := (header.get("ids", []) as Array).size()
+	var seed_value := int(header.get("board_seed") if header.get("board_seed") != null else header.get("seed", 0))
+	var path := "res://data/board/fixed_bank/%d_%d.json" % [players, seed_value]
+	if not FileAccess.file_exists(path):
+		return {}
+	var entry = JSON.parse_string(FileAccess.get_file_as_string(path))
+	if not entry is Dictionary or int(entry.get("players", 0)) != players or int(entry.get("seed", 0)) != seed_value:
+		return {}
+	return (entry.get("schematic", {}) as Dictionary).duplicate(true)
 
 
 static func is_random_mode(mode: String) -> bool:

@@ -375,7 +375,7 @@ func _init(game_seed: int = 0, half_decks: Array[String] = [], ids: Array[String
 		player_ids = []
 		for pid in replay_bar.ids():
 			player_ids.append(String(pid))
-		var drawing: Dictionary = online["replay"]["header"].get("board_schematic", {})
+		var drawing := ReplayBook.board_drawing(online["replay"])
 		# Missing drawings are an error, never a request to run the constructor.
 		board_data = StateView.board_snapshot(server.state, drawing if not drawing.is_empty() else {"grid": false})
 		viewer_id = replay_bar.viewer()
