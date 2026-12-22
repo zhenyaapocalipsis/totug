@@ -375,7 +375,9 @@ func _init(game_seed: int = 0, half_decks: Array[String] = [], ids: Array[String
 		player_ids = []
 		for pid in replay_bar.ids():
 			player_ids.append(String(pid))
-		board_data = StateView.board_snapshot(server.state)
+		var drawing: Dictionary = online["replay"]["header"].get("board_schematic", {})
+		# Missing drawings are an error, never a request to run the constructor.
+		board_data = StateView.board_snapshot(server.state, drawing if not drawing.is_empty() else {"grid": false})
 		viewer_id = replay_bar.viewer()
 		_build_layout()
 		add_child(replay_bar)
@@ -566,6 +568,8 @@ func _build_layout() -> void:
 	_timer_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	L10n.bind(_timer_label, "game.timer_tip", {}, "tooltip_text")
 	add_child(_timer_label)
+	_timer_label.visible = replay_bar == null
+	_end_turn_area.visible = replay_bar == null
 	var turn_bar_style := PixelTheme.button_box(PixelTheme.PANEL, PixelTheme.BORDER, 1, 1)
 	_timer_label.add_theme_stylebox_override("normal", turn_bar_style)
 	_last_round_label = Label.new()
@@ -1226,12 +1230,17 @@ func _layout() -> void:
 	# двоих, ни на четверых.
 	var turn_bar_y := top_y
 	var board_y := turn_bar_y + TURN_BAR_H + BOARD_GAP
+	if replay_bar != null:
+		board_y += replay_bar.get_combined_minimum_size().y + BOARD_GAP
 	var board_h := bottom_y - GAP - board_y
 	_place(_feed, a_x, top_y, TurnFeed.WIDTH, h - MARGIN - top_y)
 	var tracker_x := a_x + TurnFeed.WIDTH + GAP
 	_place(_deck_tracker, tracker_x, top_y, TRACKER_W, piles_y - GAP - top_y)
 	_place(_piles_column, tracker_x, piles_y, TRACKER_W, PILES_H)
 	var board_x := tracker_x + TRACKER_W + BOARD_GAP
+	if replay_bar != null:
+		_place(replay_bar, board_x, turn_bar_y + TURN_BAR_H + BOARD_GAP,
+			d_x - BOARD_GAP - board_x, replay_bar.get_combined_minimum_size().y)
 	_place(_board_area, board_x, board_y, d_x - BOARD_GAP - board_x, board_h)
 	if _god_panel != null:
 		_place(_god_panel, a_x, top_y, board_x - BOARD_GAP - a_x, h - MARGIN - top_y)
@@ -1285,10 +1294,6 @@ func _place_res_frame() -> void:
 		maxf(120.0, strip_y - DECISION_H - BOARD_GAP - _board_area.position.y))
 	_decision_dialog.set_strip_bottom(_board_area.position.y + _board_area.size.y - strip_y)
 	_piles_window.set_strip_bottom(_board_area.position.y + _board_area.size.y - strip_y)
-	if replay_bar != null and replay_bar.is_inside_tree():
-		# Полоса реплея — там же, где вопрос (в реплее вопроса нет), во всю ширину доски.
-		var bar_h := replay_bar.get_combined_minimum_size().y
-		_place(replay_bar, _board_area.position.x, strip_y - bar_h, _board_area.size.x, bar_h)
 
 
 static func _place(control: Control, x: float, y: float, width: float, height: float) -> void:
@@ -1651,7 +1656,7 @@ func _collect_hotseat_stats() -> void:
 	if not _stats.is_empty() or _replay_ids.is_empty():
 		return
 	var header := ReplayBook.header_for(server.state, _replay_ids, _replay_seed, _replay_mode,
-		server.with_mulligan, PlayerProfile.seats, "", "", _replay_log)
+		server.with_mulligan, PlayerProfile.seats, "", "", _replay_log, board_data.get("schematic", {}))
 	_set_stats(ReplayStats.collect({"header": header, "intents": _replay_log}))
 	_save_bot_game()
 
@@ -1666,7 +1671,7 @@ func _save_bot_game() -> void:
 	if bots.is_empty() or _replay_ids.is_empty() or _replay_log.is_empty() or server == null:
 		return
 	var header := ReplayBook.header_for(server.state, _replay_ids, _replay_seed, _replay_mode,
-		server.with_mulligan, {}, viewer_id, "", _replay_log)
+		server.with_mulligan, {}, viewer_id, "", _replay_log, board_data.get("schematic", {}))
 	header["bots"] = bots.duplicate()
 	header["bot_budget_ms"] = bot_budget_ms
 	if _bot_game_file != "":
@@ -1705,7 +1710,7 @@ func open_bug_report() -> BugReportWindow:
 		where = "bots" if not bots.is_empty() else ("god" if god else "hotseat")
 		if not _replay_ids.is_empty() and server != null:
 			var header := ReplayBook.header_for(server.state, _replay_ids, _replay_seed, _replay_mode,
-				server.with_mulligan, {}, viewer_id, "", _replay_log)
+				server.with_mulligan, {}, viewer_id, "", _replay_log, board_data.get("schematic", {}))
 			header["bots"] = bots.duplicate()
 			record = {"header": header, "intents": _replay_log.duplicate()}
 	return BugReportWindow.open(self, net, where, record, _bug_extra(), _pause_menu)

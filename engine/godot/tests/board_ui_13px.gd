@@ -46,7 +46,7 @@ func _run() -> void:
 	check(migrated.length() == 13*13*8,"legacy emblem upgrades to 13x13")
 	check(PlayerProfile.emblem_pixels(migrated)[6*13+6].to_html(false) == "ac3232","legacy art stays centred without stretching")
 	check(PlayerProfile.clean_emblem(migrated) == migrated,"emblem migration is idempotent")
-	check(ReplayBook.same_rules(47),"old replay rules remain compatible")
+	check(not ReplayBook.same_rules(47),"old replay boards are incompatible")
 	check(MarketPanel.TOKEN_PITCH == 14 and MarketPanel.TOKENS_PER_ROW*MarketPanel.TOKEN_PITCH-1 <= CardView.MINI_ART.w-2,"market troop markers use the new size and fit the card")
 	var editor := ProfileScreen.new()
 	root.add_child(editor)

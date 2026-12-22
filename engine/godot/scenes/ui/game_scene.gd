@@ -197,7 +197,7 @@ func _close_net() -> void:
 ## двигает полоса реплея. Выход — обратно в профиль.
 func _start_replay(file: String) -> void:
 	var replay := ReplayBook.load_replay(file)
-	if replay.is_empty():
+	if replay.is_empty() or not ReplayBook.same_version(replay):
 		return
 	for child in get_children():
 		child.queue_free()

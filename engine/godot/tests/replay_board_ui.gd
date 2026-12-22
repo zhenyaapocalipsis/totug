@@ -1,0 +1,60 @@
+extends SceneTree
+
+const Settings := preload("res://scenes/game_settings.gd")
+var failed := 0
+var passed := 0
+
+func _initialize() -> void:
+	Settings.path_override = "user://replay_board_ui_settings.cfg"
+	PlayerProfile.path_override = "user://replay_board_ui_profile.cfg"
+	_run.call_deferred()
+
+func check(ok: bool, message: String) -> void:
+	if ok:
+		passed += 1
+	else:
+		failed += 1
+		printerr("FAIL: ", message)
+
+func _run() -> void:
+	root.get_node("SharpScale").queue_free()
+	await process_frame
+	var ids := GameScreen.player_ids_for(4)
+	var bank: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/board/fixed_bank/4_1257878398.json"))
+	var state := GameSetup.new_game(ids, 4711, [], false, true, true, GameSetup.MODE_RANDOM_4,
+		false, [], [], [], int(bank.seed))
+	var header := ReplayBook.header_for(state, ids, 4711, GameSetup.MODE_RANDOM_4, true, {}, "blue", "", [], bank.schematic)
+	var dir := "user://replay_board_ui/"
+	var file := ReplayBook.save(header, [], dir)
+	var replay := ReplayBook.load_replay(file, dir)
+	check(ReplayBook.same_version(replay), "current replay available")
+	for version in [47, 48, 49, NetSession.PROTOCOL + 1]:
+		check(not ReplayBook.same_rules(version), "incompatible protocol rejected: %d" % version)
+	var screen := GameScreen.new(0, [], [], GameSetup.MODE_STANDARD, {"replay": replay})
+	screen.set_anchors_preset(Control.PRESET_TOP_LEFT)
+	screen.theme = PixelTheme.theme()
+	root.add_child(screen)
+	for dimensions in [Vector2(960, 540), Vector2(1280, 720)]:
+		screen.size = dimensions
+		screen._layout()
+		check(not screen._timer_label.visible and not screen._end_turn_area.visible, "turn controls hidden")
+		check(screen.replay_bar.get_rect().end.y <= screen._board_area.position.y, "replay bar above board")
+		check(screen._board_panel._schematic_on(), "schematic displayed")
+	check(JSON.stringify(screen.board_data.schematic) == JSON.stringify(bank.schematic), "exact bank drawing survives disk roundtrip")
+	screen.replay_bar.set_eye("green")
+	screen.replay_bar.seek(0)
+	check(JSON.stringify(screen.board_data.schematic) == JSON.stringify(bank.schematic), "seek and viewer changes preserve drawing")
+	if DisplayServer.get_name() != "headless":
+		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED)
+		DisplayServer.window_set_size(Vector2i(960, 540))
+		screen.size = Vector2(960, 540)
+		screen._layout()
+		for i in 4: await process_frame
+		await RenderingServer.frame_post_draw
+		root.get_texture().get_image().save_png("res://../../engine/replay-fixes-ui.png")
+	screen.free()
+	ReplayBook.erase(file, dir)
+	DirAccess.remove_absolute(dir)
+	DirAccess.remove_absolute(Settings.path_override)
+	print("replay board UI: passed ", passed, ", failed ", failed)
+	quit(1 if failed else 0)

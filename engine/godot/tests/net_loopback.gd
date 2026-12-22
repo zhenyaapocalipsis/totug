@@ -406,6 +406,8 @@ func _process(delta: float) -> bool:
 				var file := String(PlayerProfile.history()[0].get("replay", ""))
 				var replay := ReplayBook.load_replay(file, REPLAYS_DIR)
 				check(file != "" and not replay.is_empty(), "[replay] строка истории знает свой реплей")
+				check(not (replay.get("header", {}).get("board_schematic", {}) as Dictionary).is_empty(),
+					"[replay] доска из банка сохранена после перезапуска сервера")
 				# Рекорды считаются по такому же реплею (NetSession._check_records).
 				var scores := {players[0].seat: int(mine["vp"]), players[1].seat: int(r[players[1].seat]["vp"])}
 				var m := RecordBook.measure(ReplayStats.collect(replay), players[0].seat, scores)

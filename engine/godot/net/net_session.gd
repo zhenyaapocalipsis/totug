@@ -88,7 +88,7 @@ const SERVER_PORT := 7780
 const DEFAULT_SERVER := "129.101.123.70"
 ## Меняется при любой несовместимой правке сети или правил: сервер и игроки
 ## должны играть одной версией.
-const PROTOCOL := 49  # 49: reusable stocked maps have an independent deal seed
+const PROTOCOL := 50  # 50: replays preserve the actual board drawing; older boards are incompatible
 ## Режим партий, собранных поиском игры: зависит от размера стола
 ## (2 — STANDARD, 3 — RANDOM 3, 4 — RANDOM 4).
 static func match_mode(player_count: int) -> String:
@@ -1363,7 +1363,7 @@ func _abandon_room(room: GameRoom, pid: String) -> void:
 func _send_replay(room: GameRoom) -> void:
 	var state := room.server.state
 	var header := ReplayBook.header_for(state, room.ids, room.game_seed, room.mode,
-		room.server.with_mulligan, room.profiles, "", room.code, room.log)
+		room.server.with_mulligan, room.profiles, "", room.code, room.log, room.cached_board.get("schematic", {}))
 	header["banned"] = room.banned
 	header["card_bans"] = room.card_bans
 	if dedicated:
@@ -1489,7 +1489,7 @@ func _rate_room(room: GameRoom) -> void:
 func _check_records(room: GameRoom, players: Dictionary, scores: Dictionary, winners: Array,
 		result: Dictionary) -> void:
 	var header := ReplayBook.header_for(room.server.state, room.ids, room.game_seed, room.mode,
-		room.server.with_mulligan, room.profiles, "", room.code, room.log)
+		room.server.with_mulligan, room.profiles, "", room.code, room.log, room.cached_board.get("schematic", {}))
 	header["banned"] = room.banned
 	header["card_bans"] = room.card_bans
 	var stats := ReplayStats.collect({"header": header, "intents": room.log})
@@ -1780,7 +1780,9 @@ func _bug_up(version: int, key: String, data: Dictionary) -> void:
 	var room := _room_of(peer)
 	if room != null and room.started and room.server != null:
 		var header := ReplayBook.header_for(room.server.state, room.ids, room.game_seed, room.mode,
-			room.server.with_mulligan, room.profiles, String(room.seats.get(peer, "")), room.code, room.log)
+			room.server.with_mulligan, room.profiles, String(room.seats.get(peer, "")), room.code, room.log,
+			room.cached_board.get("schematic", {}))
+		header["banned"] = room.banned
 		header["card_bans"] = room.card_bans
 		report["record"] = {"header": header, "intents": room.log.duplicate()}
 	var who := "%s [%s]" % [PlayerProfile.clean_name(String(data.get("name", ""))),

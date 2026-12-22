@@ -33,7 +33,8 @@ const EXT := ".replay"
 ## Заголовок реплея из окончившейся партии. seat — чьими глазами партия
 ## записана ("" — хотсит, за экраном все); code — код комнаты ("" — хотсит).
 static func header_for(state: GameState, ids: Array[String], game_seed: int, mode: String,
-		mulligan: bool, profiles: Dictionary, seat: String, code: String, intents: Array) -> Dictionary:
+		mulligan: bool, profiles: Dictionary, seat: String, code: String, intents: Array,
+		board_schematic: Dictionary = {}) -> Dictionary:
 	var scores := {}
 	for pid: String in state.turn_order:
 		scores[pid] = int(Scoring.breakdown(state, pid)["total"])
@@ -59,6 +60,7 @@ static func header_for(state: GameState, ids: Array[String], game_seed: int, mod
 		"teams": state.is_team_game(),
 		"seed": game_seed,
 		"board_seed": state.layout.get("seed") if state.layout.get("independent_board_seed",false) else null,
+		"board_schematic": board_schematic.duplicate(true),
 		"mulligan": mulligan,
 		"profiles": names,
 		"half_decks": Array(state.half_decks),
@@ -156,18 +158,6 @@ static func same_version(replay: Dictionary) -> bool:
 		String(header.get("mode", "")))
 
 
-## Версии сети, после которых правила не менялись (менялась только связь),
-## — их реплеи ложатся на нынешние карты так же (17: до LEADERBOARD; 19: до
-## режима 2 на 2 — обычные партии он не меняет, проверено пересборкой реплеев 11.10;
-## 20: до экрана DEALING THE CARDS; 21: до правки Gibbering Mouther — реплей с ним
-## может разойтись, остальные ложатся так же; 22: до общих бараков 2v2;
-## 27: до бана полуколоды в поиске — без бана раздача та же;
-## 28: до нового маркета RANDOM — STANDARD/DOUBLE/New Era не менялись;
-## 29: до чужих профилей на сервере — правила те же;
-## 41: лобби банов до змейки — забаненные карты в записи, раздача та же;
-## 42: до кнопки BUG REPORT — правила те же; 44: до +1 VP за supplant без войск —
-## реплей с таким supplant может разойтись, остальные ложатся так же).
-const SAME_RULES := [17, 19, 20, 21, 22, 27, 28, 29, 41, 42, 44, 47, 48]
 ## С этой версии в 2v2 общие бараки, трофеи и внутренний круг (этап Team-6):
 ## реплеи 2v2 раньше неё — OLD, обычные партии она не меняет.
 const TEAM_STOCK := 23
@@ -176,16 +166,11 @@ const TEAM_STOCK := 23
 const RANDOM_MARKET := 29
 
 
-## mode — режим из заголовка реплея ("" — неизвестен, считаем не RANDOM).
-static func same_rules(protocol: int, teams: bool = false, mode: String = "") -> bool:
-	# Eight face-up cards change every initial deal, including STANDARD.
-	if protocol < 47:
-		return false
-	if teams and protocol < TEAM_STOCK:
-		return false
-	if protocol < RANDOM_MARKET and is_random_mode(mode):
-		return false
-	return protocol == NetSession.PROTOCOL or SAME_RULES.has(protocol)
+## Only the current protocol can be replayed. Keep the optional arguments
+## for history/profile callers which also pass the original game mode.
+static func same_rules(protocol: int, _teams: bool = false, _mode: String = "") -> bool:
+	# Board-bank and deal changes invalidate all previous recordings.
+	return protocol == NetSession.PROTOCOL
 
 
 static func is_random_mode(mode: String) -> bool:
