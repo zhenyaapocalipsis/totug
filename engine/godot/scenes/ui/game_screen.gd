@@ -562,6 +562,7 @@ func _build_layout() -> void:
 	_board_seed_label.clip_text = true
 	_board_seed_label.add_theme_color_override("font_color", PixelTheme.TEXT_DIM)
 	add_child(_board_seed_label)
+	_board_seed_label.visible = replay_bar == null
 	_timer_label = Label.new()
 	L10n.scope(_timer_label)
 	_timer_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER

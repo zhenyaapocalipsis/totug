@@ -110,6 +110,15 @@ func _init(replay_data: Dictionary) -> void:
 		_sync()
 		stats_requested.emit(), 34))
 	row.add_child(_button("EXIT", func(): exit_requested.emit(), 30))
+	var board_seed := Label.new()
+	board_seed.text = "BOARD SEED: %d" % int(server.state.layout.get("seed", server.state.rng.seed))
+	board_seed.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	board_seed.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	board_seed.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	board_seed.clip_text = true
+	board_seed.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	board_seed.add_theme_color_override("font_color", PixelTheme.TEXT_DIM)
+	row.add_child(board_seed)
 
 	_timeline = Control.new()
 	_timeline.custom_minimum_size = Vector2(0, TIMELINE_H)
