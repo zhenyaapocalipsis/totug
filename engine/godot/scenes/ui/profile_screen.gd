@@ -22,6 +22,7 @@ const L10n := preload("res://scenes/localization.gd")
 
 ## Профиль сохранён (при первом запуске после этого открывается меню).
 signal closed
+signal account_changed
 signal shop_requested(key: String)
 ## WATCH в истории партий: открыть реплей (файл ReplayBook).
 signal replay_requested(file: String)
@@ -85,6 +86,7 @@ var _row: HBoxContainer
 var _stats_name: Label
 var _rename: Button
 var _name_note: Label
+var _account
 
 
 ## first_run — первый запуск игры: профиля ещё нет, имя обязательно, CANCEL нет.
@@ -157,6 +159,12 @@ func _init(first_run: bool = false) -> void:
 			tabs.add_child(b)
 			_tab_buttons.append(b)
 		_stats = _stats_page()
+		_account = preload("res://scenes/ui/account_screen.gd").new()
+		_account.client = AccountClient.current
+		_account.identity_changed.connect(func(): account_changed.emit())
+		_account.form_changed.connect(func(open: bool): _show_tab("ACCESS" if open else "STATS"))
+		col.add_child(_account)
+		col.add_child(HSeparator.new())
 		col.add_child(_stats)
 		_chat = _chat_page()
 		col.add_child(_chat)
@@ -481,6 +489,11 @@ func _save_name() -> void:
 ## page — STATS, EMBLEM, CHAT или COLLECTION.
 func _show_tab(page: String) -> void:
 	_page = page
+	if page != "ACCESS" and _account != null and is_instance_valid(_account._form):
+		_account._form.hide()
+		_account._password.clear()
+		_account._confirm.clear()
+		_account._refresh()
 	var pages := {"STATS": _stats, "EMBLEM": _look, "CHAT": _chat, "COLLECTION": _collection}
 	# Окно меню постоянного размера, страницы не выравниваются — каждая
 	# своей высоты, SAVE сразу под ней (всё компактно, 2026-10-06).

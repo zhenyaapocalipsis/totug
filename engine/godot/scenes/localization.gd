@@ -42,6 +42,9 @@ static func catalog(language: String) -> Dictionary:
 		var shop = JSON.parse_string(FileAccess.get_file_as_string(shop_path))
 		if shop is Dictionary:
 			data.merge(shop)
+		var accounts = JSON.parse_string(FileAccess.get_file_as_string("res://data/localization/accounts_%s.json" % code))
+		if accounts is Dictionary:
+			data.merge(accounts)
 		_catalogs[code] = data
 	return _catalogs[code]
 

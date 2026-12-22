@@ -1,113 +1,178 @@
-extends Control
-const UnderdarkBg := preload("res://scenes/ui/underdark_bg.gd")
+extends VBoxContainer
 
+## Embedded in Profile. Authentication is a temporary page, not another menu tab.
+const L10n := preload("res://scenes/localization.gd")
 signal closed
+signal identity_changed
+signal form_changed(open: bool)
 var client: AccountClient
 var _login: LineEdit
 var _password: LineEdit
 var _confirm: LineEdit
+var _confirm_row: Control
 var _note: Label
+var _status: Label
+var _identity: Label
+var _form: VBoxContainer
+var _guest_actions: HBoxContainer
+var _logout: Button
+var _submit: Button
+var _register_button: Button
+var _login_button: Button
+var _hint: Label
+var _remember: CheckBox
 var _actions: Array[Button] = []
 var _working := false
+var _register := false
 
 func _ready() -> void:
-	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	theme = PixelTheme.theme()
-	add_child(UnderdarkBg.make())
-	var center := CenterContainer.new()
-	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	add_child(center)
-	var panel := PanelContainer.new()
-	panel.add_theme_stylebox_override("panel", PixelTheme.box(PixelTheme.PANEL, PixelTheme.GOLD, 1, 10, 8))
-	center.add_child(panel)
-	var col := VBoxContainer.new()
-	col.custom_minimum_size.x = 420
-	col.add_theme_constant_override("separation", 8)
-	panel.add_child(col)
-	var title := Label.new()
-	title.text = "ACCOUNT"
-	title.add_theme_color_override("font_color", PixelTheme.GOLD)
-	col.add_child(title)
-	var explanation := Label.new()
-	explanation.text = "Register on your usual PC to keep your current progress.\nOn another PC, sign in to the same account.\nSigning in disconnects the previous account session."
-	col.add_child(explanation)
-	_login = _field(col, "LOGIN (3-32 letters, digits or underscores)", false)
-	_password = _field(col, "PASSWORD (12-128 characters)", true)
-	_confirm = _field(col, "CONFIRM PASSWORD (registration only)", true)
-	_login.text = client.login
-	var row := HBoxContainer.new()
-	col.add_child(row)
-	_button(row, "SIGN IN", func(): _authenticate(false))
-	_button(row, "REGISTER & KEEP PROGRESS", func(): _authenticate(true))
-	_button(row, "SIGN OUT", _sign_out)
-	_note = Label.new()
-	_note.custom_minimum_size = Vector2(420, 52)
-	_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	col.add_child(_note)
-	_button(col, "SYNC NOW", _sync)
-	_button(col, "BACK", func(): if not _working: closed.emit())
-	client.changed.connect(_refresh)
+	custom_minimum_size.x = 360
+	add_theme_constant_override("separation", 4)
+	var summary := HBoxContainer.new()
+	add_child(summary)
+	_identity = _label(summary)
+	_identity.custom_minimum_size.x = 0
+	_identity.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_identity.add_theme_color_override("font_color", PixelTheme.GOLD)
+	_status = _label(self)
+	_status.add_theme_color_override("font_color", PixelTheme.TEXT_DIM)
+	_guest_actions = HBoxContainer.new()
+	add_child(_guest_actions)
+	_login_button = _button(_guest_actions, "account.login_tab", show_form.bind(false))
+	_register_button = _button(_guest_actions, "account.register", show_form.bind(true))
+	_login_button.toggle_mode = true
+	_register_button.toggle_mode = true
+	_logout = _button(summary, "account.logout", _sign_out)
+	_form = VBoxContainer.new()
+	_form.add_theme_constant_override("separation", 5)
+	add_child(_form)
+	_hint = _label(_form)
+	_login = _field(_form, "account.login_label", false)
+	_login.text = client.login if client != null else ""
+	_password = _field(_form, "account.password_label", true)
+	_confirm_row = VBoxContainer.new()
+	_form.add_child(_confirm_row)
+	_confirm = _field(_confirm_row, "account.confirm_label", true)
+	_remember = CheckBox.new()
+	L10n.bind(_remember, "account.remember")
+	_remember.button_pressed = AccountClient.SessionStore.available()
+	_remember.disabled = not AccountClient.SessionStore.available()
+	_form.add_child(_remember)
+	var actions := HBoxContainer.new()
+	_form.add_child(actions)
+	_submit = _button(actions, "account.login", _authenticate)
+	_button(actions, "account.cancel", close_form)
+	_login.text_submitted.connect(func(_text: String): _password.grab_focus())
+	_password.text_submitted.connect(func(_text: String):
+		if _register: _confirm.grab_focus()
+		else: _authenticate())
+	_confirm.text_submitted.connect(func(_text: String): _authenticate())
+	_note = _label(self)
+	_note.add_theme_color_override("font_color", PixelTheme.GOLD)
+	_form.hide()
+	if client != null: client.changed.connect(_refresh)
+	L10n.events.changed.connect(_refresh)
 	_refresh()
 
-func _field(col: VBoxContainer, title: String, secret: bool) -> LineEdit:
+func _label(parent: Node) -> Label:
 	var label := Label.new()
-	label.text = title
-	col.add_child(label)
+	label.custom_minimum_size.x = 360
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	parent.add_child(label)
+	return label
+
+func _field(parent: Node, title: String, secret: bool) -> LineEdit:
+	var caption := _label(parent)
+	L10n.bind(caption, title)
 	var edit := LineEdit.new()
 	edit.secret = secret
 	edit.max_length = 128 if secret else 32
-	edit.custom_minimum_size.y = 24
-	col.add_child(edit)
+	edit.custom_minimum_size.y = 20
+	parent.add_child(edit)
 	return edit
 
-func _button(parent: Node, title: String, action: Callable) -> void:
+func _button(parent: Node, title: String, action: Callable) -> Button:
 	var button := Button.new()
-	button.text = title
+	L10n.bind(button, title)
 	button.pressed.connect(action)
-	button.custom_minimum_size.y = 24
+	button.custom_minimum_size.y = 20
 	parent.add_child(button)
 	_actions.append(button)
+	return button
+
+func show_form(register: bool = false) -> void:
+	if _working or (client != null and client.restoring): return
+	_register = register
+	_form.show()
+	_password.clear()
+	_confirm.clear()
+	_note.text = ""
+	_update_mode()
+	form_changed.emit(true)
+	_refresh()
+	_login.grab_focus()
+
+func close_form() -> void:
+	if _working: return
+	_form.hide()
+	_password.clear()
+	_confirm.clear()
+	form_changed.emit(false)
+	_refresh()
+
+func _update_mode() -> void:
+	_confirm_row.visible = _register
+	L10n.bind(_hint, "account.register_hint" if _register else "account.login_hint")
+	L10n.bind(_submit, "account.create" if _register else "account.login")
 
 func _refresh() -> void:
-	if _note == null: return
-	_note.text = client.note
-	if client.account_id != "":
-		_note.text = "Account: " + client.login + "\n" + _note.text
-	if not client.configured():
-		_note.text = "Account service is not configured yet.\nYour existing progress is safe on this PC."
+	if _status == null: return
+	var signed := client != null and client.token != "" and not client.restoring
+	_identity.text = L10n.text("account.identity", {"login":client.login}) if signed else L10n.text("account.title")
+	_status.text = client.status_text() if client != null else L10n.text("account.local")
+	_guest_actions.visible = not signed
+	_register_button.visible = client == null or client.account_id == ""
+	_login_button.set_pressed_no_signal(_form.visible and not _register)
+	_register_button.set_pressed_no_signal(_form.visible and _register)
+	_logout.visible = signed
+	_note.text = client.localized_note() if client != null else ""
+	_note.visible = _note.text != "" and (_form.visible or client == null or client.token == "" or client.note == "Signed in. Automatic sign-in could not be saved on this PC.")
+	for button in _actions: button.disabled = _working or client == null or not client.configured() or client.restoring
+	_update_mode()
 
 func _set_working(value: bool) -> void:
 	_working = value
-	for button in _actions: button.disabled = value
 	_login.editable = not value
 	_password.editable = not value
 	_confirm.editable = not value
+	_refresh()
 
-func _authenticate(register: bool) -> void:
-	if _working: return
-	if register and _password.text != _confirm.text:
-		_note.text = "Passwords do not match."
+func _authenticate() -> void:
+	if _working or client == null: return
+	if _register and _password.text != _confirm.text:
+		_note.show()
+		_note.text = L10n.text("account.password_mismatch")
 		return
 	_set_working(true)
-	_note.text = "Connecting securely..."
-	var success := await client.sign_in(_login.text, _password.text, register)
+	_note.show()
+	_note.text = L10n.text("account.connecting")
+	var success := await client.sign_in(_login.text, _password.text, _register, _remember.button_pressed)
 	_password.clear()
 	_confirm.clear()
 	_set_working(false)
+	if success:
+		_form.hide()
+		identity_changed.emit()
+		closed.emit()
 	_refresh()
-	if success: closed.emit()
 
 func _sign_out() -> void:
-	if _working: return
+	if _working or client == null: return
 	_set_working(true)
 	var success := await client.sign_out()
 	_set_working(false)
-	_refresh()
-	if success: closed.emit()
-
-func _sync() -> void:
-	if _working: return
-	_set_working(true)
-	await client.flush()
-	_set_working(false)
+	if success:
+		identity_changed.emit()
+		closed.emit()
 	_refresh()

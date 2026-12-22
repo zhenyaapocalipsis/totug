@@ -8,7 +8,7 @@ try {
   if (!log.includes('LIVE ACCOUNTS PASSED build=' + report.build) || log.includes('SCRIPT ERROR')) throw Error('Actual public account login has not passed');
   console.log(remote(`
 test "$(cut -d' ' -f1 /opt/tyrants/www/version.txt)" = ${report.base_build}
-test "$(sha256sum /opt/tyrants/tyrants_server.pck | cut -d' ' -f1)" = ${report.target_sha}
+${report.client_only ? `sha256sum --check /opt/tyrants/release-backups/${report.build}/server.sha256` : `test "$(sha256sum /opt/tyrants/tyrants_server.pck | cut -d' ' -f1)" = ${report.target_sha}`}
 systemctl is-active tyrants
 systemctl is-active tyrants-accounts
 STAGE=/opt/tyrants/releases/${report.build}
@@ -19,7 +19,7 @@ install -m 644 -o tyrants -g tyrants "$STAGE/version.txt" /opt/tyrants/www/versi
 mv -f /opt/tyrants/www/version.txt.new /opt/tyrants/www/version.txt
 sha256sum --check /opt/tyrants/release-backups/${report.build}/zip.sha256
 test "$(curl --fail --silent http://127.0.0.1/tyrants/version.txt | cut -d' ' -f1)" = ${report.build}
-test "$(stat -c '%i' /opt/tyrants/tyrants_server.pck)" = "$(stat -c '%i' /opt/tyrants/www/game.pck)"
+${report.client_only ? `test "$(systemctl show tyrants -p MainPID --value)" = "$(cat /opt/tyrants/release-backups/${report.build}/game.pid)"` : `test "$(stat -c '%i' /opt/tyrants/tyrants_server.pck)" = "$(stat -c '%i' /opt/tyrants/www/game.pck)"`}
 echo 'TARGETED RELEASE PUBLISHED build=${report.build} delta_bytes=${report.patch_size}; full ZIP unchanged'
 df -h /opt/tyrants
 `, 'publish'));

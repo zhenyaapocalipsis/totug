@@ -76,7 +76,7 @@ if (require.main === module) {
     const build = Math.floor(Date.now() / 1000);
     const baseRevision = process.argv[2];
     if (!baseRevision || !/^[0-9a-f]{7,40}$/.test(baseRevision)) throw Error('Pass the Git revision of the published base explicitly');
-    const changed = run('git', ['diff', '--name-only', baseRevision, 'HEAD', '--', 'engine/godot'], { log: 'changed-resources' }).trim().split(/\r?\n/).filter(name => name.endsWith('.gd') && !name.includes('/tests/'));
+    const changed = run('git', ['diff', '--name-only', baseRevision, 'HEAD', '--', 'engine/godot'], { log: 'changed-resources' }).trim().split(/\r?\n/).filter(name => (name.endsWith('.gd') || /^engine\/godot\/data\/localization\/[^/]+\.json$/.test(name)) && !name.includes('/tests/'));
     // These otherwise unchanged scripts embed the network protocol constant.
     for (const name of ['engine/godot/scenes/launcher.gd', 'engine/godot/net/bug_report.gd']) if (!changed.includes(name)) changed.push(name);
     const replacements = new Map();
@@ -94,7 +94,7 @@ if (require.main === module) {
     const target = rebuild(baseBytes, replacements);
     const out = path.join(work, 'release'); fs.mkdirSync(out, { recursive: true });
     fs.writeFileSync(path.join(out, 'TyrantsOfTheUnderdark.pck'), target);
-    const report = { build, base_build: Number(version[0]), base_sha: hash(baseBytes), target_sha: hash(target), target_size: target.length, resources: [...replacements.keys()], source: run('git', ['rev-parse', 'HEAD'], { log: 'source-head' }).trim() };
+    const report = { build, client_only: process.argv.includes('--client-only'), base_build: Number(version[0]), base_sha: hash(baseBytes), target_sha: hash(target), target_size: target.length, resources: [...replacements.keys()], source: run('git', ['rev-parse', 'HEAD'], { log: 'source-head' }).trim() };
     fs.writeFileSync(path.join(out, 'targeted.json'), JSON.stringify(report, null, 2));
     console.log(JSON.stringify(report, null, 2));
   } catch (error) { console.error(error.stack); process.exitCode = 1; }

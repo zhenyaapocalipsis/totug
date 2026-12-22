@@ -24,8 +24,8 @@ try {
   uploadMany([...patches.map(name=>path.join(patchDir,name)),path.join(patchDir,'index.json')], '/opt/tyrants/www/patches/' + report.build);
   console.log(remote(`
 test "$(cut -d' ' -f1 /opt/tyrants/www/version.txt)" = ${report.base_build}
-test "$(sha256sum /opt/tyrants/tyrants_server.pck | cut -d' ' -f1)" = ${report.base_sha}
-python3 ${stage}/apply-targeted.py /opt/tyrants/tyrants_server.pck /opt/tyrants/www/patches/${report.build}/${report.base_sha}.tdpatch ${stage}/game.pck.next
+test "$(sha256sum /opt/tyrants/www/game.pck | cut -d' ' -f1)" = ${report.base_sha}
+python3 ${stage}/apply-targeted.py /opt/tyrants/www/game.pck /opt/tyrants/www/patches/${report.build}/${report.base_sha}.tdpatch ${stage}/game.pck.next
 test "$(sha256sum ${stage}/game.pck.next | cut -d' ' -f1)" = ${report.target_sha}
 chown -R tyrants:tyrants ${stage} /opt/tyrants/www/patches/${report.build}
 df -h /opt/tyrants

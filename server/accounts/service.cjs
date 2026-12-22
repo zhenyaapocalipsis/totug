@@ -12,6 +12,7 @@ const scrypt = promisify(crypto.scrypt);
 const hash = text => crypto.createHash('sha256').update(text).digest('hex');
 const random = () => crypto.randomBytes(32).toString('hex');
 const SESSION_MS = 12 * 60 * 60 * 1000;
+const REMEMBER_MS = 30 * 24 * 60 * 60 * 1000;
 const PROFILE_MAX = 512 * 1024;
 
 function createAccounts({ directory, clock = Date.now, trustProxy = false, randomInt }) {
@@ -26,6 +27,8 @@ function createAccounts({ directory, clock = Date.now, trustProxy = false, rando
     CREATE TABLE IF NOT EXISTS tickets (digest TEXT PRIMARY KEY, account TEXT NOT NULL REFERENCES accounts(id), redeem_before INTEGER NOT NULL, expires INTEGER NOT NULL);
     CREATE TABLE IF NOT EXISTS profile_history (account TEXT NOT NULL, revision INTEGER NOT NULL, profile TEXT NOT NULL, PRIMARY KEY(account, revision));
     CREATE TABLE IF NOT EXISTS limits (bucket TEXT PRIMARY KEY, count INTEGER NOT NULL, expires INTEGER NOT NULL);`);
+  if (!db.prepare('PRAGMA table_info(sessions)').all().some(column => column.name === 'remember'))
+    db.exec('ALTER TABLE sessions ADD COLUMN remember INTEGER NOT NULL DEFAULT 0');
   const economy = createEconomy(db, {clock, ...(randomInt ? {randomInt} : {})});
   const outbox = path.join(directory, 'reward-outbox');
   fs.mkdirSync(outbox, {recursive:true, mode:0o700});
@@ -77,11 +80,11 @@ function createAccounts({ directory, clock = Date.now, trustProxy = false, rando
     try { return await scrypt(password, salt, 32, { N: 32768, r: 8, p: 1, maxmem: 64 * 1024 * 1024 }); }
     finally { --kdfs; }
   }
-  function issue(account) {
+  function issue(account, remember = false) {
     const token = random();
     db.prepare('DELETE FROM sessions WHERE account=? OR expires<=?').run(account, clock());
     db.prepare('DELETE FROM tickets WHERE account=? OR expires<=?').run(account, clock());
-    db.prepare('INSERT INTO sessions VALUES (?,?,?)').run(hash(token), account, clock() + SESSION_MS);
+    db.prepare('INSERT INTO sessions (digest,account,expires,remember) VALUES (?,?,?,?)').run(hash(token), account, clock() + (remember ? REMEMBER_MS : SESSION_MS), remember ? 1 : 0);
     return token;
   }
   function session(req) {
@@ -89,6 +92,8 @@ function createAccounts({ directory, clock = Date.now, trustProxy = false, rando
     if (!/^[a-f0-9]{64}$/.test(token)) fail(401, 'Please sign in again.');
     const row = db.prepare(`SELECT a.* FROM sessions s JOIN accounts a ON a.id=s.account WHERE s.digest=? AND s.expires>?`).get(hash(token), clock());
     if (!row) fail(401, 'Please sign in again.');
+    db.prepare('UPDATE sessions SET expires=? WHERE digest=? AND remember=1 AND expires<?')
+      .run(clock() + REMEMBER_MS, hash(token), clock() + REMEMBER_MS / 2);
     return row;
   }
   function result(row, token) {
@@ -113,7 +118,7 @@ function createAccounts({ directory, clock = Date.now, trustProxy = false, rando
           db.prepare('INSERT INTO accounts VALUES (?,?,?,?,?,?,1,?)').run(id, login, salt + ':' + encoded, body.legacy_key, hash(body.legacy_key), snapshot, clock());
           db.prepare('INSERT INTO profile_history VALUES (?,1,?)').run(id, snapshot);
           economy.initialize(db.prepare('SELECT * FROM accounts WHERE id=?').get(id));
-          return issue(id);
+          return issue(id, body.remember === true);
         });
         bridge();
         return result(db.prepare('SELECT * FROM accounts WHERE id=?').get(id), token);
@@ -126,13 +131,14 @@ function createAccounts({ directory, clock = Date.now, trustProxy = false, rando
         const latest=db.prepare('SELECT * FROM accounts WHERE id=?').get(row.id);
         if(body.migration?.profile)profile(body.migration.profile);
         economy.initialize(latest,body.migration);
-        return issue(row.id);
+        return issue(row.id, body.remember === true);
       });
       bridge();
       // The scrypt await may have overlapped the old session's final profile save.
       return result(db.prepare('SELECT * FROM accounts WHERE id=?').get(row.id), token);
     }
     const row = session(req);
+    if (req.method === 'GET' && url === '/v1/me') return result(row);
     if(req.method==='GET' && url==='/v2/collection')return economy.get(row.legacy_id) || {error:'Sign in again to migrate your collection.'};
     if(req.method==='POST' && url==='/v2/economy') {
       limit('economy:'+row.id,120,60000);

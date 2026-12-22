@@ -82,12 +82,30 @@ func run() -> void:
 	check(replayed.get("result") == committed.get("result"),"retry preserves exact box result")
 	var after_box_dust := int(client.collection_data().dust)
 	check(await client.flush(), "new progress synced")
+	var remembered_token := client.token
+	var protected_session := AccountClient._text(client.storage_root + "session.dat")
+	check(protected_session.length() > 64 and not protected_session.contains(remembered_token) and not protected_session.contains("test password long enough"), "remembered login is protected by Windows without plaintext credentials")
+	client.queue_free()
+	await process_frame
+	PlayerProfile.path_override = folder + "legacy.cfg"
+	client = AccountClient.new()
+	client.name = "Accounts"
+	client.storage_root = folder + "pc1/"
+	client.url = endpoint
+	client.certificate_pem = AccountClient._text(certificate_path)
+	root.add_child(client)
+	client.set_process(false)
+	if client.restoring: await client.restored
+	check(client.token == remembered_token and client.account_id != "", "restart restores login without asking for a password")
+	check(int(client.collection_data().dust) == after_box_dust and int(client.collection_data().boxes) == 3, "automatic login preserves authoritative progress")
 	check(await client.sign_out(), "logout flushes progress")
+	check(not FileAccess.file_exists(client.storage_root + "session.dat"), "logout removes remembered login")
 	check(book.resolve(11, ticket) == "", "logout revokes game ticket")
 	# A second PC uses a different cache directory and logs into the same identity.
 	PlayerProfile.path_override = folder + "pc2_legacy.cfg"
 	client.storage_root = folder + "pc2/"
-	check(await client.sign_in("player_test", "test password long enough"), "sign in from second PC")
+	check(await client.sign_in("player_test", "test password long enough", false, false), "sign in from second PC")
+	check(not FileAccess.file_exists(client.storage_root + "session.dat"), "remember option can be disabled on a shared PC")
 	PlayerProfile.path_override = client._profile_path(client.account_id)
 	check(PlayerProfile.key() == key and PlayerProfile.cached_rating() == 1478, "second PC keeps identity and rating")
 	check(int(SkinCollection.load_data().dust) == after_box_dust and SkinCollection.owns_shader("faerie") and SkinCollection.owns_art("48310_1") and int(SkinCollection.load_data().boxes) == 3, "second PC restores authoritative dust and collection")

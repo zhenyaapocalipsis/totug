@@ -14,7 +14,7 @@ const PageText := preload("res://scenes/page_text.gd")
 ## Файлом, а не глобальным именем класса: так экран виден и без кэша редактора.
 const TutorialOfferScreen := preload("res://scenes/ui/tutorial_offer_screen.gd")
 const DealingOverlay := preload("res://scenes/ui/dealing_overlay.gd")
-const AccountScreen := preload("res://scenes/ui/account_screen.gd")
+const L10n := preload("res://scenes/localization.gd")
 var _local_stock: BoardStock
 var _building := false
 var _pending_game := {}
@@ -26,6 +26,12 @@ func _ready() -> void:
 		accounts.name = "Accounts"
 		get_tree().root.add_child.call_deferred(accounts)
 		await get_tree().process_frame
+	var accounts: AccountClient = get_tree().root.get_node("Accounts")
+	accounts.restored.connect(func():
+		for child in get_children():
+			if child is SetupScreen:
+				_show_setup.call_deferred(int(Time.get_unix_time_from_system()), child.current_page())
+				break)
 	var game_seed := int(Time.get_unix_time_from_system())
 	var players := 0
 	var mode := GameSetup.MODE_STANDARD
@@ -65,7 +71,7 @@ func _show_first_profile(game_seed: int) -> void:
 	profile.closed.connect(func(): _show_tutorial_offer(game_seed))
 	add_child(profile)
 	var sign_in := Button.new()
-	sign_in.text = "SIGN IN TO EXISTING ACCOUNT"
+	L10n.bind(sign_in, "account.existing")
 	sign_in.position = Vector2(12, 12)
 	sign_in.pressed.connect(func(): _show_account(game_seed))
 	add_child(sign_in)
@@ -108,14 +114,7 @@ func _show_setup(game_seed: int, page: String = SetupScreen.PAGE_ONLINE) -> void
 
 
 func _show_account(game_seed: int) -> void:
-	_close_net()
-	_clear()
-	var screen := AccountScreen.new()
-	screen.client = get_tree().root.get_node("Accounts")
-	screen.closed.connect(func():
-		if PlayerProfile.has_local(): _show_setup(game_seed)
-		else: _show_first_profile(game_seed))
-	add_child(screen)
+	_show_setup(game_seed, SetupScreen.PAGE_PROFILE)
 
 
 func _clear() -> void:

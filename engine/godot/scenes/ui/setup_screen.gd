@@ -258,9 +258,6 @@ func _init(page: String = PAGE_ONLINE) -> void:
 		bar.add_child(b)
 		_tab_buttons[tab] = b
 	var quit := _tab_button("EXIT")
-	var account := _tab_button("ACCOUNT")
-	account.pressed.connect(func(): account_requested.emit())
-	bar.add_child(account)
 	quit.pressed.connect(func(): get_tree().quit())
 	bar.add_child(quit)
 
@@ -337,6 +334,7 @@ func _show_tab(tab: String) -> void:
 		match tab:
 			PAGE_PROFILE:
 				var profile := ProfileScreen.new()
+				profile.account_changed.connect(func(): account_requested.emit())
 				profile.replay_requested.connect(func(file: String): replay_requested.emit(file))
 				profile.shop_requested.connect(func(key: String):
 					_show_tab(PAGE_SHOP)

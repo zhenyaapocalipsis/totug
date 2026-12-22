@@ -32,7 +32,7 @@ async function main() {
     });
   }
   async function request(endpoint, body, token, method = 'POST', status = 200) {
-    const res = await fetch(origin + '/v1/' + endpoint, { method, headers: { 'Content-Type': 'application/json', 'X-Tyrants-Economy':'2', ...(token ? { Authorization: 'Bearer ' + token } : {}) }, body: JSON.stringify(body) });
+    const res = await fetch(origin + '/v1/' + endpoint, { method, headers: { 'Content-Type': 'application/json', 'X-Tyrants-Economy':'2', ...(token ? { Authorization: 'Bearer ' + token } : {}) }, ...(method === 'GET' ? {} : {body: JSON.stringify(body)}) });
     const data = await res.json();
     assert.equal(res.status, status, endpoint + ': ' + JSON.stringify(data));
     assert.equal(res.headers.get('cache-control'), 'no-store');
@@ -70,6 +70,23 @@ async function main() {
     assert.equal(afterRestart.collection.dust,987); assert.equal(afterRestart.legacy_id, hash(key)); count += 2;
     await request('logout', {}, afterRestart.token);
     await request('ticket', {}, afterRestart.token, 'POST', 401);
+    const remembered = await request('login', { login: 'owner_1', password, remember: true });
+    now += 13 * 60 * 60 * 1000;
+    assert.equal((await request('me', {}, remembered.token, 'GET')).legacy_id, hash(key)); ++count;
+    await app.close();
+    app = createAccounts({ directory, clock: () => now });
+    await start();
+    origin = 'http://127.0.0.1:' + app.server.address().port;
+    assert.equal((await request('me', {}, remembered.token, 'GET')).collection.dust, 987); ++count;
+    now += 16 * 24 * 60 * 60 * 1000;
+    await request('me', {}, remembered.token, 'GET'); // Active remembered sessions slide.
+    now += 16 * 24 * 60 * 60 * 1000;
+    await request('me', {}, remembered.token, 'GET');
+    now += 31 * 24 * 60 * 60 * 1000;
+    await request('me', {}, remembered.token, 'GET', 401);
+    const revoked = await request('login', {login:'owner_1', password, remember:true});
+    await request('logout', {}, revoked.token);
+    await request('me', {}, revoked.token, 'GET', 401);
     now += 24 * 60 * 60 * 1000;
     // Run the real Godot client against the service. Synthetic data only.
     await runGodot('res://tests/account_certificate.gd', ['--test-certificate-dir=' + directory], 'TEST CERTIFICATE READY');

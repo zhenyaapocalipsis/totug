@@ -3,9 +3,12 @@ extends Node
 
 const Config := preload("res://net/account_config.gd")
 const ROOT := "user://accounts/"
+const SessionStore := preload("res://net/session_store.gd")
+const L10n := preload("res://scenes/localization.gd")
 static var current: AccountClient
 signal changed
 signal collection_changed
+signal restored
 var storage_root := ROOT
 var url := Config.URL
 var certificate_pem := Config.CERTIFICATE_PEM
@@ -13,7 +16,12 @@ var allow_local_http := false # Explicit test override; never a player-facing se
 var game_address := NetSession.DEFAULT_SERVER
 var account_id := ""
 var login := ""
-var token := "" # Memory only. Passwords and persistent bearer tokens are never saved.
+var token := "" # Persistent copy, if requested, is protected by the OS credential store.
+var restoring := false
+var _remember := false
+var _resume_token := ""
+var _resume_elapsed := 0.0
+var _sync_failed := false
 var note := ""
 var _revision := 0
 var _synced_hash := ""
@@ -46,6 +54,12 @@ func _ready() -> void:
 				_collection = _collection_from_cfg(cfg)
 				_economy_revision = int(cfg.get_value("collection","economy_revision",0))
 	PlayerProfile.saved_callback = _profile_saved
+	var saved: Variant = JSON.parse_string(SessionStore.transform(_text(storage_root + "session.dat"), false)) if FileAccess.file_exists(storage_root + "session.dat") else null
+	if saved is Dictionary and saved.get("origin") == url and saved.get("certificate") == certificate_pem.sha256_text() and saved.get("id") == account_id and String(saved.get("token", "")).length() == 64:
+		_resume_token = String(saved.token)
+		_remember = true
+		restoring = true
+		resume_session.call_deferred()
 
 func _exit_tree() -> void:
 	if current == self:
@@ -56,6 +70,11 @@ func _exit_tree() -> void:
 		SkinCollection.backend = null
 
 func _process(delta: float) -> void:
+	if _resume_token != "" and token == "" and not _busy:
+		_resume_elapsed += delta
+		if _resume_elapsed >= 15.0:
+			_resume_elapsed = 0.0
+			resume_session()
 	_elapsed += delta
 	if _elapsed < 3.0 or _busy or _economy_busy or token == "": return
 	_elapsed = 0.0
@@ -119,6 +138,61 @@ func _profile_saved() -> void:
 		note = "Saved on this PC. Waiting to sync."
 		changed.emit()
 
+func _forget_session() -> void:
+	_resume_token = ""
+	_remember = false
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(storage_root + "session.dat"))
+
+func _remember_session() -> bool:
+	if not _remember:
+		_forget_session()
+		return true
+	var protected := SessionStore.transform(JSON.stringify({"token":token,"id":account_id,"origin":url,"certificate":certificate_pem.sha256_text()}), true)
+	return protected != "" and _write(storage_root + "session.dat", protected) == OK
+
+func resume_session() -> bool:
+	if _busy or _resume_token == "": return false
+	_busy = true
+	restoring = true
+	token = _resume_token
+	changed.emit()
+	var reply := await _request(HTTPClient.METHOD_GET, "/v1/me")
+	var success := false
+	if reply.has("error"):
+		token = ""
+		note = String(reply.error)
+	else:
+		reply.token = _resume_token
+		success = _activate(reply)
+		if not success:
+			token = ""
+			_forget_session()
+		else:
+			_resume_token = ""
+	_busy = false
+	restoring = false
+	if success:
+		if FileAccess.file_exists(_pending_path()): await _recover_operation()
+		await flush()
+	changed.emit()
+	restored.emit()
+	return success
+
+func status_text() -> String:
+	if restoring: return L10n.text("account.restoring")
+	if token == "": return L10n.text("account.offline" if _resume_token != "" else "account.sign_in_needed" if account_id != "" else "account.local")
+	if _busy or _economy_busy: return L10n.text("account.saving")
+	if _sync_failed: return L10n.text("account.retrying")
+	if has_pending() or FileAccess.file_exists(_pending_path()): return L10n.text("account.pending")
+	return L10n.text("account.saved")
+
+func localized_note() -> String:
+	if note == "": return ""
+	var english := L10n.catalog("en")
+	for key: String in english:
+		if key.begins_with("account.message.") and english[key] == note: return L10n.text(key)
+	return L10n.text("account.request_failed")
+
 func has_pending() -> bool:
 	return account_id != "" and _text(_profile_path(account_id)).sha256_text() != _synced_hash
 
@@ -150,17 +224,18 @@ func _request(method: HTTPClient.Method, endpoint: String, body: Dictionary = {}
 	if int(reply[1]) < 200 or int(reply[1]) >= 300:
 		if int(reply[1]) == 401 and endpoint not in ["/v1/login", "/v1/register"]:
 			token = ""
+			_forget_session()
 		return {"error": String(parsed.get("error", "Account request failed."))}
 	return parsed
 
-func sign_in(player_login: String, password: String, register: bool = false) -> bool:
+func sign_in(player_login: String, password: String, register: bool = false, remember: bool = true) -> bool:
 	if _busy: return false
 	if account_id != "" and token != "":
 		note = "Sign out before switching accounts."
 		changed.emit()
 		return false
 	_busy = true
-	var body := {"login": player_login, "password": password}
+	var body := {"login": player_login, "password": password, "remember": remember and SessionStore.available()}
 	# Before the one-time migration closes, the usual PC can supply newer,
 	# unsynced legacy progress if its profile revision still matches the cloud.
 	if not register and account_id != "" and login.to_lower() == player_login.strip_edges().to_lower():
@@ -189,6 +264,10 @@ func sign_in(player_login: String, password: String, register: bool = false) -> 
 		note = String(reply.error)
 	else:
 		success = _activate(reply)
+		if success:
+			_remember = body.remember
+			_resume_token = ""
+			if not _remember_session(): note = "Signed in. Automatic sign-in could not be saved on this PC."
 		if success and register and FileAccess.file_exists(_legacy_resume):
 			_write(NetSession.resume_path, _text(_legacy_resume))
 	_busy = false
@@ -262,6 +341,7 @@ func flush() -> bool:
 	else:
 		note = String(reply.error)
 	_busy = false
+	_sync_failed = not success
 	changed.emit()
 	return success
 
@@ -278,6 +358,7 @@ func sign_out() -> bool:
 			changed.emit()
 			return false
 	account_id = ""
+	_forget_session()
 	login = ""
 	token = ""
 	_collection = {}
@@ -344,11 +425,13 @@ func refresh_collection() -> bool:
 	_economy_busy = true
 	var reply := await _request(HTTPClient.METHOD_GET,"/v2/collection")
 	_economy_busy = false
+	_sync_failed = reply.has("error")
 	if reply.has("error"):
 		note = String(reply.error)
 		changed.emit()
 		return false
 	_apply_collection(reply)
+	changed.emit()
 	return true
 
 func _send_operation(body: Dictionary) -> Dictionary:

@@ -39,11 +39,12 @@ if test /opt/tyrants/rollback-server.pck -ef /opt/tyrants/release-backups/${repo
   // Preserve the signed previous base before advancing the local build files.
   console.log(run(process.execPath,[path.join(root,'server/update_patches.cjs'),'archive',path.join(root,'engine/build')],{log:'archive-base'}));
   fs.copyFileSync(path.join(work,'release/TyrantsOfTheUnderdark.pck'),path.join(root,'engine/build/TyrantsOfTheUnderdark.pck'));
-  fs.copyFileSync(path.join(work,'release/TyrantsOfTheUnderdark.pck'),path.join(root,'engine/build/tyrants_server.pck'));
+  if (!report.client_only) fs.copyFileSync(path.join(work,'release/TyrantsOfTheUnderdark.pck'),path.join(root,'engine/build/tyrants_server.pck'));
   fs.copyFileSync(path.join(work,'release/version.txt'),path.join(root,'engine/build/version.txt'));
   fs.writeFileSync(path.join(root,'engine/godot/build_info.gd'),'extends RefCounted\nconst BUILD := '+report.build+'\n');
   report.public_verified = true;
-  report.progress_books_preserved = 7;
+  if (!report.client_only) report.progress_books_preserved = 7;
+  report.game_service_restarted = !report.client_only;
   report.zip_repacked = false;
   report.configuration_revision = report.source;
   report.verified_at = new Date().toISOString();
