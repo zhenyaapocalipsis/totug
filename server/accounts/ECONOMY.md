@@ -81,6 +81,11 @@ account-aware game and service. Preserve the existing HTTPS identity and DB.
 Validate the new PCK and synthetic public transactions before advertising the
 client version. Reuse the targeted release pipeline; no graphics export or ZIP
 rebuild is required for this stage. Old clients are asked to update.
+The HTTPS proxy must route **both `/v1/` and `/v2/`**; `prepare-economy.cjs`
+installs and verifies the updated nginx configuration during the cutover.
+`update-account-proxy.cjs` can validate/reload that proxy independently without
+changing any account data. Exporting the full private account DB to another
+machine requires specific user authorization; server-local backup is separate.
 
 Tests: `node server/accounts/economy-test.cjs` covers migration, refunds,
 server-side balances, operation replay/concurrent retries, unknown items,

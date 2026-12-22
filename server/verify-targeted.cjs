@@ -45,7 +45,7 @@ if test /opt/tyrants/rollback-server.pck -ef /opt/tyrants/release-backups/${repo
   report.public_verified = true;
   report.progress_books_preserved = 7;
   report.zip_repacked = false;
-  report.configuration_revision = '99a44bdcb5';
+  report.configuration_revision = report.source;
   report.verified_at = new Date().toISOString();
   fs.writeFileSync(path.join(root,'engine/build/targeted-published.json'),JSON.stringify(report,null,2));
   console.log('LOCAL BUILD METADATA UPDATED');

@@ -49,8 +49,13 @@ assert all(rows.get(key)==value for key,value in before.items())
 db.close()
 print('EXISTING ACCOUNT PROFILES UNCHANGED; accounts=',len(before))
 VERIFY
+cp -p /etc/nginx/conf.d/tyrants-accounts.conf "$BACKUP/account-service/nginx-accounts.conf"
+install -m 644 ${stage}/nginx-accounts.conf /etc/nginx/conf.d/tyrants-accounts.conf
+if ! nginx -t; then cp -p "$BACKUP/account-service/nginx-accounts.conf" /etc/nginx/conf.d/tyrants-accounts.conf; exit 1; fi
+systemctl reload nginx
+test "$(curl --silent --cacert "$BASE/tls/server.crt" --output /dev/null --write-out '%{http_code}' -H 'X-Tyrants-Economy: 2' https://129.101.123.70:4433/v2/collection)" = 401
 trap - ERR
 `);
- uploadMany([...files.map(file=>path.join(root,'server/accounts',file)),script],stage);
+ uploadMany([...files.map(file=>path.join(root,'server/accounts',file)),path.join(root,'server/accounts/nginx-accounts.conf'),script],stage);
  console.log('ECONOMY SERVICE STAGED; no live data or service changed');
 }catch(error){console.error(error.stack);process.exitCode=1;}

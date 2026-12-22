@@ -6,7 +6,9 @@ const {createAccounts,hash}=require('./service.cjs');
 const {collectionFromProfile,withoutCollection}=require('./profile-codec.cjs');
 async function main(){
  const directory=fs.mkdtempSync(path.join(os.tmpdir(),'tyrants-economy-'));
- let app=createAccounts({directory,randomInt:()=>0});
+ const rolls=[];
+ const next=max=>{const value=rolls.shift()??0;if(value<0||value>=max)throw Error('Invalid deterministic test roll');return value;};
+ let app=createAccounts({directory,randomInt:next});
  let count=0;
  let origin;
  const start=async()=>{await new Promise(resolve=>app.server.listen(0,'127.0.0.1',resolve));origin='http://127.0.0.1:'+app.server.address().port;};
@@ -16,6 +18,15 @@ async function main(){
   const data=await res.json();assert.equal(res.status,status,JSON.stringify(data));++count;return data;
  };
  try{
+  const catalog=require('./catalog.json');
+  const sourceFile=name=>fs.readFileSync(path.resolve(__dirname,'../../engine/godot/net',name),'utf8');
+  const literal=(source,name)=>{
+   const encoded=source.match(new RegExp('const '+name+'[^=\\n]*=\\s*(\\{[\\s\\S]*?\\}|\\[[^\\n]*\\])'))?.[1];
+   if(!encoded)throw Error('Catalog constant missing: '+name);
+   return JSON.parse(encoded.replace(/([{,]\s*)(\d+)\s*:/g,'$1"$2":').replace(/,\s*([}\]])/g,'$1'));
+  };
+  for(const [key,name] of [['arts','TIER_OF'],['retired_arts','RETIRED_COST']])check(catalog[key],literal(sourceFile('alt_arts.gd'),name));
+  for(const [key,name] of [['shaders','SHADERS'],['retired_shaders','RETIRED_SHADERS'],['cost','CRAFT_COST'],['duplicate_dust','DUPLICATE_DUST'],['odds','BOX_ODDS'],['dust_by_place','DUST_BY_PLACE']])check(catalog[key],literal(sourceFile('skin_collection.gd'),name));
   await start();
   const key='e'.repeat(32), id=hash(key), pass='economy testing password';
   const profile='[profile]\nname="Economy"\n\n[rating]\nkey="'+key+'"\nvalue=1742\n\n[collection]\ndust=2000\nboxes=4\nowned=Array[String](["alt:48310_1","shader:faerie","shader:magma","alt:49804_1"])\nshader="faerie"\narts={\n"48310":"48310_1"\n}\n';
@@ -58,7 +69,7 @@ async function main(){
   fs.writeFileSync(eventFile,JSON.stringify(event));app.processRewards();check(app.economy.get(id).collection.boxes,3);
   check(app.db.prepare('SELECT count(*) n FROM match_rewards').get().n,2);
   await app.close();
-  app=createAccounts({directory,randomInt:()=>0});await start();
+  app=createAccounts({directory,randomInt:next});await start();
   login=await request('/v1/login',{login:'economy',password:pass});
   check(login.collection.boxes,3);check(login.collection.shader,'prism');
   const afterRestart=await request('/v2/economy',open,login.token);
@@ -89,6 +100,14 @@ async function main(){
   // A stale local upload may change editable profile fields but never inventory.
   const minted=await request('/v1/profile',{profile:oldProfile.replace('dust=10','dust=900000'),revision:again.revision},again.token,'PUT');
   check(minted.collection.dust,321);check(minted.collection.boxes,10);
+  const boundaryKey='7'.repeat(32);
+  const boundaryProfile='[rating]\nkey="'+boundaryKey+'"\n[collection]\ndust=10\nboxes=5\nowned=["alt:48310_1","alt:48400_1","shader:faerie"]\n';
+  const boundary=await request('/v1/register',{login:'boundary',password:pass,legacy_key:boundaryKey,profile:boundaryProfile});
+  rolls.push(74,0,75,0,95,0,96,0,99,0);
+  const batch=await request('/v2/economy',op(100,{action:'open',count:5}),boundary.token);
+  check(batch.result.results.map(row=>row.tier),['epic','legendary','legendary','ultra','ultra']);
+  check(batch.result.results.every(row=>row.duplicate),true);
+  check(batch.collection.dust,1160);check(batch.collection.boxes,0);
   console.log('ECONOMY SERVICE PASSED checks='+count);
  }finally{await app.close();fs.rmSync(directory,{recursive:true,force:true});}
 }

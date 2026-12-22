@@ -1,0 +1,45 @@
+{
+  "build": 1797959536,
+  "protocol": 52,
+  "game_source_revision": "e86cb74b2051acbd9ca1841dbfca1bdec2e46ba9",
+  "previous_build": 1797956588,
+  "previous_sha256": "48b8b66900f52265212f0fa8475af42d432b7ac185f4f0c414383375cde09c7e",
+  "target_sha256": "595895c2d2a5d3a8d76724678044f083d6d6e5ba22e02f2a91fd40a52dbcd31b",
+  "target_bytes": 706012341,
+  "current_version_delta_bytes": 769281,
+  "full_zip_repacked": false,
+  "exe_replaced": false,
+  "existing_progress_books_verified_unchanged": 7,
+  "existing_account_profiles_verified_unchanged_during_upgrade": 3,
+  "backups": {
+    "godot_data": "VPS release-backups/1797959536/player-data.tar.gz and owner-PC private staging directory",
+    "account_database": "VPS release-backups/1797959536/accounts-before.tar.gz",
+    "account_database_export": "Not performed: automatic approval review rejected downloading sensitive account database without specific user authorization."
+  },
+  "checks": {
+    "core_passed": 3391,
+    "network_passed": 174,
+    "economy_service_passed": 71,
+    "account_service_passed": 23,
+    "godot_https_client_and_enet_passed": 42,
+    "windows_targeted_package": true,
+    "linux_targeted_package": true,
+    "linux_server_launcher": true,
+    "bank_boards_validated": 8,
+    "public_https_registration_and_second_pc": true,
+    "public_server_purchase": true,
+    "public_box_roll_and_same_id_retry": true,
+    "private_durable_match_reward_delivery": true,
+    "unowned_cosmetic_claim_rejected": true,
+    "public_delta_signature_and_reconstruction": true,
+    "game_service_active": true,
+    "account_service_active": true
+  },
+  "notes": [
+    "Existing collections migrate once at sign-in under their original player IDs; original snapshots remain available.",
+    "Client profile uploads cannot change migrated dust, boxes or ownership.",
+    "Match rewards survive disconnects and retries via the private durable outbox and unique match-recipient ledger.",
+    "HTTPS proxy routes both /v1/ account and /v2/ collection endpoints.",
+    "Older clients must update before using account APIs. Replay protocols 49, 50 and 51 remain readable."
+  ]
+}
