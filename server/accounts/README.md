@@ -60,7 +60,9 @@ The account listener is loopback-only; nginx is its only public entry point.
    on the VPS, including ratings, names, friends, profiles, records, games and
    saves. Keep a second copy off the VPS. Retain the current PCK for rollback.
    Take the backup during the planned game-server stop so JSON files agree.
-2. Ensure Node 24 LTS at `/usr/bin/node` (`require('node:sqlite')` must work).
+2. Ensure Node 24 LTS at `/opt/tyrants/accounts/node/bin/node`
+   (`require('node:sqlite')` must work). This app-specific runtime does not
+   replace system packages. Only one password KDF runs at a time to bound RAM.
    Copy `service.cjs` to `/opt/tyrants/accounts/service.cjs` as root-owned code.
    Run `prepare-ip-tls.sh` on the VPS as root. It creates private storage and
    the TLS identity without replacing existing keys or restarting the game.

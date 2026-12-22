@@ -7,7 +7,7 @@ User=tyrants
 Group=tyrants
 WorkingDirectory=/opt/tyrants/accounts
 Environment=TYRANTS_ACCOUNTS_DIR=/opt/tyrants/accounts/data
-ExecStart=/usr/bin/node /opt/tyrants/accounts/service.cjs
+ExecStart=/opt/tyrants/accounts/node/bin/node /opt/tyrants/accounts/service.cjs
 Restart=on-failure
 RestartSec=3
 UMask=0077

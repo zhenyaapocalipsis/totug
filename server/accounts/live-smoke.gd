@@ -1,0 +1,63 @@
+extends SceneTree
+var failures := 0
+var client: AccountClient
+
+func _initialize() -> void:
+	run.call_deferred()
+
+func check(ok: bool, message: String) -> void:
+	if not ok:
+		failures += 1
+		printerr("LIVE ACCOUNT FAIL: " + message)
+
+func run() -> void:
+	var unique := str(Updater.own_build())
+	var folder := "user://live_account_smoke/"
+	PlayerProfile.path_override = folder + "original.cfg"
+	var cfg := ConfigFile.new()
+	var key := Crypto.new().generate_random_bytes(16).hex_encode()
+	var password := Crypto.new().generate_random_bytes(24).hex_encode()
+	var nick := "Probe" + unique.right(5)
+	cfg.set_value("profile", "name", nick)
+	cfg.set_value("rating", "key", key)
+	cfg.set_value("collection", "dust", 777)
+	cfg.set_value("collection", "boxes", 3)
+	cfg.set_value("collection", "owned", ["shader:faerie"])
+	check(PlayerProfile.save_cfg(cfg) == OK, "synthetic profile created")
+	client = AccountClient.new()
+	client.name = "Accounts"
+	client.storage_root = folder + "pc1/"
+	root.add_child(client)
+	check(await client.sign_in("deploy_" + unique, password, true), "public pinned HTTPS registration")
+	if client.token == "":
+		printerr(client.note)
+		client.free()
+		quit(1)
+		return
+	var identity := client.account_id
+	check(await client.sign_out(), "first PC signs out")
+	client.storage_root = folder + "pc2/"
+	check(await client.sign_in("deploy_" + unique, password), "second PC signs in")
+	check(client.account_id == identity, "same account identity")
+	PlayerProfile.path_override = client._profile_path(identity)
+	check(PlayerProfile.key() == key and int(SkinCollection.load_data().dust) == 777 and SkinCollection.owns_shader("faerie"), "cloud profile and collection preserved")
+	var net := NetSession.new()
+	net.name = "Net"
+	net.profile = PlayerProfile.load_local()
+	root.add_child(net)
+	var received := [false]
+	var lost := [""]
+	net.leaderboard_received.connect(func(_data: Dictionary): received[0] = true)
+	net.connection_lost.connect(func(reason: String): lost[0] = reason)
+	check(net.watch(NetSession.DEFAULT_SERVER, NetSession.SERVER_PORT) == OK, "connect to live game server")
+	var until := Time.get_ticks_msec() + 20000
+	while not received[0] and lost[0] == "" and Time.get_ticks_msec() < until:
+		await process_frame
+	check(received[0], "live game accepts HTTPS ticket: " + lost[0])
+	net.close()
+	net.free()
+	check(await client.sign_out(), "public account session revoked")
+	client.free()
+	PlayerProfile.path_override = ""
+	print("LIVE ACCOUNTS ", "PASSED" if failures == 0 else "FAILED", " build=",Updater.own_build())
+	quit(0 if failures == 0 else 1)

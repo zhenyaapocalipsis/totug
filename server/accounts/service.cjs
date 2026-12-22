@@ -66,7 +66,8 @@ function createAccounts({ directory, clock = Date.now, trustProxy = false }) {
     return text;
   }
   async function passwordKey(password, salt) {
-    if (kdfs >= 4) fail(503, 'Server busy. Try again shortly.');
+    // Keep peak account-service memory bounded on the shared 1 GiB game VPS.
+    if (kdfs >= 1) fail(503, 'Server busy. Try again shortly.');
     ++kdfs;
     try { return await scrypt(password, salt, 32, { N: 32768, r: 8, p: 1, maxmem: 64 * 1024 * 1024 }); }
     finally { --kdfs; }
