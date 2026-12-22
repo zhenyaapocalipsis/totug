@@ -966,6 +966,7 @@ func _rebuild_schematic_texture() -> void:
 	_schematic_texture = null
 	_schematic_error = ""
 	var schematic: Dictionary = _without_removed(_board.get("schematic", {}))
+	_a2_plate_rect = preload("res://scenes/ui/board_bonus_layout.gd").a2_plate(schematic)
 	if schematic.has("quality_issues") or (schematic.has("grid") and not schematic["grid"]):
 		_schematic_error = "Board generation failed. Seed: %s" % str(_board.get("seed","?"))
 		return
@@ -1377,7 +1378,7 @@ func _draw_marker_icons() -> void:
 		_draw_bits(tl, INFLUENCE_WEB, inf, px)
 		_draw_bits(tl + Vector2(6, 0) * px, PixelFontSmall.glyph("1"), inf, px)
 		_draw_bits(tl + Vector2(0, 6) * px, MARKER_CROWN, vp, px)
-		_draw_bits(tl + Vector2(6, 6) * px, PixelFontSmall.glyph(str(site.get("marker_vp", 0))), vp, px)
+		_draw_bits(tl + Vector2(6, 6) * px, PixelFontSmall.glyph(str(int(site.get("marker_vp", 0)))), vp, px)
 
 
 ## Подсказка над городом с маркером: что он даёт и кому.
@@ -1449,15 +1450,17 @@ const A2_ROWS := [
 ]
 
 
-## Место таблички — узел раскладки схемы (BoardSchematic.A2_LEGEND): соседи
-## и туннели её уже обходят. Пусто, если гекса A2 нет.
+## Use the reserved legend node when present; bank drawings without it get
+## a cached UI position clear of cities, troop rings and roads.
+var _a2_plate_rect := Rect2()
+
+
 func _a2_plate() -> Rect2:
 	if not _schematic_on():
 		return Rect2()
-	var r: Array = (_board["schematic"] as Dictionary).get("a2_legend", [])
-	if r.size() != 4 or _a2_sites().is_empty():
+	if _a2_sites().is_empty():
 		return Rect2()
-	return Rect2(float(r[0]), float(r[1]), float(r[2]), float(r[3]))
+	return _a2_plate_rect
 
 
 ## Табличка без подложки и рамки: значки и цифры белые. Строки 2 и 3
@@ -1611,7 +1614,7 @@ func _site_hint(site_id: String, site: Dictionary) -> String:
 func _marker_hint(site_id: String, site: Dictionary) -> String:
 	return "\n".join([SiteText.heading(String(site.get("name", ""))),
 		L10n.text("board.marker_control"),
-		L10n.text("board.marker_total", {"vp": site.get("marker_vp", 0)}),
+		L10n.text("board.marker_total", {"vp": int(site.get("marker_vp", 0))}),
 		_owner_hint(site_id)])
 
 
