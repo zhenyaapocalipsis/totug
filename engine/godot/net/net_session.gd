@@ -1532,6 +1532,7 @@ func _rate_room(room: GameRoom) -> void:
 
 func _queue_economy_rewards(room: GameRoom) -> bool:
 	if not dedicated or account_tickets.path == "" or not room.matched or room.economy_reward_queued: return true
+	if Time.get_ticks_msec() < room.economy_retry_at: return false
 	var state := room.server.state
 	var scores := {}
 	var vp := Scoring.library_card_vp(state)
@@ -1553,6 +1554,7 @@ func _queue_economy_rewards(room: GameRoom) -> bool:
 	var outbox := account_tickets.path.get_base_dir().path_join("reward-outbox")
 	var err := EconomyRewards.enqueue(outbox,event)
 	if err != OK:
+		room.economy_retry_at = Time.get_ticks_msec() + 5000
 		_log("room %s: reward outbox unavailable; final journal retained" % room.code)
 		return false
 	room.economy_reward_queued = true

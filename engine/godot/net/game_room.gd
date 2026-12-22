@@ -91,6 +91,7 @@ var log: Array = []
 var record_file := ""
 var economy_match_id := Crypto.new().generate_random_bytes(16).hex_encode()
 var economy_reward_queued := false
+var economy_retry_at := 0
 
 ## Зрители (друзья игроков; владелец, 2026-10-11): peer id -> true. Видят только
 ## открытое (StateView для "") и с задержкой в ход: шаги идущего хода копятся
