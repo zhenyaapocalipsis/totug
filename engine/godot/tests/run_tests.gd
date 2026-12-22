@@ -51,7 +51,7 @@ func _initialize() -> void:
 	test_scoring()
 	test_final_breakdown()
 	test_rating()
-	test_skin_collection()
+	await test_skin_collection()
 	test_retired_art_refunds()
 	test_cluster_bonus()
 
@@ -1850,9 +1850,9 @@ func test_skin_collection() -> void:
 	page.next_form()
 	check_eq(page.shown_card(), "49524", "Half-Dragon: второй жетон — Blade of Exile")
 	page._rng.seed = 1
-	var dropped := page.open_box()
+	var dropped := await page.open_box()
 	check(not dropped.is_empty() and _all_text(page).contains("LOOT BOXES 0"), "лутбокс открыт и потрачен")
-	check(page.open_box().is_empty(), "лутбоксов больше нет — открывать нечего")
+	check((await page.open_box()).is_empty(), "лутбоксов больше нет — открывать нечего")
 	var shop := ShopPage.new()
 	check(shop.items().size() == AltArts.TIER_OF.size() + SkinCollection.SHADERS.size(), "SHOP lists every art and shader")
 	shop._faction.select(CollectionPage.FACTIONS.find("dragons"))
@@ -1941,9 +1941,9 @@ func test_skin_collection() -> void:
 
 	# Раскрытие лутбокса (Loot-1): тряска, рулетка, вспышка, награда; несколько — итог.
 	SkinCollection.grant({"boxes": 5})
-	var one := page.open_boxes(1)
+	var one := await page.open_boxes(1)
 	check(one.size() == 1 and page._reveal != null and page._reveal.phase() == "shake", "OPEN BOX запускает раскрытие с тряски")
-	check(page.open_boxes(1).is_empty() and int(SkinCollection.load_data()["boxes"]) == 4, "пока окно открыто, второй бокс не тратится")
+	check((await page.open_boxes(1)).is_empty() and int(SkinCollection.load_data()["boxes"]) == 4, "пока окно открыто, второй бокс не тратится")
 	var reveal: LootBoxReveal = page._reveal
 	reveal.step(LootBoxReveal.SHAKE_TIME)
 	check_eq(reveal.phase(), "roll", "после тряски — рулетка")
@@ -1963,7 +1963,7 @@ func test_skin_collection() -> void:
 	reveal.closed.connect(func(again: bool): closed_again.append(again))
 	reveal.press_ok()
 	check(closed_again == [false] and page._reveal == null, "OK закрывает окно, страница свободна")
-	var five := page.open_boxes(4)
+	var five := await page.open_boxes(4)
 	check(five.size() == 4 and page._reveal.batch() and int(SkinCollection.load_data()["boxes"]) == 0, "OPEN ALL открывает все боксы разом")
 	page._reveal.skip()
 	check_eq(page._reveal.phase(), "summary", "SKIP при пачке — сразу итоговая сетка")

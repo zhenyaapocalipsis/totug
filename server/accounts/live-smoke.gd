@@ -24,6 +24,7 @@ func run() -> void:
 	cfg.set_value("collection", "dust", 777)
 	cfg.set_value("collection", "boxes", 3)
 	cfg.set_value("collection", "owned", ["shader:faerie"])
+	cfg.set_value("collection", "shader", "faerie")
 	check(PlayerProfile.save_cfg(cfg) == OK, "synthetic profile created")
 	client = AccountClient.new()
 	client.name = "Accounts"
@@ -44,10 +45,23 @@ func run() -> void:
 	check(client.account_id == identity, "same account identity")
 	PlayerProfile.path_override = client._profile_path(identity)
 	check(PlayerProfile.key() == key and int(SkinCollection.load_data().dust) == 777 and SkinCollection.owns_shader("faerie"), "cloud profile and collection preserved")
+	var purchase := await client.economy_action("purchase",{"item":"alt:48310_1","equip":true})
+	check(bool(purchase.get("ok",false)),"public server purchase")
+	check(int(client.collection_data().dust)==577 and SkinCollection.owns_art("48310_1"),"public server debits authoritative price")
+	var operation := {"id":Crypto.new().generate_random_bytes(16).hex_encode(),"action":"open","count":1}
+	AccountClient._write(client._pending_path(),JSON.stringify(operation))
+	var first := await client._request(HTTPClient.METHOD_POST,"/v2/economy",operation)
+	check(first.get("result",{}).get("ok",false),"public box roll")
+	check(await client._recover_operation(),"public retry recovers committed roll")
+	check(int(client.collection_data().boxes)==2,"public retry spends one box")
+	var again := await client._request(HTTPClient.METHOD_POST,"/v2/economy",operation)
+	check(again.get("result")==first.get("result"),"public retry returns the original box reward")
 	var net := NetSession.new()
 	net.name = "Net"
 	net.profile = PlayerProfile.load_local()
 	root.add_child(net)
+	net.profile.shader = "eclipse"
+	net.profile.arts = "48400_1"
 	var received := [false]
 	var lost := [""]
 	net.leaderboard_received.connect(func(_data: Dictionary): received[0] = true)

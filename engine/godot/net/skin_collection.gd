@@ -15,8 +15,9 @@ extends RefCounted
 ## CARDS); повтор — пыль. Шейдер и арт можно создать за пыль (craft_shader,
 ## craft_art).
 ##
-## Коллекция хранится у игрока, в файле профиля (секция "collection"), как и
-## история партий. В партию уходят включённый шейдер и выбранные арты карт
+## Для аккаунтов коллекция хранится на сервере; секция "collection" профиля —
+## только кэш и исходник однократного переноса. Standalone-тесты старых правил
+## используют локальную реализацию без backend. В партию уходят выбранные арты
 ## (строка AltArts.clean_list в профиле, PlayerProfile.art_of).
 
 const TIERS: Array[String] = ["epic", "legendary", "ultra"]
@@ -52,6 +53,9 @@ const DUPLICATE_DUST := {"epic": 50, "legendary": 150, "ultra": 400}
 const BOX_ODDS := {"epic": 75, "legendary": 21, "ultra": 4}
 
 const SECTION := "collection"
+## The application installs the account backend. Standalone rule tests keep
+## the pure legacy implementation to exercise migration and historical rules.
+static var backend: Node
 
 
 ## Награда за место: {"boxes": 1} или {"dust": N}.
@@ -80,6 +84,9 @@ static func art_key(art: String) -> String:
 ## {dust, boxes, owned: ["shader:faerie", "alt:48600_1", ...], shader: включённый
 ## или "", arts: {card_id: включённый арт этой карты}}.
 static func load_data() -> Dictionary:
+	if is_instance_valid(backend):
+		var remote: Dictionary = backend.collection_data()
+		if not remote.is_empty(): return remote
 	var cfg := ConfigFile.new()
 	cfg.load(PlayerProfile.path())
 	_refund_retired_arts(cfg)
@@ -150,6 +157,7 @@ static func _refund_retired_arts(cfg: ConfigFile) -> void:
 
 
 static func _save(data: Dictionary) -> void:
+	if is_instance_valid(backend): return
 	var cfg := ConfigFile.new()
 	cfg.load(PlayerProfile.path())
 	cfg.set_value(SECTION, "dust", int(data["dust"]))
@@ -182,6 +190,9 @@ static func active_shader() -> String:
 
 ## Получить награду от сервера ({"boxes": N} / {"dust": N}).
 static func grant(reward: Dictionary) -> void:
+	if is_instance_valid(backend):
+		backend.refresh_collection()
+		return
 	var data := load_data()
 	data["boxes"] = int(data["boxes"]) + maxi(0, int(reward.get("boxes", 0)))
 	data["dust"] = int(data["dust"]) + maxi(0, int(reward.get("dust", 0)))
@@ -203,6 +214,7 @@ static func tier_for_roll(roll: int) -> String:
 ## предмета. Новый шейдер сразу включается, если до него был никакой; новый арт
 ## — если у его карты не был выбран никакой.
 static func open_box(rng: RandomNumberGenerator) -> Dictionary:
+	if is_instance_valid(backend): return {}
 	var data := load_data()
 	if int(data["boxes"]) <= 0:
 		return {}
@@ -243,6 +255,7 @@ static func craft_shader(shader: String) -> bool:
 
 
 static func purchase_shader(shader: String, equip: bool = false) -> bool:
+	if is_instance_valid(backend): return false
 	if not SHADERS.has(shader):
 		return false
 	var data := load_data()
@@ -259,6 +272,7 @@ static func purchase_shader(shader: String, equip: bool = false) -> bool:
 
 ## Включить шейдер ("" — колода без шейдера). false — он не открыт.
 static func set_shader(shader: String) -> bool:
+	if is_instance_valid(backend): return false
 	var data := load_data()
 	if shader != "" and not (data["owned"] as Array).has(shader_key(shader)):
 		return false
@@ -290,6 +304,7 @@ static func craft_art(art: String) -> bool:
 
 
 static func purchase_art(art: String, equip: bool = false) -> bool:
+	if is_instance_valid(backend): return false
 	if not AltArts.has(art):
 		return false
 	var data := load_data()
@@ -307,6 +322,7 @@ static func purchase_art(art: String, equip: bool = false) -> bool:
 ## Включить арт карты ("" — оригинальный; cid нужен только тогда). false — арт
 ## не открыт или чужой карты.
 static func set_art(cid: String, art: String) -> bool:
+	if is_instance_valid(backend): return false
 	var data := load_data()
 	if art == "":
 		(data["arts"] as Dictionary).erase(cid)
@@ -321,3 +337,35 @@ static func set_art(cid: String, art: String) -> bool:
 ## Включённые арты одной строкой — они уходят в партию вместе с профилем.
 static func active_arts() -> String:
 	return AltArts.map_to_list(load_data()["arts"])
+
+
+static func request_purchase(item: String, equip: bool = false) -> bool:
+	if not is_instance_valid(backend):
+		return purchase_shader(item.trim_prefix("shader:"), equip) if item.begins_with("shader:") else purchase_art(item.trim_prefix("alt:"), equip)
+	var reply: Dictionary = await backend.economy_action("purchase", {"item":item,"equip":equip})
+	return bool(reply.get("ok", false))
+
+static func request_shader(shader: String) -> bool:
+	if not is_instance_valid(backend): return set_shader(shader)
+	var reply: Dictionary = await backend.economy_action("shader", {"item":shader})
+	return bool(reply.get("ok", false))
+
+static func request_art(card: String, art: String) -> bool:
+	if not is_instance_valid(backend): return set_art(card, art)
+	var reply: Dictionary = await backend.economy_action("art", {"card":card,"item":art})
+	return bool(reply.get("ok", false))
+
+static func request_boxes(count: int) -> Array[Dictionary]:
+	var results: Array[Dictionary] = []
+	if not is_instance_valid(backend):
+		var rng := RandomNumberGenerator.new()
+		rng.randomize()
+		for i in count:
+			var got := open_box(rng)
+			if got.is_empty(): break
+			results.append(got)
+		return results
+	var reply: Dictionary = await backend.economy_action("open", {"count":mini(count,1000)})
+	if bool(reply.get("ok",false)):
+		for result: Dictionary in reply.get("results",[]): results.append(result)
+	return results

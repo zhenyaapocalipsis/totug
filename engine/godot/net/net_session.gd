@@ -88,7 +88,8 @@ const SERVER_PORT := 7780
 const DEFAULT_SERVER := "129.101.123.70"
 ## Меняется при любой несовместимой правке сети или правил: сервер и игроки
 ## должны играть одной версией.
-const PROTOCOL := 51  # Accounts-1: HTTPS tickets resolve to the unchanged legacy player key.
+const PROTOCOL := 52  # Accounts-2: collection, purchases, rolls and rewards are server-authoritative.
+const EconomyRewards := preload("res://net/economy_rewards.gd")
 const AccountTickets := preload("res://net/account_tickets.gd")
 var account_tickets := AccountTickets.new()
 var _connection_ticket := ""
@@ -300,7 +301,7 @@ func _process(delta: float) -> void:
 		_sweep()
 	for room: GameRoom in rooms.values():
 		if room.started and room.server.state.game_over and not _completed_stock_rooms.has(room.code):
-			if _complete_board(room):
+			if _queue_economy_rewards(room) and _complete_board(room):
 				GameJournal.erase(room.code,saves_dir)
 				if room.seats.is_empty():rooms.erase(room.code);_completed_stock_rooms.erase(room.code)
 		# Настоящее время: скорость анимаций (Engine.time_scale) паузу не торопит.
@@ -348,7 +349,8 @@ func _load_saved_rooms() -> void:
 			continue
 		var room := GameRoom.restore(saved["header"], saved["intents"])
 		if room.server.state.game_over:
-			if _complete_board(room):GameJournal.erase(code, saves_dir)
+			if _queue_economy_rewards(room) and _complete_board(room):GameJournal.erase(code, saves_dir)
+			else: rooms[room.code] = room
 			continue
 		if board_stock!=null:board_stock.reserve_layout(room.server.state.layout)
 		rooms[room.code] = room
@@ -778,6 +780,10 @@ func _set_profile(room: GameRoom, pid: String, player_name: String, emblem: Stri
 		room.accounts[pid] = account
 		if account != "":
 			p.merge(ratings.stats_of(account))
+		if dedicated and account_tickets.path != "":
+			var owned := account_tickets.cosmetics(account)
+			p["shader"] = String(owned.get("shader",""))
+			p["arts"] = String(owned.get("arts",""))
 	room.profiles[pid] = p
 
 
@@ -1088,7 +1094,7 @@ func _on_peer_disconnected(id: int) -> void:
 			_send(peer, "_left", [gone])
 		_broadcast_pause(room)
 		if room.seats.is_empty() and room.server.state.game_over:
-			if not _complete_board(room):return
+			if not _queue_economy_rewards(room) or not _complete_board(room):return
 			rooms.erase(room.code)
 			_completed_stock_rooms.erase(room.code)
 			GameJournal.erase(room.code, saves_dir)
@@ -1271,6 +1277,8 @@ func _save_room(room: GameRoom) -> void:
 		"card_bans": room.card_bans,
 		"turn_order": room.turn_order,
 		"mulligan": room.server.with_mulligan,
+		"economy_match_id": room.economy_match_id,
+		"economy_reward_queued": room.economy_reward_queued,
 	}, room.log, saves_dir)
 
 
@@ -1367,8 +1375,10 @@ func _room_apply(sender: int, d: Dictionary) -> void:
 		return
 	_feed_watchers(room, result["events"])
 	if room.server.state.game_over:
-		if _complete_board(room):GameJournal.erase(room.code, saves_dir)
-		else:_save_room(room)
+		# Persist the final move before any asynchronous service can consume the
+		# reward. Restart replays this same match ID, never a new reward ID.
+		_save_room(room)
+		if _queue_economy_rewards(room) and _complete_board(room):GameJournal.erase(room.code, saves_dir)
 		_send_replay(room)
 		if not room.rated:
 			_rate_room(room)
@@ -1379,6 +1389,7 @@ func _room_apply(sender: int, d: Dictionary) -> void:
 ## Отсутствующий не вернулся вовремя: партия кончается по текущему счёту,
 ## рейтинг не меняется (решение владельца, 2026-09-27).
 func _abandon_room(room: GameRoom, pid: String) -> void:
+	room.economy_reward_queued = true # Existing rule: abandonment gives no rewards.
 	var result := room.abandon(pid)
 	if _complete_board(room):GameJournal.erase(room.code, saves_dir)
 	else:_save_room(room)
@@ -1517,6 +1528,35 @@ func _rate_room(room: GameRoom) -> void:
 	_log("room %s: rated %s" % [room.code, JSON.stringify(result)])
 	for peer: int in room.seats:
 		_send(peer, "_rating", [result])
+
+
+func _queue_economy_rewards(room: GameRoom) -> bool:
+	if not dedicated or account_tickets.path == "" or not room.matched or room.economy_reward_queued: return true
+	var state := room.server.state
+	var scores := {}
+	var vp := Scoring.library_card_vp(state)
+	var winners := Array(Scoring.winners(state,vp[0],vp[1]))
+	for pid: String in state.turn_order:
+		scores[pid] = {"vp":Scoring.breakdown(state,pid)["total"],"won":winners.has(pid),"kind":RatingBook.TEAM if room.teams else ""}
+	var players := []
+	var seen := {}
+	for pid: String in scores:
+		var account := String(room.accounts.get(pid,""))
+		if account == "" or seen.has(account):
+			# Same eligibility rule as RatingBook.record: incomplete or duplicate
+			# identities never generate a reward event.
+			room.economy_reward_queued = true
+			return true
+		seen[account] = true
+		players.append({"legacy_id":account,"place":PlayerProfile.place_of(pid,scores)})
+	var event := {"id":room.economy_match_id,"players":players}
+	var outbox := account_tickets.path.get_base_dir().path_join("reward-outbox")
+	var err := EconomyRewards.enqueue(outbox,event)
+	if err != OK:
+		_log("room %s: reward outbox unavailable; final journal retained" % room.code)
+		return false
+	room.economy_reward_queued = true
+	return true
 
 
 ## Мировые рекорды (RecordBook): победитель рейтинговой партии сверяется с

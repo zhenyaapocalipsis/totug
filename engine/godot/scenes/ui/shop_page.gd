@@ -75,6 +75,10 @@ var _note: Label
 var _confirm: ConfirmationDialog
 var _purchase_key := ""
 
+func _ready() -> void:
+	if is_instance_valid(SkinCollection.backend):
+		SkinCollection.backend.collection_changed.connect(refresh)
+
 
 func _init() -> void:
 	theme = PixelTheme.theme()
@@ -408,11 +412,14 @@ func press_selected() -> void:
 	if item.is_empty():
 		return
 	if (SkinCollection.load_data()["owned"] as Array).has(item["key"]):
+		_action.disabled = true
+		var success := false
 		if item["kind"] == "art":
-			SkinCollection.set_art(item["card"], item["id"])
+			success = await SkinCollection.request_art(item["card"], item["id"])
 		else:
-			SkinCollection.set_shader(item["id"])
+			success = await SkinCollection.request_shader(item["id"])
 		_select_preview()
+		if not success and is_instance_valid(SkinCollection.backend): _note.text = SkinCollection.backend.note
 		return
 	_purchase_key = _selected
 	_confirm.dialog_text = L10n.text("shop.confirm", {"name": item["name"], "cost": item["cost"]})
@@ -424,9 +431,12 @@ func _buy_confirmed() -> void:
 	_purchase_key = ""
 	if item.is_empty():
 		return
-	var success := SkinCollection.purchase_art(item["id"]) if item["kind"] == "art" else SkinCollection.purchase_shader(item["id"])
+	_action.disabled = true
+	var success := await SkinCollection.request_purchase(item["key"])
 	if success:
 		Sfx.play("coins")
 	_rebuild()
 	if success:
 		_note.text = L10n.text("shop.purchased")
+	elif is_instance_valid(SkinCollection.backend):
+		_note.text = SkinCollection.backend.note

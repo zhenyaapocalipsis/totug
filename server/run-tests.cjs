@@ -8,6 +8,7 @@ const output = path.join(root, 'engine/build/release_checks');
 const godot = process.argv[2] || 'C:/godot/Godot_v4.7.2-stable_win64_console.exe';
 fs.mkdirSync(output, { recursive: true });
 const suites = [
+  ['economy', process.execPath, [path.join(root, 'server/accounts/economy-test.cjs')], /ECONOMY SERVICE PASSED checks=(\d+)/],
   ['accounts', process.execPath, [path.join(root, 'server/accounts/test.cjs'), godot], /ACCOUNT SERVICE PASSED checks=(\d+)/],
   ['core', godot, ['--headless', '--path', project, '--script', 'res://tests/run_tests.gd'], /пройдено: (\d+), провалено: 0/],
   ['network', godot, ['--headless', '--path', project, '--script', 'res://tests/net_loopback.gd'], /сеть: пройдено (\d+), провалено 0/],

@@ -90,6 +90,14 @@ var _shader_action: Button
 var _shader_selected := ""
 ## Что второй щелчок создаст за пыль ("" — ничего).
 var _pending_craft := ""
+var _economy_busy := false
+
+func _ready() -> void:
+	if is_instance_valid(SkinCollection.backend):
+		SkinCollection.backend.collection_changed.connect(refresh)
+
+func _economy_error() -> void:
+	if is_instance_valid(SkinCollection.backend): _set_note(SkinCollection.backend.note)
 ## CARD BACKS: карта, которую можно покрутить (рубашка и любимая карта).
 var _back_preview: CardFlip
 ## BACKGROUNDS: кнопки фонов.
@@ -314,7 +322,14 @@ func press_art() -> void:
 	var art := _art_selected
 	if art == "" or SkinCollection.owns_art(art):
 		_pending_art = ""
-		SkinCollection.set_art(_selected, art)
+		if _economy_busy: return
+		_economy_busy = true
+		var success := await SkinCollection.request_art(_selected, art)
+		_economy_busy = false
+		if not is_inside_tree(): return
+		if not success:
+			_economy_error()
+			return
 		_set_note("")
 		Sfx.play("click")
 		refresh()
@@ -505,7 +520,14 @@ func press_shader() -> void:
 	var shader := _shader_selected
 	if shader == "" or SkinCollection.owns_shader(shader):
 		_pending_craft = ""
-		SkinCollection.set_shader(shader)
+		if _economy_busy: return
+		_economy_busy = true
+		var success := await SkinCollection.request_shader(shader)
+		_economy_busy = false
+		if not is_inside_tree(): return
+		if not success:
+			_economy_error()
+			return
 		_set_note("")
 		Sfx.play("click")
 		refresh()
@@ -637,7 +659,8 @@ func refresh() -> void:
 ## Открыть лутбокс: выпавший шейдер открывается в разделе SHADERS, пыль —
 ## просто строкой снизу.
 func open_box() -> Dictionary:
-	var got := SkinCollection.open_box(_rng)
+	var results := await SkinCollection.request_boxes(1)
+	var got: Dictionary = results[0] if not results.is_empty() else {}
 	if not got.is_empty():
 		_show_result(got, false)
 	return got
@@ -648,14 +671,14 @@ func open_box() -> Dictionary:
 ## переходит к лучшей новой награде, как после open_box(). Возвращает выпавшее.
 func open_boxes(count: int) -> Array[Dictionary]:
 	var results: Array[Dictionary] = []
-	if _reveal != null:
+	if _reveal != null or _economy_busy:
 		return results
-	for i in count:
-		var got := SkinCollection.open_box(_rng)
-		if got.is_empty():
-			break
-		results.append(got)
+	_economy_busy = true
+	results = await SkinCollection.request_boxes(count)
+	_economy_busy = false
+	if is_instance_valid(SkinCollection.backend) and not is_inside_tree(): return results
 	if results.is_empty():
+		_economy_error()
 		return results
 	refresh()
 	_reveal = LootBoxReveal.new()

@@ -89,6 +89,8 @@ var log: Array = []
 ## Имя файла записи окончившейся партии на сервере (records_dir) — по нему
 ## чужие профили отдают реплей (ProfileBook).
 var record_file := ""
+var economy_match_id := Crypto.new().generate_random_bytes(16).hex_encode()
+var economy_reward_queued := false
 
 ## Зрители (друзья игроков; владелец, 2026-10-11): peer id -> true. Видят только
 ## открытое (StateView для "") и с задержкой в ход: шаги идущего хода копятся
@@ -489,6 +491,8 @@ static func restore(header: Dictionary, intents: Array) -> GameRoom:
 		String(header.get("mode", GameSetup.MODE_STANDARD)), bool(header.get("teams", false)))
 	room.ids = room_ids
 	room.game_seed = int(header.get("seed", 0))
+	room.economy_match_id = String(header.get("economy_match_id",JSON.stringify(header).sha256_text()))
+	room.economy_reward_queued = bool(header.get("economy_reward_queued",false))
 	room.board_seed = header.get("board_seed",null)
 	room.profiles = (header.get("profiles", {}) as Dictionary).duplicate(true)
 	room.accounts = (header.get("accounts", {}) as Dictionary).duplicate(true)

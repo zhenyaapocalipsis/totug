@@ -6,13 +6,15 @@ const path = require('node:path');
 const crypto = require('node:crypto');
 const { promisify } = require('node:util');
 const { DatabaseSync } = require('node:sqlite');
+const { createEconomy } = require('./economy.cjs');
+const { withoutCollection } = require('./profile-codec.cjs');
 const scrypt = promisify(crypto.scrypt);
 const hash = text => crypto.createHash('sha256').update(text).digest('hex');
 const random = () => crypto.randomBytes(32).toString('hex');
 const SESSION_MS = 12 * 60 * 60 * 1000;
 const PROFILE_MAX = 512 * 1024;
 
-function createAccounts({ directory, clock = Date.now, trustProxy = false }) {
+function createAccounts({ directory, clock = Date.now, trustProxy = false, randomInt }) {
   fs.mkdirSync(directory, { recursive: true, mode: 0o700 });
   const db = new DatabaseSync(path.join(directory, 'accounts.sqlite'));
   db.exec(`PRAGMA journal_mode=WAL; PRAGMA synchronous=FULL; PRAGMA foreign_keys=ON;
@@ -24,6 +26,9 @@ function createAccounts({ directory, clock = Date.now, trustProxy = false }) {
     CREATE TABLE IF NOT EXISTS tickets (digest TEXT PRIMARY KEY, account TEXT NOT NULL REFERENCES accounts(id), redeem_before INTEGER NOT NULL, expires INTEGER NOT NULL);
     CREATE TABLE IF NOT EXISTS profile_history (account TEXT NOT NULL, revision INTEGER NOT NULL, profile TEXT NOT NULL, PRIMARY KEY(account, revision));
     CREATE TABLE IF NOT EXISTS limits (bucket TEXT PRIMARY KEY, count INTEGER NOT NULL, expires INTEGER NOT NULL);`);
+  const economy = createEconomy(db, {clock, ...(randomInt ? {randomInt} : {})});
+  const outbox = path.join(directory, 'reward-outbox');
+  fs.mkdirSync(outbox, {recursive:true, mode:0o700});
   let kdfs = 0;
   let unhealthy = false;
   const dummy = '0'.repeat(64);
@@ -36,7 +41,7 @@ function createAccounts({ directory, clock = Date.now, trustProxy = false }) {
     }
     const target = path.join(directory, 'game-bridge.json');
     const temp = target + '.tmp';
-    fs.writeFileSync(temp, JSON.stringify({ version: 1, protected: protectedIds, tickets }), { mode: 0o600 });
+    fs.writeFileSync(temp, JSON.stringify({ version: 1, economy_version:2, protected: protectedIds, tickets, cosmetics:economy.cosmetics() }), { mode: 0o600 });
     // Same filesystem: readers see either complete version, never partial JSON.
     fs.renameSync(temp, target);
   }
@@ -87,10 +92,11 @@ function createAccounts({ directory, clock = Date.now, trustProxy = false }) {
     return row;
   }
   function result(row, token) {
-    return { id: row.id, login: row.login, legacy_id: row.legacy_id, profile: row.profile, revision: row.revision, token };
+    return { id: row.id, login: row.login, legacy_id: row.legacy_id, profile: economy.profile(row), revision: row.revision, token, ...economy.get(row.legacy_id) };
   }
   async function route(req, body, ip) {
     if (unhealthy) fail(503, 'Account service requires maintenance.');
+    if(req.headers['x-tyrants-economy']!=='2')fail(426,'Update the game to use the server collection. Your local progress was kept.');
     const url = req.url;
     if (req.method === 'POST' && ['/v1/register', '/v1/login'].includes(url)) {
       limit('auth:' + ip, 20, 15 * 60 * 1000);
@@ -106,6 +112,7 @@ function createAccounts({ directory, clock = Date.now, trustProxy = false }) {
           if (db.prepare('SELECT id FROM accounts WHERE login=? OR legacy_id=?').get(login, hash(body.legacy_key))) fail(409, 'Login or player profile is already linked. Sign in to the existing account.');
           db.prepare('INSERT INTO accounts VALUES (?,?,?,?,?,?,1,?)').run(id, login, salt + ':' + encoded, body.legacy_key, hash(body.legacy_key), snapshot, clock());
           db.prepare('INSERT INTO profile_history VALUES (?,1,?)').run(id, snapshot);
+          economy.initialize(db.prepare('SELECT * FROM accounts WHERE id=?').get(id));
           return issue(id);
         });
         bridge();
@@ -115,12 +122,24 @@ function createAccounts({ directory, clock = Date.now, trustProxy = false }) {
       const [salt, encoded] = row ? row.password.split(':') : [dummy, dummy];
       const actual = await passwordKey(body.password, salt);
       if (!crypto.timingSafeEqual(actual, Buffer.from(encoded, 'hex')) || !row) fail(401, 'Incorrect login or password.');
-      const token = transaction(() => issue(row.id));
+      const token = transaction(() => {
+        const latest=db.prepare('SELECT * FROM accounts WHERE id=?').get(row.id);
+        if(body.migration?.profile)profile(body.migration.profile);
+        economy.initialize(latest,body.migration);
+        return issue(row.id);
+      });
       bridge();
       // The scrypt await may have overlapped the old session's final profile save.
       return result(db.prepare('SELECT * FROM accounts WHERE id=?').get(row.id), token);
     }
     const row = session(req);
+    if(req.method==='GET' && url==='/v2/collection')return economy.get(row.legacy_id) || {error:'Sign in again to migrate your collection.'};
+    if(req.method==='POST' && url==='/v2/economy') {
+      limit('economy:'+row.id,120,60000);
+      const answer=transaction(()=>economy.action(row.legacy_id,body));
+      bridge();
+      return answer;
+    }
     if (req.method === 'POST' && url === '/v1/logout') {
       transaction(() => {
         db.prepare('DELETE FROM sessions WHERE account=?').run(row.id);
@@ -141,8 +160,8 @@ function createAccounts({ directory, clock = Date.now, trustProxy = false }) {
     }
     if (req.method === 'PUT' && url === '/v1/profile') {
       limit('profile:' + row.id, 120, 60 * 1000);
-      const snapshot = profile(body.profile);
-      if (Number.isSafeInteger(body.revision) && body.revision === row.revision - 1 && snapshot === row.profile) return { revision: row.revision };
+      const snapshot = withoutCollection(profile(body.profile));
+      if (Number.isSafeInteger(body.revision) && body.revision === row.revision - 1 && snapshot === withoutCollection(row.profile)) return {revision:row.revision,profile:economy.profile(row),...economy.get(row.legacy_id)};
       if (!Number.isSafeInteger(body.revision) || body.revision !== row.revision) fail(409, 'Profile changed on another PC. Local progress has been kept.');
       const revision = transaction(() => {
         const updated = db.prepare('UPDATE accounts SET profile=?, revision=revision+1 WHERE id=? AND revision=?').run(snapshot, row.id, body.revision);
@@ -152,7 +171,7 @@ function createAccounts({ directory, clock = Date.now, trustProxy = false }) {
         db.prepare('DELETE FROM profile_history WHERE account=? AND revision>1 AND revision<?').run(row.id, row.revision - 18);
         return row.revision + 1;
       });
-      return { revision };
+      return { revision,profile:economy.profile({...row,profile:snapshot}),...economy.get(row.legacy_id) };
     }
     fail(404, 'Not found.');
   }
@@ -188,7 +207,28 @@ function createAccounts({ directory, clock = Date.now, trustProxy = false }) {
   });
   server.requestTimeout = 15000;
   server.headersTimeout = 10000;
-  return { server, db, close: async () => { await new Promise(resolve => server.close(resolve)); db.close(); } };
+  const reported=new Set();
+  function processRewards() {
+    let changed=false;
+    for(const name of fs.readdirSync(outbox).filter(name=>/^[a-f0-9]{32,64}\.json$/.test(name)).sort().slice(0,100)) {
+      try {
+        const filename=path.join(outbox,name);
+        if(fs.statSync(filename).size>32768)throw Error('Reward event too large');
+        const event=JSON.parse(fs.readFileSync(filename,'utf8'));
+        if(name!==event.id+'.json')throw Error('Reward event filename mismatch');
+        transaction(()=>economy.reward(event));
+        fs.unlinkSync(filename);
+        changed=true;
+      } catch(error) {
+        if(!reported.has(name)){reported.add(name);console.error('Reward event retained for recovery: '+name);}
+      }
+    }
+    if(changed)bridge();
+  }
+  processRewards();
+  const rewardTimer=setInterval(processRewards,1000);
+  rewardTimer.unref();
+  return { server, db, economy, processRewards, close: async () => {clearInterval(rewardTimer); await new Promise(resolve => server.close(resolve)); db.close(); } };
 }
 module.exports = { createAccounts, hash };
 if (require.main === module) {

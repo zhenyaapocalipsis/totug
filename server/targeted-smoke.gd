@@ -14,7 +14,7 @@ func check(ok: bool, message: String) -> void:
 		printerr("TARGETED FAIL: " + message)
 
 func run() -> void:
-	check(NetSession.PROTOCOL == 51, "account-aware network protocol")
+	check(NetSession.PROTOCOL == 52, "server-authoritative economy protocol")
 	check(AccountConfig.URL == "https://129.101.123.70:4433", "public HTTPS endpoint configured")
 	var certificate := X509Certificate.new()
 	check(certificate.load_from_string(AccountConfig.CERTIFICATE_PEM) == OK, "pinned certificate included")

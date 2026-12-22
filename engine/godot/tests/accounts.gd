@@ -48,10 +48,11 @@ func run() -> void:
 	client.url = endpoint
 	client.certificate_pem = AccountClient._text(certificate_path)
 	root.add_child(client)
+	client.set_process(false)
 	check(await client.sign_in("player_test", "test password long enough", true), "register links existing profile")
 	check(AccountClient._text(folder + "legacy.cfg") == original, "original file unchanged")
 	check(AccountClient._text(folder + "legacy.cfg.before_accounts") == original, "complete migration backup")
-	check(AccountClient._text(client._profile_path(client.account_id)) == original, "cloud cache preserves exact progress")
+	check(AccountClient._profile_fields(AccountClient._text(client._profile_path(client.account_id))) == AccountClient._profile_fields(original), "cloud cache preserves profile outside server collection")
 	PlayerProfile.path_override = client._profile_path(client.account_id)
 	var ticket := await client.game_ticket()
 	var book := Tickets.new(bridge_path)
@@ -62,6 +63,24 @@ func run() -> void:
 	check(PlayerProfile.key() == key and PlayerProfile.cached_rating() == 1478, "identity and cached rating retained")
 	check(int(SkinCollection.load_data().dust) == 999, "dust retained")
 	SkinCollection.grant({"dust": 10})
+	while client._economy_busy: await process_frame
+	await client.refresh_collection()
+	check(int(SkinCollection.load_data().dust) == 999, "client reward cannot mint server dust")
+	var bought := await client.economy_action("purchase",{"item":"alt:48310_1"})
+	if not bool(bought.get("ok",false)): printerr("PURCHASE NOTE: ",client.note," / ",bought)
+	check(bool(bought.get("ok",false)), "server purchase succeeds")
+	check(int(SkinCollection.load_data().dust) == 799 and SkinCollection.owns_art("48310_1"), "server purchase updates cache")
+	check(not SkinCollection.purchase_art("48318_1") and not SkinCollection.set_shader("eclipse"),"legacy mutation helpers cannot change an account collection")
+	# Simulate a reply lost after commit: the journal still has the exact ID.
+	var operation := {"id":"a".repeat(32),"action":"open","count":1}
+	AccountClient._write(client._pending_path(),JSON.stringify(operation))
+	var committed := await client._request(HTTPClient.METHOD_POST,"/v2/economy",operation)
+	check(committed.get("result",{}).get("ok",false),"box committed before simulated lost reply")
+	check(await client._recover_operation(),"pending operation recovered with the same ID")
+	check(int(client.collection_data().boxes) == 3,"lost reply retry spends exactly one box")
+	var replayed := await client._request(HTTPClient.METHOD_POST,"/v2/economy",operation)
+	check(replayed.get("result") == committed.get("result"),"retry preserves exact box result")
+	var after_box_dust := int(client.collection_data().dust)
 	check(await client.flush(), "new progress synced")
 	check(await client.sign_out(), "logout flushes progress")
 	check(book.resolve(11, ticket) == "", "logout revokes game ticket")
@@ -71,11 +90,14 @@ func run() -> void:
 	check(await client.sign_in("player_test", "test password long enough"), "sign in from second PC")
 	PlayerProfile.path_override = client._profile_path(client.account_id)
 	check(PlayerProfile.key() == key and PlayerProfile.cached_rating() == 1478, "second PC keeps identity and rating")
-	check(int(SkinCollection.load_data().dust) == 1009 and SkinCollection.owns_shader("faerie"), "second PC restores dust and collection")
+	check(int(SkinCollection.load_data().dust) == after_box_dust and SkinCollection.owns_shader("faerie") and SkinCollection.owns_art("48310_1") and int(SkinCollection.load_data().boxes) == 3, "second PC restores authoritative dust and collection")
 	# A newer remote revision must never overwrite unsynced local progress.
-	SkinCollection.grant({"dust": 22})
+	var local_cfg := ConfigFile.new()
+	local_cfg.load(PlayerProfile.path())
+	local_cfg.set_value("profile","name","ChangedLocal")
+	PlayerProfile.save_cfg(local_cfg)
 	var pending := AccountClient._text(PlayerProfile.path())
-	var remote := await client._request(HTTPClient.METHOD_PUT, "/v1/profile", {"profile": original, "revision": client._revision})
+	var remote := await client._request(HTTPClient.METHOD_PUT, "/v1/profile", {"profile": original.replace("Existing","ChangedCloud"), "revision": client._revision})
 	check(not remote.has("error"), "simulate progress on another PC")
 	client.token = ""
 	check(not await client.sign_in("player_test", "test password long enough"), "conflicting local progress blocks overwrite")
@@ -126,6 +148,8 @@ func _network(client: AccountClient, bridge_path: String, key: String) -> void:
 	client.game_address = "127.0.0.1"
 	var player := _session("AccountPlayer")
 	player.profile = PlayerProfile.load_local()
+	player.profile.shader = "eclipse"
+	player.profile.arts = "48400_1"
 	check(player.create_room("127.0.0.1", 17951, 2, GameSetup.MODE_STANDARD) == OK, "connect with HTTPS-issued game ticket")
 	for frame in 300:
 		await process_frame
@@ -137,6 +161,29 @@ func _network(client: AccountClient, bridge_path: String, key: String) -> void:
 	if room != null:
 		check(room.keys.values().has(key), "real ENet room stores original reconnect key")
 		check(int((room.profiles.get(player.seat, {}) as Dictionary).get("rating", 0)) == 1675, "server rating preserved through ticket login")
+		check(String(room.profiles[player.seat].shader) == String(client.collection_data().shader) and String(room.profiles[player.seat].arts) != "48400_1","game server ignores unowned cosmetic claims")
+		# Durable event emitted by the actual game-server method, consumed by
+		# the real service even though the client receives no _rating packet.
+		room.server = GameServer.new(GameSetup.new_game(["red","blue"] as Array[String],1))
+		room.matched = true
+		room.accounts = {"red":legacy_id,"blue":"d".repeat(64)}
+		var prior := client.collection_data()
+		check(server._queue_economy_rewards(room),"game server persists completed-match reward event")
+		var until := Time.get_ticks_msec() + 5000
+		var updated := false
+		while Time.get_ticks_msec() < until:
+			await create_timer(0.1).timeout
+			await client.refresh_collection()
+			if client.collection_data() != prior:
+				updated = true
+				break
+		check(updated,"service delivers reward without client result packet")
+		var rewarded := client.collection_data()
+		room.economy_reward_queued = false
+		check(server._queue_economy_rewards(room),"same match can be retried after game-server restart")
+		await create_timer(1.2).timeout
+		await client.refresh_collection()
+		check(client.collection_data() == rewarded,"durable match ID prevents duplicate rewards")
 	player.close()
 	server.close()
 	player.get_parent().free()

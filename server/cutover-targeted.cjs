@@ -54,6 +54,7 @@ done
 grep 'TARGETED PACKAGE PASSED' ${stage}/targeted-smoke.log
 grep 'SERVER LAUNCHER PASSED' ${stage}/launcher-smoke.log
 grep 'FIXED BANK FULL AUDIT boards=8 failures=0' ${stage}/fixed_bank_audit.log
+if test -f ${stage}/upgrade-economy.sh; then bash ${stage}/upgrade-economy.sh; fi
 ln ${stage}/game.pck.next /opt/tyrants/targeted-server.pck
 mv -f /opt/tyrants/targeted-server.pck /opt/tyrants/tyrants_server.pck
 install -d /etc/systemd/system/tyrants.service.d
@@ -67,7 +68,7 @@ for attempt in $(seq 1 30); do
   sleep 1
 done
 systemctl is-active tyrants
-grep 'protocol 51' ${stage}/startup.log
+grep 'protocol 52' ${stage}/startup.log
 grep 'Tyrants server: reusable bank 4 two-player / 4 four-player boards; generation disabled' ${stage}/startup.log
 if grep -q -E '^SCRIPT ERROR|^ERROR:' ${stage}/startup.log; then cat ${stage}/startup.log; false; fi
 python3 - <<'VERIFY_PROGRESS'

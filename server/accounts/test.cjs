@@ -32,7 +32,7 @@ async function main() {
     });
   }
   async function request(endpoint, body, token, method = 'POST', status = 200) {
-    const res = await fetch(origin + '/v1/' + endpoint, { method, headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: 'Bearer ' + token } : {}) }, body: JSON.stringify(body) });
+    const res = await fetch(origin + '/v1/' + endpoint, { method, headers: { 'Content-Type': 'application/json', 'X-Tyrants-Economy':'2', ...(token ? { Authorization: 'Bearer ' + token } : {}) }, body: JSON.stringify(body) });
     const data = await res.json();
     assert.equal(res.status, status, endpoint + ': ' + JSON.stringify(data));
     assert.equal(res.headers.get('cache-control'), 'no-store');
@@ -52,7 +52,7 @@ async function main() {
     await request('register', { login: 'owner_1', password, legacy_key: 'b'.repeat(32), profile: snapshot }, null, 'POST', 409);
     await request('login', { login: 'owner_1', password: 'a wrong password' }, null, 'POST', 401);
     const signed = await request('login', { login: 'OWNER_1', password });
-    assert.equal(signed.profile, snapshot); assert.equal(signed.id, first.id); count += 2;
+    assert.equal(signed.collection.dust,987); assert.equal(signed.id, first.id); count += 2;
     await request('ticket', {}, first.token, 'POST', 401);
     const ticket = await request('ticket', {}, signed.token);
     let bridge = JSON.parse(fs.readFileSync(path.join(directory, 'game-bridge.json')));
@@ -60,14 +60,14 @@ async function main() {
     const updated = snapshot.replace('dust=987', 'dust=900');
     await request('profile', { profile: updated, revision: 1 }, signed.token, 'PUT');
     await request('profile', { profile: updated, revision: 1 }, signed.token, 'PUT'); // Lost-reply retry is idempotent.
-    await request('profile', { profile: snapshot, revision: 1 }, signed.token, 'PUT', 409);
+    await request('profile', { profile: snapshot.replace('name="Existing"','name="Other"'), revision: 1 }, signed.token, 'PUT', 409);
     assert.equal(app.db.prepare('SELECT profile FROM profile_history WHERE revision=1').get().profile, snapshot); ++count;
     await app.close();
     app = createAccounts({ directory, clock: () => now });
     await start();
     origin = 'http://127.0.0.1:' + app.server.address().port;
     const afterRestart = await request('login', { login: 'owner_1', password });
-    assert.equal(afterRestart.profile, updated); assert.equal(afterRestart.legacy_id, hash(key)); count += 2;
+    assert.equal(afterRestart.collection.dust,987); assert.equal(afterRestart.legacy_id, hash(key)); count += 2;
     await request('logout', {}, afterRestart.token);
     await request('ticket', {}, afterRestart.token, 'POST', 401);
     now += 24 * 60 * 60 * 1000;

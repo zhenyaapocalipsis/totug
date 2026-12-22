@@ -1,5 +1,9 @@
 # Accounts-1 — login and progress-preserving account link
 
+Accounts-2 now owns all collection changes and rewards on the server. See
+`ECONOMY.md` for the one-time preserved-progress migration and current API.
+The historical description below documents the first transition to accounts.
+
 This stage adds registration, login/logout, automatic cloud profile snapshots,
 and HTTPS tickets for the existing Godot game server. Passwords never enter
 ENet. Node 24 LTS, built-in `crypto.scrypt` (N=32768, r=8, p=1), and SQLite

@@ -44,3 +44,12 @@ func disconnect_peer(peer: int) -> void:
 	# redeem the same ticket again. A new connection obtains a fresh ticket.
 	for digest: String in bound:
 		if bound[digest] == peer: bound[digest] = -1
+
+func cosmetics(account: String) -> Dictionary:
+	if path == "": return {}
+	var file := FileAccess.open(path,FileAccess.READ)
+	if file == null: return {}
+	var parsed: Variant = JSON.parse_string(file.get_as_text())
+	if not parsed is Dictionary or not parsed.get("cosmetics") is Dictionary: return {}
+	var data: Variant = parsed.cosmetics.get(account,{})
+	return data if data is Dictionary else {}
