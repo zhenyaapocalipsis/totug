@@ -1451,7 +1451,7 @@ func _rate_room(room: GameRoom) -> void:
 	var vp := Scoring.library_card_vp(state)
 	var winners := Array(Scoring.winners(state, vp[0], vp[1]))
 	# Рейтинг меняют только партии поиска игры; лобби — без рейтинга.
-	# 2 на 2 (этап Team-5): свой рейтинг 2v2, Эло команда на команду.
+	# 2 на 2: свой рейтинг 2v2, общий счёт и средний рейтинг команды.
 	var team_of: Dictionary = state.teams.duplicate()
 	var result := ratings.record(players, scores, winners, room.matched, team_of)
 	if result.is_empty():

@@ -532,6 +532,31 @@ func _process(delta: float) -> bool:
 			if server.queued.size() == 1 and (server.queues[2] as Array).is_empty() and lost.has(_impostor):
 				check(String(lost[_impostor]).contains("is taken"), "[match] занятое имя в очереди — отказ: %s" % lost[_impostor])
 				check(server.queued.has(server.queues[4][0]), "[match] ушедший убран из очереди, ждущий четверых остался")
+				# Фиксированный итог рейтинговой дуэли: проверяем серверный расчёт,
+				# запись и доставку бонуса, независимо от сида доски и стартовых VP.
+				var room: GameRoom = server.rooms.values()[0]
+				for i in 2:
+					var seat: String = room.server.state.turn_order[i]
+					var target := 80 if i == 0 else 40
+					room.server.state.players[seat].vp_tokens += target - int(Scoring.breakdown(room.server.state, seat)["total"])
+					server.ratings.accounts[room.accounts[seat]] = {"name": room.profiles[seat]["name"],
+						"rating": 1000 if i == 0 else 1200, "games": 2, "wins": 0}
+				server._rate_room(room)
+				_step = "match_rated"
+		"match_rated":
+			var seated := players.filter(func(p): return p.seat != "")
+			if seated.size() == 2 and seated.all(func(p): return ratings.has(p)):
+				var room: GameRoom = server.rooms.values()[0]
+				var winner: String = room.server.state.turn_order[0]
+				var loser: String = room.server.state.turn_order[1]
+				var result: Dictionary = ratings[seated[0]]
+				check(result == ratings[seated[1]], "[match] начисление рейтинга одинаково у обоих клиентов")
+				check(int(result[winner]["delta"]) == 25 and int(result[loser]["delta"]) == -20,
+					"[match] счёт 80:40: победителю +20 и бонус +5, проигравшему -20")
+				check(int(result[winner]["rating"]) == 1025 and int(result[loser]["rating"]) == 1180,
+					"[match] клиентам пришёл итог с учётом прежнего рейтинга")
+				check(RatingBook.new(RATINGS_PATH).rating_of(room.accounts[winner]) == 1025,
+					"[match] сервер сохранил бонус в рейтинг аккаунта")
 				_start_match4()
 		"match4_wait":
 			if players.all(func(p): return not views[p].is_empty()):

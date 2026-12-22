@@ -1,17 +1,19 @@
 class_name RatingBook
 extends RefCounted
 
-## Рейтинг Эло онлайн-партий (решение владельца, 2026-09-26): его ведёт только
+## Рейтинг онлайн-партий (решение владельца, 2026-12-22): его ведёт только
 ## выделенный сервер. Игрока узнаём по секретному ключу из его профиля
 ## (PlayerProfile.key) — чужое имя взять можно, чужой рейтинг нет. Сервер
 ## хранит не сам ключ, а его хеш: это и есть номер учётной записи.
 ##
-## Партия на 3–4 игроков считается как все пары сразу: в каждой паре выше тот,
-## у кого больше итоговых VP, равный счёт — ничья. Изменение в паре делится
-## на (игроков - 1), так что партия на четверых весит столько же, сколько 1v1.
+## Во всех режимах — принцип Gremlins: проигравшие платят за отставание по VP,
+## победители делят потери и получают бонус за более сильных соперников.
+## 2v2 считается как дуэль команд (средние рейтинги, общие итоговые VP).
 
 const START := 1000
-const K := 32.0
+const SCORE_SCALE := 20.0
+const BONUS_MAX := 10.0
+const BONUS_RATING_GAP := 400.0
 const PATH := "user://ratings.json"
 
 ## Учётная запись -> {name, rating, games, wins}.
@@ -164,10 +166,9 @@ func _table(n: int, account: String, kind: String) -> Dictionary:
 	return out
 
 
-## 2 на 2 (этап Team-5): Эло команда на команду — рейтинг команды = среднее её
-## игроков, оба союзника получают одно и то же изменение (K за партию, как
-## один на один). teams — место -> команда, scores у союзников одинаковые.
-static func team_elo_deltas(ratings: Dictionary, scores: Dictionary, teams: Dictionary) -> Dictionary:
+## 2v2: средний рейтинг и общий счёт команды; изменение одинаково у союзников.
+## scores уже содержит командные VP у каждого союзника: повторно не суммируем.
+static func team_deltas(ratings: Dictionary, scores: Dictionary, teams: Dictionary, winners: Array) -> Dictionary:
 	var sum := {}
 	var count := {}
 	var score := {}
@@ -176,40 +177,61 @@ static func team_elo_deltas(ratings: Dictionary, scores: Dictionary, teams: Dict
 		sum[t] = float(sum.get(t, 0.0)) + float(ratings[seat])
 		count[t] = int(count.get(t, 0)) + 1
 		score[t] = int(scores[seat])
-	var change := {}
+	var team_ratings := {}
 	for t: String in sum:
-		var mine := float(sum[t]) / float(count[t])
-		var d := 0.0
-		for o: String in sum:
-			if o == t:
-				continue
-			var theirs := float(sum[o]) / float(count[o])
-			var expected := 1.0 / (1.0 + pow(10.0, (theirs - mine) / 400.0))
-			var actual := 0.5 if int(score[t]) == int(score[o]) else (1.0 if int(score[t]) > int(score[o]) else 0.0)
-			d += K * (actual - expected)
-		change[t] = roundi(d)
+		team_ratings[t] = float(sum[t]) / float(count[t])
+	var winning_teams := []
+	for seat in winners:
+		if teams.has(seat) and not winning_teams.has(teams[seat]):
+			winning_teams.append(teams[seat])
+	var change := score_deltas(team_ratings, score, winning_teams)
 	var out := {}
 	for seat in ratings:
 		out[seat] = change[String(teams[seat])]
 	return out
 
 
-## Изменения рейтинга по итогам партии: ratings и scores — место -> число.
-static func elo_deltas(ratings: Dictionary, scores: Dictionary) -> Dictionary:
+## База проигравшего: -20 * 4/N * clamp((VP победителя - свои VP) / VP победителя, 0, 1).
+## Его рейтинг на потерю не влияет. Округляем потери, затем делим их сумму
+## между победителями: база строго сохраняет сумму рейтинга даже при ничьих.
+## Бонус победителя: 10/(N-1) * сумма clamp((рейтинг проигравшего - свой)/400, 0, 1).
+## Это новые очки, не дополнительное списание. Максимум — 10 за матч.
+## winners берём из правил: мгновенная победа возможна и с меньшими VP
+## (с соперника с равным/большим счётом базовые очки тогда не снимаются).
+## При неположительных VP делитель 1, доля потери ограничена единицей.
+static func score_deltas(ratings: Dictionary, scores: Dictionary, winners: Array) -> Dictionary:
 	var seats: Array = ratings.keys()
-	var weight := K / float(maxi(1, seats.size() - 1))
 	var out := {}
-	for a in seats:
-		var change := 0.0
-		for b in seats:
-			if a == b:
-				continue
-			var expected := 1.0 / (1.0 + pow(10.0, (float(ratings[b]) - float(ratings[a])) / 400.0))
-			var actual := 0.5
-			if int(scores[a]) != int(scores[b]):
-				actual = 1.0 if int(scores[a]) > int(scores[b]) else 0.0
-			change += weight * (actual - expected)
-		out[a] = roundi(change)
+	var winning_seats := []
+	for seat in seats:
+		out[seat] = 0
+		if winners.has(seat):
+			winning_seats.append(seat)
+	if seats.size() < 2 or winning_seats.is_empty() or winning_seats.size() == seats.size():
+		return out
+	for seat in seats:
+		if not scores.has(seat):
+			return out
+	winning_seats.sort()
+	var winner_score := float(scores[winning_seats[0]])
+	var pool := 0
+	for seat in seats:
+		if winning_seats.has(seat):
+			continue
+		var gap := clampf((winner_score - float(scores[seat])) / maxf(1.0, winner_score), 0.0, 1.0)
+		var loss := roundi(SCORE_SCALE * 4.0 / float(seats.size()) * gap)
+		out[seat] = -loss
+		pool += loss
+	# Нечётный остаток — по стабильному порядку мест, независимо от порядка словаря.
+	var share := floori(float(pool) / float(winning_seats.size()))
+	for i in winning_seats.size():
+		var seat = winning_seats[i]
+		var bonus := 0.0
+		for other in seats:
+			if not winning_seats.has(other):
+				bonus += clampf((float(ratings[other]) - float(ratings[seat])) / BONUS_RATING_GAP, 0.0, 1.0)
+		bonus *= BONUS_MAX / float(seats.size() - 1)
+		out[seat] = share + (1 if i < pool % winning_seats.size() else 0) + roundi(bonus)
 	return out
 
 
@@ -241,7 +263,7 @@ func record(players: Dictionary, scores: Dictionary, winners: Array, rated := tr
 			if kind != "":
 				same[seat]["kind"] = kind
 		return same
-	var deltas := team_elo_deltas(ratings, scores, teams) if kind == TEAM else elo_deltas(ratings, scores)
+	var deltas := team_deltas(ratings, scores, teams, winners) if kind == TEAM else score_deltas(ratings, scores, winners)
 	var out := {}
 	for seat in players:
 		var account := String(players[seat]["account"])

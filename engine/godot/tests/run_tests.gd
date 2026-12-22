@@ -1246,18 +1246,55 @@ func test_final_breakdown() -> void:
 
 
 func test_rating() -> void:
-	section("рейтинг Эло")
-	var d := RatingBook.elo_deltas({"red": 1000, "blue": 1000}, {"red": 40, "blue": 30})
-	check_eq(d["red"], 16, "1v1 равные: победитель +16")
-	check_eq(d["blue"], -16, "1v1 равные: проигравший -16")
-	d = RatingBook.elo_deltas({"red": 1000, "blue": 1000}, {"red": 30, "blue": 30})
-	check_eq(d["red"], 0, "ничья равных — без изменений")
-	d = RatingBook.elo_deltas({"red": 1200, "blue": 1000}, {"red": 40, "blue": 30})
-	check(int(d["red"]) < 16 and int(d["red"]) > 0, "сильный за победу над слабым получает меньше")
-	d = RatingBook.elo_deltas({"red": 1000, "blue": 1000, "green": 1000, "purple": 1000},
-			{"red": 50, "blue": 40, "green": 30, "purple": 20})
-	check_eq(d["red"], 16, "на четверых: первый +16 (как 1v1)")
-	check_eq(int(d["red"]) + int(d["blue"]) + int(d["green"]) + int(d["purple"]), 0, "на четверых: сумма 0")
+	section("рейтинг по VP и бонус за сильного соперника")
+	var equal := {"red": 1000, "blue": 1000}
+	var d := RatingBook.score_deltas(equal, {"red": 40, "blue": 30}, ["red"])
+	check_eq(d, {"red": 10, "blue": -10}, "1v1: отставание на четверть — обмен 10 очками")
+	d = RatingBook.score_deltas(equal, {"red": 80, "blue": 79}, ["red"])
+	check_eq(d, {"red": 1, "blue": -1}, "1v1: близкая победа — пол-очка с округлением вверх")
+	d = RatingBook.score_deltas(equal, {"red": 80, "blue": 40}, ["red"])
+	check_eq(d, {"red": 20, "blue": -20}, "1v1: больший отрыв даёт больше рейтинга")
+	check_eq(RatingBook.score_deltas(equal, {"red": 160, "blue": 80}, ["red"]), d,
+		"масштаб VP не влияет на долю отставания")
+	var upset := {"red": 1000, "blue": 1200}
+	d = RatingBook.score_deltas(upset, {"red": 80, "blue": 40}, ["red"])
+	check_eq(d, {"red": 25, "blue": -20}, "разница рейтингов 200: бонус +5 без списания у проигравшего")
+	check_eq(RatingBook.score_deltas({"red": 1200, "blue": 1000}, {"red": 80, "blue": 40}, ["red"]),
+		{"red": 20, "blue": -20}, "за более слабого соперника бонуса нет, базовая потеря та же")
+	check_eq(RatingBook.score_deltas({"red": 1000, "blue": 5000}, {"red": 80, "blue": 40}, ["red"]),
+		{"red": 30, "blue": -20}, "бонус ограничен 10 очками")
+	check_eq(RatingBook.score_deltas(upset, {"red": 30, "blue": 30}, ["red", "blue"]),
+		{"red": 0, "blue": 0}, "полная ничья: нет потерь и бонуса при разных рейтингах")
+	check_eq(RatingBook.score_deltas(equal, {"red": 0, "blue": 0}, ["red", "blue"]),
+		{"red": 0, "blue": 0}, "нулевой счёт: без деления на ноль")
+	check_eq(RatingBook.score_deltas(equal, {"red": 40, "blue": -10}, ["red"]),
+		{"red": 40, "blue": -40}, "отрицательные VP не увеличивают максимальную потерю")
+	check_eq(RatingBook.score_deltas(upset, {"red": 10, "blue": 80}, ["red"]),
+		{"red": 5, "blue": 0}, "мгновенная победа: победителя задают правила, а не максимум VP")
+	check_eq(RatingBook.score_deltas(equal, {"red": 80, "blue": 80}, ["red"]),
+		{"red": 0, "blue": 0}, "победа с равными VP не создаёт базовых потерь")
+	check_eq(RatingBook.score_deltas(equal, {"red": 80, "blue": 40}, []),
+		{"red": 0, "blue": 0}, "без победителей рейтинг не меняется")
+	check_eq(RatingBook.score_deltas({"red": 1000}, {"red": 10}, ["red"]),
+		{"red": 0}, "один участник не получает рейтинг")
+	var four := {"red": 1000, "blue": 1000, "green": 1000, "purple": 1000}
+	var four_scores := {"red": 80, "blue": 72, "green": 56, "purple": 32}
+	d = RatingBook.score_deltas(four, four_scores, ["red"])
+	check_eq(d, {"red": 20, "blue": -2, "green": -6, "purple": -12},
+		"четверо: только победитель в плюсе, база сохраняет сумму")
+	check_eq(RatingBook.score_deltas({"red": 1000, "blue": 1200, "green": 1400, "purple": 800},
+		four_scores, ["red"]), {"red": 25, "blue": -2, "green": -6, "purple": -12},
+		"четверо: бонус нормирован по числу соперников, проигравшие платят столько же")
+	check_eq(RatingBook.score_deltas({"red": 1000, "blue": 5000, "green": 5000, "purple": 5000},
+		four_scores, ["red"])["red"], 30, "четверо: максимум бонуса тоже 10")
+	var three := {"red": 1000, "blue": 1000, "green": 1000}
+	check_eq(RatingBook.score_deltas(three, {"red": 80, "blue": 50, "green": 20}, ["red"]),
+		{"red": 30, "blue": -10, "green": -20}, "трое: нормировка 4/3")
+	d = RatingBook.score_deltas(three, {"red": 30, "blue": 30, "green": 20}, ["red", "blue"])
+	check_eq(d, {"red": 4, "blue": 5, "green": -9}, "совместная победа делит нечётную потерю без создания очков")
+	check_eq(RatingBook.score_deltas({"green": 1000, "blue": 1000, "red": 1000},
+		{"red": 30, "blue": 30, "green": 20}, ["blue", "red"]), d,
+		"разделение потерь не зависит от порядка словарей и победителей")
 
 	var path := "user://ratings_test.json"
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
@@ -1268,30 +1305,33 @@ func test_rating() -> void:
 	check_eq(RatingBook.account_of("short"), "", "короткий ключ не годится")
 	var r := book.record({"red": {"account": a, "name": "Ann"}, "blue": {"account": b, "name": "Bob"}},
 			{"red": 40, "blue": 30}, ["red"])
-	check_eq(r["red"]["rating"], 1016, "рейтинг победителя записан")
-	check_eq(RatingBook.new(path).rating_of(b), 984, "рейтинг сохранён в файл")
+	check_eq(r["red"]["rating"], 1010, "рейтинг победителя записан")
+	check_eq(RatingBook.new(path).rating_of(b), 990, "рейтинг сохранён в файл")
 	check_eq(int(book.accounts[a]["wins"]), 1, "победа засчитана")
 	check_eq(int(r["red"]["games"]), 1, "итог партии несёт число партий")
-	check_eq(book.stats_of(b), {"rating": 984, "games": 1, "wins": 0}, "карточка игрока: рейтинг, партии, победы")
+	check_eq(book.stats_of(b), {"rating": 990, "games": 1, "wins": 0}, "карточка игрока: рейтинг, партии, победы")
 	check_eq(book.stats_of("nobody"), {"rating": 1000, "games": 0, "wins": 0}, "карточка новичка")
 
-	# Team-5: рейтинг 2v2 — отдельный, Эло команда на команду
+	# 2v2: та же формула по VP, средним рейтингам и числу команд.
 	var team_seats := {"red": "red", "green": "red", "blue": "blue", "purple": "blue"}
-	var td := RatingBook.team_elo_deltas({"red": 1000, "green": 1000, "blue": 1000, "purple": 1000},
-		{"red": 70, "green": 70, "blue": 60, "purple": 60}, team_seats)
-	check(td["red"] == 16 and td["green"] == 16 and td["blue"] == -16 and td["purple"] == -16,
-		"2v2 равные: победители +16 оба, проигравшие -16 оба")
-	td = RatingBook.team_elo_deltas({"red": 1400, "green": 1000, "blue": 1200, "purple": 1200},
-		{"red": 60, "green": 60, "blue": 60, "purple": 60}, team_seats)
-	check(td["red"] == 0 and td["blue"] == 0, "2v2 ничья команд с равным средним — без изменений")
+	var td := RatingBook.team_deltas(four,
+		{"red": 70, "green": 70, "blue": 60, "purple": 60}, team_seats, ["red", "green"])
+	check_eq(td, {"red": 6, "green": 6, "blue": -6, "purple": -6},
+		"2v2: команда как один участник дуэли, союзникам одинаковая дельта")
+	td = RatingBook.team_deltas({"red": 800, "green": 1200, "blue": 1100, "purple": 1300},
+		{"red": 80, "green": 80, "blue": 40, "purple": 40}, team_seats, ["red", "green"])
+	check_eq(td, {"red": 25, "green": 25, "blue": -20, "purple": -20}, "2v2: бонус +5 по средним 1000 против 1200")
+	td = RatingBook.team_deltas({"red": 1000, "green": 1000, "blue": 1400, "purple": 1400},
+		{"red": 60, "green": 60, "blue": 60, "purple": 60}, team_seats, four.keys())
+	check_eq(td, {"red": 0, "green": 0, "blue": 0, "purple": 0}, "2v2: ничья не даёт бонус слабой команде")
 	var c := RatingBook.account_of("c0123456789abcdef0123456789abcde")
 	var e := RatingBook.account_of("e0123456789abcdef0123456789abcde")
 	var duo := book.record({"red": {"account": a, "name": "Ann"}, "green": {"account": c, "name": "Cid"},
 			"blue": {"account": b, "name": "Bob"}, "purple": {"account": e, "name": "Eve"}},
 			{"red": 70, "green": 70, "blue": 60, "purple": 60}, ["red", "green"], true, team_seats)
 	check_eq(duo["green"]["kind"], RatingBook.TEAM, "итог 2v2 помечен kind")
-	check_eq(book.rating_of(a), 1016, "2v2 не трогает обычный рейтинг")
-	check_eq(book.stats_of(a, RatingBook.TEAM), {"rating": 1016, "games": 1, "wins": 1}, "рейтинг 2v2 записан")
+	check_eq(book.rating_of(a), 1010, "2v2 не трогает обычный рейтинг")
+	check_eq(book.stats_of(a, RatingBook.TEAM), {"rating": 1006, "games": 1, "wins": 1}, "рейтинг 2v2 записан")
 	var lb := book.leaderboard(10, c)
 	check_eq((lb["top"] as Array).size(), 2, "обычная таблица — только сыгравшие обычные партии")
 	check_eq((lb["team"]["top"] as Array).size(), 4, "таблица 2v2 — четверо")
@@ -1301,14 +1341,27 @@ func test_rating() -> void:
 	check(NetSession.queue_key(4, true) != NetSession.queue_key(4, false), "очередь SEARCH 2V2 — своя")
 	var lobby := book.record({"red": {"account": a, "name": "Ann"}, "blue": {"account": b, "name": "Bob"}},
 			{"red": 40, "blue": 30}, ["red"], false)
-	check(int(lobby["red"]["delta"]) == 0 and int(lobby["red"]["rating"]) == 1016 and lobby["red"]["unrated"],
+	check(int(lobby["red"]["delta"]) == 0 and int(lobby["red"]["rating"]) == 1010 and lobby["red"]["unrated"],
 		"партия из лобби: рейтинг не меняется")
-	check_eq(book.stats_of(a), {"rating": 1016, "games": 1, "wins": 1}, "партия из лобби не считается в партиях и победах")
+	check_eq(book.stats_of(a), {"rating": 1010, "games": 1, "wins": 1}, "партия из лобби не считается в партиях и победах")
 	var board := book.leaderboard(1, b)
 	check(int(board["registered"]) == 4 and (board["top"] as Array).size() == 1
 		and board["top"][0]["name"] == "Ann" and not board["top"][0]["me"],
 		"таблица лидеров: первым — больший рейтинг, тиранов четверо (двое — только из 2v2)")
 	check_eq(int(board["mine"]["rank"]), 2, "таблица лидеров: своё место за пределами показанных")
+	# Проверяем не только чистый расчёт: бонус проходит запись и загрузку аккаунтов.
+	var bonus_path := "user://ratings_bonus_test.json"
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(bonus_path))
+	var bonus_book := RatingBook.new(bonus_path)
+	bonus_book.accounts[a] = {"name": "Ann", "rating": 1000, "games": 3, "wins": 1}
+	bonus_book.accounts[b] = {"name": "Bob", "rating": 1200, "games": 4, "wins": 2}
+	var bonus_players := {"red": {"account": a, "name": "Ann"}, "blue": {"account": b, "name": "Bob"}}
+	var bonus_result := bonus_book.record(bonus_players, {"red": 80, "blue": 40}, ["red"])
+	check_eq(bonus_result["red"], {"rating": 1025, "delta": 25, "games": 4, "wins": 2},
+		"запись партии включает базу, бонус и счётчики победителя")
+	check_eq(RatingBook.new(bonus_path).stats_of(b), {"rating": 1180, "games": 5, "wins": 2},
+		"сохранение: бонус не вычитается у проигравшего")
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(bonus_path))
 
 	# Мировые рекорды: первый держит, повтор не отбирает, бьёт только лучшее.
 	DirAccess.remove_absolute(ProjectSettings.globalize_path("user://ratings_test_records.json"))
