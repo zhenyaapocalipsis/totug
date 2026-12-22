@@ -1,6 +1,8 @@
 extends SceneTree
 
 const Settings := preload("res://scenes/game_settings.gd")
+const L10n := preload("res://scenes/localization.gd")
+const PageText := preload("res://scenes/page_text.gd")
 var failed := 0
 var passed := 0
 
@@ -15,6 +17,15 @@ func check(ok: bool, message: String) -> void:
 	else:
 		failed += 1
 		printerr("FAIL: ", message)
+
+func check_captions(node: Node) -> void:
+	if node is Label or node is Button:
+		var font: Font = node.get_theme_font("font")
+		var width := font.get_string_size(node.text, HORIZONTAL_ALIGNMENT_LEFT, -1, node.get_theme_font_size("font_size")).x
+		var padding: float = node.get_theme_stylebox("normal").get_minimum_size().x if node is Button else 0.0
+		check(width + padding <= node.size.x, "caption fits (%s): %s" % [L10n.locale(), node.text])
+	for child in node.get_children():
+		check_captions(child)
 
 func _run() -> void:
 	root.get_node("SharpScale").queue_free()
@@ -47,12 +58,37 @@ func _run() -> void:
 	screen.set_anchors_preset(Control.PRESET_TOP_LEFT)
 	screen.theme = PixelTheme.theme()
 	root.add_child(screen)
+	var live := GameScreen.new(4711, [], ids, GameSetup.MODE_RANDOM_4, {}, [], false, false,
+		{"state": StateCopy.copy_state(state), "board": StateView.board_snapshot(state, bank.schematic)})
+	live.set_anchors_preset(Control.PRESET_TOP_LEFT)
+	root.add_child(live)
+	live.hide()
 	for dimensions in [Vector2(960, 540), Vector2(1280, 720)]:
 		screen.size = dimensions
 		screen._layout()
+		live.size = dimensions
+		live._layout()
+		screen._board_panel._ensure_view()
+		live._board_panel._ensure_view()
+		check(screen._board_panel.get_global_rect() == live._board_panel.get_global_rect(), "live and replay board viewport bounds match")
+		check(screen._board_panel._screen_origin() == live._board_panel._screen_origin(), "live and replay drawing origins match")
 		check(not screen._timer_label.visible and not screen._end_turn_area.visible, "turn controls hidden")
 		check(screen.replay_bar.get_rect().end.y <= screen._board_area.position.y, "replay bar above board")
 		check(screen._board_panel._schematic_on(), "schematic displayed")
+		for language in ["en", "ru"]:
+			L10n.set_locale(language)
+			for caption in ["SETUP", "TURN 999/999", "END 999/999"]:
+				PageText.bind(screen.replay_bar._turn_label, caption)
+				for running in [false, true]:
+					PageText.bind(screen.replay_bar._play, "PAUSE" if running else "PLAY")
+					for i in 2: await process_frame
+					screen._layout()
+					check_captions(screen.replay_bar)
+					check(screen.replay_bar.size.x <= screen._board_area.size.x, "panel stays within board column")
+					check(screen.replay_bar.get_rect().end.y <= screen._board_area.position.y, "panel never overlaps board viewport")
+			if dimensions == Vector2(960, 540) and DisplayServer.get_name() != "headless":
+				await RenderingServer.frame_post_draw
+				root.get_texture().get_image().save_png("res://../../engine/replay-layout-" + language + ".png")
 	check(JSON.stringify(screen.board_data.schematic) == JSON.stringify(bank.schematic), "exact bank drawing survives disk roundtrip")
 	screen.replay_bar.set_eye("green")
 	screen.replay_bar.seek(0)
@@ -66,6 +102,7 @@ func _run() -> void:
 		await RenderingServer.frame_post_draw
 		root.get_texture().get_image().save_png("res://../../engine/replay-fixes-ui.png")
 	screen.free()
+	live.free()
 	ReplayBook.erase(file, dir)
 	DirAccess.remove_absolute(dir)
 	DirAccess.remove_absolute(Settings.path_override)

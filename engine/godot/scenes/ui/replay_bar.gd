@@ -1,6 +1,7 @@
 extends PanelContainer
 
 const PageText := preload("res://scenes/page_text.gd")
+const L10n := preload("res://scenes/localization.gd")
 
 ## Просмотр реплея (этап Replay-2): полоса управления поверх верха доски и
 ## сама партия реплея. Экран партии (GameScreen в режиме реплея) только
@@ -27,7 +28,7 @@ const SPEEDS: Array[float] = [1.0, 2.0, 4.0]
 const STEP_SECONDS := 1.0
 const RECAP_TURNS := 4
 const BUTTON_H := 14.0
-const TIMELINE_H := 7.0
+const TIMELINE_H := 4.0
 
 var replay: Dictionary
 var server: GameServer
@@ -61,15 +62,15 @@ func _init(replay_data: Dictionary) -> void:
 		watched = seat
 	else:
 		watched = String(ids()[0]) if not ids().is_empty() else ""
-	add_theme_stylebox_override("panel", GameScreen.zone_style(2))
+	add_theme_stylebox_override("panel", GameScreen.zone_style(1))
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	z_index = 900
 
 	var col := VBoxContainer.new()
-	col.add_theme_constant_override("separation", 2)
+	col.add_theme_constant_override("separation", 1)
 	add_child(col)
 	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 2)
+	row.add_theme_constant_override("separation", 1)
 	col.add_child(row)
 	row.add_child(_button("|<", func(): seek(0)))
 	row.add_child(_button("<<", func(): seek(_turn_before(cursor))))
@@ -105,17 +106,21 @@ func _init(replay_data: Dictionary) -> void:
 		_eye_buttons[String(pid)] = b
 		row.add_child(b)
 	row.add_child(VSeparator.new())
-	row.add_child(_button("STATS", func():
+	var stats := _button("STATS", func():
 		playing = false
 		_sync()
-		stats_requested.emit(), 34))
+		stats_requested.emit(), 34)
+	PageText.bind_value(stats, func(): return "СТАТ." if L10n.locale() == "ru" else "STATS")
+	PageText.bind(stats, "STATS", "tooltip_text")
+	row.add_child(stats)
 	row.add_child(_button("EXIT", func(): exit_requested.emit(), 30))
 	var board_seed := Label.new()
-	board_seed.text = "BOARD SEED: %d" % int(server.state.layout.get("seed", server.state.rng.seed))
+	PageText.bind_value(board_seed, func(): return "%s: %d" % [
+		"СИД ДОСКИ" if L10n.locale() == "ru" else "BOARD SEED",
+		int(server.state.layout.get("seed", server.state.rng.seed))])
 	board_seed.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	board_seed.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	board_seed.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	board_seed.clip_text = true
 	board_seed.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	board_seed.add_theme_color_override("font_color", PixelTheme.TEXT_DIM)
 	row.add_child(board_seed)

@@ -1229,7 +1229,7 @@ func _layout() -> void:
 	# высоту; доска — всё между ним и правой колонкой, от таймера до руки.
 	# Ширины сводки доске не жалко: масштаб схемы от неё не падает ни на
 	# двоих, ни на четверых.
-	var turn_bar_y := replay_bar.get_combined_minimum_size().y + GAP if replay_bar != null else top_y
+	var turn_bar_y := top_y
 	var board_y := turn_bar_y + TURN_BAR_H + BOARD_GAP
 	var board_h := bottom_y - GAP - board_y
 	_place(_feed, a_x, top_y, TurnFeed.WIDTH, h - MARGIN - top_y)
