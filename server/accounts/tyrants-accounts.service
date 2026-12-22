@@ -1,0 +1,22 @@
+[Unit]
+Description=Tyrants account service (private loopback API)
+After=network.target
+
+[Service]
+User=tyrants
+Group=tyrants
+WorkingDirectory=/opt/tyrants/accounts
+Environment=TYRANTS_ACCOUNTS_DIR=/opt/tyrants/accounts/data
+ExecStart=/usr/bin/node /opt/tyrants/accounts/service.cjs
+Restart=on-failure
+RestartSec=3
+UMask=0077
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+ReadWritePaths=/opt/tyrants/accounts/data
+MemoryMax=384M
+
+[Install]
+WantedBy=multi-user.target

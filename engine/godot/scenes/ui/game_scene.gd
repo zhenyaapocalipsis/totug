@@ -14,12 +14,18 @@ const PageText := preload("res://scenes/page_text.gd")
 ## Файлом, а не глобальным именем класса: так экран виден и без кэша редактора.
 const TutorialOfferScreen := preload("res://scenes/ui/tutorial_offer_screen.gd")
 const DealingOverlay := preload("res://scenes/ui/dealing_overlay.gd")
+const AccountScreen := preload("res://scenes/ui/account_screen.gd")
 var _local_stock: BoardStock
 var _building := false
 var _pending_game := {}
 
 
 func _ready() -> void:
+	if get_tree().root.get_node_or_null("Accounts") == null:
+		var accounts := AccountClient.new()
+		accounts.name = "Accounts"
+		get_tree().root.add_child.call_deferred(accounts)
+		await get_tree().process_frame
 	var game_seed := int(Time.get_unix_time_from_system())
 	var players := 0
 	var mode := GameSetup.MODE_STANDARD
@@ -58,6 +64,11 @@ func _show_first_profile(game_seed: int) -> void:
 	var profile := ProfileScreen.new(true)
 	profile.closed.connect(func(): _show_tutorial_offer(game_seed))
 	add_child(profile)
+	var sign_in := Button.new()
+	sign_in.text = "SIGN IN TO EXISTING ACCOUNT"
+	sign_in.position = Vector2(12, 12)
+	sign_in.pressed.connect(func(): _show_account(game_seed))
+	add_child(sign_in)
 
 
 func _show_tutorial_offer(game_seed: int) -> void:
@@ -80,6 +91,7 @@ func _show_setup(game_seed: int, page: String = SetupScreen.PAGE_ONLINE) -> void
 	BoardPanel.team_of = {}
 	_clear()
 	var setup := SetupScreen.new(page)
+	setup.account_requested.connect(func(): _show_account(game_seed))
 	# Пока открыто меню, игра на связи с сервером: она видна в ONLINE, по этой
 	# связи приходит LEADERBOARD (владелец, 2026-10-11).
 	setup.presence = _open_net()
@@ -93,6 +105,17 @@ func _show_setup(game_seed: int, page: String = SetupScreen.PAGE_ONLINE) -> void
 		_show_lobby("create", count, m, "", fname, setup.wants_teams("invite")))
 	setup.friend_watch_requested.connect(_watch_friend)
 	add_child(setup)
+
+
+func _show_account(game_seed: int) -> void:
+	_close_net()
+	_clear()
+	var screen := AccountScreen.new()
+	screen.client = get_tree().root.get_node("Accounts")
+	screen.closed.connect(func():
+		if PlayerProfile.has_local(): _show_setup(game_seed)
+		else: _show_first_profile(game_seed))
+	add_child(screen)
 
 
 func _clear() -> void:

@@ -168,7 +168,7 @@ static func _save(data: Dictionary) -> void:
 	# Образы отдельных карт (до 2026-09-30) больше не нужны.
 	if cfg.has_section_key(SECTION, "active"):
 		cfg.erase_section_key(SECTION, "active")
-	cfg.save(PlayerProfile.path())
+	PlayerProfile.save_cfg(cfg)
 
 
 static func owns_shader(shader: String) -> bool:

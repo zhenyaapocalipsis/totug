@@ -88,7 +88,12 @@ const SERVER_PORT := 7780
 const DEFAULT_SERVER := "129.101.123.70"
 ## Меняется при любой несовместимой правке сети или правил: сервер и игроки
 ## должны играть одной версией.
-const PROTOCOL := 50  # 50: replays store the bank drawing; replay rules remain compatible with 49
+const PROTOCOL := 51  # Accounts-1: HTTPS tickets resolve to the unchanged legacy player key.
+const AccountTickets := preload("res://net/account_tickets.gd")
+var account_tickets := AccountTickets.new()
+var _connection_ticket := ""
+var _account_credentials: Dictionary = {}
+var _account_check := 0.0
 ## Режим партий, собранных поиском игры: зависит от размера стола
 ## (2 — STANDARD, 3 — RANDOM 3, 4 — RANDOM 4).
 static func match_mode(player_count: int) -> String:
@@ -280,6 +285,12 @@ func _process(delta: float) -> void:
 	if not is_host:
 		_tick_watch(delta)
 		return
+	_account_check += delta
+	if dedicated and _account_check >= 1.0 and account_tickets.path != "":
+		_account_check = 0.0
+		for id: int in _account_credentials:
+			if not _dropping.has(id) and account_tickets.resolve(id, _account_credentials[id]) == "":
+				_refuse(id, "Account session ended. Sign in again. Your progress is preserved.")
 	if board_stock != null:
 		board_stock.tick()
 		_tick_stock_waiters()
@@ -318,6 +329,8 @@ func serve(port: int, is_dedicated: bool = false, stock:BoardStock=null) -> int:
 	is_host = true
 	dedicated = is_dedicated
 	if dedicated:
+		if account_tickets.path == "":
+			account_tickets.path = OS.get_environment("TYRANTS_ACCOUNT_BRIDGE")
 		if ratings == null:
 			ratings = RatingBook.new()
 		_load_saved_rooms()
@@ -461,6 +474,7 @@ func resume_saved() -> int:
 ## Ключ, по которому сервер узнаёт этого игрока при переподключении (и, на
 ## выделенном сервере, для рейтинга) — тест даёт свой через rating_key.
 func _client_key() -> String:
+	if _connection_ticket != "": return _connection_ticket
 	return rating_key if rating_key != "" else PlayerProfile.key()
 
 
@@ -474,6 +488,14 @@ func _connect(address: String, port: int, then: Callable) -> int:
 	# Профиль идёт следом за входом: пакеты надёжные и по порядку, так что
 	# комната к его приходу уже знает, за каким цветом этот игрок.
 	_on_connected = func():
+		var accounts := get_tree().root.get_node_or_null("Accounts")
+		if accounts != null and accounts.account_id != "" and address == accounts.game_address:
+			var ticket: String = await accounts.game_ticket()
+			if multiplayer.multiplayer_peer != peer: return
+			if ticket == "":
+				_lost(accounts.note)
+				return
+			_connection_ticket = ticket
 		then.call()
 		var p := PlayerProfile.clean(profile)
 		_profile_up.rpc_id(1, p["name"], p["emblem"], p["back"], _client_key(), p["colour"], p["shader"], p["arts"],
@@ -482,6 +504,9 @@ func _connect(address: String, port: int, then: Callable) -> int:
 
 
 func close() -> void:
+	_connection_ticket = ""
+	account_tickets.bound.clear()
+	_account_credentials.clear()
 	_close_upnp()
 	_on_connected = Callable()
 	if multiplayer.multiplayer_peer != null:
@@ -679,6 +704,8 @@ func _profile_up(player_name: String, emblem: String, back: String, key: String,
 	var peer := multiplayer.get_remote_sender_id()
 	if _dropping.has(peer):
 		return
+	key = _server_key(peer, key)
+	if key == "": return
 	_note_presence(peer, player_name, emblem, key, favourite)
 	var room := _room_of(peer)
 	if room == null or room.started or not room.seats.has(peer):
@@ -781,6 +808,8 @@ func _queue(version: int, player_count: int, player_name: String, emblem: String
 	var peer := multiplayer.get_remote_sender_id()
 	if not _check_newcomer(peer, version):
 		return
+	key = _server_key(peer, key)
+	if key == "": return
 	if not player_count in [2,4]:
 		_refuse(peer,"Only 2-player and 4-player games are available");return
 	if not _name_free(peer, player_name, key):
@@ -910,6 +939,8 @@ func _enter(version: int, code: String, key: String) -> void:
 	var peer := multiplayer.get_remote_sender_id()
 	if not _check_newcomer(peer, version):
 		return
+	key = _server_key(peer, key)
+	if key == "": return
 	# Подбор кода (этап Sec-2): после ENTER_FAILS неверных кодов с этого IP
 	# вход по коду закрыт на время — даже с верным кодом.
 	var ip := _ip_of(peer) if dedicated else ""
@@ -1030,6 +1061,8 @@ func _refused(reason: String) -> void:
 
 
 func _on_peer_disconnected(id: int) -> void:
+	account_tickets.disconnect_peer(id)
+	_account_credentials.erase(id)
 	_said.erase(id)
 	_bug_peer.erase(id)
 	_dropping.erase(id)
@@ -1310,6 +1343,8 @@ func _intent(d: Dictionary) -> void:
 
 
 func _room_apply(sender: int, d: Dictionary) -> void:
+	if _dropping.has(sender): return
+	if dedicated and _account_credentials.has(sender) and _server_key(sender, _account_credentials[sender]) == "": return
 	var room := _room_of(sender)
 	if room == null or not room.started or room.board_task >= 0:
 		return
@@ -1660,6 +1695,8 @@ func _leaderboard_up(version: int, key: String) -> void:
 	var peer := multiplayer.get_remote_sender_id()
 	if not _check_newcomer(peer, version):
 		return
+	key = _server_key(peer, key)
+	if key == "": return
 	_send(peer, "_leaderboard_down", [leaderboard(RatingBook.account_of(key))])
 
 
@@ -1768,6 +1805,8 @@ func _bug_up(version: int, key: String, data: Dictionary) -> void:
 	if not dedicated or version != PROTOCOL:
 		return
 	var peer := multiplayer.get_remote_sender_id()
+	key = _server_key(peer, key)
+	if key == "": return
 	var report := BugReport.clean(data)
 	if _dropping.has(peer) or report.is_empty():
 		return
@@ -1831,6 +1870,8 @@ func _friends_up(version: int, key: String, action: String, args: Array) -> void
 	if not dedicated or ratings == null or version != PROTOCOL:
 		return
 	var peer := multiplayer.get_remote_sender_id()
+	key = _server_key(peer, key)
+	if key == "": return
 	var me := RatingBook.account_of(key)
 	if me == "" or _dropping.has(peer):
 		return
@@ -2087,3 +2128,14 @@ func _invite_down(from_name: String, code: String) -> void:
 func _log(text: String) -> void:
 	if dedicated:
 		print("[%s] %s" % [Time.get_datetime_string_from_system(), text])
+
+
+func _server_key(peer: int, credential: String) -> String:
+	if not dedicated: return credential
+	if String(_account_credentials.get(peer, "")).begins_with("ticket:") and _account_credentials[peer] != credential:
+		_refuse(peer, "Account identity cannot change within a game connection.")
+		return ""
+	var key: String = account_tickets.resolve(peer, credential)
+	if key == "": _refuse(peer, "Sign in to your account. Your progress is preserved.")
+	else: _account_credentials[peer] = credential
+	return key

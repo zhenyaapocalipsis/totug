@@ -234,6 +234,9 @@ static func seat_first(ids: Array[String], colour: String) -> Array[String]:
 ## NetSession, и тот записал бы рейтинг тестового сервера (1000) в профиль
 ## игрока (так и случилось 2026-09-26 — у владельца в меню «обнулился» рейтинг).
 static var path_override := ""
+## Account caches are separate from the untouched pre-account profile.
+static var account_path := ""
+static var saved_callback := Callable()
 
 
 ## Файл профиля. `-- --profile=2` в строке запуска — отдельный профиль (и свой
@@ -241,6 +244,8 @@ static var path_override := ""
 static func path() -> String:
 	if path_override != "":
 		return path_override
+	if account_path != "":
+		return account_path
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--profile="):
 			return "user://profile_%s.cfg" % clean_name(arg.get_slice("=", 1)).replace(" ", "_")
@@ -252,7 +257,12 @@ static func path() -> String:
 ## при первом сохранении) — тогда создаём её сами прямо перед записью.
 static func save_cfg(cfg: ConfigFile) -> int:
 	ensure_dir(path())
-	return cfg.save(path())
+	var target := path()
+	var err := cfg.save(target + ".tmp")
+	if err == OK:
+		err = DirAccess.rename_absolute(ProjectSettings.globalize_path(target + ".tmp"), ProjectSettings.globalize_path(target))
+	if err == OK and saved_callback.is_valid(): saved_callback.call()
+	return err
 
 
 ## Создаёт папку, в которой лежит файл (user://... или полный путь).

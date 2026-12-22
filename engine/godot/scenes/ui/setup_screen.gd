@@ -43,6 +43,7 @@ signal replay_requested(file: String)
 signal friend_invite_requested(friend_name: String, player_count: int, mode: String)
 ## FRIENDS: смотреть идущую партию друга.
 signal friend_watch_requested(friend_name: String)
+signal account_requested
 
 const MODE_TITLES := {
 	"standard": "STANDARD",
@@ -257,6 +258,9 @@ func _init(page: String = PAGE_ONLINE) -> void:
 		bar.add_child(b)
 		_tab_buttons[tab] = b
 	var quit := _tab_button("EXIT")
+	var account := _tab_button("ACCOUNT")
+	account.pressed.connect(func(): account_requested.emit())
+	bar.add_child(account)
 	quit.pressed.connect(func(): get_tree().quit())
 	bar.add_child(quit)
 

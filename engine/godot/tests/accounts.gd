@@ -1,0 +1,150 @@
+extends SceneTree
+
+const Tickets := preload("res://net/account_tickets.gd")
+const Screen := preload("res://scenes/ui/account_screen.gd")
+var failures := 0
+var checks := 0
+var folder := ""
+
+func _initialize() -> void:
+	run.call_deferred()
+
+func check(ok: bool, message: String) -> void:
+	checks += 1
+	if not ok:
+		failures += 1
+		printerr("ACCOUNT FAIL: " + message)
+
+func run() -> void:
+	var endpoint := ""
+	var bridge_path := ""
+	var certificate_path := ""
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--account-test-url="): endpoint = arg.trim_prefix("--account-test-url=")
+		if arg.begins_with("--account-test-bridge="): bridge_path = arg.trim_prefix("--account-test-bridge=")
+		if arg.begins_with("--account-test-cert="): certificate_path = arg.trim_prefix("--account-test-cert=")
+	if endpoint == "" or bridge_path == "":
+		printerr("Run node server/accounts/test.cjs")
+		quit(1)
+		return
+	folder = "user://accounts_test_%d/" % OS.get_process_id()
+	PlayerProfile.path_override = folder + "legacy.cfg"
+	NetSession.resume_path = folder + "legacy_game.cfg"
+	var cfg := ConfigFile.new()
+	var key := "c".repeat(32)
+	cfg.set_value("profile", "name", "Existing")
+	cfg.set_value("profile", "emblem", PlayerProfile.blank_emblem())
+	cfg.set_value("rating", "key", key)
+	cfg.set_value("rating", "value", 1478)
+	cfg.set_value("collection", "dust", 999)
+	cfg.set_value("collection", "boxes", 4)
+	cfg.set_value("collection", "owned", ["shader:faerie"])
+	cfg.set_value("history", "games", [{"old": true}])
+	check(PlayerProfile.save_cfg(cfg) == OK, "synthetic original profile saved")
+	var original := AccountClient._text(PlayerProfile.path())
+	var client := AccountClient.new()
+	client.name = "Accounts"
+	client.storage_root = folder + "pc1/"
+	client.url = endpoint
+	client.certificate_pem = AccountClient._text(certificate_path)
+	root.add_child(client)
+	check(await client.sign_in("player_test", "test password long enough", true), "register links existing profile")
+	check(AccountClient._text(folder + "legacy.cfg") == original, "original file unchanged")
+	check(AccountClient._text(folder + "legacy.cfg.before_accounts") == original, "complete migration backup")
+	check(AccountClient._text(client._profile_path(client.account_id)) == original, "cloud cache preserves exact progress")
+	PlayerProfile.path_override = client._profile_path(client.account_id)
+	var ticket := await client.game_ticket()
+	var book := Tickets.new(bridge_path)
+	check(book.resolve(11, ticket) == key, "ticket resolves to original reconnect key")
+	check(book.resolve(12, ticket) == "", "ticket bound to one connection")
+	check(book.resolve(13, key) == "", "linked account requires login")
+	check(book.resolve(13, "d".repeat(32)) == "d".repeat(32), "unlinked players remain intact")
+	check(PlayerProfile.key() == key and PlayerProfile.cached_rating() == 1478, "identity and cached rating retained")
+	check(int(SkinCollection.load_data().dust) == 999, "dust retained")
+	SkinCollection.grant({"dust": 10})
+	check(await client.flush(), "new progress synced")
+	check(await client.sign_out(), "logout flushes progress")
+	check(book.resolve(11, ticket) == "", "logout revokes game ticket")
+	# A second PC uses a different cache directory and logs into the same identity.
+	PlayerProfile.path_override = folder + "pc2_legacy.cfg"
+	client.storage_root = folder + "pc2/"
+	check(await client.sign_in("player_test", "test password long enough"), "sign in from second PC")
+	PlayerProfile.path_override = client._profile_path(client.account_id)
+	check(PlayerProfile.key() == key and PlayerProfile.cached_rating() == 1478, "second PC keeps identity and rating")
+	check(int(SkinCollection.load_data().dust) == 1009 and SkinCollection.owns_shader("faerie"), "second PC restores dust and collection")
+	# A newer remote revision must never overwrite unsynced local progress.
+	SkinCollection.grant({"dust": 22})
+	var pending := AccountClient._text(PlayerProfile.path())
+	var remote := await client._request(HTTPClient.METHOD_PUT, "/v1/profile", {"profile": original, "revision": client._revision})
+	check(not remote.has("error"), "simulate progress on another PC")
+	client.token = ""
+	check(not await client.sign_in("player_test", "test password long enough"), "conflicting local progress blocks overwrite")
+	check(AccountClient._text(PlayerProfile.path()) == pending, "pending local collection survives conflict")
+	var missing := Tickets.new(folder + "missing.json")
+	check(missing.resolve(1, key) == "", "missing configured bridge fails closed")
+	check(ReplayBook.same_rules(50) and ReplayBook.same_rules(49), "existing replays stay compatible")
+	await _network(client, bridge_path, key)
+	# Build the actual account screen as well, catching UI parse/runtime errors.
+	var screen := Screen.new()
+	screen.client = client
+	root.add_child(screen)
+	await process_frame
+	check(screen.get_child_count() > 0, "account screen constructed")
+	screen.free()
+	client.free()
+	PlayerProfile.path_override = ""
+	PlayerProfile.account_path = ""
+	_remove_tree(folder)
+	if failures == 0: print("ACCOUNTS PASSED checks=%d" % checks)
+	else: printerr("ACCOUNTS FAILED checks=%d failures=%d" % [checks, failures])
+	quit(0 if failures == 0 else 1)
+
+func _session(label: String) -> NetSession:
+	var branch := Node.new()
+	branch.name = label
+	root.add_child(branch)
+	set_multiplayer(SceneMultiplayer.new(), branch.get_path())
+	var net := NetSession.new()
+	net.name = "Net"
+	branch.add_child(net)
+	return net
+
+func _network(client: AccountClient, bridge_path: String, key: String) -> void:
+	# Complete the client's pending sync using the latest revision, preserving
+	# the pending local copy. This models an explicit conflict resolution.
+	var reply := await client._request(HTTPClient.METHOD_POST, "/v1/login", {"login": "player_test", "password": "test password long enough"})
+	client.token = String(reply.get("token", ""))
+	client._revision = int(reply.get("revision", 0))
+	check(await client.flush(), "explicit conflict resolution uploads retained local progress")
+	var server := _session("AccountServer")
+	server.account_tickets.path = bridge_path
+	server.ratings = RatingBook.new(folder + "ratings.json")
+	server.saves_dir = folder + "saves/"
+	var legacy_id := RatingBook.account_of(key)
+	server.ratings.accounts[legacy_id] = {"rating": 1675, "games": 12, "wins": 7}
+	check(server.serve(17951, true) == OK, "account game server listening")
+	client.game_address = "127.0.0.1"
+	var player := _session("AccountPlayer")
+	player.profile = PlayerProfile.load_local()
+	check(player.create_room("127.0.0.1", 17951, 2, GameSetup.MODE_STANDARD) == OK, "connect with HTTPS-issued game ticket")
+	for frame in 300:
+		await process_frame
+		if player.room_code != "" and server.rooms.has(player.room_code):
+			var room: GameRoom = server.rooms[player.room_code]
+			if room.accounts.values().has(legacy_id): break
+	var room: GameRoom = server.rooms.get(player.room_code)
+	check(room != null and room.accounts.values().has(legacy_id), "real ENet connection keeps original rating identity")
+	if room != null:
+		check(room.keys.values().has(key), "real ENet room stores original reconnect key")
+		check(int((room.profiles.get(player.seat, {}) as Dictionary).get("rating", 0)) == 1675, "server rating preserved through ticket login")
+	player.close()
+	server.close()
+	player.get_parent().free()
+	server.get_parent().free()
+
+func _remove_tree(target: String) -> void:
+	var dir := DirAccess.open(target)
+	if dir == null: return
+	for file in dir.get_files(): DirAccess.remove_absolute(target + file)
+	for sub in dir.get_directories(): _remove_tree(target + sub + "/")
+	DirAccess.remove_absolute(target)

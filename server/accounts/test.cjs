@@ -1,0 +1,89 @@
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const { spawn } = require('node:child_process');
+const https = require('node:https');
+const { createAccounts, hash } = require('./service.cjs');
+
+async function main() {
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'tyrants-accounts-'));
+  let now = Date.now();
+  let app = createAccounts({ directory, clock: () => now });
+  const start = () => new Promise(resolve => app.server.listen(0, '127.0.0.1', resolve));
+  await start();
+  let origin = 'http://127.0.0.1:' + app.server.address().port;
+  let count = 0;
+  let tlsServer;
+  const godot = process.argv[2] || 'C:/godot/Godot_v4.7.2-stable_win64_console.exe';
+  const project = path.resolve(__dirname, '../../engine/godot');
+  async function runGodot(script, args, marker) {
+    const log = path.join(directory, path.basename(script) + '.log');
+    return new Promise((resolve, reject) => {
+      const fd = fs.openSync(log, 'w');
+      const child = spawn(godot, ['--headless', '--path', project, '--script', script, '--', ...args], { windowsHide: true, stdio: ['ignore', fd, fd], env: { ...process.env, APPDATA: directory } });
+      const timer = setTimeout(() => { child.kill(); reject(new Error('Godot account tests timed out.\n' + fs.readFileSync(log, 'utf8'))); }, 90000);
+      child.on('error', error => { clearTimeout(timer); fs.closeSync(fd); reject(error); });
+      child.on('close', code => {
+        clearTimeout(timer); fs.closeSync(fd);
+        const text = fs.readFileSync(log, 'utf8');
+        if (code !== 0 || text.includes('SCRIPT ERROR') || !text.includes(marker)) reject(new Error(text)); else resolve(text);
+      });
+    });
+  }
+  async function request(endpoint, body, token, method = 'POST', status = 200) {
+    const res = await fetch(origin + '/v1/' + endpoint, { method, headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: 'Bearer ' + token } : {}) }, body: JSON.stringify(body) });
+    const data = await res.json();
+    assert.equal(res.status, status, endpoint + ': ' + JSON.stringify(data));
+    assert.equal(res.headers.get('cache-control'), 'no-store');
+    ++count;
+    return data;
+  }
+  try {
+    const key = 'a'.repeat(32);
+    const password = 'correct horse test password';
+    const snapshot = '[profile]\nname="Existing"\n\n[rating]\nkey="' + key + '"\nvalue=1450\n\n[collection]\ndust=987\nboxes=3\nowned=["shader:faerie"]\n';
+    const first = await request('register', { login: 'Owner_1', password, legacy_key: key, profile: snapshot });
+    assert.equal(first.legacy_id, hash(key)); ++count;
+    const stored = app.db.prepare('SELECT * FROM accounts').get();
+    assert(!stored.password.includes(password)); ++count;
+    assert.equal(stored.profile, snapshot); ++count;
+    await request('register', { login: 'other', password, legacy_key: key, profile: snapshot }, null, 'POST', 409);
+    await request('register', { login: 'owner_1', password, legacy_key: 'b'.repeat(32), profile: snapshot }, null, 'POST', 409);
+    await request('login', { login: 'owner_1', password: 'a wrong password' }, null, 'POST', 401);
+    const signed = await request('login', { login: 'OWNER_1', password });
+    assert.equal(signed.profile, snapshot); assert.equal(signed.id, first.id); count += 2;
+    await request('ticket', {}, first.token, 'POST', 401);
+    const ticket = await request('ticket', {}, signed.token);
+    let bridge = JSON.parse(fs.readFileSync(path.join(directory, 'game-bridge.json')));
+    assert(bridge.protected.includes(hash(key))); assert.equal(bridge.tickets[hash(ticket.ticket.slice(7))].key, key); count += 2;
+    const updated = snapshot.replace('dust=987', 'dust=900');
+    await request('profile', { profile: updated, revision: 1 }, signed.token, 'PUT');
+    await request('profile', { profile: updated, revision: 1 }, signed.token, 'PUT'); // Lost-reply retry is idempotent.
+    await request('profile', { profile: snapshot, revision: 1 }, signed.token, 'PUT', 409);
+    assert.equal(app.db.prepare('SELECT profile FROM profile_history WHERE revision=1').get().profile, snapshot); ++count;
+    await app.close();
+    app = createAccounts({ directory, clock: () => now });
+    await start();
+    origin = 'http://127.0.0.1:' + app.server.address().port;
+    const afterRestart = await request('login', { login: 'owner_1', password });
+    assert.equal(afterRestart.profile, updated); assert.equal(afterRestart.legacy_id, hash(key)); count += 2;
+    await request('logout', {}, afterRestart.token);
+    await request('ticket', {}, afterRestart.token, 'POST', 401);
+    now += 24 * 60 * 60 * 1000;
+    // Run the real Godot client against the service. Synthetic data only.
+    await runGodot('res://tests/account_certificate.gd', ['--test-certificate-dir=' + directory], 'TEST CERTIFICATE READY');
+    tlsServer = https.createServer({ key: fs.readFileSync(path.join(directory, 'test.key')), cert: fs.readFileSync(path.join(directory, 'test.crt')) }, (req, res) => app.server.emit('request', req, res));
+    await new Promise(resolve => tlsServer.listen(0, '127.0.0.1', resolve));
+    const tlsOrigin = 'https://127.0.0.1:' + tlsServer.address().port;
+    const args = ['--account-test-url=' + tlsOrigin, '--account-test-cert=' + path.join(directory, 'test.crt'), '--account-test-bridge=' + path.join(directory, 'game-bridge.json')];
+    const output = await runGodot('res://tests/accounts.gd', args, 'ACCOUNTS PASSED');
+    console.log(output);
+    console.log('ACCOUNT SERVICE PASSED checks=' + count);
+  } finally {
+    if (tlsServer) await new Promise(resolve => tlsServer.close(resolve));
+    await app.close();
+    fs.rmSync(directory, { recursive: true, force: true });
+  }
+}
+main().catch(error => { console.error(error); process.exitCode = 1; });

@@ -1,5 +1,11 @@
 # Game server (VPS)
 
+- Accounts-1 implementation and migration/deployment procedure: `server/accounts/README.md`.
+  The new client/server protocol is 51; existing replay protocols 49/50 remain
+  readable. Account login stays disabled until the HTTPS service and pinned
+  public certificate are installed. Registration links the existing player key
+  and backs up the whole local profile; it does not reset server progress.
+
 - Export dependency note: runtime card rendering uses `res://tools/pixel_cards.gd`; do not exclude the whole `tools/` directory. `Board Source Provenance` is an enabled export plugin that adds the genuine `board_frame_router.gd` source beside its normal compiled remap. This preserves the existing source-checksum assertion on the VPS's editor-capable Godot binary without substituting a digest or changing geometry rules.
 - `deploy.sh` tests the actual packaged runtime before publication (`release-smoke.gd`): both ready starter boards, their full geometry audit, cold constructor calls, timer constants and server reserve. Checks use ordinary conditions, so they also run on release engines where GDScript assertions are disabled. Script errors or a missing success marker stop publication.
 
