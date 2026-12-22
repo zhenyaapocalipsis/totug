@@ -30,3 +30,7 @@ engine/build/published-release.json
 # Update signing private key (lives in ~/.ssh, never in git)
 *.key
 tyrants_update*
+# Private backup keys, OAuth tokens and portable tools never belong in Git.
+server/backups/private/
+server/backups/__pycache__/
+Codex outputs/backup_recovery/

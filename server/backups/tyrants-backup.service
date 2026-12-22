@@ -1,0 +1,22 @@
+[Unit]
+Description=Verified encrypted Tyrants player-data backup
+After=network-online.target tyrants.service tyrants-accounts.service
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=root
+UMask=0077
+ExecStart=/usr/bin/python3 /opt/tyrants/backup/backup.py --config /etc/tyrants-backup/config.json
+TimeoutStartSec=10min
+Restart=on-failure
+RestartSec=10min
+Nice=10
+IOSchedulingClass=idle
+MemoryMax=256M
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+ReadWritePaths=/opt/tyrants/backups /opt/tyrants/accounts/data /etc/tyrants-backup
+
