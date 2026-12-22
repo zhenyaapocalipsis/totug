@@ -38,7 +38,9 @@ function download(remotePath, local) {
 }
 if (require.main === module) {
   try {
-    if (process.argv[2] === 'account-status') {
+    if (process.argv[2] === 'recover-game') {
+      console.log(remote('cd /opt/tyrants\nsystemctl start tyrants\nsystemctl is-active tyrants', 'recover-game'));
+    } else if (process.argv[2] === 'account-status') {
       console.log(remote(`
 systemctl status --no-pager tyrants-accounts
 journalctl -u tyrants-accounts -n 12 --no-pager -o cat
@@ -59,7 +61,7 @@ sha256sum /opt/tyrants/tyrants_server.pck /opt/tyrants/www/game.pck
 ls -lh /opt/tyrants/tyrants_server.pck /opt/tyrants/www/game.pck
 test ! -d /opt/tyrants/accounts || find /opt/tyrants/accounts -maxdepth 2 -type f -printf '%P %s bytes\\n'
 `, 'inspect'));
-    else throw new Error('Supported actions: inspect, account-status');
+    else throw new Error('Supported actions: inspect, account-status, recover-game');
   } catch (error) { console.error(error.message); process.exitCode = 1; }
 }
 module.exports = { root, work, run, remote, upload, uploadMany, download };

@@ -7,13 +7,14 @@ try {
   const stage = '/opt/tyrants/releases/' + report.build;
   const backup = '/opt/tyrants/release-backups/' + report.build;
   console.log(remote(`
+cd /opt/tyrants
 test "$(cut -d' ' -f1 /opt/tyrants/www/version.txt)" = ${report.base_build}
 test "$(sha256sum ${stage}/game.pck.next | cut -d' ' -f1)" = ${report.target_sha}
 systemctl is-active tyrants-accounts
 install -d -m 700 ${backup}
-ln /opt/tyrants/tyrants_server.pck ${backup}/tyrants_server.pck
-ln /opt/tyrants/www/game.pck ${backup}/game.pck
-cp -p /opt/tyrants/www/version.txt ${backup}/version.txt
+test -e ${backup}/tyrants_server.pck || ln /opt/tyrants/tyrants_server.pck ${backup}/tyrants_server.pck
+test -e ${backup}/game.pck || ln /opt/tyrants/www/game.pck ${backup}/game.pck
+test -e ${backup}/version.txt || cp -p /opt/tyrants/www/version.txt ${backup}/version.txt
 sha256sum /opt/tyrants/www/TyrantsOfTheUnderdark.zip > ${backup}/zip.sha256
 if test -f /etc/systemd/system/tyrants.service.d/accounts.conf; then cp -p /etc/systemd/system/tyrants.service.d/accounts.conf ${backup}/accounts.conf; fi
 rollback() {
@@ -21,15 +22,20 @@ rollback() {
   echo 'Cutover failed; checking whether legacy rollback remains safe' >&2
   COUNT=$(/opt/tyrants/accounts/node/bin/node -e 'const {DatabaseSync}=require("node:sqlite");const db=new DatabaseSync("/opt/tyrants/accounts/data/accounts.sqlite");console.log(db.prepare("SELECT count(*) AS n FROM accounts").get().n);db.close()')
   if test "$COUNT" != 0; then echo 'Linked accounts exist: retaining account-aware package for recovery' >&2; systemctl start tyrants; return 1; fi
-  ln ${backup}/tyrants_server.pck /opt/tyrants/rollback-server.pck
-  mv -f /opt/tyrants/rollback-server.pck /opt/tyrants/tyrants_server.pck
+  if ! test ${backup}/tyrants_server.pck -ef /opt/tyrants/tyrants_server.pck; then
+    rm -f /opt/tyrants/rollback-server.pck
+    ln ${backup}/tyrants_server.pck /opt/tyrants/rollback-server.pck
+    mv -f /opt/tyrants/rollback-server.pck /opt/tyrants/tyrants_server.pck
+  fi
   if test -f ${backup}/accounts.conf; then cp -p ${backup}/accounts.conf /etc/systemd/system/tyrants.service.d/accounts.conf; else rm -f /etc/systemd/system/tyrants.service.d/accounts.conf; fi
   systemctl daemon-reload
   systemctl restart tyrants
 }
 trap rollback ERR
 systemctl stop tyrants
-tar -C /opt/tyrants/.local/share/godot/app_userdata -czf ${backup}/player-data.tar.gz 'Tyrants of the Underdark'
+if test -f ${backup}/player-data.tar.gz && ! test -f ${backup}/player-data-initial.tar.gz; then cp -p ${backup}/player-data.tar.gz ${backup}/player-data-initial.tar.gz; fi
+tar -C /opt/tyrants/.local/share/godot/app_userdata -czf ${backup}/player-data.next.tar.gz 'Tyrants of the Underdark'
+mv -f ${backup}/player-data.next.tar.gz ${backup}/player-data.tar.gz
 python3 - <<'SNAPSHOT'
 import hashlib,json
 from pathlib import Path
@@ -41,7 +47,9 @@ SNAPSHOT
 install -d -o tyrants -g tyrants ${stage}/smoke-home
 for test in targeted-smoke launcher-smoke fixed_bank_audit; do
   runuser -u tyrants -- env XDG_DATA_HOME=${stage}/smoke-home/share XDG_CONFIG_HOME=${stage}/smoke-home/config /opt/tyrants/godot --headless --path /opt/tyrants --main-pack ${stage}/game.pck.next --script ${stage}/$test.gd >${stage}/$test.log 2>&1
-  if grep -q -E '^SCRIPT ERROR|^ERROR:' ${stage}/$test.log; then cat ${stage}/$test.log; false; fi
+  # Godot's editor-capable Linux binary reports retained script resources at
+  # shutdown (also seen in source tests). Keep all runtime/parser errors fatal.
+  if grep -E '^SCRIPT ERROR|^ERROR:' ${stage}/$test.log | grep -v -E '^ERROR: [0-9]+ resources still in use at exit'; then cat ${stage}/$test.log; false; fi
 done
 grep 'TARGETED PACKAGE PASSED' ${stage}/targeted-smoke.log
 grep 'SERVER LAUNCHER PASSED' ${stage}/launcher-smoke.log

@@ -12,12 +12,13 @@ func check(ok: bool, message: String) -> void:
 
 func run() -> void:
 	var unique := str(Updater.own_build())
+	var suffix := Crypto.new().generate_random_bytes(3).hex_encode()
 	var folder := "user://live_account_smoke/"
 	PlayerProfile.path_override = folder + "original.cfg"
 	var cfg := ConfigFile.new()
 	var key := Crypto.new().generate_random_bytes(16).hex_encode()
 	var password := Crypto.new().generate_random_bytes(24).hex_encode()
-	var nick := "Probe" + unique.right(5)
+	var nick := "Probe" + suffix
 	cfg.set_value("profile", "name", nick)
 	cfg.set_value("rating", "key", key)
 	cfg.set_value("collection", "dust", 777)
@@ -28,16 +29,18 @@ func run() -> void:
 	client.name = "Accounts"
 	client.storage_root = folder + "pc1/"
 	root.add_child(client)
-	check(await client.sign_in("deploy_" + unique, password, true), "public pinned HTTPS registration")
+	var account_login := "deploy_" + unique + "_" + suffix
+	check(await client.sign_in(account_login, password, true), "public pinned HTTPS registration")
 	if client.token == "":
 		printerr(client.note)
-		client.free()
+		client.queue_free()
+		await process_frame
 		quit(1)
 		return
 	var identity := client.account_id
 	check(await client.sign_out(), "first PC signs out")
 	client.storage_root = folder + "pc2/"
-	check(await client.sign_in("deploy_" + unique, password), "second PC signs in")
+	check(await client.sign_in(account_login, password), "second PC signs in")
 	check(client.account_id == identity, "same account identity")
 	PlayerProfile.path_override = client._profile_path(identity)
 	check(PlayerProfile.key() == key and int(SkinCollection.load_data().dust) == 777 and SkinCollection.owns_shader("faerie"), "cloud profile and collection preserved")
@@ -57,7 +60,8 @@ func run() -> void:
 	net.close()
 	net.free()
 	check(await client.sign_out(), "public account session revoked")
-	client.free()
+	client.queue_free()
+	await process_frame
 	PlayerProfile.path_override = ""
 	print("LIVE ACCOUNTS ", "PASSED" if failures == 0 else "FAILED", " build=",Updater.own_build())
 	quit(0 if failures == 0 else 1)

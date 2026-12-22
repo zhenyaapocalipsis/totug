@@ -40,14 +40,18 @@ also refreshes launcher/bug-report source for the protocol constant.
    an additional player-data backup on the owner's PC. Client publication is
    held back until the live smoke test passes. An automatic legacy rollback
    is refused if any accounts have already been linked.
-8. Run `server/accounts/live-smoke.gd` against the generated PCK from a
-   separate client. Save the output in the private staging `live-smoke.log`.
+8. Run `node server/live-check-targeted.cjs` to exercise
+   `server/accounts/live-smoke.gd` against the generated PCK from a separate
+   client. Output is saved in the private staging `live-smoke.log`.
    It registers a synthetic `deploy_<build>` account via public pinned HTTPS,
    signs in from a second cache and connects to the actual game server using
    a game ticket. It never uses a real player's key or credentials.
 9. `node server/publish-targeted.cjs` checks the live test, then atomically
    exposes the new PCK/version to auto-update. It verifies that the full ZIP
    remains unchanged. Push the reviewed source and record the actual build.
+10. `node server/verify-targeted.cjs` downloads the public signed version,
+    index and delta, reconstructs the target independently, checks both live
+    services, archives the previous local base and advances local build metadata.
 
 The bounded staging directory is `engine/test_appdata/targeted-release`.
 It contains no account TLS private key or updater signing private key. Player
