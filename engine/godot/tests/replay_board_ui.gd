@@ -27,6 +27,36 @@ func check_captions(node: Node) -> void:
 	for child in node.get_children():
 		check_captions(child)
 
+func check_animation_layers(screen: GameScreen) -> void:
+	var at := screen.replay_bar.position + Vector2(screen.replay_bar.size.x - 70, 9)
+	for spy in [false, true]:
+		var token: FlyingToken = screen._spy_token("green") if spy else screen._troop_token("green")
+		token.texture = null
+		token.colour = Color.MAGENTA
+		screen._fly(token, at, at, 0, Callable(), Callable(), Callable())
+		check(token.z_index > screen.replay_bar.z_index, "flying spy/troop is above replay controls")
+		if DisplayServer.get_name() != "headless":
+			await process_frame
+			await RenderingServer.frame_post_draw
+			var pixel := screen.get_global_transform_with_canvas() * token.position
+			var colour := root.get_texture().get_image().get_pixelv(Vector2i(pixel))
+			check(colour.is_equal_approx(Color.MAGENTA), "flying spy/troop remains visible over the replay bar")
+		token.free()
+	for host: Control in [screen._hs_play._under_box, screen._hs_play._over_box, screen._showcase]:
+		var overlay := ColorRect.new()
+		overlay.color = Color.MAGENTA
+		overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		overlay.position = at - host.get_global_position() + screen.get_global_position() - Vector2(4, 4)
+		overlay.size = Vector2(8, 8)
+		host.add_child(overlay)
+		if DisplayServer.get_name() != "headless":
+			await process_frame
+			await RenderingServer.frame_post_draw
+			var pixel := screen.get_global_transform_with_canvas() * at
+			var colour := root.get_texture().get_image().get_pixelv(Vector2i(pixel))
+			check(colour.is_equal_approx(Color.MAGENTA), "fullscreen/card effect remains visible over the replay bar")
+		overlay.free()
+
 func _run() -> void:
 	root.get_node("SharpScale").queue_free()
 	await process_frame
@@ -99,6 +129,7 @@ func _run() -> void:
 		screen.size = Vector2(960, 540)
 		screen._layout()
 		for i in 4: await process_frame
+		await check_animation_layers(screen)
 		await RenderingServer.frame_post_draw
 		root.get_texture().get_image().save_png("res://../../engine/replay-fixes-ui.png")
 	screen.free()

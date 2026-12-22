@@ -64,7 +64,8 @@ func _init(replay_data: Dictionary) -> void:
 		watched = String(ids()[0]) if not ids().is_empty() else ""
 	add_theme_stylebox_override("panel", GameScreen.zone_style(1))
 	mouse_filter = Control.MOUSE_FILTER_STOP
-	z_index = 900
+	# Above the board, below floating text (4), flying tokens (6) and card FX.
+	z_index = 3
 
 	var col := VBoxContainer.new()
 	col.add_theme_constant_override("separation", 1)
