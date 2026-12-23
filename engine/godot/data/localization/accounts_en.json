@@ -1,4 +1,11 @@
 {
+  "account.message.daily_creation": "Daily account creation limit reached. Try again tomorrow.",
+  "account.short_login": "Login",
+  "account.short_password": "Password",
+  "account.registration_characters": "Latin letters, digits and symbols",
+  "account.back": "Back",
+  "account.message.ascii_password": "Use Latin letters, digits and symbols in the password.",
+  "account.message.ascii_login": "Login: 3-32 Latin letters, digits or symbols, without spaces.",
   "account.quit": "Exit game",
   "profile.account_tab": "ACCOUNT",
   "account.fresh_hint": "Create a new account. Next, choose a profile name, draw an emblem and try the tutorial.",

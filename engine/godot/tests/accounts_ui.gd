@@ -31,7 +31,7 @@ func shot(name: String) -> void:
 	await process_frame
 	await process_frame
 	if DisplayServer.get_name() == "headless": return
-	var output := ProjectSettings.globalize_path("res://../../Codex outputs/accounts_4/")
+	var output := ProjectSettings.globalize_path("res://../../Codex outputs/accounts_5/")
 	DirAccess.make_dir_recursive_absolute(output)
 	await RenderingServer.frame_post_draw
 	root.get_texture().get_image().save_png(output + name + ".png")
@@ -77,29 +77,46 @@ func run() -> void:
 	panel.show_form(false)
 	check(panel._form.visible and panel.authentication, "login has a dedicated startup window")
 	check(not panel._confirm_row.visible and panel._password.secret and panel._submit.text == "Войти", "login has no registration fields and password is masked")
+	check(panel._login_caption.text == "Логин" and panel._password_caption.text == "Пароль" and panel._title.text == "TYRANTS OF THE UNDERDARK", "login has only the requested title and field labels")
+	check(not panel._status.visible and not panel._summary.visible and panel._remember.visible and panel._register_button.visible and panel._quit.visible, "login hides explanatory text and shows remember/register/exit")
 	panel._login.text = "typed_login"
 	panel._password.text = "synthetic secret"
 	L10n.set_locale("en")
 	L10n.set_locale("ru")
 	check(panel._login.text == "typed_login" and panel._password.text == "synthetic secret", "language changes preserve typed input")
 	await shot("login")
+	var login_bounds: Rect2 = panel.get_global_rect()
+	var input_bounds: Rect2 = panel._login.get_global_rect()
+	var action_bounds: Rect2 = panel._guest_actions.get_global_rect()
+	var error_bounds: Rect2 = panel._note.get_global_rect()
 	panel.show_form(true)
 	check(panel._confirm_row.visible and panel._password.text == "" and panel._submit.text.contains("Создать аккаунт"), "registration is separate and explains progress preservation")
+	await process_frame
+	check(not panel._remember.visible and not panel._register_button.visible and panel._cancel.visible and not panel._quit.visible, "registration has Create and Back without login-only controls")
+	check(panel.get_global_rect().is_equal_approx(login_bounds) and panel._login.get_global_rect().is_equal_approx(input_bounds), "both layouts share outer width/height and input alignment")
+	check(panel._guest_actions.get_global_rect().is_equal_approx(action_bounds) and panel._note.get_global_rect().is_equal_approx(error_bounds), "button and error areas stay aligned across modes")
 	panel._password.text = "one password"
 	panel._confirm.text = "another password"
 	panel._authenticate()
 	check(panel._note.text == "Пароли не совпадают.", "password mismatch is explained in Russian before a request")
+	await process_frame
+	check(panel._guest_actions.get_global_rect().is_equal_approx(action_bounds), "showing an error does not shift buttons")
 	await shot("register")
 	panel.close_form()
-	check(panel._password.text == "" and panel._confirm.text == "", "leaving a form clears password inputs")
+	check(panel._password.text == "" and panel._confirm.text == "" and not panel._confirm_row.visible, "Back returns to login and clears password inputs")
 	client.note = "Incorrect login or password."
 	client.changed.emit()
 	check(panel._note.text == "Неверный логин или пароль.", "server errors are localized")
+	await shot("login_error")
+	client.note = "Unsynced progress exists on this PC and the server profile changed. Both copies were kept. Resolve this before signing in."
+	client.changed.emit()
+	await process_frame
+	check(panel._guest_actions.get_global_rect().is_equal_approx(action_bounds) and panel.get_global_rect().is_equal_approx(login_bounds), "long localized errors fit without moving controls")
 	client.token = "a".repeat(64)
 	client.login = "owner_test"
 	client.note = ""
 	client.changed.emit()
-	check(panel._identity.text == "Вы вошли как owner_test" and not panel._guest_actions.visible and panel._logout.visible and not panel._form.visible, "signed-in player sees identity and logout, not login form")
+	check(not panel._guest_actions.visible and not panel._form.visible, "authenticated startup form closes")
 	auth.free()
 	profile._show_tab("ACCOUNT")
 	check(account.visible and not profile._stats.visible and not account._form.visible, "account sidebar shows only account details")
@@ -113,7 +130,7 @@ func run() -> void:
 	fresh_auth.client = client
 	root.add_child(fresh_auth)
 	fresh_auth.panel.show_form(true)
-	check(fresh_auth.panel._submit.text == "Создать аккаунт" and fresh_auth.panel._hint.text.contains("выберите имя"), "fresh registration never offers to import another account")
+	check(fresh_auth.panel._submit.text == "Создать аккаунт" and not fresh_auth.panel._status.visible and fresh_auth.panel._login_caption.text == "Логин" and fresh_auth.panel._password_caption.text == "Пароль", "fresh registration has only the requested field labels")
 	await shot("register_fresh")
 	fresh_auth.free()
 	client.token = "a".repeat(64)

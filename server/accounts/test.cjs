@@ -50,6 +50,10 @@ async function main() {
     assert.equal(stored.profile, snapshot); ++count;
     await request('register', { login: 'other', password, legacy_key: key, profile: snapshot }, null, 'POST', 409);
     await request('register', { login: 'owner_1', password, legacy_key: 'b'.repeat(32), profile: snapshot }, null, 'POST', 409);
+    assert.equal(app.db.prepare("SELECT count FROM limits WHERE bucket LIKE 'register-success:%'").get().count,1); ++count;
+    for(let i=0;i<4;i++) await request('register',{login:'owner_1',password,legacy_key:'b'.repeat(32),profile:snapshot},null,'POST',409);
+    assert.equal(app.db.prepare("SELECT count FROM limits WHERE bucket LIKE 'register-success:%'").get().count,1); ++count;
+    await request('register',{login:'new_user',password:'достаточно длинный пароль',legacy_key:'b'.repeat(32),profile:snapshot},null,'POST',400);
     await request('login', { login: 'owner_1', password: 'a wrong password' }, null, 'POST', 401);
     const signed = await request('login', { login: 'OWNER_1', password });
     assert.equal(signed.collection.dust,987); assert.equal(signed.id, first.id); count += 2;
@@ -96,6 +100,31 @@ async function main() {
     const args = ['--account-test-url=' + tlsOrigin, '--account-test-cert=' + path.join(directory, 'test.crt'), '--account-test-bridge=' + path.join(directory, 'game-bridge.json')];
     const output = await runGodot('res://tests/accounts.gd', args, 'ACCOUNTS PASSED');
     console.log(output);
+    now += 16*60*1000;
+    let quota=app.db.prepare("SELECT count FROM limits WHERE bucket LIKE 'register-success:%'").get()?.count || 0;
+    for(let i=quota;i<5;i++) {
+      const newKey=hash('quota-profile-'+i);
+      await request('register',{login:'quota+user!'+i,password:'Correct.Password123!',legacy_key:newKey,profile:snapshot.replace(key,newKey)});
+    }
+    const beforeLimit=app.db.prepare('SELECT count(*) AS n FROM accounts').get().n;
+    const limited=await request('register',{login:'quota+overflow!',password:'Correct.Password123!',legacy_key:hash('overflow'),profile:snapshot.replace(key,hash('overflow'))},null,'POST',429);
+    assert(limited.error.includes('Daily account creation limit')); ++count;
+    assert.equal(app.db.prepare('SELECT count(*) AS n FROM accounts').get().n,beforeLimit); ++count;
+    await request('login',{login:'quota+user!4',password:'Correct.Password123!'});
+    await request('register',{login:'owner_1',password,legacy_key:key,profile:snapshot},null,'POST',409);
+    assert.equal(app.db.prepare("SELECT count FROM limits WHERE bucket LIKE 'register-success:%'").get().count,5); ++count;
+    now += 16*60*1000;
+    for(let i=0;i<20;i++) await request('login',{login:'owner_1',password:'a wrong password'},null,'POST',401);
+    await request('login',{login:'owner_1',password},null,'POST',429);
+    now += 24*60*60*1000;
+    const newKey=hash('next-day-profile');
+    await request('register',{login:'next+day!',password:'Correct.Password123!',legacy_key:newKey,profile:snapshot.replace(key,newKey)});
+    const crypto=require('node:crypto');
+    const legacyPassword='старый пароль аккаунта';
+    const salt=crypto.randomBytes(32).toString('hex');
+    const encoded=crypto.scryptSync(legacyPassword,salt,32,{N:32768,r:8,p:1,maxmem:64*1024*1024}).toString('hex');
+    app.db.prepare('UPDATE accounts SET password=? WHERE login=?').run(salt+':'+encoded,'next+day!');
+    await request('login',{login:'next+day!',password:legacyPassword});
     console.log('ACCOUNT SERVICE PASSED checks=' + count);
   } finally {
     if (tlsServer) await new Promise(resolve => tlsServer.close(resolve));

@@ -1,97 +1,110 @@
 extends VBoxContainer
 
-## Embedded in Profile. Authentication is a temporary page, not another menu tab.
 const L10n := preload("res://scenes/localization.gd")
+const FORM_WIDTH := 420.0
+const FORM_HEIGHT := 326.0
 signal closed
 signal identity_changed
 signal form_changed(open: bool)
 var client: AccountClient
 var authentication := false
-var _cancel: Button
 var _login: LineEdit
 var _password: LineEdit
 var _confirm: LineEdit
+var _login_caption: Label
+var _password_caption: Label
 var _confirm_row: Control
 var _note: Label
 var _status: Label
 var _identity: Label
+var _summary: HBoxContainer
 var _form: VBoxContainer
 var _guest_actions: HBoxContainer
 var _logout: Button
 var _submit: Button
 var _register_button: Button
-var _login_button: Button
-var _hint: Label
+var _cancel: Button
 var _remember: CheckBox
+var _quit: Button
+var _quit_slot: Control
+var _title: Label
 var _actions: Array[Button] = []
 var _working := false
 var _register := false
 
 func _ready() -> void:
 	theme = PixelTheme.theme()
-	custom_minimum_size.x = 360
-	add_theme_constant_override("separation", 4)
-	var summary := HBoxContainer.new()
-	add_child(summary)
-	_identity = _label(summary)
-	_identity.custom_minimum_size.x = 0
+	custom_minimum_size = Vector2(FORM_WIDTH if authentication else 360.0, FORM_HEIGHT if authentication else 0.0)
+	add_theme_constant_override("separation", 6)
+	_title = Label.new()
+	_title.text = "TYRANTS OF THE UNDERDARK"
+	_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_title.add_theme_font_size_override("font_size", PixelTheme.SIZE_BIG)
+	_title.add_theme_color_override("font_color", PixelTheme.GOLD)
+	_title.custom_minimum_size.y = 42
+	add_child(_title)
+	_summary = HBoxContainer.new()
+	add_child(_summary)
+	_identity = _label(_summary)
 	_identity.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_identity.add_theme_color_override("font_color", PixelTheme.GOLD)
+	_logout = _button(_summary, "account.logout", _sign_out)
 	_status = _label(self)
 	_status.add_theme_color_override("font_color", PixelTheme.TEXT_DIM)
-	_guest_actions = HBoxContainer.new()
-	add_child(_guest_actions)
-	_login_button = _button(_guest_actions, "account.login_tab", show_form.bind(false))
-	_register_button = _button(_guest_actions, "account.register", show_form.bind(true))
-	_login_button.toggle_mode = true
-	_register_button.toggle_mode = true
-	_logout = _button(summary, "account.logout", _sign_out)
 	_form = VBoxContainer.new()
-	_form.add_theme_constant_override("separation", 5)
+	_form.add_theme_constant_override("separation", 6)
+	_form.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	add_child(_form)
-	_hint = _label(_form)
-	_login = _field(_form, "account.login_label", false)
+	_login_caption = _label(_form)
+	_login = _field(_form, false)
 	_login.text = client.login if client != null else ""
-	_password = _field(_form, "account.password_label", true)
+	_password_caption = _label(_form)
+	_password = _field(_form, true)
 	_confirm_row = VBoxContainer.new()
+	_confirm_row.add_theme_constant_override("separation", 6)
 	_form.add_child(_confirm_row)
-	_confirm = _field(_confirm_row, "account.confirm_label", true)
+	L10n.bind(_label(_confirm_row), "account.confirm_label")
+	_confirm = _field(_confirm_row, true)
 	_remember = CheckBox.new()
 	L10n.bind(_remember, "account.remember")
 	_remember.button_pressed = AccountClient.SessionStore.available()
 	_remember.disabled = not AccountClient.SessionStore.available()
+	_remember.custom_minimum_size.y = 24
 	_form.add_child(_remember)
-	var actions := HBoxContainer.new()
-	_form.add_child(actions)
-	_submit = _button(actions, "account.login", _authenticate)
-	_cancel = _button(actions, "account.cancel", close_form)
-	_cancel.visible = false
+	_note = _label(self)
+	_note.custom_minimum_size = Vector2(0, 40)
+	_note.add_theme_color_override("font_color", PixelTheme.DANGER)
+	_guest_actions = HBoxContainer.new()
+	_guest_actions.add_theme_constant_override("separation", 8)
+	add_child(_guest_actions)
+	_submit = _button(_guest_actions, "account.login", _authenticate)
+	_register_button = _button(_guest_actions, "account.register", show_form.bind(true))
+	_cancel = _button(_guest_actions, "account.back", close_form)
+	for button in [_submit, _register_button, _cancel]: button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_quit_slot = VBoxContainer.new()
+	_quit_slot.custom_minimum_size.y = 24
+	add_child(_quit_slot)
+	_quit = _button(_quit_slot, "account.quit", func(): get_tree().quit())
 	_login.text_submitted.connect(func(_text: String): _password.grab_focus())
 	_password.text_submitted.connect(func(_text: String):
 		if _register: _confirm.grab_focus()
 		else: _authenticate())
 	_confirm.text_submitted.connect(func(_text: String): _authenticate())
-	_note = _label(self)
-	_note.add_theme_color_override("font_color", PixelTheme.GOLD)
-	_form.hide()
 	if client != null: client.changed.connect(_refresh)
 	L10n.events.changed.connect(_refresh)
 	_refresh()
 
 func _label(parent: Node) -> Label:
 	var label := Label.new()
-	label.custom_minimum_size.x = 360
 	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	parent.add_child(label)
 	return label
 
-func _field(parent: Node, title: String, secret: bool) -> LineEdit:
-	var caption := _label(parent)
-	L10n.bind(caption, title)
+func _field(parent: Node, secret: bool) -> LineEdit:
 	var edit := LineEdit.new()
 	edit.secret = secret
 	edit.max_length = 128 if secret else 32
-	edit.custom_minimum_size.y = 20
+	edit.custom_minimum_size.y = 24
 	parent.add_child(edit)
 	return edit
 
@@ -99,7 +112,7 @@ func _button(parent: Node, title: String, action: Callable) -> Button:
 	var button := Button.new()
 	L10n.bind(button, title)
 	button.pressed.connect(action)
-	button.custom_minimum_size.y = 20
+	button.custom_minimum_size.y = 24
 	parent.add_child(button)
 	_actions.append(button)
 	return button
@@ -107,44 +120,45 @@ func _button(parent: Node, title: String, action: Callable) -> Button:
 func show_form(register: bool = false) -> void:
 	if _working or (client != null and client.restoring): return
 	_register = register
-	_form.show()
 	_password.clear()
 	_confirm.clear()
-	_note.text = ""
-	_update_mode()
-	form_changed.emit(true)
+	if client != null: client.note = ""
 	_refresh()
+	form_changed.emit(true)
 	_login.grab_focus()
 
 func close_form() -> void:
 	if _working: return
-	_form.hide()
-	_password.clear()
-	_confirm.clear()
+	show_form(false)
 	form_changed.emit(false)
-	_refresh()
-
-func _update_mode() -> void:
-	_confirm_row.visible = _register
-	var importing := client != null and client.has_legacy_import()
-	L10n.bind(_hint, ("account.register_hint" if importing else "account.fresh_hint") if _register else "account.login_hint")
-	L10n.bind(_submit, ("account.create" if importing else "account.create_fresh") if _register else "account.login")
 
 func _refresh() -> void:
 	if _status == null: return
 	var signed := client != null and client.token != "" and not client.restoring
+	_title.visible = authentication
+	_summary.visible = not authentication
+	_status.visible = not authentication
 	_identity.text = L10n.text("account.identity", {"login":client.login}) if signed else L10n.text("account.title")
 	_status.text = client.status_text() if client != null else L10n.text("account.local")
-	_guest_actions.visible = authentication and not signed
-	_register_button.visible = true
-	_login_button.set_pressed_no_signal(_form.visible and not _register)
-	_register_button.set_pressed_no_signal(_form.visible and _register)
 	_logout.visible = signed
-	if not authentication: _form.hide()
+	_form.visible = authentication and not signed
+	_guest_actions.visible = authentication and not signed
+	_confirm_row.visible = _register
+	_remember.visible = not _register
+	_register_button.visible = not _register
+	_cancel.visible = _register
+	_quit_slot.visible = authentication and not signed
+	_quit.visible = not _register
+	L10n.bind(_login_caption, "account.short_login")
+	L10n.bind(_password_caption, "account.short_password")
+	L10n.bind(_submit, "account.create_fresh" if _register else "account.login")
 	_note.text = client.localized_note() if client != null else ""
-	_note.visible = _note.text != "" and (_form.visible or client == null or client.token == "" or client.note == "Signed in. Automatic sign-in could not be saved on this PC.")
+	if client != null and client.restoring: _note.text = L10n.text("account.restoring")
+	_note.visible = authentication or (client != null and client._sync_failed)
+	_note.add_theme_color_override("font_color", PixelTheme.TEXT_DIM if _working or (client != null and client.restoring) else PixelTheme.DANGER)
 	for button in _actions: button.disabled = _working or client == null or not client.configured() or client.restoring
-	_update_mode()
+	_quit.disabled = false
+	_remember.disabled = _working or not AccountClient.SessionStore.available() or (client != null and client.restoring)
 
 func _set_working(value: bool) -> void:
 	_working = value
@@ -156,21 +170,17 @@ func _set_working(value: bool) -> void:
 func _authenticate() -> void:
 	if _working or client == null: return
 	if _register and _password.text != _confirm.text:
-		_note.show()
 		_note.text = L10n.text("account.password_mismatch")
 		return
 	_set_working(true)
-	_note.show()
 	_note.text = L10n.text("account.connecting")
 	var success := await client.sign_in(_login.text, _password.text, _register, _remember.button_pressed)
 	_password.clear()
 	_confirm.clear()
 	_set_working(false)
 	if success:
-		_form.hide()
 		identity_changed.emit()
 		closed.emit()
-	_refresh()
 
 func _sign_out() -> void:
 	if _working or client == null: return
@@ -180,4 +190,3 @@ func _sign_out() -> void:
 	if success:
 		identity_changed.emit()
 		closed.emit()
-	_refresh()

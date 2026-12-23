@@ -59,14 +59,15 @@ function createAccounts({ directory, clock = Date.now, trustProxy = false, rando
     const now = clock();
     db.prepare('DELETE FROM limits WHERE expires<=?').run(now);
     const row = db.prepare('SELECT * FROM limits WHERE bucket=?').get(bucket);
-    if (row && row.count >= count) fail(429, 'Too many attempts. Try again later.');
+    if (row && row.count >= count) fail(429, bucket.startsWith('register-success:') ? 'Daily account creation limit reached. Try again tomorrow.' : 'Too many attempts. Try again later.');
     db.prepare(`INSERT INTO limits VALUES (?,1,?) ON CONFLICT(bucket) DO UPDATE SET count=count+1`).run(bucket, now + window);
   }
-  function credentials(body) {
+  function credentials(body, register = false) {
     if (typeof body.login !== 'string' || typeof body.password !== 'string') fail(400, 'Enter a login and password.');
     const login = body.login.trim().toLowerCase();
-    if (!/^[a-z0-9_]{3,32}$/.test(login)) fail(400, 'Login: 3-32 letters, digits or underscores.');
+    if (!/^[\x21-\x7e]{3,32}$/.test(login)) fail(400, 'Login: 3-32 Latin letters, digits or symbols, without spaces.');
     if (body.password.length < 12 || body.password.length > 128) fail(400, 'Password: 12-128 characters.');
+    if (register && !/^[\x20-\x7e]+$/.test(body.password)) fail(400, 'Use Latin letters, digits and symbols in the password.');
     return login;
   }
   function profile(text) {
@@ -105,9 +106,8 @@ function createAccounts({ directory, clock = Date.now, trustProxy = false, rando
     const url = req.url;
     if (req.method === 'POST' && ['/v1/register', '/v1/login'].includes(url)) {
       limit('auth:' + ip, 20, 15 * 60 * 1000);
-      const login = credentials(body);
+      const login = credentials(body, url === '/v1/register');
       if (url === '/v1/register') {
-        limit('register:' + ip, 5, 24 * 60 * 60 * 1000);
         if (typeof body.legacy_key !== 'string' || !/^[a-f0-9]{32,128}$/.test(body.legacy_key)) fail(400, 'Invalid existing player key.');
         const snapshot = profile(body.profile);
         const salt = random();
@@ -115,6 +115,9 @@ function createAccounts({ directory, clock = Date.now, trustProxy = false, rando
         const id = crypto.randomUUID();
         const token = transaction(() => {
           if (db.prepare('SELECT id FROM accounts WHERE login=? OR legacy_id=?').get(login, hash(body.legacy_key))) fail(409, 'Login or player profile is already linked. Sign in to the existing account.');
+          // Failed requests must not consume the daily creation quota.
+          // Account creation and this counter commit or roll back together.
+          limit('register-success:' + ip, 5, 24 * 60 * 60 * 1000);
           db.prepare('INSERT INTO accounts VALUES (?,?,?,?,?,?,1,?)').run(id, login, salt + ':' + encoded, body.legacy_key, hash(body.legacy_key), snapshot, clock());
           db.prepare('INSERT INTO profile_history VALUES (?,1,?)').run(id, snapshot);
           economy.initialize(db.prepare('SELECT * FROM accounts WHERE id=?').get(id));

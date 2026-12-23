@@ -24,8 +24,4 @@ func _ready() -> void:
 	client.restored.connect(func():
 		if client.token != "": authenticated.emit())
 	card.add_child(panel)
-	var quit := Button.new()
-	preload("res://scenes/localization.gd").bind(quit, "account.quit")
-	quit.pressed.connect(func(): get_tree().quit())
-	panel.add_child(quit)
 	panel.show_form(false)

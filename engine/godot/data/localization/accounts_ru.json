@@ -1,4 +1,11 @@
 {
+  "account.message.daily_creation": "С этого подключения уже создано 5 аккаунтов за сутки. Создать следующий можно после сброса суточного лимита.",
+  "account.short_login": "Логин",
+  "account.short_password": "Пароль",
+  "account.registration_characters": "Латиница, цифры и символы",
+  "account.back": "Назад",
+  "account.message.ascii_password": "В пароле допустимы латиница, цифры и символы. Кириллица не допускается.",
+  "account.message.ascii_login": "Логин: от 3 до 32 знаков — латиница, цифры и символы, без пробелов.",
   "account.quit": "Выйти из игры",
   "profile.account_tab": "АККАУНТ",
   "account.fresh_hint": "Создайте новый аккаунт. Затем выберите имя профиля, нарисуйте эмблему и пройдите обучение.",
