@@ -112,6 +112,46 @@ var absent: Dictionary = {}
 var paused_by := ""
 var pause_time := 0.0
 
+## The room owns elapsed time; reconnecting clients only resume its clock.
+var clock_player := ""
+var clock_left := 90.0
+var clock_decision: PendingDecision
+var clock_decision_left := 30.0
+
+
+func sync_clock() -> void:
+	if server == null:
+		return
+	var pd := server.resolver.pending
+	var actor := server.state.current_player()
+	if pd != null and (pd.setup or pd.tag == "starting_site"):
+		actor = pd.player_id
+	if actor != clock_player:
+		clock_player = actor
+		clock_left = 90.0
+	if pd != clock_decision:
+		clock_decision = pd
+		clock_decision_left = 30.0
+
+
+func tick_clock(delta: float) -> void:
+	if not in_play() or board_task >= 0:
+		return
+	sync_clock()
+	if is_paused():
+		return
+	if clock_decision != null and clock_decision.player_id != clock_player:
+		clock_decision_left = maxf(0.0, clock_decision_left - delta)
+	else:
+		clock_left = maxf(0.0, clock_left - delta)
+
+
+func timed_view(pid: String) -> Dictionary:
+	sync_clock()
+	var view := StateView.for_player_with_pending(server.state, pid, server.resolver.pending)
+	view["clock"] = {"player": clock_player, "left": clock_left, "decision_left": clock_decision_left}
+	return view
+
 
 func _init(room_code: String, player_count: int, game_mode: String, team_game: bool = false) -> void:
 	code = room_code
@@ -434,9 +474,10 @@ func deal(seed_value: int) -> Dictionary:
 		ids.append(String(pid))
 	var state := GameSetup.new_game(ids, game_seed, [], false, true, true, mode, teams, banned, card_bans, turn_order, board_seed)
 	server = GameServer.new(state)
+	sync_clock()
 	var views: Dictionary = {}
 	for pid: String in ids:
-		views[pid] = StateView.for_player_with_pending(state, pid, server.resolver.pending)
+		views[pid] = timed_view(pid)
 	return views
 
 
@@ -444,11 +485,20 @@ func deal(seed_value: int) -> Dictionary:
 ## за другого нельзя. Возвращает то же, что GameServer.apply_intent, плюс
 ## intent — что реально применилось (для журнала, см. NetSession._save_room).
 func apply(peer: int, d: Dictionary) -> Dictionary:
+	sync_clock()
 	var intent := Intent.from_dict(d)
 	intent.player_id = String(seats[peer])
 	var result := server.apply_intent(intent)
+	sync_clock()
 	if int(result["error"]) == GameServer.Error.OK:
 		log.append(intent.to_dict())
+		for evt: Dictionary in result["events"]:
+			if evt.get("type") == "turn_ended":
+				clock_left = 90.0
+			if evt.get("type") == "play_card" and String(evt.get("player_id", "")) == clock_player:
+				clock_left = minf(300.0, clock_left + 10.0)
+	for pid: String in result["views"]:
+		result["views"][pid] = timed_view(pid)
 	result["intent"] = intent.to_dict()
 	return result
 

@@ -59,5 +59,19 @@ func _initialize() -> void:
 	check(screen._time_left == 297.0, "Illegal card must not award time")
 	screen._hs_play.free()
 	screen.free()
+	var retained := ClickScreen.new()
+	retained.viewer_id = "red"
+	retained._timed_player = "red"
+	retained._view = {"current_player": "red", "legal": {"play_card": ["49817", "48344"]},
+		"players": {"red": {"played_pile": []}}}
+	retained._time_left = 40.0
+	retained._on_hand_card_clicked("49817")
+	retained._credit_play_time(GameServer.Error.OK, [{"type": "retain", "player_id": "red", "card_id": "49817"}])
+	check(retained._bonus_request == "" and retained._time_left == 40.0, "Retain releases pending click without a play bonus")
+	retained._on_hand_card_clicked("48344")
+	check(retained.sent == 2, "Remaining cards can be played after retaining Treefolk")
+	retained._restore_room_clock({"clock": {"player": "red", "left": 23.0, "decision_left": 7.0}})
+	check(retained._time_left == 23.0 and retained._decision_left == 7.0, "Reconnect restores room time instead of a fresh turn")
+	retained.free()
 	print("turn timer: passed %d, failed %d" % [passed, failures])
 	quit(1 if failures else 0)

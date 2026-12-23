@@ -191,6 +191,9 @@ static func on_devour(state: GameState, player_id: String, card_id: String, src:
 	if player_id != state.current_player():
 		return
 	state.turn_flags["devours"] = devours(state) + 1
+	# Supply replacements still satisfy Might, but cannot be promoted by Efreeti.
+	if card_id in [ShadowCards.OUTCAST, ShadowCards.TWIG_BLIGHT]:
+		return
 	if state.turn_flags.get("devour_promote", false) and src in ["hand", "discard", "hand_or_discard", "deck"]:
 		var name := String(CardLibrary.card_data(card_id).get("name", card_id))
 		var ask := OptionalEffect.new(_PromoteDevoured.new(card_id), "Promote %s instead of devouring it?" % name)
@@ -343,6 +346,7 @@ class _Devour extends CardEffect:
 			if next != null:
 				resolver.push(next, player_id)
 		if Supplies.redirect_outcast(state, player_id, cid, resolver):
+			NoxusCards.on_devour(state, player_id, cid, src, resolver)
 			return
 		state.devoured_pile.append(cid)
 		resolver.log_event("devour", {"player_id": player_id, "card_id": cid, "source": src})

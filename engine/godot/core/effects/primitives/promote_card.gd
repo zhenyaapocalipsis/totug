@@ -42,7 +42,11 @@ func apply(state: GameState, player_id: String, resolver: EffectResolver) -> voi
 		"this":
 			var idx := p.deck.played_pile.find(card_id)
 			if idx != -1:
+				if MercenaryCards.sylgar_saves(state, player_id, card_id, resolver):
+					return
 				p.deck.played_pile.remove_at(idx)
+				if Supplies.redirect_outcast(state, player_id, card_id, resolver):
+					return
 				state.stock(player_id).deck.inner_circle.append(card_id)
 				resolver.log_event("promote", {"player_id": player_id, "card_id": card_id})
 				ShurimaCards.on_promote(state, player_id, String(card_id), resolver)

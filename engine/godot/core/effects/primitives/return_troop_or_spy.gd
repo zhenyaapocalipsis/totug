@@ -121,12 +121,9 @@ static func _resolve_choice(state: GameState, choice: String, resolver: EffectRe
 		var owner: String = parts[2]
 		var site_spies: Array = state.spies.get(site_id, [])
 		var idx: int = site_spies.find(owner)
-		if idx != -1:
-			site_spies.remove_at(idx)
-			state.spies[site_id] = site_spies
-		if state.players.has(owner):
-			state.stock(owner).spies_in_barracks += 1
-			SiegeCards.brute_reaction(state, owner, who)
+		if idx == -1:
+			return
+		Actions.remove_spy(state, site_id, owner, who, resolver)
 		resolver.log_event("return_spy", {"player_id": who, "site_id": site_id, "owner": owner, "spy_owner": owner})
 
 

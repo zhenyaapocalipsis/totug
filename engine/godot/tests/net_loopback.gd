@@ -218,6 +218,9 @@ func _process(delta: float) -> bool:
 				_step = "reconnect_wait"
 		"reconnect_wait":
 			if not views[players[1]].is_empty():
+				var room_clock: Dictionary = views[players[1]].get("clock", {})
+				check(not room_clock.is_empty() and float(room_clock.get("left", 90.0)) < 70.0,
+					"[server] переподключение сохраняет остаток таймера комнаты")
 				check(players[1].seat == _reconnect_seat, "[server] переподключение вернуло тот же цвет")
 				check(views[players[1]]["current_player"] == views[players[0]]["current_player"],
 					"[server] переподключившийся видит тот же ход партии, а не новую раздачу")
@@ -838,6 +841,9 @@ func _start_reconnect_test() -> void:
 	_reconnect_code = b.room_code
 	_reconnect_key = b.rating_key
 	_reconnect_seat = b.seat
+	var room: GameRoom = server.rooms[_reconnect_code]
+	room.sync_clock()
+	room.clock_left = 42.0
 	b.close()
 	_step = "reconnect_disconnect_wait"
 

@@ -163,12 +163,12 @@ static func recruit_from_supply(state: GameState, player_id: String, card_id: St
 ## Return an enemy spy (рулбук стр. 13): 3 Power, цель — вражеский шпион в
 ## зоне Присутствия (белых шпионов не бывает). Шпион возвращается в барак
 ## владельца — не в трофи-холл, это не войско.
-static func return_enemy_spy(state: GameState, player_id: String, site_id: String, spy_owner: String) -> bool:
+static func return_enemy_spy(state: GameState, player_id: String, site_id: String, spy_owner: String, resolver: EffectResolver = null) -> bool:
 	if not can_return_enemy_spy(state, player_id, site_id, spy_owner):
 		return false
 	state.players[player_id].power -= return_spy_cost(state)
 	FreljordCards.spent_power(state, player_id, return_spy_cost(state))
-	remove_spy(state, site_id, spy_owner, player_id)
+	remove_spy(state, site_id, spy_owner, player_id, resolver)
 	return true
 
 
@@ -185,7 +185,7 @@ static func can_return_enemy_spy(state: GameState, player_id: String, site_id: S
 
 ## Снять шпиона в барак владельца без платы и проверок. by — кто его
 ## возвращает (Guardian Brute владельца шпиона даёт ему VP).
-static func remove_spy(state: GameState, site_id: String, spy_owner: String, by: String = "") -> void:
+static func remove_spy(state: GameState, site_id: String, spy_owner: String, by: String = "", resolver: EffectResolver = null) -> void:
 	var site_spies: Array = state.spies.get(site_id, [])
 	var idx: int = site_spies.find(spy_owner)
 	if idx == -1:
@@ -194,7 +194,7 @@ static func remove_spy(state: GameState, site_id: String, spy_owner: String, by:
 	state.spies[site_id] = site_spies
 	if state.players.has(spy_owner):
 		state.stock(spy_owner).spies_in_barracks += 1
-		SiegeCards.brute_reaction(state, spy_owner, by)
+		SiegeCards.brute_reaction(state, spy_owner, by, resolver)
 
 
 ## Цена карты в слоте рынка с учётом Cursed Affinity (New Era, Shadow Isles).

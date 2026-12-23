@@ -547,7 +547,7 @@ class _ReturnAllSpies extends CardEffect:
 				if not state.is_opponent(player_id, who):
 					continue
 				var hit := CallbackEffect.new(func(s, pid, r):
-					Actions.remove_spy(s, site, who, pid)
+					Actions.remove_spy(s, site, who, pid, r)
 					r.log_event("return_spy", {"player_id": pid, "site_id": site, "spy_owner": who}))
 				if ShieldGuard.can_react(state, player_id, who):
 					resolver.push(ShieldGuard.new(who, hit, "the spy's return"), player_id)

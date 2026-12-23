@@ -372,6 +372,8 @@ class _Peek extends CardEffect:
 		if not sky_extra:
 			_taken = true
 		if mode == "promote":
+			if Supplies.redirect_outcast(state, player_id, cid, resolver):
+				return
 			state.stock(player_id).deck.inner_circle.append(cid)
 			resolver.log_event("promote", {"player_id": player_id, "card_id": cid, "from": "top_of_deck"})
 			ShurimaCards.on_promote(state, player_id, cid, resolver)

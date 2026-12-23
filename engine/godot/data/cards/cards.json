@@ -1708,7 +1708,7 @@
     "race": "UNDEAD",
     "deck_vp": 3,
     "inner_circle_vp": 6,
-    "ability_text": "+3 Power. You may devour a card from your hand or discard pile: Insane Outcast gives +2 Power, other cards give their deck VP.\nEach opponent may devour a card from hand."
+    "ability_text": "+3 Power. You may devour a card from your hand or discard pile: Insane Outcast gives +2 Power, other cards give Power equal to their deck VP.\nEach opponent may devour a card from hand."
   },
   {
     "card_id": 49122,

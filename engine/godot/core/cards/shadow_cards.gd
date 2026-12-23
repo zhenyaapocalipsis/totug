@@ -387,7 +387,7 @@ class _RecruitFromDevoured extends CardEffect:
 
 
 ## Azalin Rex: "You may Execute a card in your hand or discard pile. If you
-## Executed a Cursed Wanderer, gain 2 Power. Otherwise, gain VP equal to the
+## Executed a Cursed Wanderer, gain 2 Power. Otherwise, gain Power equal to the
 ## Executed card's deck VP."
 class _HagDevour extends CardEffect:
 	func apply(state: GameState, player_id: String, resolver: EffectResolver) -> void:
@@ -398,6 +398,8 @@ class _HagDevour extends CardEffect:
 				return
 			var pick := Deck.zone_pick(String(chosen))
 			var cid: String = pick[1]
+			if MercenaryCards.sylgar_saves(state, player_id, cid, resolver):
+				return
 			if pick[0] != "discard" and d.hand.has(cid):
 				d.hand.remove_at(d.hand.find(cid))
 			elif pick[0] != "hand" and d.discard_pile.has(cid):
@@ -405,6 +407,7 @@ class _HagDevour extends CardEffect:
 			else:
 				return
 			if Supplies.redirect_outcast(state, player_id, cid, resolver):
+				NoxusCards.on_devour(state, player_id, cid, "hand_or_discard", resolver)
 				if cid == ShadowCards.OUTCAST:
 					resolver.push(GainPower.new(2), player_id)
 				return
@@ -414,7 +417,7 @@ class _HagDevour extends CardEffect:
 			NoxusCards.on_devour(state, player_id, cid, "hand_or_discard", resolver)
 			var vp: int = Scoring._card_vp(cid, "deck_vp")
 			if vp > 0:
-				resolver.push(GainVP.new(vp), player_id)
+				resolver.push(GainPower.new(vp), player_id)
 			return
 		# Все копии, как у Matron Mother: ряд руки внизу (hand_panel.gd) золотит
 		# карты руки, а сброс ставит справа от неё — по копии на карту.
@@ -454,12 +457,14 @@ class _OpponentDevour extends CardEffect:
 			if chosen == null or String(chosen) == "" or not d.hand.has(String(chosen)):
 				return
 			var cid := String(chosen)
+			if MercenaryCards.sylgar_saves(state, victim, cid, resolver):
+				return
 			d.hand.remove_at(d.hand.find(cid))
 			if not Supplies.redirect_outcast(state, victim, cid, resolver):
 				state.devoured_pile.append(cid)
 				resolver.log_event("devour", {"player_id": victim, "card_id": cid, "source": "hand"})
 				ShadowCards.on_devour(state, victim, cid, resolver)
-				NoxusCards.on_devour(state, victim, cid, "hand", resolver)
+			NoxusCards.on_devour(state, victim, cid, "hand", resolver)
 			return
 		if d.hand.is_empty():
 			return

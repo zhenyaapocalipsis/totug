@@ -302,7 +302,7 @@ static func on_start_turn(state: GameState, player_id: String, resolver: EffectR
 ## Гекс раскладки уходит с доски: состояние получает новый граф без его
 ## локаций и мест (старый граф делят копии бота — его не трогаем), новые
 ## Presence и SiteControl. Шпионы на его локациях — в бараки хозяев.
-static func remove_hex(state: GameState, hex: String) -> void:
+static func remove_hex(state: GameState, hex: String, by: String = "", resolver: EffectResolver = null) -> void:
 	if hex == "" or state.removed_hexes.has(hex):
 		return
 	var g := state.graph.without_hex(hex)
@@ -318,8 +318,8 @@ static func remove_hex(state: GameState, hex: String) -> void:
 	for site_id: String in state.spies.keys():
 		if g.sites.has(site_id):
 			continue
-		for owner in (state.spies[site_id] as Array):
-			state.stock(String(owner)).spies_in_barracks += 1
+		for owner in (state.spies[site_id] as Array).duplicate():
+			Actions.remove_spy(state, site_id, String(owner), by, resolver)
 		state.spies.erase(site_id)
 	for slot_id: String in state.troops.keys():
 		if not g.slots.has(slot_id):
@@ -391,6 +391,7 @@ static func pay_market_spy(state: GameState, player_id: String, index: int) -> b
 	FreljordCards.spent_power(state, player_id, SPY_RETURN_POWER)
 	state.market_spies.erase(str(index))
 	state.stock(owner).spies_in_barracks += 1
+	SiegeCards.brute_reaction(state, owner, player_id)
 	return true
 
 
@@ -459,7 +460,7 @@ class _DevourHex extends CardEffect:
 				state.troops[slot_id] = ""
 			resolver.log_event("devour_hex", {"player_id": player_id, "site_id": site, "hex": hex,
 				"name": String(state.graph.sites[site].get("name", "")), "taken": taken, "returned": back})
-			VoidCards.remove_hex(state, hex)
+			VoidCards.remove_hex(state, hex, player_id, resolver)
 			return
 		var options := _sites(state, player_id)
 		if options.is_empty():

@@ -88,7 +88,7 @@ const SERVER_PORT := 7780
 const DEFAULT_SERVER := "129.101.123.70"
 ## Меняется при любой несовместимой правке сети или правил: сервер и игроки
 ## должны играть одной версией.
-const PROTOCOL := 52  # Accounts-2: collection, purchases, rolls and rewards are server-authoritative.
+const PROTOCOL := 53  # Room-owned reconnect clocks and corrected card replacement rules.
 const EconomyRewards := preload("res://net/economy_rewards.gd")
 const AccountTickets := preload("res://net/account_tickets.gd")
 var account_tickets := AccountTickets.new()
@@ -309,6 +309,7 @@ func _process(delta: float) -> void:
 		if room.tick_bans(real):
 			_after_ban(room)
 			continue
+		room.tick_clock(real)
 		var what := room.tick_pause(real, abandon_seconds, pause_seconds)
 		if what.has("abandon"):
 			_abandon_room(room, String(what["abandon"]))
@@ -1000,7 +1001,7 @@ func _enter(version: int, code: String, key: String) -> void:
 ## пересчитывать не нужно — геометрия доски за партию не меняется), и свежий
 ## StateView с тем же pending, что видят остальные.
 func _deliver_reconnect(room: GameRoom, peer: int, pid: String) -> void:
-	var view := StateView.for_player_with_pending(room.server.state, pid, room.server.resolver.pending)
+	var view := room.timed_view(pid)
 	_send(peer, "_reconnected", [pid, room.cached_board, view, room.profiles])
 	for other: int in room.seats:
 		if other != peer:
@@ -1359,7 +1360,7 @@ func _room_apply(sender: int, d: Dictionary) -> void:
 	if room.is_paused():
 		var pid := String(room.seats[sender])
 		_send(sender, "_result", [GameServer.Error.PAUSED, [],
-			StateView.for_player_with_pending(room.server.state, pid, room.server.resolver.pending)])
+			room.timed_view(pid)])
 		return
 	var result: Dictionary = room.apply(sender, d)
 	var err := int(result["error"])

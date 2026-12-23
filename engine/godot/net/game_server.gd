@@ -349,11 +349,11 @@ func _apply(intent: Intent) -> int:
 				var spy_owner := intent.spy_owner
 				var returner := intent.player_id
 				var hit := func(s, pid, r):
-					Actions.remove_spy(s, site, spy_owner, returner)
+					Actions.remove_spy(s, site, spy_owner, returner, r)
 					r.log_event("return_spy", {"player_id": pid, "site_id": site, "spy_owner": spy_owner})
 				resolver.apply(ShieldGuard.new(spy_owner, CallbackEffect.new(hit), "the spy's return", false, false), intent.player_id, state)
 				return Error.OK
-			if not Actions.return_enemy_spy(state, intent.player_id, intent.site_id, intent.spy_owner):
+			if not Actions.return_enemy_spy(state, intent.player_id, intent.site_id, intent.spy_owner, resolver):
 				return Error.INVALID_ACTION
 			resolver.log_event("return_spy", {"player_id": intent.player_id, "site_id": intent.site_id, "spy_owner": intent.spy_owner})
 			return Error.OK

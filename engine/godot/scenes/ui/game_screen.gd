@@ -1412,7 +1412,10 @@ var _hs_pending: Array = []
 ## вопросы, действия карты) применяется после него — как в Hearthstone (владелец,
 ## 2026-10-19). Ответы, пришедшие во время эффекта, ждут в очереди по порядку.
 func _on_result(err: int, events: Array, view: Dictionary) -> void:
+	if view.has("clock"):
+		view["clock_received_at"] = Time.get_ticks_msec()
 	_credit_play_time(err, events)
+	_restore_room_clock(view)
 	if _hs_play.is_busy() or not _hs_pending.is_empty():
 		_hs_pending.append([err, events, view])
 		return
@@ -2437,6 +2440,8 @@ func _tick_space_hold(delta: float) -> void:
 ## Стопка подтверждает добавки, выданные до анимации. Карты, сыгранные
 ## из других зон эффектом, по-прежнему получают свою добавку здесь.
 func _add_turn_bonus(current: String) -> void:
+	if _view.has("clock"):
+		return
 	var bonus := 0
 	var played := _played_count(current)
 	if played > _timed_played:
@@ -2469,6 +2474,11 @@ func _credit_play_time(err: int, events: Array) -> void:
 			_bonus_request = ""
 		return
 	for evt: Dictionary in events:
+		if evt.get("type") == "retain" and String(evt.get("player_id", "")) == _timed_player \
+				and String(evt.get("card_id", "")) == _bonus_request and _bonus_request != "":
+			_time_left = maxf(0.0, _time_left - _bonus_request_seconds)
+			_early_played = maxi(0, _early_played - 1)
+			_bonus_request = ""
 		if evt.get("type") != "play_card" or String(evt.get("player_id", "")) != _timed_player:
 			continue
 		if _bonus_request != "" and String(evt.get("card_id", "")) == _bonus_request:
@@ -2480,6 +2490,27 @@ func _credit_play_time(err: int, events: Array) -> void:
 func _played_count(player_id: String) -> int:
 	var p: Dictionary = (_view.get("players", {}) as Dictionary).get(player_id, {})
 	return (p.get("played_pile", []) as Array).size()
+
+
+func _restore_room_clock(view: Dictionary) -> void:
+	var clock: Dictionary = view.get("clock", {})
+	if clock.is_empty():
+		return
+	_timed_player = String(clock["player"])
+	_time_left = float(clock["left"])
+	_timed_played = ((view.get("players", {}) as Dictionary).get(_timed_player, {}).get("played_pile", []) as Array).size()
+	_early_played = 0
+	var pd: Dictionary = view.get("pending_decision", {})
+	_decision_key = "%s|%s|%s|%s|%s" % [pd.get("player_id", ""), pd.get("prompt", ""),
+		pd.get("tag", ""), pd.get("source_card", ""), str(pd.get("legal_options", []))]
+	_decision_left = float(clock["decision_left"])
+	var elapsed := maxf(0.0, float(Time.get_ticks_msec() - int(view.get("clock_received_at", Time.get_ticks_msec()))) / 1000.0)
+	if not is_paused():
+		if not pd.is_empty() and String(pd.get("player_id", "")) != _timed_player:
+			_decision_left = maxf(0.0, _decision_left - elapsed)
+		else:
+			_time_left = maxf(0.0, _time_left - elapsed)
+	_auto_answered = false
 
 
 func _show_time(seconds: float) -> void:
@@ -2559,6 +2590,8 @@ func _sound_game_over(view: Dictionary) -> void:
 
 
 func refresh(view: Dictionary) -> void:
+	# Initial/reconnect views enter here without a result event.
+	_restore_room_clock(view)
 	if _board_seed_label != null:
 		_board_seed_label.text = "BOARD SEED: %s" % (str(int(board_data["seed"])) if board_data.has("seed") else "--")
 	_view = view
