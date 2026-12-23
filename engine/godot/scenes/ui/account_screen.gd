@@ -97,6 +97,9 @@ func _ready() -> void:
 func _label(parent: Node) -> Label:
 	var label := Label.new()
 	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	# Hidden account pages are measured before their first container layout.
+	# Give wrapping text a real width instead of measuring a zero-width column.
+	label.size.x = FORM_WIDTH if authentication else 360.0
 	parent.add_child(label)
 	return label
 

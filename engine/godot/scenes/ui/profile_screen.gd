@@ -816,6 +816,7 @@ static func favourite_view(cid: String, shader: String, arts: String = "") -> Co
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 1)
 	var card := CardView.new(cid, int(CardView.MINI_SIZE.x), int(CardView.MINI_SIZE.y))
+	card.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	card.set_skin(shader)
 	card.set_art(String(AltArts.list_to_map(arts).get(cid, "")))
 	box.add_child(card)

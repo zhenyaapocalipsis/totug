@@ -6,14 +6,16 @@ const crypto=require('node:crypto');
 const {root,work,remote,uploadMany}=require('./targeted-release.cjs');
 const {makePatch,hash}=require('./update_patches.cjs');
 try {
- const [oldBuild,rollbackBuild]=process.argv.slice(2);
+ const [oldBuild,rollbackBuild,anchorBuild]=process.argv.slice(2);
  if(!/^\d{10}$/.test(oldBuild||'') || !/^\d{10}$/.test(rollbackBuild||'')) throw Error('Pass old package build and rollback directory build');
+ if(anchorBuild && !/^\d{10}$/.test(anchorBuild)) throw Error('Invalid anchor build');
  const oldDir=path.join(root,'engine/build/releases',oldBuild);
  const oldVersion=fs.readFileSync(path.join(oldDir,'version.txt'),'utf8').trim().split(/\s+/);
- const currentVersion=fs.readFileSync(path.join(root,'engine/build/version.txt'),'utf8').trim().split(/\s+/);
+ const baseDir=anchorBuild ? path.join(root,'engine/build/releases',anchorBuild) : path.join(root,'engine/build');
+ const currentVersion=fs.readFileSync(path.join(baseDir,'version.txt'),'utf8').trim().split(/\s+/);
  const pub=fs.readFileSync(path.join(root,'engine/godot/scenes/update_key.gd'),'utf8').match(/-----BEGIN PUBLIC KEY-----[\s\S]*?-----END PUBLIC KEY-----/)[0];
  for(const v of [oldVersion,currentVersion]) if(!crypto.verify('sha256',Buffer.from(v[0]+' '+v[1]),pub,Buffer.from(v[2],'base64'))) throw Error('Unverified package version');
- const base=fs.readFileSync(path.join(root,'engine/build/TyrantsOfTheUnderdark.pck'));
+ const base=fs.readFileSync(path.join(baseDir,anchorBuild ? 'game.pck' : 'TyrantsOfTheUnderdark.pck'));
  const old=fs.readFileSync(path.join(oldDir,'game.pck'));
  if(hash(base)!==currentVersion[1] || hash(old)!==oldVersion[1]) throw Error('Local package differs from signed version');
  const dir=path.join(work,'compact-'+oldBuild);fs.mkdirSync(dir,{recursive:true});
@@ -25,8 +27,10 @@ try {
  console.log(remote(`install -d -m 700 ${archive} /opt/tyrants/package-history/anchors`,'compact-package-dirs'));
  uploadMany([path.join(dir,'restore.tdpatch'),path.join(root,'server/apply-targeted.py')],archive);
  console.log(remote(`
-test "$(sha256sum /opt/tyrants/www/game.pck | cut -d' ' -f1)" = ${currentVersion[1]}
-test -e ${anchor} || ln /opt/tyrants/www/game.pck ${anchor}
+if ! test -e ${anchor}; then
+ test "$(sha256sum /opt/tyrants/www/game.pck | cut -d' ' -f1)" = ${currentVersion[1]}
+ ln /opt/tyrants/www/game.pck ${anchor}
+fi
 python3 - <<'PY'
 import hashlib,json,os,struct
 from pathlib import Path
@@ -35,6 +39,8 @@ patch=Path('${archive}/restore.tdpatch')
 targets=[Path('/opt/tyrants/releases/${oldBuild}/game.pck.next'),Path('/opt/tyrants/release-backups/${rollbackBuild}/game.pck')]
 def sha(p):
  with p.open('rb') as f: return hashlib.file_digest(f,'sha256').hexdigest()
+server_copy=Path('/opt/tyrants/release-backups/${rollbackBuild}/tyrants_server.pck')
+if server_copy.exists() and not server_copy.is_symlink() and sha(server_copy)=='${oldVersion[1]}': targets.append(server_copy)
 assert sha(patch)=='${hash(patch)}'
 assert sha(anchor)=='${currentVersion[1]}'
 with anchor.open('rb') as base, patch.open('rb') as delta:

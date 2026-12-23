@@ -82,7 +82,10 @@ func _ready() -> void:
 
 func _init() -> void:
 	theme = PixelTheme.theme()
-	custom_minimum_size = Vector2(650, 410)
+	# Reserve the settled layout (localized filters + two catalog rows).
+	# Measuring the flow filters before their first layout underestimates height
+	# and otherwise resizes the shared menu panel on the first shop visit.
+	custom_minimum_size = Vector2(650, 460)
 	var margins := MarginContainer.new()
 	margins.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	for edge in ["left", "top", "right", "bottom"]:
