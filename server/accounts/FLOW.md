@@ -44,3 +44,9 @@ sidebar, Russian forms; existing core, network and profile localization suites.
 Only client scripts/catalogs change. Protocol 52 and the account service schema
 are unchanged; deployment uses the signed delta pipeline without a game restart
 or a full distribution ZIP rebuild.
+
+Published build 1798032506 passed the real package/UI checks, public pinned-HTTPS
+sign-in and remembered resume, server collection transactions, live game-ticket
+acceptance, and signed public updater reconstruction. The current-client delta
+is 646,789 bytes. Game PID 621572 and both running services were retained.
+Release evidence: `../releases/2026-12-23-accounts-4.json`.
