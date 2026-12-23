@@ -1,0 +1,38 @@
+{
+  "build": 1798036771,
+  "client_only": true,
+  "base_build": 1798034710,
+  "base_sha": "b47f517fb590a0bf383b68b57511fb614d7dcbbf7455ad75c57c531b35b53c1f",
+  "target_sha": "314db19f8b81426583eb3e636a2e6b9e066a8b0163b13a3bead0f6adaeb60f68",
+  "target_size": 706494409,
+  "source": "65719ea919fdf05412d30e15eeb2a8cec08beca9",
+  "patch_size": 601549,
+  "public_verified": true,
+  "verified_at": "2026-12-23T14:46:31.704Z",
+  "game_service_restarted": false,
+  "game_main_pid": 621572,
+  "account_service_updated": false,
+  "zip_repacked": false,
+  "tests": {
+    "menu_layout": 126,
+    "packaged_menu_layout": 126,
+    "account_ui": 25,
+    "profile_localization": 24,
+    "public_live_accounts": true
+  },
+  "layout": {
+    "locales": ["ru", "en"],
+    "shared_panel_height": 464,
+    "favourite_card_size": [58, 84],
+    "full_favourite_face_verified": true,
+    "shop_position_and_size_stable": true,
+    "shop_refresh_categories_owned_effect_and_search_checked": true
+  },
+  "package_history_anchor": 1798032506,
+  "ui_previews": [
+    "Codex outputs/menu_6/profile_ru.png",
+    "Codex outputs/menu_6/profile_en.png",
+    "Codex outputs/menu_6/shop_ru.png",
+    "Codex outputs/menu_6/shop_en.png"
+  ]
+}

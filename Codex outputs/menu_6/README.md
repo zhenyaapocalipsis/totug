@@ -25,3 +25,9 @@ Package-history compaction can reuse an existing immutable anchor:
 Matching obsolete public server-package copies are included when present; active
 packages and player/database backups are excluded. This retains exact restoration
 while preventing full resource copies from accumulating with each UI release.
+
+Published build 1798036771 from source 65719ea919: the signed public update was
+downloaded and reconstructed successfully (601549-byte delta). The packaged menu
+passed all 126 geometry checks and the public account smoke test passed. The full
+ZIP and both service processes were left unchanged. Release evidence is recorded
+in server/releases/2026-12-23-menu-6.json.
