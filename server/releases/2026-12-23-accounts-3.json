@@ -1,0 +1,61 @@
+{
+  "build": 1797966539,
+  "client_only": true,
+  "base_build": 1797959536,
+  "base_sha": "595895c2d2a5d3a8d76724678044f083d6d6e5ba22e02f2a91fd40a52dbcd31b",
+  "target_sha": "bb43f994c89f6b975ec08b6c84a876c784b6200495a23ae4110b671f89f30bae",
+  "target_size": 706190285,
+  "resources": [
+    "data/localization/accounts_en.json",
+    "data/localization/accounts_ru.json",
+    "net/account_client.gd",
+    "net/session_store.gd",
+    "scenes/localization.gd",
+    "scenes/ui/account_screen.gd",
+    "scenes/ui/game_scene.gd",
+    "scenes/ui/profile_screen.gd",
+    "scenes/ui/setup_screen.gd",
+    "scenes/launcher.gd",
+    "net/bug_report.gd",
+    "net/account_config.gd",
+    "build_info.gd",
+    ".godot/global_script_class_cache.cfg"
+  ],
+  "source": "d01b848ef0cde51944e295558bf6c960a91df109",
+  "patch_size": 688393,
+  "public_verified": true,
+  "game_service_restarted": false,
+  "zip_repacked": false,
+  "configuration_revision": "d01b848ef0cde51944e295558bf6c960a91df109",
+  "verified_at": "2026-12-22T19:17:39.814Z",
+  "protocol": 52,
+  "tests": {
+    "core": 3391,
+    "network": 174,
+    "economy": 71,
+    "account_client": 47,
+    "account_service": 34,
+    "account_ui": 11,
+    "profile_localization": 24
+  },
+  "existing_accounts_preserved": 5,
+  "game_process_unchanged": true,
+  "game_main_pid": 621572,
+  "backup_verified_restore": true,
+  "backup_archive": "backup-20261222T191736Z-52802a5f.tar.gz.age",
+  "drive_enabled": false,
+  "public_smoke": [
+    "pinned HTTPS sign-in",
+    "DPAPI remembered session restore",
+    "second client cache and server collection",
+    "authoritative purchases and idempotent box retry",
+    "existing game server accepts account ticket",
+    "explicit logout revokes session"
+  ],
+  "ui_previews": [
+    "Codex outputs/accounts_3/profile.png",
+    "Codex outputs/accounts_3/login.png",
+    "Codex outputs/accounts_3/register.png",
+    "Codex outputs/accounts_3/signed_in.png"
+  ]
+}

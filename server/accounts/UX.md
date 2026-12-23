@@ -46,3 +46,9 @@ Validation uses synthetic profiles and isolated APPDATA directories:
 Deployment changes only the account service and reviewed script/catalog package
 entries. Keep encrypted server-local backups and the previous service code.
 No complete distribution ZIP, graphics export or account database export is needed.
+
+Published build 1797966539 uses a 688,393-byte delta from the prior client.
+The public updater reconstruction/signatures and real HTTPS remembered login
+passed. All five pre-existing account snapshots were unchanged. The game PID
+remained 621572. A new encrypted server-local backup was restored successfully.
+Release evidence is in `../releases/2026-12-23-accounts-3.json`.

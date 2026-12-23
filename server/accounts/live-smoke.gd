@@ -19,6 +19,15 @@ func run() -> void:
 	var key := Crypto.new().generate_random_bytes(16).hex_encode()
 	var password := Crypto.new().generate_random_bytes(24).hex_encode()
 	var nick := "Probe" + suffix
+	var fixture: Dictionary = {}
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--fixture="):
+			var loaded: Variant = JSON.parse_string(AccountClient._text(arg.trim_prefix("--fixture=")))
+			if loaded is Dictionary: fixture = loaded
+	if not fixture.is_empty():
+		key = String(fixture.key)
+		password = String(fixture.password)
+		nick = String(fixture.name)
 	cfg.set_value("profile", "name", nick)
 	cfg.set_value("rating", "key", key)
 	cfg.set_value("collection", "dust", 777)
@@ -31,7 +40,8 @@ func run() -> void:
 	client.storage_root = folder + "pc1/"
 	root.add_child(client)
 	var account_login := "deploy_" + unique + "_" + suffix
-	check(await client.sign_in(account_login, password, true), "public pinned HTTPS registration")
+	if not fixture.is_empty(): account_login = String(fixture.login)
+	check(await client.sign_in(account_login, password, fixture.is_empty()), "public pinned HTTPS authentication")
 	if client.token == "":
 		printerr(client.note)
 		client.queue_free()
@@ -39,6 +49,17 @@ func run() -> void:
 		quit(1)
 		return
 	var identity := client.account_id
+	client.set_process(false)
+	client.queue_free()
+	await process_frame
+	PlayerProfile.path_override = folder + "original.cfg"
+	client = AccountClient.new()
+	client.name = "Accounts"
+	client.storage_root = folder + "pc1/"
+	root.add_child(client)
+	client.set_process(false)
+	if client.restoring: await client.restored
+	check(client.token != "" and client.account_id == identity, "public remembered session restores automatically")
 	check(await client.sign_out(), "first PC signs out")
 	client.storage_root = folder + "pc2/"
 	check(await client.sign_in(account_login, password), "second PC signs in")
