@@ -1,0 +1,76 @@
+{
+  "build": 1798034710,
+  "client_only": true,
+  "base_build": 1798032506,
+  "base_sha": "a0efbe592a3d7eb730bd0cbbd6805b0c798f917520e96f3c7015f917e62d1b05",
+  "target_sha": "b47f517fb590a0bf383b68b57511fb614d7dcbbf7455ad75c57c531b35b53c1f",
+  "target_size": 706390937,
+  "resources": [
+    "data/localization/accounts_en.json",
+    "data/localization/accounts_ru.json",
+    "scenes/ui/account_screen.gd",
+    "scenes/ui/authentication_screen.gd",
+    "scenes/launcher.gd",
+    "net/bug_report.gd",
+    "net/account_config.gd",
+    "build_info.gd",
+    ".godot/global_script_class_cache.cfg"
+  ],
+  "source": "bab60c2483ecf3b16da65de6cf004c70b9477b19",
+  "patch_size": 562589,
+  "public_verified": true,
+  "game_service_restarted": false,
+  "zip_repacked": false,
+  "configuration_revision": "bab60c2483ecf3b16da65de6cf004c70b9477b19",
+  "verified_at": "2026-12-23T14:13:46.579Z",
+  "protocol": 52,
+  "tests": {
+    "core": 3391,
+    "network": 174,
+    "economy": 71,
+    "account_client": 58,
+    "account_service": 74,
+    "account_ui": 25
+  },
+  "authentication_layout": {
+    "content_width": 420,
+    "content_height": 326,
+    "reserved_message_height": 40,
+    "same_fields_and_buttons_alignment": true,
+    "login_labels": [
+      "Логин",
+      "Пароль"
+    ],
+    "registration_labels": [
+      "Логин",
+      "Пароль",
+      "Повторите пароль"
+    ]
+  },
+  "registration_quota": {
+    "successful_creations_per_ip": 5,
+    "window_hours": 24,
+    "failed_requests_count": false,
+    "old_mixed_attempt_counter_unused": true
+  },
+  "authentication_rate_limit_unchanged": {
+    "attempts": 20,
+    "window_minutes": 15
+  },
+  "existing_accounts_preserved": 7,
+  "account_service_updated": true,
+  "game_process_unchanged": true,
+  "game_main_pid": 621572,
+  "public_symbol_credentials_verified": true,
+  "routine_public_probes_require_fixture": true,
+  "old_public_history_losslessly_compacted": true,
+  "ui_previews": [
+    "Codex outputs/accounts_5/login.png",
+    "Codex outputs/accounts_5/register.png",
+    "Codex outputs/accounts_5/login_error.png"
+  ],
+  "backup_verified_restore": true,
+  "backup_archive": "backup-20261223T141345Z-10e1aaf6.tar.gz.age",
+  "drive_enabled": false,
+  "probe_guard_fail_closed_verified": true
+}

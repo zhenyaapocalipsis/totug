@@ -20,10 +20,20 @@ func run() -> void:
 	var password := Crypto.new().generate_random_bytes(24).hex_encode()
 	var nick := "Probe" + suffix
 	var fixture: Dictionary = {}
+	var allow_registration := false
 	for arg in OS.get_cmdline_user_args():
+		if arg == "--allow-public-registration": allow_registration = true
 		if arg.begins_with("--fixture="):
 			var loaded: Variant = JSON.parse_string(AccountClient._text(arg.trim_prefix("--fixture=")))
-			if loaded is Dictionary: fixture = loaded
+			if not loaded is Dictionary or not ["login","password","key","name"].all(func(field: String): return loaded.get(field) is String and loaded[field] != ""):
+				printerr("Invalid synthetic fixture; no public registration performed.")
+				quit(1)
+				return
+			fixture = loaded
+	if fixture.is_empty() and not allow_registration:
+		printerr("Synthetic fixture required; public registration was not authorized.")
+		quit(1)
+		return
 	if not fixture.is_empty():
 		key = String(fixture.key)
 		password = String(fixture.password)

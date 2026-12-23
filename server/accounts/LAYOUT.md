@@ -35,6 +35,11 @@ space and no button motion, core and network regressions. Production probes use
 locally provisioned synthetic accounts, avoiding the owner's public registration
 quota. No player database is exported to the PC.
 
+`live-check-targeted.cjs` now requires `TYRANTS_LIVE_FIXTURE` (a private synthetic
+fixture JSON with login/password/key/name) by default. Deliberately testing public
+registration requires explicit `TYRANTS_LIVE_ALLOW_REGISTER=1`; routine deployment
+checks no longer silently consume the owner's public registration quota.
+
 Public game package history can be compacted with
 `node server/compact-package-history.cjs OLD_BUILD ROLLBACK_DIRECTORY_BUILD`.
 It uses the established updater delta format, preserves a hard-linked base,
@@ -42,3 +47,10 @@ checks every reconstructed byte against the signed original SHA-256 by streaming
 and only then replaces obsolete full public copies with lossless archive data.
 Restoration instructions and receipts live under /opt/tyrants/package-history/.
 This compaction touches no player/database backups and excludes active packages.
+
+Published build 1798034710 uses a 562,589-byte current-client delta. Its real
+package/UI tests, public symbol-containing login/password, remembered resume,
+server collection and live game ticket passed, as did signed public updater
+reconstruction. Seven pre-existing account snapshots were unchanged. Game PID
+621572 remained active without restart; the account service alone was updated.
+Release evidence: `../releases/2026-12-23-accounts-5.json`.

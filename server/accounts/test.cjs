@@ -43,7 +43,9 @@ async function main() {
     const key = 'a'.repeat(32);
     const password = 'correct horse test password';
     const snapshot = '[profile]\nname="Existing"\n\n[rating]\nkey="' + key + '"\nvalue=1450\n\n[collection]\ndust=987\nboxes=3\nowned=["shader:faerie"]\n';
+    app.db.prepare('INSERT INTO limits VALUES (?,?,?)').run('register:127.0.0.1',5,now+24*60*60*1000);
     const first = await request('register', { login: 'Owner_1', password, legacy_key: key, profile: snapshot });
+    assert.equal(app.db.prepare('SELECT count FROM limits WHERE bucket=?').get('register:127.0.0.1').count,5); ++count;
     assert.equal(first.legacy_id, hash(key)); ++count;
     const stored = app.db.prepare('SELECT * FROM accounts').get();
     assert(!stored.password.includes(password)); ++count;
