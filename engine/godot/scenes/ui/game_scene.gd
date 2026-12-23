@@ -18,6 +18,7 @@ const L10n := preload("res://scenes/localization.gd")
 var _local_stock: BoardStock
 var _building := false
 var _pending_game := {}
+var _onboarding_busy := false
 
 
 func _ready() -> void:
@@ -27,11 +28,6 @@ func _ready() -> void:
 		get_tree().root.add_child.call_deferred(accounts)
 		await get_tree().process_frame
 	var accounts: AccountClient = get_tree().root.get_node("Accounts")
-	accounts.restored.connect(func():
-		for child in get_children():
-			if child is SetupScreen:
-				_show_setup.call_deferred(int(Time.get_unix_time_from_system()), child.current_page())
-				break)
 	var game_seed := int(Time.get_unix_time_from_system())
 	var players := 0
 	var mode := GameSetup.MODE_STANDARD
@@ -56,31 +52,54 @@ func _ready() -> void:
 		_start_game(GameScreen.player_ids_for(players), game_seed, mode, bots, teams, god)
 		return
 
-	# Первый запуск: профиля ещё нет — сначала создать его, потом спросить,
-	# нужно ли обучение, и только затем главное меню.
+	_show_account(game_seed)
+
+func _after_authentication(game_seed: int) -> void:
+	var accounts := AccountClient.current
+	if accounts == null or accounts.token == "" or accounts.restoring:
+		_show_account(game_seed)
+		return
 	if not PlayerProfile.has_local():
 		_show_first_profile(game_seed)
 		return
-
-	_show_setup(game_seed)
+	var cfg := ConfigFile.new()
+	cfg.load(PlayerProfile.path())
+	if String(cfg.get_value("onboarding", "stage", "complete")) != "complete":
+		_show_tutorial_offer(game_seed)
+	else:
+		_show_setup(game_seed)
 
 
 func _show_first_profile(game_seed: int) -> void:
 	_clear()
 	var profile := ProfileScreen.new(true)
-	profile.closed.connect(func(): _show_tutorial_offer(game_seed))
+	profile.closed.connect(func():
+		if _onboarding_busy: return
+		_onboarding_busy = true
+		var cfg := ConfigFile.new()
+		cfg.load(PlayerProfile.path())
+		cfg.set_value("onboarding", "stage", "tutorial")
+		PlayerProfile.save_cfg(cfg)
+		var synced := await AccountClient.current.flush()
+		_onboarding_busy = false
+		if synced: _show_tutorial_offer(game_seed)
+		else: L10n.bind(profile._saved_note, "lobby.raw", {"value":AccountClient.current.localized_note()}))
 	add_child(profile)
-	var sign_in := Button.new()
-	L10n.bind(sign_in, "account.existing")
-	sign_in.position = Vector2(12, 12)
-	sign_in.pressed.connect(func(): _show_account(game_seed))
-	add_child(sign_in)
 
 
 func _show_tutorial_offer(game_seed: int) -> void:
 	_clear()
 	var offer: Control = TutorialOfferScreen.new()
 	offer.answered.connect(func(wants: bool):
+		if _onboarding_busy: return
+		_onboarding_busy = true
+		var cfg := ConfigFile.new()
+		cfg.load(PlayerProfile.path())
+		cfg.set_value("onboarding", "stage", "complete")
+		PlayerProfile.save_cfg(cfg)
+		var synced := await AccountClient.current.flush()
+		_onboarding_busy = false
+		if not synced: return
 		if wants:
 			_show_setup(game_seed, SetupScreen.PAGE_HOW_TO_PLAY)
 		else:
@@ -92,6 +111,9 @@ func _show_tutorial_offer(game_seed: int) -> void:
 ## партия получает новый сид. page — какую страницу меню открыть (возврат
 ## из лобби — туда, откуда пришли; новичку — сразу обучение).
 func _show_setup(game_seed: int, page: String = SetupScreen.PAGE_ONLINE) -> void:
+	if AccountClient.current == null or AccountClient.current.token == "":
+		_show_account(game_seed)
+		return
 	_close_net()
 	PlayerProfile.seats = {}
 	BoardPanel.team_of = {}
@@ -114,7 +136,15 @@ func _show_setup(game_seed: int, page: String = SetupScreen.PAGE_ONLINE) -> void
 
 
 func _show_account(game_seed: int) -> void:
-	_show_setup(game_seed, SetupScreen.PAGE_PROFILE)
+	if AccountClient.current != null and AccountClient.current.token != "" and not AccountClient.current.restoring:
+		_after_authentication(game_seed)
+		return
+	_close_net()
+	_clear()
+	var screen := preload("res://scenes/ui/authentication_screen.gd").new()
+	screen.client = AccountClient.current
+	screen.authenticated.connect(func(): _after_authentication.call_deferred(game_seed))
+	add_child(screen)
 
 
 func _clear() -> void:

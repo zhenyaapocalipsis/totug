@@ -44,7 +44,7 @@ const PLACES := ["1ST", "2ND", "3RD", "4TH"]
 const UnderdarkBg := preload("res://scenes/ui/underdark_bg.gd")
 const GameSettings := preload("res://scenes/game_settings.gd")
 ## Вкладки обычного профиля; STATS первой и открыта сразу (владелец, 2026-09-28).
-const TABS: Array[String] = ["STATS", "EMBLEM", "CHAT", "COLLECTION"]
+const TABS: Array[String] = ["STATS", "EMBLEM", "CHAT", "COLLECTION", "ACCOUNT"]
 ## Высота прокрутки истории онлайн-партий (до PlayerProfile.HISTORY_MAX строк).
 const HISTORY_H := 200.0
 const GamesAnalysisPanel := preload("res://scenes/ui/games_analysis_panel.gd")
@@ -162,9 +162,7 @@ func _init(first_run: bool = false) -> void:
 		_account = preload("res://scenes/ui/account_screen.gd").new()
 		_account.client = AccountClient.current
 		_account.identity_changed.connect(func(): account_changed.emit())
-		_account.form_changed.connect(func(open: bool): _show_tab("ACCESS" if open else "STATS"))
 		col.add_child(_account)
-		col.add_child(HSeparator.new())
 		col.add_child(_stats)
 		_chat = _chat_page()
 		col.add_child(_chat)
@@ -489,12 +487,7 @@ func _save_name() -> void:
 ## page — STATS, EMBLEM, CHAT или COLLECTION.
 func _show_tab(page: String) -> void:
 	_page = page
-	if page != "ACCESS" and _account != null and is_instance_valid(_account._form):
-		_account._form.hide()
-		_account._password.clear()
-		_account._confirm.clear()
-		_account._refresh()
-	var pages := {"STATS": _stats, "EMBLEM": _look, "CHAT": _chat, "COLLECTION": _collection}
+	var pages := {"STATS": _stats, "EMBLEM": _look, "CHAT": _chat, "COLLECTION": _collection, "ACCOUNT": _account}
 	# Окно меню постоянного размера, страницы не выравниваются — каждая
 	# своей высоты, SAVE сразу под ней (всё компактно, 2026-10-06).
 	for key: String in pages:

@@ -1,4 +1,8 @@
 {
+  "account.quit": "Выйти из игры",
+  "profile.account_tab": "АККАУНТ",
+  "account.fresh_hint": "Создайте новый аккаунт. Затем выберите имя профиля, нарисуйте эмблему и пройдите обучение.",
+  "account.create_fresh": "Создать аккаунт",
   "account.title": "Учётная запись",
   "account.identity": "Вы вошли как {login}",
   "account.login": "Войти",

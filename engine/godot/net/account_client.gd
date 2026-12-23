@@ -196,6 +196,38 @@ func localized_note() -> String:
 func has_pending() -> bool:
 	return account_id != "" and _text(_profile_path(account_id)).sha256_text() != _synced_hash
 
+func has_legacy_import() -> bool:
+	var cfg := ConfigFile.new()
+	if cfg.load(_legacy_path) != OK or String(cfg.get_value("profile", "name", "")) == "": return false
+	var key := String(cfg.get_value("rating", "key", ""))
+	var receipt := ConfigFile.new()
+	receipt.load(storage_root + "imports.cfg")
+	if receipt.has_section_key("imports", key.sha256_text()): return false
+	var dir := DirAccess.open(storage_root)
+	if dir != null:
+		for id in dir.get_directories():
+			var cached := ConfigFile.new()
+			if _valid_id(id) and cached.load(_profile_path(id)) == OK and String(cached.get_value("rating", "key", "")) == key:
+				return false
+	return true
+
+func _retire_legacy(legacy_id: String) -> void:
+	var cfg := ConfigFile.new()
+	if cfg.load(_legacy_path) != OK: return
+	var key := String(cfg.get_value("rating", "key", ""))
+	if key == "" or key.sha256_text() != legacy_id: return
+	# Preserve any newer offline copy under its proven owner before retiring
+	# the unbound source. Never offer an account cache for another registration.
+	var receipt := ConfigFile.new()
+	receipt.load(storage_root + "imports.cfg")
+	receipt.set_value("imports", legacy_id, account_id)
+	if _write(storage_root + account_id + "/legacy-import.cfg", _text(_legacy_path)) != OK: return
+	if FileAccess.file_exists(_legacy_path + ".before_accounts") and _write(storage_root + account_id + "/legacy-before-accounts.cfg", _text(_legacy_path + ".before_accounts")) != OK: return
+	if FileAccess.file_exists(_legacy_resume) and not FileAccess.file_exists(NetSession.resume_path) and _write(NetSession.resume_path, _text(_legacy_resume)) != OK: return
+	if _write(storage_root + "imports.cfg", receipt.encode_to_text()) != OK: return
+	for target in [_legacy_path, _legacy_path + ".before_accounts"]:
+		if FileAccess.file_exists(target): DirAccess.remove_absolute(ProjectSettings.globalize_path(target))
+
 func _request(method: HTTPClient.Method, endpoint: String, body: Dictionary = {}) -> Dictionary:
 	if not configured(): return {"error": "Account service is not configured. Your current progress is safe on this PC."}
 	var request := HTTPRequest.new()
@@ -244,20 +276,25 @@ func sign_in(player_login: String, password: String, register: bool = false, rem
 			body.migration = {"legacy_key":String(cached.get_value("rating","key","")),
 				"base_revision":_revision,"collection":_collection_from_cfg(cached),"profile":_text(_profile_path(account_id))}
 	if register:
-		if account_id != "":
-			_busy = false
-			note = "This profile already has an account. Sign in."
-			changed.emit()
-			return false
-		body.legacy_key = PlayerProfile.key()
-		body.profile = _text(PlayerProfile.path())
-		# Preserve the complete original bytes, including collection, key and stats.
-		var backup := PlayerProfile.path() + ".before_accounts"
-		if not FileAccess.file_exists(backup) and _write(backup, body.profile) != OK:
-			_busy = false
-			note = "Could not back up the existing profile. Registration stopped."
-			changed.emit()
-			return false
+		if has_legacy_import():
+			var legacy := ConfigFile.new()
+			legacy.load(_legacy_path)
+			var key := String(legacy.get_value("rating", "key", ""))
+			if key == "":
+				key = Crypto.new().generate_random_bytes(16).hex_encode()
+				legacy.set_value("rating", "key", key)
+				if _write(_legacy_path, legacy.encode_to_text()) != OK:
+					_busy = false
+					return false
+			body.legacy_key = key
+			body.profile = _text(_legacy_path)
+		else:
+			body.legacy_key = Crypto.new().generate_random_bytes(16).hex_encode()
+			var fresh := ConfigFile.new()
+			fresh.set_value("rating", "key", body.legacy_key)
+			fresh.set_value("profile", "name", "")
+			fresh.set_value("onboarding", "stage", "profile")
+			body.profile = fresh.encode_to_text()
 	var reply := await _request(HTTPClient.METHOD_POST, "/v1/register" if register else "/v1/login", body)
 	var success := false
 	if reply.has("error"):
@@ -268,8 +305,6 @@ func sign_in(player_login: String, password: String, register: bool = false, rem
 			_remember = body.remember
 			_resume_token = ""
 			if not _remember_session(): note = "Signed in. Automatic sign-in could not be saved on this PC."
-		if success and register and FileAccess.file_exists(_legacy_resume):
-			_write(NetSession.resume_path, _text(_legacy_resume))
 	_busy = false
 	if success and FileAccess.file_exists(_pending_path()): await _recover_operation()
 	changed.emit()
@@ -316,6 +351,7 @@ func _activate(reply: Dictionary) -> bool:
 		note = "Signed in, but account settings could not be saved. Keep this window open."
 	else:
 		note = "Signed in. Existing progress preserved." if not pending else "Signed in. Local progress is waiting to sync."
+		_retire_legacy(String(reply.get("legacy_id", "")))
 	return true
 
 func flush() -> bool:

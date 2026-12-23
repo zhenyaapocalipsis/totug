@@ -1,5 +1,7 @@
 # Accounts-3 — authentication inside Profile and remembered Windows login
 
+Historical presentation: superseded by [Accounts-4 flow](FLOW.md).
+
 The main menu has a single Profile destination. Its account header offers
 separate sign-in and registration forms; existing local account caches offer
 sign-in only. Registration explains that the current progress is retained.

@@ -6,6 +6,8 @@ signal closed
 signal identity_changed
 signal form_changed(open: bool)
 var client: AccountClient
+var authentication := false
+var _cancel: Button
 var _login: LineEdit
 var _password: LineEdit
 var _confirm: LineEdit
@@ -62,7 +64,8 @@ func _ready() -> void:
 	var actions := HBoxContainer.new()
 	_form.add_child(actions)
 	_submit = _button(actions, "account.login", _authenticate)
-	_button(actions, "account.cancel", close_form)
+	_cancel = _button(actions, "account.cancel", close_form)
+	_cancel.visible = false
 	_login.text_submitted.connect(func(_text: String): _password.grab_focus())
 	_password.text_submitted.connect(func(_text: String):
 		if _register: _confirm.grab_focus()
@@ -123,19 +126,21 @@ func close_form() -> void:
 
 func _update_mode() -> void:
 	_confirm_row.visible = _register
-	L10n.bind(_hint, "account.register_hint" if _register else "account.login_hint")
-	L10n.bind(_submit, "account.create" if _register else "account.login")
+	var importing := client != null and client.has_legacy_import()
+	L10n.bind(_hint, ("account.register_hint" if importing else "account.fresh_hint") if _register else "account.login_hint")
+	L10n.bind(_submit, ("account.create" if importing else "account.create_fresh") if _register else "account.login")
 
 func _refresh() -> void:
 	if _status == null: return
 	var signed := client != null and client.token != "" and not client.restoring
 	_identity.text = L10n.text("account.identity", {"login":client.login}) if signed else L10n.text("account.title")
 	_status.text = client.status_text() if client != null else L10n.text("account.local")
-	_guest_actions.visible = not signed
-	_register_button.visible = client == null or client.account_id == ""
+	_guest_actions.visible = authentication and not signed
+	_register_button.visible = true
 	_login_button.set_pressed_no_signal(_form.visible and not _register)
 	_register_button.set_pressed_no_signal(_form.visible and _register)
 	_logout.visible = signed
+	if not authentication: _form.hide()
 	_note.text = client.localized_note() if client != null else ""
 	_note.visible = _note.text != "" and (_form.visible or client == null or client.token == "" or client.note == "Signed in. Automatic sign-in could not be saved on this PC.")
 	for button in _actions: button.disabled = _working or client == null or not client.configured() or client.restoring

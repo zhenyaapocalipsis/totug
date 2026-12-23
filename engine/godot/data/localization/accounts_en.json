@@ -1,4 +1,8 @@
 {
+  "account.quit": "Exit game",
+  "profile.account_tab": "ACCOUNT",
+  "account.fresh_hint": "Create a new account. Next, choose a profile name, draw an emblem and try the tutorial.",
+  "account.create_fresh": "Create account",
   "account.title": "Account",
   "account.identity": "Signed in as {login}",
   "account.login": "Sign in",
