@@ -3261,20 +3261,20 @@ func test_card_ban_lobby() -> void:
 	check_eq(four.ban_order, lap4 + back4, "RANDOM 4: от первого по очереди хода к последнему, потом обратно")
 	room.deal(77)
 	check_eq(room.server.state.turn_order, room.turn_order, "с банами очередь хода та же, по которой банили")
-	# Сид, где баны (меньше карт рынка) сдвинули бы жребий очереди хода.
+	# Проверяем заданную очередь напрямую: случайная раздача не обязана
+	# менять её после банов на каком-либо ограниченном наборе сидов.
 	var ids4b: Array[String] = ["red", "blue", "green", "purple"]
-	var shifted := -1
-	for s in range(1, 200):
-		var p0 := GameSetup.new_game(ids4b, s, [], false, true, true, GameSetup.MODE_RANDOM_4)
-		var bans_s: Array = [String(p0.market.display[0]), String(p0.market.display[1])]
-		var p1 := GameSetup.new_game(ids4b, s, [], false, true, true, GameSetup.MODE_RANDOM_4, false, [], bans_s)
-		if p1.turn_order != p0.turn_order:
-			shifted = s
-			var p2 := GameSetup.new_game(ids4b, s, [], false, true, true, GameSetup.MODE_RANDOM_4, false, [], bans_s,
-				p0.turn_order)
-			check_eq(p2.turn_order, p0.turn_order, "очередь из лобби банов не сдвигается банами (сид %d)" % s)
-			break
-	check(shifted > 0, "нашёлся сид, где без передачи очереди баны её сдвигают")
+	var p0 := GameSetup.new_game(ids4b, 1, [], false, true, true, GameSetup.MODE_RANDOM_4)
+	var bans_s: Array = [String(p0.market.display[0]), String(p0.market.display[1])]
+	var p1 := GameSetup.new_game(ids4b, 1, [], false, true, true, GameSetup.MODE_RANDOM_4, false, [], bans_s)
+	var p2 := GameSetup.new_game(ids4b, 1, [], false, true, true, GameSetup.MODE_RANDOM_4, false, [], bans_s,
+		p0.turn_order)
+	check_eq(p2.turn_order, p0.turn_order, "очередь из лобби банов не сдвигается банами")
+	var agreed_order: Array[String] = p1.turn_order.duplicate()
+	agreed_order.reverse()
+	var p3 := GameSetup.new_game(ids4b, 1, [], false, true, true, GameSetup.MODE_RANDOM_4, false, [], bans_s,
+		agreed_order)
+	check_eq(p3.turn_order, agreed_order, "заданная очередь заменяет случайную очередь раздачи с банами")
 	var market: Array = room.server.state.market.deck + room.server.state.market.display
 	check(not pool.any(func(c): return market.has(c)), "все копии забаненных карт ушли из рынка")
 	var removed := 0
@@ -6171,7 +6171,7 @@ func test_piltover_zaun() -> void:
 	TurnEngine.start_turn(state, "red")
 	EffectResolver.new().apply(ShadowCards._AddFlag.new("focus_extra"), "red", state)
 	red.deck.hand.clear()
-	red.deck.hand.append("49210")  # Ambition в руке
+	red.deck.hand.append("49220")  # Trobriand: Ambition в руке
 	red.influence = 0
 	_play_with(state, "49204")
 	check_eq(red.influence, 4, "Animated Chained Library с повтором Focus: дважды по +2 Influence")
@@ -6182,7 +6182,7 @@ func test_piltover_zaun() -> void:
 	var rc := _play_with(state, "49208")
 	check(rc.is_waiting() and rc.pending.choice_type == "choose_option", "Spirit Statue Mascot без Focus: выбор одного")
 	red.deck.hand.clear()
-	red.deck.hand.append("49210")
+	red.deck.hand.append("49220")  # Trobriand: Ambition в руке
 	red.influence = 0
 	var rc2 := _play_with(state, "49208")
 	check_eq(red.influence, 2, "с Ambition в руке: +2 Influence сразу")
