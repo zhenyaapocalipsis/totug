@@ -39,6 +39,8 @@ func _initialize() -> void:
 	room.ids = ids
 	room.game_seed = 4711
 	room.board_seed = 1257878398
+	var bank: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/board/fixed_bank/4_1257878398.json"))
+	room.cached_board = {"schematic": bank.schematic}
 	room.server = GameServer.new(GameSetup.new_game(ids, room.game_seed, [], false, true, true, room.mode, false, [], [], [], room.board_seed))
 	net._save_room(room)
 	check(int(GameJournal.load_game("CURRENT", dir).header.protocol) == 54, "new journals record protocol")
