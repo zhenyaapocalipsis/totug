@@ -169,8 +169,9 @@ const RANDOM_MARKET := 29
 ## Protocol 49 introduced the current bank and independent board seed.
 ## Protocol 50 only stores its drawing in the replay; the game rules match.
 const BANK_PROTOCOL := 49
+## Protocol 54 changed card aspects and copy counts; older seeds use other deals.
 static func same_rules(protocol: int, _teams: bool = false, _mode: String = "") -> bool:
-	return protocol in [BANK_PROTOCOL, 50, 51, NetSession.PROTOCOL]
+	return protocol == NetSession.PROTOCOL
 
 
 ## Version 49 stored the bank seed, but not the drawing. Read that exact

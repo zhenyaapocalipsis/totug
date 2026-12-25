@@ -69,18 +69,13 @@ func _run() -> void:
 	var file := ReplayBook.save(header, [], dir)
 	var replay := ReplayBook.load_replay(file, dir)
 	check(ReplayBook.same_version(replay), "current replay available")
-	for version in [47, 48, NetSession.PROTOCOL + 1]:
+	for version in [47, 48, 49, 50, 51, 52, 53, NetSession.PROTOCOL + 1]:
 		check(not ReplayBook.same_rules(version), "incompatible protocol rejected: %d" % version)
 	var yesterday := replay.duplicate(true)
 	yesterday.header.protocol = 49
 	yesterday.header.erase("board_schematic")
-	check(ReplayBook.same_version(yesterday), "protocol 49 remains available")
+	check(not ReplayBook.same_version(yesterday), "old card rules cannot replay with the new card data")
 	check(JSON.stringify(ReplayBook.board_drawing(yesterday)) == JSON.stringify(bank.schematic), "protocol 49 loads its exact bank drawing")
-	var legacy_screen := GameScreen.new(0, [], [], GameSetup.MODE_STANDARD, {"replay": yesterday})
-	root.add_child(legacy_screen)
-	check(legacy_screen._board_panel._schematic_on(), "protocol 49 displays the game board")
-	check(legacy_screen.server.state.market.display == state.market.display, "protocol 49 preserves the original deal")
-	legacy_screen.free()
 	var missing := yesterday.duplicate(true)
 	missing.header.board_seed = -1
 	check(ReplayBook.board_drawing(missing).is_empty(), "missing bank entry is never replaced with another board")

@@ -88,7 +88,7 @@ const SERVER_PORT := 7780
 const DEFAULT_SERVER := "129.101.123.70"
 ## Меняется при любой несовместимой правке сети или правил: сервер и игроки
 ## должны играть одной версией.
-const PROTOCOL := 53  # Room-owned reconnect clocks and corrected card replacement rules.
+const PROTOCOL := 54  # Balanced card aspects and half-deck copy counts.
 const EconomyRewards := preload("res://net/economy_rewards.gd")
 const AccountTickets := preload("res://net/account_tickets.gd")
 var account_tickets := AccountTickets.new()
@@ -347,6 +347,9 @@ func _load_saved_rooms() -> void:
 	for code in GameJournal.list_codes(saves_dir):
 		var saved := GameJournal.load_game(code, saves_dir)
 		if saved.is_empty():
+			continue
+		if int((saved["header"] as Dictionary).get("protocol", -1)) != PROTOCOL:
+			_log("room %s kept on disk: incompatible saved rules" % code)
 			continue
 		var room := GameRoom.restore(saved["header"], saved["intents"])
 		if room.server.state.game_over:
@@ -1263,6 +1266,7 @@ func _deliver(room: GameRoom, board: Dictionary, views: Dictionary) -> void:
 ## целиком перезаписывается, как RatingBook.save().
 func _save_room(room: GameRoom) -> void:
 	GameJournal.save(room.code, {
+		"protocol": PROTOCOL,
 		"code": room.code,
 		"ids": room.ids,
 		"mode": room.mode,
