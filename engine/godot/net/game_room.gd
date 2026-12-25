@@ -32,6 +32,8 @@ var rated := false
 ## Партию собрал поиск игры (NetSession._match): за неё дают награду
 ## (SkinCollection.reward_for_place), за комнаты по коду — нет.
 var matched := false
+## Casual matchmaking has neither a clock nor bans and never changes ratings.
+var casual := false
 ## Предпочтительные баны игроков поиска игры — полуколоды, которых рынок по
 ## возможности избегает (GameSetup.pick_half_decks).
 var banned: Array[String] = []
@@ -135,7 +137,7 @@ func sync_clock() -> void:
 
 
 func tick_clock(delta: float) -> void:
-	if not in_play() or board_task >= 0:
+	if casual or not in_play() or board_task >= 0:
 		return
 	sync_clock()
 	if is_paused():
@@ -149,7 +151,8 @@ func tick_clock(delta: float) -> void:
 func timed_view(pid: String) -> Dictionary:
 	sync_clock()
 	var view := StateView.for_player_with_pending(server.state, pid, server.resolver.pending)
-	view["clock"] = {"player": clock_player, "left": clock_left, "decision_left": clock_decision_left}
+	view["clock"] = {"player": clock_player, "left": clock_left, "decision_left": clock_decision_left, "enabled": not casual}
+	view["casual"] = casual
 	return view
 
 
@@ -279,6 +282,8 @@ static func has_bans(room_mode: String) -> bool:
 ## ходить), второй — обратно; в каждом круге в полуколоде можно забанить
 ## только одну карту (locked_decks).
 func begin_bans(seed_value: int, layout_seed:Variant=null) -> void:
+	if casual:
+		return
 	ban_phase = true
 	ban_seed = seed_value
 	board_seed = layout_seed
@@ -549,6 +554,7 @@ static func restore(header: Dictionary, intents: Array) -> GameRoom:
 	room.accounts = (header.get("accounts", {}) as Dictionary).duplicate(true)
 	room.keys = (header.get("keys", {}) as Dictionary).duplicate(true)
 	room.matched = bool(header.get("matched", false))
+	room.casual = bool(header.get("casual", false))
 	for deck in (header.get("banned", []) as Array):
 		room.banned.append(String(deck))
 	for cid in (header.get("card_bans", []) as Array):

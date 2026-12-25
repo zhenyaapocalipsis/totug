@@ -5003,7 +5003,8 @@ func _check_profile_backfill(header: Dictionary, log: Array, ids: Array[String])
 func test_replay_book() -> void:
 	section("реплеи: запись партии и пересборка по ходам")
 	for old_protocol in range(NetSession.PROTOCOL):
-		check(not ReplayBook.same_rules(old_protocol), "старый протокол %d недоступен" % old_protocol)
+		check(ReplayBook.same_rules(old_protocol) == (old_protocol >= ReplayBook.RULES_PROTOCOL),
+			"протокол %d доступен только с совместимыми правилами" % old_protocol)
 	check(not ReplayBook.same_rules(NetSession.PROTOCOL + 1), "будущий протокол недоступен")
 	var dir := "user://replay_test/"
 	for name in ReplayBook.list(dir):

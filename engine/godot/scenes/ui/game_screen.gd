@@ -2379,6 +2379,9 @@ func _process(delta: float) -> void:
 		if last_round:
 			Sfx.play("last_round")
 		_last_round_label.visible = last_round
+	if not bool((_view.get("clock", {}) as Dictionary).get("enabled", true)):
+		_timer_label.text = "--:--"
+		return
 	var pending: Dictionary = _view.get("pending_decision", {})
 	if current != _timed_player:
 		_timed_player = current

@@ -170,6 +170,12 @@ var _hotseat_note: Label
 var _match_count: int = GameScreen.MIN_PLAYERS
 ## SEARCH 2V2 (этап Team-5).
 var _match_teams := false
+var _match_casual := false
+var _online_market: Label
+var _online_rules: Label
+var _ban_panel: Control
+var _ban_hint: Label
+var _ban_boxes: Array[CheckBox] = []
 ## LOBBY: войти к друзьям (иначе — своя игра), своя игра — напрямую по IP
 ## (иначе через сервер с кодом комнаты), вход — по IP (иначе по коду).
 var _lobby_join := false
@@ -407,7 +413,7 @@ func _build_play() -> Control:
 	right.add_theme_constant_override("separation", 2)
 	row.add_child(right)
 	# Содержимое раздела — по центру окна (владелец, 2026-10-06).
-	var centre := CenterContainer.new()
+	var centre := MarginContainer.new()
 	centre.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	right.add_child(centre)
 	_col = VBoxContainer.new()
@@ -434,6 +440,8 @@ func _build_play() -> Control:
 
 func _show_section(section: String) -> void:
 	_section = section
+	_col.size_flags_horizontal = Control.SIZE_EXPAND_FILL if section == PAGE_ONLINE else Control.SIZE_SHRINK_CENTER
+	_col.size_flags_vertical = Control.SIZE_EXPAND_FILL if section == PAGE_ONLINE else Control.SIZE_SHRINK_CENTER
 	for key: String in _section_buttons:
 		(_section_buttons[key] as Button).set_pressed_no_signal(key == section)
 	if _learn != null:
@@ -465,71 +473,133 @@ func _set_action(text: String, action: Callable) -> void:
 	_action_call = action
 
 
-## Поиск игры: случайные соперники, выбрать можно только, на сколько человек
-## стол; режим маркета от него зависит (NetSession.match_mode).
+## World chat on the left; player count, match type and bans on the right.
+## Market composition still depends on table size (NetSession.match_mode).
 func _build_online() -> void:
-	_add_dim("Play with random people who are looking for a game too.")
-	var market := _add_dim(_match_market_text())
-	_col.add_child(HSeparator.new())
+	var row := HBoxContainer.new()
+	row.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	row.add_theme_constant_override("separation", 8)
+	_col.add_child(row)
+	var chat_panel := PanelContainer.new()
+	chat_panel.add_theme_stylebox_override("panel", GameScreen.zone_style(6))
+	chat_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(chat_panel)
+	chat_panel.add_child(preload("res://scenes/ui/world_chat_panel.gd").new(presence))
+	var options := VBoxContainer.new()
+	options.custom_minimum_size.x = 280
+	options.add_theme_constant_override("separation", 6)
+	row.add_child(options)
+	var players := _online_card(options, "online.players")
 	var counts: Array = []
 	var group := ButtonGroup.new()
 	for count in GameScreen.AVAILABLE_PLAYER_COUNTS:
-		var b := _toggle(str(count), group, count == _match_count and not _match_teams, 24)
+		var b := _toggle(str(count), group, count == _match_count and not _match_teams, 42)
 		b.pressed.connect(func():
 			_match_count = count
 			_match_teams = false
-			market.text = _match_market_text())
+			_refresh_online_options())
 		counts.append(b)
-	# SEARCH 2V2 (этап Team-5): своя очередь, рейтинг 2v2.
-	if TEAMS_ENABLED:
-		counts.append(_search_duo(group, market))
-	_col.add_child(_heading("PLAYERS"))
-	_col.add_child(_row(counts))
-	_add_dim("The game starts as soon as the table is full.")
-	_add_ban_choice()
-	# Незаконченная онлайн-партия (игру закрыли или она упала) — вернуться в неё.
+	players.add_child(_row(counts))
+	_online_market = Label.new()
+	_online_market.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	players.add_child(_online_market)
+	var modes := _online_card(options, "online.match_type")
+	group = ButtonGroup.new()
+	var ranked := _toggle("", group, not _match_casual, 124)
+	L10n.bind(ranked, "online.ranked")
+	var casual := _toggle("", group, _match_casual, 124)
+	L10n.bind(casual, "online.casual")
+	ranked.pressed.connect(func(): _match_casual = false; _refresh_online_options())
+	casual.pressed.connect(func(): _match_casual = true; _refresh_online_options())
+	modes.add_child(_row([ranked, casual]))
+	_online_rules = Label.new()
+	_online_rules.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_online_rules.add_theme_color_override("font_color", PixelTheme.TEXT_DIM)
+	modes.add_child(_online_rules)
+	var bans := _online_card(options, "online.ban_title")
+	_ban_panel = bans
+	_add_ban_choice(bans, 2, 128)
+	var spacer := Control.new()
+	spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	options.add_child(spacer)
+	var note := Label.new()
+	note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	note.add_theme_color_override("font_color", PixelTheme.TEXT_DIM)
+	L10n.bind(note, "online.auto_start")
+	options.add_child(note)
+	_refresh_online_options()
 	if not NetSession.saved_game().is_empty():
 		_col.add_child(HSeparator.new())
-		_add_dim("Your online game is not over yet.")
 		var back := _button("RETURN TO GAME", func(): online_requested.emit("resume", 0, "", ""))
-		back.custom_minimum_size = SIDE_BUTTON
 		_col.add_child(back)
 	_set_action("SEARCH", func():
 		online_requested.emit("find", _match_count, NetSession.match_mode(_match_count), ""))
+
+
+func _online_card(parent: Control, key: String) -> VBoxContainer:
+	var panel := PanelContainer.new()
+	panel.add_theme_stylebox_override("panel", GameScreen.zone_style(6))
+	parent.add_child(panel)
+	var col := VBoxContainer.new()
+	col.add_theme_constant_override("separation", 4)
+	panel.add_child(col)
+	var title := Label.new()
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title.add_theme_color_override("font_color", PixelTheme.GOLD)
+	L10n.bind(title, key)
+	col.add_child(title)
+	return col
+
+
+func _refresh_online_options() -> void:
+	L10n.bind(_online_market, "online.market", {"mode": mode_message(NetSession.match_mode(_match_count))})
+	L10n.bind(_online_rules, "online.casual_note" if _match_casual else "online.ranked_note")
+	for box: CheckBox in _ban_boxes:
+		box.disabled = _match_casual
+	_ban_panel.modulate.a = 0.45 if _match_casual else 1.0
+	L10n.bind(_ban_hint, "online.no_bans" if _match_casual else "online.ban_hint")
+
+
+func wants_casual(kind: String) -> bool:
+	return kind == "find" and _match_casual
 
 
 ## Предпочтительный бан: одна полуколода, карт которой игрок не хочет в рынке.
 ## Выбор сразу пишется в профиль (PlayerProfile.save_ban) и уходит с поиском.
 ## Таблица с галочками (владелец, 2026-10-15): отметить можно одну колоду,
 ## снять галочку — без бана. Наведение — подсказка, в чём фишка колоды.
-func _add_ban_choice() -> void:
-	_col.add_child(_heading("BAN A HALF-DECK"))
+func _add_ban_choice(parent: VBoxContainer, columns: int, width: float) -> void:
+	_ban_boxes.clear()
 	var current := PlayerProfile.ban()
 	var grid := GridContainer.new()
-	grid.columns = BAN_PER_ROW
-	grid.add_theme_constant_override("h_separation", 8)
+	grid.columns = columns
+	grid.add_theme_constant_override("h_separation", 4)
 	grid.add_theme_constant_override("v_separation", 1)
 	var centre := CenterContainer.new()
 	centre.add_child(grid)
-	_col.add_child(centre)
-	var boxes: Array[CheckBox] = []
+	parent.add_child(centre)
 	for deck: String in ban_choices():
 		var box := CheckBox.new()
 		bind_deck_title(box, deck)
 		box.clip_text = true
 		box.button_pressed = deck == current
 		box.focus_mode = Control.FOCUS_NONE
-		box.custom_minimum_size.x = BAN_BUTTON
+		box.custom_minimum_size.x = width
+		box.set_meta("half_deck", deck)
 		L10n.bind(box, "setup.deck_tip_" + deck, {}, "tooltip_text")
-		box.toggled.connect(func(on: bool):
-			if on:
-				for other in boxes:
-					if other != box:
-						other.set_pressed_no_signal(false)
-			PlayerProfile.save_ban(deck if on else ""))
-		boxes.append(box)
+		box.toggled.connect(_toggle_ban.bind(deck))
+		_ban_boxes.append(box)
 		grid.add_child(box)
-	_add_dim("Its cards stay out of the market if the table allows it.")
+	_ban_hint = _add_dim_to(parent, "")
+	_ban_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_ban_hint.custom_minimum_size = Vector2(260, 24)
+
+
+func _toggle_ban(on: bool, deck: String) -> void:
+	if on:
+		for box: CheckBox in _ban_boxes:
+			box.set_pressed_no_signal(String(box.get_meta("half_deck")) == deck)
+	PlayerProfile.save_ban(deck if on else "")
 
 
 ## Полуколоды, которые можно забанить, в порядке вкладок коллекции.

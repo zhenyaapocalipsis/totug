@@ -42,6 +42,8 @@ func _init(session: NetSession = null) -> void:
 	add_theme_constant_override("separation", 2)
 	_counts = _label("", PixelTheme.GOLD)
 	_counts.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	# Population now lives above world chat in PLAY > ONLINE.
+	_counts.hide()
 	add_child(_counts)
 	# Что показать: игроков по рейтингу или мировые рекорды стола на 2/3/4.
 	var modes := HBoxContainer.new()

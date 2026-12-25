@@ -58,17 +58,19 @@ var _dealing_dots: Label
 var _dealing_time := 0.0
 ## Лобби банов (этап Ban-1): висит поверх лобби, пока стол поиска банит карты.
 var _bans: BanPanel
+var _casual := false
 
 
 ## address — код комнаты (join_code) или IP хоста (join_ip), набранные в
 ## главном меню: с ним вход начинается сразу.
 func _init(net: NetSession, kind: String, player_count: int = 2, mode: String = "",
-		address: String = "", invite: String = "", teams: bool = false) -> void:
+		address: String = "", invite: String = "", teams: bool = false, casual: bool = false) -> void:
 	_net = net
 	_kind = kind
 	_count = player_count
 	_mode = mode
 	_teams = teams
+	_casual = casual
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	theme = PixelTheme.theme()
 	add_child(UnderdarkBg.make())
@@ -199,6 +201,9 @@ func _build_server_part(col: VBoxContainer) -> void:
 		_description(col, "lobby.description", _mode)
 	elif _kind == "find":
 		_description(col, "lobby.description_find", NetSession.match_mode(_count))
+		var rules := Label.new()
+		L10n.bind(rules, "online.casual_note" if _casual else "online.ranked_note")
+		col.add_child(rules)
 	var server_row := _row(col)
 	server_row.add_child(_dim("SERVER"))
 	_server_edit = LineEdit.new()
@@ -294,7 +299,7 @@ func _on_go() -> void:
 			if _kind == "create":
 				err = _net.create_room(server, NetSession.SERVER_PORT, _count, _mode, _teams)
 			elif _kind == "find":
-				err = _net.find_match(server, NetSession.SERVER_PORT, _count, _teams, PlayerProfile.ban())
+				err = _net.find_match(server, NetSession.SERVER_PORT, _count, _teams, "" if _casual else PlayerProfile.ban(), _casual)
 			else:
 				var code := _code_edit.text.strip_edges().to_upper()
 				if code.length() != NetSession.CODE_LENGTH:
@@ -447,7 +452,7 @@ func _on_lobby_changed(joined: Array, needed: int, code: String, owner_seat: Str
 	if _kind == "find":
 		# Стол собрал сервер, он же и раздаёт — START не нужен.
 		_start_button.visible = false
-		L10n.bind(_status, "lobby.found_bans" if GameRoom.has_bans(NetSession.match_mode(needed)) else "lobby.found_dealing")
+		L10n.bind(_status, "lobby.found_bans" if not _casual and GameRoom.has_bans(NetSession.match_mode(needed)) else "lobby.found_dealing")
 		return
 	var i_start := owner_seat == _net.seat
 	_start_button.visible = i_start

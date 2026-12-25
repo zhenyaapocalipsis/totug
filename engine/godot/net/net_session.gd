@@ -41,6 +41,8 @@ signal bans_changed(view: Dictionary)
 signal match_cancelled(gone: String)
 signal result_received(err: int, events: Array, view: Dictionary)
 signal chat_received(seat: String, text: String)
+signal world_chat_received(messages: Array, translation_available: bool)
+signal world_chat_rejected(reason: String)
 ## Пинг игрока (Tab): зона экрана и точка в ней (PING_ZONES).
 signal ping_received(seat: String, zone: String, pos: Vector2)
 signal player_left(seat: String)
@@ -88,7 +90,7 @@ const SERVER_PORT := 7780
 const DEFAULT_SERVER := "129.101.123.70"
 ## Меняется при любой несовместимой правке сети или правил: сервер и игроки
 ## должны играть одной версией.
-const PROTOCOL := 54  # Balanced card aspects and half-deck copy counts.
+const PROTOCOL := 55  # Separate casual queues and translated world chat.
 const EconomyRewards := preload("res://net/economy_rewards.gd")
 const AccountTickets := preload("res://net/account_tickets.gd")
 var account_tickets := AccountTickets.new()
@@ -109,11 +111,12 @@ static func match_mode(player_count: int) -> String:
 ## Очередь поиска 2 на 2 (этап Team-5) отдельно от обычной на четверых: ключ
 ## очереди = размер стола + TEAM_QUEUE (размер — остаток от деления).
 const TEAM_QUEUE := 10
+const CASUAL_QUEUE := 100
 
 
-static func queue_key(player_count: int, teams: bool) -> int:
+static func queue_key(player_count: int, teams: bool, casual: bool = false) -> int:
 	var size := clampi(player_count, GameRoom.MIN_PLAYERS, GameRoom.MAX_PLAYERS)
-	return size + (TEAM_QUEUE if teams else 0)
+	return size + (TEAM_QUEUE if teams else 0) + (CASUAL_QUEUE if casual else 0)
 
 
 const MAX_ROOMS := 64
@@ -218,6 +221,13 @@ var ignore_refusal := false
 ## Выделенный сервер: чья учётная запись за каким подключением (друзья: кто
 ## в сети, кому доставить заявку, сообщение, приглашение).
 var peer_account: Dictionary = {}
+const WorldChat := preload("res://net/world_chat.gd")
+var _world: WorldChat
+var _world_subscribers: Dictionary = {}
+var _world_sent_at: Dictionary = {}
+var _world_subscribed_at: Dictionary = {}
+var world_messages: Array = []
+var world_translation_available := false
 var _lan_code := ""
 ## Что отправить серверу, как только связь установится (вход или создание).
 var _on_connected: Callable
@@ -348,7 +358,7 @@ func _load_saved_rooms() -> void:
 		var saved := GameJournal.load_game(code, saves_dir)
 		if saved.is_empty():
 			continue
-		if int((saved["header"] as Dictionary).get("protocol", -1)) != PROTOCOL:
+		if not ReplayBook.same_rules(int((saved["header"] as Dictionary).get("protocol", -1))):
 			_log("room %s kept on disk: incompatible saved rules" % code)
 			continue
 		var room := GameRoom.restore(saved["header"], saved["intents"])
@@ -392,12 +402,12 @@ func create_room(address: String, port: int, player_count: int, mode: String, te
 ## Клиент: встать в очередь поиска игры на player_count человек. Профиль идёт
 ## прямо с просьбой: комнаты ещё нет, и _profile_up её бы не нашёл.
 ## ban — полуколода, которую игрок не хочет видеть в рынке ("" — без бана).
-func find_match(address: String, port: int, player_count: int, teams: bool = false, ban: String = "") -> int:
+func find_match(address: String, port: int, player_count: int, teams: bool = false, ban: String = "", casual: bool = false) -> int:
 	_remember_server(address, port)
 	return _connect(address, port, func():
 		var p := PlayerProfile.clean(profile)
 		_queue.rpc_id(1, PROTOCOL, player_count, p["name"], p["emblem"], p["back"], _client_key(), p["shader"], p["arts"], p["favourite"],
-			p["colour"], teams, ban))
+			p["colour"], teams, ban, casual))
 
 
 ## Комнату на сервере завели не по коду (CREATE ROOM, поиск игры) — её код
@@ -510,6 +520,15 @@ func _connect(address: String, port: int, then: Callable) -> int:
 
 
 func close() -> void:
+	if _world != null:
+		remove_child(_world)
+		_world.queue_free()
+		_world = null
+	_world_subscribers.clear()
+	_world_sent_at.clear()
+	_world_subscribed_at.clear()
+	world_messages.clear()
+	world_translation_available = false
 	_connection_ticket = ""
 	account_tickets.bound.clear()
 	_account_credentials.clear()
@@ -812,7 +831,7 @@ func _create(version: int, player_count: int, mode: String, teams: bool) -> void
 ## Поиск игры: встать в очередь на player_count человек (только выделенный сервер).
 @rpc("any_peer", "call_remote", "reliable")
 func _queue(version: int, player_count: int, player_name: String, emblem: String, back: String,
-		key: String, shader: String, arts: String, favourite: String, colour: String, teams: bool, ban: String) -> void:
+		key: String, shader: String, arts: String, favourite: String, colour: String, teams: bool, ban: String, casual: bool = false) -> void:
 	if not dedicated:
 		return
 	var peer := multiplayer.get_remote_sender_id()
@@ -825,14 +844,14 @@ func _queue(version: int, player_count: int, player_name: String, emblem: String
 	if not _name_free(peer, player_name, key):
 		return
 	# Очередь: ключ — размер стола, у 2 на 2 своя (queue_key).
-	var needed := queue_key(GameRoom.MAX_PLAYERS if teams else player_count, teams)
+	var needed := queue_key(GameRoom.MAX_PLAYERS if teams else player_count, teams, casual)
 	var line: Array = queues.get(needed, [])
 	line.append(peer)
 	queues[needed] = line
 	queued[peer] = {"needed": needed, "name": player_name, "emblem": emblem, "back": back, "key": key, "shader": shader, "arts": arts,
 		"favourite": favourite,
 		"colour": PlayerProfile.clean_colour(colour),
-		"ban": ban if GameSetup.available_half_decks().has(ban) else ""}
+		"ban": ban if not casual and GameSetup.available_half_decks().has(ban) else ""}
 	_log("queue %d: %d waiting" % [needed, line.size()])
 	# Сервер забит комнатами — стоят дальше; следующий пришедший проверит снова.
 	if line.size() >= needed % TEAM_QUEUE and rooms.size() < MAX_ROOMS:
@@ -842,11 +861,12 @@ func _queue(version: int, player_count: int, player_name: String, emblem: String
 
 ## Первые needed из очереди садятся за новый стол, и партия сразу раздаётся.
 func _match(needed: int) -> void:
-	var teams := needed >= TEAM_QUEUE
+	var teams := needed % CASUAL_QUEUE >= TEAM_QUEUE
 	var size := needed % TEAM_QUEUE
 	var line: Array = queues[needed]
 	var room := _new_room(size, match_mode(size), teams)
 	room.matched = true
+	room.casual = needed >= CASUAL_QUEUE
 	# Сначала рассадка по любимым цветам (кто раньше встал в очередь, тому и
 	# цвет), профили — когда места уже окончательные.
 	var batch: Array = line.slice(0, size)
@@ -857,7 +877,7 @@ func _match(needed: int) -> void:
 		var q: Dictionary = queued[peer]
 		queued.erase(peer)
 		var ban := String(q.get("ban", ""))
-		if ban != "" and not room.banned.has(ban):
+		if not room.casual and ban != "" and not room.banned.has(ban):
 			room.banned.append(ban)
 		_set_profile(room, String(room.seats[peer]), String(q["name"]), String(q["emblem"]), String(q["back"]),
 			String(q["key"]), String(q.get("shader", "")), String(q.get("arts", "")), String(q.get("favourite", "")))
@@ -865,7 +885,7 @@ func _match(needed: int) -> void:
 	_log("room %s matched: %d players, %s, bans %s" % [room.code, room.needed, room.mode, room.banned])
 	_broadcast_lobby(room)
 	# Лобби банов — только у столов RANDOM 4 (владелец, 2026-10-30).
-	if GameRoom.has_bans(room.mode):
+	if not room.casual and GameRoom.has_bans(room.mode):
 		_begin_bans(room)
 	else:
 		_start_room(room, _rng.randi())
@@ -1071,6 +1091,9 @@ func _refused(reason: String) -> void:
 
 
 func _on_peer_disconnected(id: int) -> void:
+	_world_subscribers.erase(id)
+	_world_sent_at.erase(id)
+	_world_subscribed_at.erase(id)
 	account_tickets.disconnect_peer(id)
 	_account_credentials.erase(id)
 	_said.erase(id)
@@ -1278,6 +1301,7 @@ func _save_room(room: GameRoom) -> void:
 		"accounts": room.accounts,
 		"keys": room.keys,
 		"matched": room.matched,
+		"casual": room.casual,
 		"banned": room.banned,
 		"card_bans": room.card_bans,
 		"turn_order": room.turn_order,
@@ -1504,7 +1528,7 @@ func _rate_room(room: GameRoom) -> void:
 	# Рейтинг меняют только партии поиска игры; лобби — без рейтинга.
 	# 2 на 2: свой рейтинг 2v2, общий счёт и средний рейтинг команды.
 	var team_of: Dictionary = state.teams.duplicate()
-	var result := ratings.record(players, scores, winners, room.matched, team_of)
+	var result := ratings.record(players, scores, winners, room.matched and not room.casual, team_of)
 	if result.is_empty():
 		_log("room %s: game over, not rated" % room.code)
 		return
@@ -1520,7 +1544,8 @@ func _rate_room(room: GameRoom) -> void:
 	if room.matched:
 		for pid: String in result:
 			result[pid]["reward"] = SkinCollection.reward_for_place(PlayerProfile.place_of(pid, result))
-		_check_records(room, players, scores, winners, result)
+		if not room.casual:
+			_check_records(room, players, scores, winners, result)
 	# Строка истории каждого — и в его профиль на сервере (чужие профили).
 	for pid: String in result:
 		var entry := PlayerProfile.history_entry(pid, result, room.profiles)
@@ -1528,6 +1553,7 @@ func _rate_room(room: GameRoom) -> void:
 		entry["protocol"] = PROTOCOL
 		entry["mode"] = room.mode
 		entry["teams"] = room.teams
+		entry["casual"] = room.casual
 		ratings.profiles.add(String(players[pid]["account"]), entry)
 	ratings.profiles.save()
 	_log("room %s: rated %s" % [room.code, JSON.stringify(result)])
@@ -1650,6 +1676,67 @@ func _room_chat(sender: int, text: String) -> void:
 @rpc("authority", "call_remote", "reliable")
 func _chat_down(who: String, text: String) -> void:
 	chat_received.emit(who, text)
+
+
+## The menu uses the existing authenticated presence connection.
+func subscribe_world_chat() -> void:
+	if is_connected_to_server(): _world_up.rpc_id(1, PROTOCOL, "")
+
+
+func send_world_chat(text: String) -> void:
+	if is_connected_to_server(): _world_up.rpc_id(1, PROTOCOL, text)
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func _world_up(version: int, text: String) -> void:
+	if not dedicated or ratings == null or version != PROTOCOL: return
+	var peer := multiplayer.get_remote_sender_id()
+	if _dropping.has(peer) or not peer_account.has(peer): return
+	var person: Dictionary = ratings.friends.people.get(String(peer_account[peer]), {})
+	if person.is_empty(): return
+	var now := Time.get_ticks_msec()
+	var times: Dictionary = _world_subscribed_at if text.is_empty() else _world_sent_at
+	if now - int(times.get(peer, -2000)) < 1500:
+		if text.is_empty(): return
+		_send(peer, "_world_rejected", ["rate"])
+		return
+	times[peer] = now
+	if _world == null:
+		_world = WorldChat.new()
+		add_child(_world)
+		_world.changed.connect(_broadcast_world_chat)
+	_world_subscribers[peer] = true
+	if text.is_empty():
+		_send(peer, "_world_down", [_world.messages, _world.available(), true])
+		return
+	_world.submit(String(person.get("name", "")), text)
+
+
+func _broadcast_world_chat(message: Dictionary) -> void:
+	for peer: int in _world_subscribers:
+		if not _dropping.has(peer):
+			_send(peer, "_world_down", [[message], _world.available(), false])
+
+
+@rpc("authority", "call_remote", "reliable")
+func _world_down(messages: Array, translation_available: bool, replace: bool) -> void:
+	if replace: world_messages.clear()
+	for message: Dictionary in messages:
+		var index := -1
+		for i in world_messages.size():
+			if int(world_messages[i].id) == int(message.id):
+				index = i
+				break
+		if index < 0: world_messages.append(message)
+		else: world_messages[index] = message
+	while world_messages.size() > WorldChat.HISTORY_LIMIT: world_messages.pop_front()
+	world_translation_available = translation_available
+	world_chat_received.emit(world_messages.duplicate(true), translation_available)
+
+
+@rpc("authority", "call_remote", "reliable")
+func _world_rejected(reason: String) -> void:
+	world_chat_rejected.emit(reason)
 
 
 ## Пинг уходит всем за столом, кроме автора: у себя он рисуется сразу.

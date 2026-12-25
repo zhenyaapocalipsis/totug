@@ -170,8 +170,11 @@ const RANDOM_MARKET := 29
 ## Protocol 50 only stores its drawing in the replay; the game rules match.
 const BANK_PROTOCOL := 49
 ## Protocol 54 changed card aspects and copy counts; older seeds use other deals.
+## Protocol 55 only adds matchmaking/chat metadata. Bump RULES_PROTOCOL when
+## game rules or seeded deals change, independently of transport-only updates.
+const RULES_PROTOCOL := 54
 static func same_rules(protocol: int, _teams: bool = false, _mode: String = "") -> bool:
-	return protocol == NetSession.PROTOCOL
+	return protocol >= RULES_PROTOCOL and protocol <= NetSession.PROTOCOL
 
 
 ## Version 49 stored the bank seed, but not the drawing. Read that exact

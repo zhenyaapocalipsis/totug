@@ -25,6 +25,55 @@
 - Auto-update: nginx (config `server/nginx-tyrants.conf`) serves `/opt/tyrants/www` at `http://129.101.123.70/tyrants/` — `game.pck` and `version.txt` ("<build> <sha256> <signature>") plus `TyrantsOfTheUnderdark.zip` (download link for new players: http://129.101.123.70/tyrants/TyrantsOfTheUnderdark.zip). `deploy.sh` stamps the build number (`engine/godot/build_info.gd`, not in git), uploads the new game and refreshes `GAME online/`. Clients: `scenes/updater.gd`.
 - GitHub download (2026-10-24): the same zip is a release asset, permanent link https://github.com/zhenyaapocalipsis/totug/releases/download/client/TyrantsOfTheUnderdark.zip (release tag `client`, the asset is replaced each time). `bash server/github-release.sh` uploads it; `deploy.sh` runs it at the end when GitHub CLI (`gh`) is installed and logged in (`gh auth login`, once).
 - Update signing key (Stage Sec-1): clients install an update only if `version.txt` carries a valid RSA signature of "<build> <sha256>" (`scenes/update_sign.gd`). The private key is `~/.ssh/tyrants_update.key` on the owner's PC only — never in git, keep a backup copy (USB stick). If it is lost, installed games can no longer be updated (players re-download the zip). The public half is `engine/godot/scenes/update_key.gd`. Create once: `"C:\godot\Godot_v4.7.2-stable_win64_console.exe" --headless --path engine/godot --script res://tools/sign_update.gd -- --genkey` (refuses to overwrite an existing key). `deploy.sh` signs automatically and stops if the key is missing.
+# Online menu, casual games and world chat (protocol 55)
+
+PLAY > ONLINE has world chat and population counts on the left, and player
+count, match type and half-deck preferences on the right. Ranked and casual
+matchmaking use separate queues. Casual games have no turn/decision timer,
+half-deck exclusions or card-ban phase, and do not change ratings, rated game
+counts, rated wins or world records. The match type survives reconnects and
+server save/restore. Existing matchmaking rewards still apply.
+
+World chat shares the authenticated menu presence connection. It keeps the
+latest 60 messages in memory until the server restarts, accepts up to 300
+characters per message, and limits sends to one per 1.5 seconds per connection.
+Names come from the server's player profile. Message bodies are displayed as
+literal text. Recent messages and their translations are reused on reopening
+the menu, and changing the client language rerenders the history immediately.
+
+To enable automatic translation, configure the **game server** environment:
+
+```ini
+TYRANTS_CHAT_TRANSLATE_URL=https://your-translation-host/translate
+TYRANTS_CHAT_TRANSLATE_KEY=your-api-key-if-required
+```
+
+The endpoint follows [LibreTranslate's translate API](https://docs.libretranslate.com/guides/api_usage/):
+JSON POST with `q`, `source: "auto"`, `target: "en"` or `"ru"`, `format: "text"`,
+and optional `api_key`; response `{ "translatedText": "..." }`. A self-hosted
+instance on loopback is supported. Only message bodies are sent for translation;
+player names, account keys and game data are omitted. Credentials stay on the
+game server and are never included in client RPCs.
+
+No external translation endpoint is enabled by default. Without configuration,
+the client shows original messages and a short status explaining that translation
+is not connected. Failed, malformed or timed-out translations retain the original
+message. Requests run sequentially outside the game loop, with a five-second
+timeout per language and a bounded queue of 32 messages. A saturated queue keeps
+new messages in their original language.
+
+Checks: `res://tests/online_menu.gd` (both layouts, localized chat and selection),
+`res://tests/online_network.gd` (real ENet casual queue, reconnect, chat and rating
+isolation), and `node engine/godot/tests/online_translation_test.cjs` (loopback
+translation success, HTTP failure and invalid response). In an environment that
+disallows child process creation, run the fixture with `--serve`, then launch
+`world_chat_translation.gd` and `online_network.gd` directly with
+`TYRANTS_CHAT_TRANSLATE_URL=http://127.0.0.1:17796/translate` and
+`TYRANTS_CHAT_TRANSLATE_KEY=local-fixture-key`. The fixture exits after eight
+requests. Protocol 55 requires a matching client and server update. Saved games
+and replays from protocol 54 remain compatible because the seeded game rules
+have not changed.
+
 # Reusable board bank
 
 The owner-approved bank (2026-12-21) contains eight bundled boards:
