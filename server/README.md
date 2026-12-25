@@ -56,8 +56,9 @@ player names, account keys and game data are omitted. Credentials stay on the
 game server and are never included in client RPCs.
 
 No external translation endpoint is enabled by default. Without configuration,
-the client shows original messages and a short status explaining that translation
-is not connected. Failed, malformed or timed-out translations retain the original
+the client shows messages in each sender's original language. The owner chose
+to keep chat without automatic translation for now (2026-12-25); leave the URL
+unset for this setup. Failed, malformed or timed-out translations retain the original
 message. Requests run sequentially outside the game loop, with a five-second
 timeout per language and a bounded queue of 32 messages. A saturated queue keeps
 new messages in their original language.

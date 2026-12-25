@@ -69,12 +69,15 @@ func run() -> void:
 		if language == "en": english_chat_height = chat.size.y
 		else: check(is_equal_approx(chat.size.y, english_chat_height), "Russian chat has the same height as English")
 		check(not (menu._tabs[SetupScreen.PAGE_LEADERBOARD] as SetupScreen.LeaderboardPage)._counts.visible, "population moved out of leaderboard")
+		var originals: Array = chat._rows.slice(0, 2).duplicate(true)
+		for message: Dictionary in originals: message.erase("translations")
+		chat.show_messages(originals, false)
+		check(chat._messages.get_parsed_text().contains("Good luck, tyrants!") and chat._messages.get_parsed_text().contains("Кто хочет сыграть на четверых?"), "untranslated chat preserves each sender's language")
 		if DisplayServer.get_name() != "headless":
 			chat.set_process(false)
-			chat.show_messages(chat._rows.slice(0, 2), true)
 			chat._input.clear()
 			chat._send.disabled = false
-			L10n.bind(chat._status, "online.translation_on")
+			L10n.bind(chat._status, "online.translation_off")
 			await RenderingServer.frame_post_draw
 			root.get_texture().get_image().save_png("res://../../Codex outputs/online_menu_" + language + ".png")
 		menu.free()

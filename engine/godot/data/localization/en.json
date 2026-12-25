@@ -771,7 +771,7 @@
   "online.send": "SEND",
   "online.connecting": "Connecting to world chat…",
   "online.translation_on": "Messages are translated to your client language.",
-  "online.translation_off": "Original messages · Translation is not connected yet.",
+  "online.translation_off": "Messages are shown in their original language.",
   "online.original": "(original)",
   "online.slow_down": "Please wait a moment before sending again."
 }
