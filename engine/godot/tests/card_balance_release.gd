@@ -10,7 +10,7 @@ func check(ok: bool, message: String) -> void:
 		printerr("CARD BALANCE FAIL: ", message)
 
 func _initialize() -> void:
-	check(NetSession.PROTOCOL == 54, "balanced rules protocol")
+	check(NetSession.PROTOCOL == 55, "online menu transport protocol")
 	for version in range(49, 54):
 		check(not ReplayBook.same_rules(version), "old replay rules rejected")
 	check(ReplayBook.same_rules(54), "current replay rules supported")
@@ -43,7 +43,7 @@ func _initialize() -> void:
 	room.cached_board = {"schematic": bank.schematic}
 	room.server = GameServer.new(GameSetup.new_game(ids, room.game_seed, [], false, true, true, room.mode, false, [], [], [], room.board_seed))
 	net._save_room(room)
-	check(int(GameJournal.load_game("CURRENT", dir).header.protocol) == 54, "new journals record protocol")
+	check(int(GameJournal.load_game("CURRENT", dir).header.protocol) == 55, "new journals record protocol")
 	net._load_saved_rooms()
 	check(net.rooms.has("CURRENT"), "current journals restored")
 	net.free()
