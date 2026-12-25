@@ -98,8 +98,8 @@ func run() -> void:
 	legacy_header.protocol = 54
 	legacy_header.erase("casual")
 	var legacy := GameRoom.restore(legacy_header, saved.intents)
-	check(ReplayBook.same_rules(54) and not legacy.casual and legacy.timed_view("red").clock.enabled,
-		"protocol 54 saved games and replays retain ranked rules")
+	check(not ReplayBook.same_rules(54) and not legacy.casual and legacy.timed_view("red").clock.enabled,
+		"legacy ranked metadata is preserved, but old card rules are rejected")
 	var returning: NetSession = casual.back()
 	views.erase(returning)
 	returning.close()

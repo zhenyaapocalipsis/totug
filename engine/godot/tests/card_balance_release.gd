@@ -10,10 +10,10 @@ func check(ok: bool, message: String) -> void:
 		printerr("CARD BALANCE FAIL: ", message)
 
 func _initialize() -> void:
-	check(NetSession.PROTOCOL == 55, "online menu transport protocol")
-	for version in range(49, 54):
+	check(NetSession.PROTOCOL == 56, "owner-reviewed card rules protocol")
+	for version in range(49, 56):
 		check(not ReplayBook.same_rules(version), "old replay rules rejected")
-	check(ReplayBook.same_rules(54), "current replay rules supported")
+	check(ReplayBook.same_rules(56), "current replay rules supported")
 	var names := GameSetup.available_half_decks()
 	check(names.size() == 18, "all half-decks included")
 	for name: String in names:
@@ -21,13 +21,13 @@ func _initialize() -> void:
 		check(cards.size() == 40, name + " total")
 		for aspect in ["MALICE", "GUILE", "AMBITION", "CONQUEST"]:
 			check(cards.filter(func(cid): return CardLibrary.card_aspect(cid) == aspect).size() == 10, name + " " + aspect)
-	var aspects := {"49003":"AMBITION", "49017":"CONQUEST", "49117":"GUILE", "49118":"CONQUEST", "49119":"CONQUEST", "49207":"CONQUEST", "49210":"GUILE", "49215":"GUILE", "49518":"GUILE", "49522":"GUILE", "49617":"GUILE", "49618":"AMBITION", "49620":"AMBITION", "49803":"GUILE", "49805":"GUILE", "49806":"CONQUEST", "49900":"GUILE", "49901":"GUILE", "49913":"GUILE", "49917":"GUILE", "49918":"MALICE", "50003":"MALICE", "50012":"AMBITION", "50115":"GUILE", "50117":"GUILE"}
+	var aspects := {"49003":"AMBITION","49017":"CONQUEST","49019":"GUILE","49116":"CONQUEST","49117":"GUILE","49118":"AMBITION","49119":"MALICE","49122":"MALICE","49207":"MALICE","49210":"AMBITION","49215":"GUILE","49515":"AMBITION","49518":"GUILE","49522":"AMBITION","49617":"GUILE","49618":"AMBITION","49620":"AMBITION","49635":"CONQUEST","49713":"MALICE","49716":"CONQUEST","49717":"GUILE","49803":"GUILE","49805":"GUILE","49806":"CONQUEST","49820":"AMBITION","49900":"GUILE","49901":"GUILE","49905":"CONQUEST","49909":"GUILE","49913":"AMBITION","49917":"GUILE","49918":"MALICE","50002":"MALICE","50003":"MALICE","50005":"GUILE","50007":"AMBITION","50012":"MALICE","50014":"CONQUEST","50101":"MALICE","50108":"GUILE","50115":"CONQUEST","50116":"AMBITION","50117":"MALICE","50120":"GUILE"}
 	for cid: String in aspects:
 		check(CardLibrary.card_aspect(cid) == aspects[cid], "reviewed aspect " + cid)
-	for pair in [["ionia","49805",2],["ionia","49813",4],["bandle","49915",2],["bandle","49917",2],["bandle","49916",4],["bandle","49919",4],["ixtal","50111",4],["ixtal","50112",2]]:
+	for pair in [["ionia","49805",2],["ionia","49813",4],["bandle","49915",2],["bandle","49917",3],["bandle","49916",4],["bandle","49919",4],["ixtal","50111",2],["ixtal","50112",4],["celestial","49002",2],["celestial","49014",4],["shadow","49100",2],["shadow","49102",4],["shadow","49103",2],["shadow","49104",2],["shadow","49106",4],["shadow","49107",4],["piltover","49201",2],["piltover","49204",2],["piltover","49206",4],["piltover","49209",4],["noxus","49500",2],["noxus","49506",4],["noxus","49507",2],["noxus","49512",4],["freljord","49603",2],["freljord","49604",4],["shurima","49702",2],["shurima","49703",2],["shurima","49705",4],["ionia","49804",2],["ionia","49818",3],["bandle","49911",2],["bandle","49912",2],["bandle","49918",4],["void","50011",4],["void","50012",2],["void","50015",2],["void","50016",4],["ixtal","50110",2],["ixtal","50116",2],["ixtal","50118",4],["ixtal","50120",4]]:
 		check(int(GameSetup.half_deck_copies(pair[0])[pair[1]]) == pair[2], "reviewed copies " + pair[1])
 	var dir := "user://card_balance_release/saves/"
-	GameJournal.save("OLD", {"protocol":53}, [], dir)
+	GameJournal.save("OLD", {"protocol":55}, [], dir)
 	GameJournal.save("UNVERSIONED", {}, [], dir)
 	var net := NetSession.new()
 	net.saves_dir = dir
@@ -43,7 +43,7 @@ func _initialize() -> void:
 	room.cached_board = {"schematic": bank.schematic}
 	room.server = GameServer.new(GameSetup.new_game(ids, room.game_seed, [], false, true, true, room.mode, false, [], [], [], room.board_seed))
 	net._save_room(room)
-	check(int(GameJournal.load_game("CURRENT", dir).header.protocol) == 55, "new journals record protocol")
+	check(int(GameJournal.load_game("CURRENT", dir).header.protocol) == 56, "new journals record protocol")
 	net._load_saved_rooms()
 	check(net.rooms.has("CURRENT"), "current journals restored")
 	net.free()

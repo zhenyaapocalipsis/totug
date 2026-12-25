@@ -5010,17 +5010,21 @@ func test_replay_book() -> void:
 	for name in ReplayBook.list(dir):
 		ReplayBook.erase(name, dir)
 	var modes := {2: GameSetup.MODE_STANDARD, 3: GameSetup.MODE_RANDOM_3, 4: GameSetup.MODE_RANDOM_4}
+	# Keep replay roundtrips independent of fan-deck balance and the simple
+	# autoplay driver's limited strategy. All player counts and market modes remain covered.
+	var replay_pool: Array[String] = ["drow", "dragons", "elementals", "undead"]
+	var replay_bans: Array = GameSetup.available_half_decks().filter(func(name): return not replay_pool.has(name))
 	for count: int in [2, 3, 4]:
 		var ids := GameScreen.player_ids_for(count)
-		# Сиды, где простой автоигрок доводит партию до конца: с колодами New Era
-		# он может зациклиться (Animated Chained Library повышает всю колоду, покупать нечем).
+		# Deterministic fixtures for each player count in the restricted replay pool.
 		var seed_value: int = {2: 4245, 3: 4245, 4: 4246}[count]
-		var live := GameServer.new(GameSetup.new_game(ids, seed_value, [], false, true, true, modes[count]))
+		var live := GameServer.new(GameSetup.new_game(ids, seed_value, [], false, true, true, modes[count], false, replay_bans))
 		var log := _autoplay(live)
 		check(live.state.game_over, "%d игрока: автоигрок доиграл партию до конца (%d ходов)" % [count, log.size()])
 		var header := ReplayBook.header_for(live.state, ids, seed_value, modes[count], live.with_mulligan,
 			{"red": {"name": "Ann", "emblem": "x"}}, "", "", log)
 		header["date"] = 1700000000 + count
+		header["banned"] = replay_bans
 		var file := ReplayBook.save(header, log, dir)
 		var loaded := ReplayBook.load_replay(file, dir)
 		check(not loaded.is_empty() and ReplayBook.same_version(loaded), "%d игрока: реплей читается, версия своя" % count)
