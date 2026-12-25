@@ -9,8 +9,9 @@ func _initialize() -> void:
 	var seed_value:=1793974715
 	var expected:=GameSetup.new_game(ids,seed_value,[],false,true,true,"random4")
 	var copies: Dictionary=GameSetup._load_half_decks().half_decks.ionia.copies
+	var original_count:=int(copies["49805"])
 	copies.erase("49805")
-	copies[""]=3
+	copies[""]=original_count
 	check(GameSetup._has_invalid_card_ids(GameSetup._load_half_decks()),"detect malformed cached ID")
 	var rng:=RandomNumberGenerator.new()
 	rng.seed=7
@@ -22,7 +23,7 @@ func _initialize() -> void:
 	check(not GameSetup.expand_half_deck("ionia").has("invalid_card"),"reject unknown IDs too")
 	var repaired:=GameSetup.new_game(ids,seed_value,[],false,true,true,"random4")
 	check(StateCopy.fingerprint(expected)==StateCopy.fingerprint(repaired),"reload restores the exact original deal, RNG and real cards")
-	check(GameSetup.half_deck_copies("ionia").get("49805")==3,"restore the missing Dryad copies")
+	check(GameSetup.half_deck_copies("ionia").get("49805")==original_count,"restore the missing Vine Blight copies")
 	var market:=Market.new()
 	market.deck=["48342","","48344",""] as Array[String]
 	check(market._draw_top()=="48344","skip blank top card")
