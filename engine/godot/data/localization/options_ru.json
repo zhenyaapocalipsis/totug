@@ -1218,5 +1218,15 @@
     "source": "Return one of your spies, draw 2 cards, put a card from your hand on top of your deck",
     "name": "Хранилище хранителя",
     "text": "Верните своего шпиона, возьмите 2 карты, затем положите карту руки наверх своей колоды"
+  },
+  "option_ee5b6de9d220": {
+    "source": "Each opponent gains an Insane Outcast on top of their deck",
+    "name": "Проклятый дар",
+    "text": "Каждый соперник получает Безумного изгоя наверх своей колоды"
+  },
+  "option_9dd68025d731": {
+    "source": "Return up to 2 troops from opponents' trophy halls anywhere on the board",
+    "name": "Неупокоенный легион",
+    "text": "Верните до 2 отрядов из трофейных залов соперников на любые свободные места поля"
   }
 }

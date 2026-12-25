@@ -26,7 +26,6 @@ const GARGOYLE := "49108"
 const CRAWLING_CLAWS := "49109"
 const RAKSHASA := "49113"
 const NIGHTMARE := "49114"
-const CHAIN_DEVIL := "49115"
 const BONE_DEVIL := "49119"
 const DRIDER := "49120"
 const SHADOW := "49122"
@@ -36,7 +35,7 @@ const TWIG_BLIGHT := "49124"
 ## Cursed Affinity: дешевле на 1 за каждый сыгранный в этот ход Insane Outcast.
 const AFFINITY := [RAKSHASA, NIGHTMARE, BONE_DEVIL, DRIDER]
 ## "Insane Outcasts in your deck are worth 0 VP".
-const OUTCASTS_WORTHLESS := [CHAIN_DEVIL, SHADOW]
+const OUTCASTS_WORTHLESS := [SHADOW]
 const TWIG_SUPPLY := 4
 
 
@@ -104,8 +103,15 @@ static func build(card_id: String) -> CardEffect:
 			])
 		"49114":  # Nightmare (Hecarim)
 			return SequenceEffect.new([DeployTroop.new(4), GainVpPerN.new("vp", "sites_controlled", 2, 1)])
-		"49115":  # Ramya Vasavadan (Thresh) — 0 VP за Outcast: Scoring.card_bonus_vp
-			return SequenceEffect.new([_CycleHand.new(), _PowerPerDiscardedOutcast.new(3)])
+		"49115":  # Ramya Vasavadan — owner-provided replacement ability.
+			return SequenceEffect.new([
+				GainInfluence.new(3),
+				ChooseEffect.new([
+					GiveInsaneOutcast.new("each_opponent", 1, "top_of_deck"),
+					TakeFromTrophyHall.new(2, true),
+				], ["Each opponent gains an Insane Outcast on top of their deck",
+					"Return up to 2 troops from opponents' trophy halls anywhere on the board"]),
+			])
 		"49116":  # Saidra d'Honaire (Vex)
 			return ChooseEffect.new([
 				_ShadowSplit.new(),
@@ -246,16 +252,6 @@ class _PowerPerSpy extends CardEffect:
 			resolver.push(GainPower.new(n), player_id)
 
 
-class _PowerPerDiscardedOutcast extends CardEffect:
-	var per: int
-	func _init(k: int) -> void:
-		per = k
-	func apply(state: GameState, player_id: String, resolver: EffectResolver) -> void:
-		var n: int = state.players[player_id].deck.discard_pile.count(ShadowCards.OUTCAST)
-		if n > 0:
-			resolver.push(GainPower.new(n * per), player_id)
-
-
 ## Mist Horror: "Supplant a troop. If it was a player troop, +1 Power" — чужое
 ## войско игрока попадает в трофеи как player troop.
 class _SupplantPlayerBonus extends CardEffect:
@@ -273,9 +269,11 @@ class _SupplantPlayerBonus extends CardEffect:
 class ClawsReaction extends CardEffect:
 	var target: String
 	var count: int
-	func _init(t: String, n: int) -> void:
+	var destination: String
+	func _init(t: String, n: int, to_zone: String = "discard") -> void:
 		target = t
 		count = n
+		destination = to_zone
 	func apply(state: GameState, _player_id: String, resolver: EffectResolver) -> void:
 		if not is_answered():
 			var pd := PendingDecision.new()
@@ -295,12 +293,15 @@ class ClawsReaction extends CardEffect:
 				break
 			if to_hand:
 				p.deck.hand.append(ShadowCards.OUTCAST)
+			elif destination == "top_of_deck":
+				p.deck.draw_pile.append(ShadowCards.OUTCAST)
 			else:
 				p.deck.discard_pile.append(ShadowCards.OUTCAST)
 			given += 1
 		if given > 0:
 			FreljordCards.note_gain(state, target)
-			resolver.log_event("give_insane_outcast", {"player_id": target, "count": given, "to_hand": to_hand})
+			resolver.log_event("give_insane_outcast", {"player_id": target, "count": given,
+				"to_hand": to_hand, "to_top": not to_hand and destination == "top_of_deck"})
 			if to_hand:
 				resolver.push(ScryCards.new(1), target)
 

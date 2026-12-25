@@ -173,7 +173,8 @@ const BANK_PROTOCOL := 49
 ## Protocol 55 only adds matchmaking/chat metadata. Bump RULES_PROTOCOL when
 ## game rules or seeded deals change, independently of transport-only updates.
 ## Protocol 56 applies the owner's revised aspects and ordinary copy balance.
-const RULES_PROTOCOL := 56
+## Protocol 57 replaces Ramya's ability and adjusts the two half-decks again.
+const RULES_PROTOCOL := 57
 static func same_rules(protocol: int, _teams: bool = false, _mode: String = "") -> bool:
 	return protocol >= RULES_PROTOCOL and protocol <= NetSession.PROTOCOL
 

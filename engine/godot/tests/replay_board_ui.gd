@@ -69,7 +69,7 @@ func _run() -> void:
 	var file := ReplayBook.save(header, [], dir)
 	var replay := ReplayBook.load_replay(file, dir)
 	check(ReplayBook.same_version(replay), "current replay available")
-	for version in [47, 48, 49, 50, 51, 52, 53, 54, 55, NetSession.PROTOCOL + 1]:
+	for version in [47, 48, 49, 50, 51, 52, 53, 54, 55, 56, NetSession.PROTOCOL + 1]:
 		check(not ReplayBook.same_rules(version), "incompatible protocol rejected: %d" % version)
 	var yesterday := replay.duplicate(true)
 	yesterday.header.protocol = 49

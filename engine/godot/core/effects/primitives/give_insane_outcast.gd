@@ -18,13 +18,15 @@ const INSANE_OUTCAST_ID := Supplies.INSANE_OUTCAST
 
 var mode: String
 var count: int
+var destination: String
 ## Для "choose_opponent_deployed": слоты, куда карта поставила войска.
 var slots: Array = []
 
 
-func _init(m: String, n: int = 1) -> void:
+func _init(m: String, n: int = 1, to_zone: String = "discard") -> void:
 	mode = m
 	count = n
+	destination = to_zone
 
 
 ## Стопка Insane Outcast конечна — 30 штук (рулбук стр. 13): "If the supply of
@@ -49,17 +51,21 @@ func _give_now(state: GameState, target_id: String, resolver: EffectResolver) ->
 		SiegeCards.brute_reaction(state, target_id, state.current_player(), resolver)
 	# New Era, Mist Horror в руке получателя: он может взять Outcast в руку.
 	if p.deck.hand.has(ShadowCards.CRAWLING_CLAWS) and state.supplies.is_available(INSANE_OUTCAST_ID):
-		resolver.push(ShadowCards.ClawsReaction.new(target_id, count), target_id)
+		resolver.push(ShadowCards.ClawsReaction.new(target_id, count, destination), target_id)
 		return
 	var given := 0
 	for i in range(count):
 		if not state.supplies.take(INSANE_OUTCAST_ID):
 			break
-		p.deck.discard_pile.append(INSANE_OUTCAST_ID)
+		if destination == "top_of_deck":
+			p.deck.draw_pile.append(INSANE_OUTCAST_ID)
+		else:
+			p.deck.discard_pile.append(INSANE_OUTCAST_ID)
 		given += 1
 	if given > 0:
 		FreljordCards.note_gain(state, target_id)
-		resolver.log_event("give_insane_outcast", {"player_id": target_id, "count": given})
+		resolver.log_event("give_insane_outcast", {"player_id": target_id, "count": given,
+			"to_top": destination == "top_of_deck"})
 
 
 ## Порядок раздачи важен ровно тогда, когда стопки на всех не хватает:
@@ -81,6 +87,15 @@ func apply(state: GameState, player_id: String, resolver: EffectResolver) -> voi
 			_give(state, player_id, resolver)
 			return
 		"each_opponent":
+			if destination == "top_of_deck":
+				# Resolve each recipient's reactions before the next recipient;
+				# the last supply card belongs to the first clockwise opponent.
+				var opponents := _clockwise_from_current(state)
+				opponents.reverse()
+				for pid: String in opponents:
+					if state.is_opponent(player_id, pid):
+						resolver.push(GiveInsaneOutcast.new("self", count, destination), pid)
+				return
 			for pid: String in _clockwise_from_current(state):
 				if state.is_opponent(player_id, pid):
 					_give(state, pid, resolver)

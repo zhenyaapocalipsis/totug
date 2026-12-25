@@ -298,6 +298,8 @@ static func describe(e: Dictionary, board: Dictionary = {}) -> String:
 		"game_abandoned":
 			return "%s did not come back — GAME OVER, rating does not change" % who
 		"give_insane_outcast":
+			if bool(e.get("to_top", false)):
+				return "%s receives Insane Outcast ×%s on top of their deck" % [who, e.get("count", 1)]
 			return "%s receives Insane Outcast ×%s" % [who, e.get("count", 1)]
 		# Icewind Dale (New Era Freljord)
 		"frostbite":

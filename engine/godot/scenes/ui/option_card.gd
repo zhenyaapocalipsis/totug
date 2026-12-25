@@ -113,6 +113,8 @@ const NAMES := {
 	"Deploy 3 troops, Insane Outcasts from your top 6 cards into your hand": "Deathless March",
 	"Place a spy and draw a card": "Restless Watch",
 	"Return any number of your spies -> assassinate a troop for each": "Poltergeist Fury",
+	"Each opponent gains an Insane Outcast on top of their deck": "Cursed Gift",
+	"Return up to 2 troops from opponents' trophy halls anywhere on the board": "Restless Legion",
 	"Deploy 3 troops (next to another player's troop: each opponent recruits an Insane Outcast)": "Cursed Legion",
 	"Move a troop": "March",
 	"Place a spy, then scry 3": "Far Sight",

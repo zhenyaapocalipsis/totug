@@ -65,6 +65,7 @@ func _initialize() -> void:
 	test_celestial_order()
 	test_shield_guardian_reaction()
 	test_shadow_isles()
+	test_ramya_replacement()
 	test_piltover_zaun()
 	test_siege_deck()
 	test_mercenaries_deck()
@@ -6311,6 +6312,141 @@ func _auto_resolve_until(state: GameState, resolver: EffectResolver, prefix: Str
 		TurnEngine.resume_card(state, answer, resolver)
 
 
+func _ramya_state() -> GameState:
+	var state := _build_rich_state(115)
+	TurnEngine.start_turn(state, "red")
+	state.supplies = Supplies.standard(true, true)
+	state.troops.clear()
+	state.spies.clear()
+	for pid: String in state.turn_order:
+		var p: PlayerState = state.players[pid]
+		p.deck = Deck.new([] as Array[String])
+		p.influence = 0
+		p.power = 0
+		p.trophies.clear()
+		p.trophy_hall_count = 0
+		p.white_trophy_count = 0
+	return state
+
+
+func test_ramya_replacement() -> void:
+	section("Ramya: +3 Influence, top-deck Outcasts or up to two trophy troops")
+	var outcast := ShadowCards.OUTCAST
+	var state := _ramya_state()
+	for pid: String in ["blue", "green"]:
+		state.players[pid].deck.draw_pile.append("48342")
+	state.players["red"].deck.discard_pile.append(outcast)
+	var r := _play(state, "red", "49115")
+	check_eq(state.players["red"].influence, 3, "Ramya: Influence начислено до выбора")
+	check_eq(state.players["red"].power, 0, "Ramya: прежнего Power за изгоя нет")
+	check(r.is_waiting() and r.pending.legal_options.has(0), "Ramya: ветка раздачи доступна")
+	TurnEngine.resume_card(state, 0, r)
+	for pid: String in ["blue", "green"]:
+		check_eq(state.players[pid].deck.draw_pile, ["48342", outcast] as Array[String], "Ramya: Outcast наверху " + pid)
+		check(state.players[pid].deck.discard_pile.is_empty(), "Ramya: Outcast не в сбросе " + pid)
+	check(not r.is_waiting(), "Ramya: раздача завершена")
+	check_eq(state.supplies.remaining(outcast), 28, "Ramya: потрачено два Outcast")
+	check_eq(state.players["red"].deck.discard_pile, [outcast] as Array[String], "Ramya: своя колода не затронута")
+	check(EventLogPanel.describe({"type":"give_insane_outcast", "player_id":"blue", "count":1, "to_top":true}).contains("on top"), "Ramya: журнал указывает верх колоды")
+
+	state = _ramya_state()
+	state.stock("blue").add_trophy("red")
+	state.stock("blue").add_trophy("white")
+	state.stock("green").add_trophy("blue")
+	var barracks := {}
+	for pid: String in state.turn_order:
+		barracks[pid] = state.stock(pid).troops_in_barracks
+	r = _play(state, "red", "49115")
+	check(r.is_waiting() and r.pending.legal_options.has(1), "Ramya: ветка трофеев доступна")
+	TurnEngine.resume_card(state, 1, r)
+	for i in range(2):
+		check(r.is_waiting() and r.pending.tag == "trophy_hall", "Ramya: выбор трофея " + str(i + 1))
+		if not r.is_waiting(): break
+		var trophies: Array = r.pending.data.get("trophies", [])
+		var pick := trophies.find("blue|white" if i == 0 else "green|blue")
+		check(pick >= 0, "Ramya: можно брать белый отряд и отряды из разных залов")
+		if pick < 0: break
+		var color := String(trophies[pick]).split("|")[1]
+		TurnEngine.resume_card(state, pick, r)
+		check(r.is_waiting() and r.pending.choice_type == "target_slot", "Ramya: выбор места без Присутствия")
+		if not r.is_waiting(): break
+		check_eq(r.pending.legal_options.size(), state.graph.slots.size() - i, "Ramya: любое свободное место поля")
+		var slot: String = r.pending.legal_options.back()
+		TurnEngine.resume_card(state, slot, r)
+		check_eq(state.troops.get(slot, ""), color, "Ramya: цвет трофея сохранён")
+	check(not r.is_waiting() and state.troops.size() == 2, "Ramya: ровно два отряда, третьего выбора нет")
+	check_eq(state.stock("blue").trophy_hall_count + state.stock("green").trophy_hall_count, 1, "Ramya: из залов убрано два трофея")
+	for pid: String in state.turn_order:
+		check_eq(state.stock(pid).troops_in_barracks, barracks[pid], "Ramya: бараки не меняются " + pid)
+	check_eq(state.players["red"].influence, 3, "Ramya: ветка трофеев тоже даёт Influence")
+	check_eq(state.supplies.remaining(outcast), 30, "Ramya: в ветке трофеев Outcast не раздаются")
+
+	state = _ramya_state()
+	state.stock("red").add_trophy("white")
+	r = _play(state, "red", "49115")
+	check(r.is_waiting() and not r.pending.legal_options.has(1), "Ramya: свой трофейный зал не даёт доступ к ветке возврата")
+	TurnEngine.resume_card(state, 0, r)
+	check_eq(state.stock("red").trophy_hall_count, 1, "Ramya: свой трофейный зал не затронут")
+
+	state = _ramya_state()
+	state.stock("blue").add_trophy("red")
+	for slot: String in state.graph.slots:
+		state.troops[slot] = "white"
+	r = _play(state, "red", "49115")
+	check(r.is_waiting() and not r.pending.legal_options.has(1), "Ramya: заполненное поле исключает возврат трофеев")
+	TurnEngine.resume_card(state, 0, r)
+	check_eq(state.stock("blue").trophy_hall_count, 1, "Ramya: при полном поле трофей остаётся в зале")
+
+	for n in [0, 1]:
+		state = _ramya_state()
+		state.stock("blue").add_trophy("white")
+		state.stock("blue").add_trophy("red")
+		r = _play(state, "red", "49115")
+		TurnEngine.resume_card(state, 1, r)
+		if n == 1:
+			TurnEngine.resume_card(state, r.pending.legal_options[0], r)
+			TurnEngine.resume_card(state, r.pending.legal_options[0], r)
+		TurnEngine.resume_card(state, -1, r)
+		check(not r.is_waiting() and state.troops.size() == n, "Ramya: можно остановиться после " + str(n))
+
+	# With one supply card, blue's reaction must finish before green gains it.
+	state = _ramya_state()
+	while state.supplies.remaining(outcast) > 1: state.supplies.take(outcast)
+	state.players["blue"].deck.hand.append(ShadowCards.CRAWLING_CLAWS)
+	r = _play(state, "red", "49115")
+	TurnEngine.resume_card(state, 0, r)
+	check(r.is_waiting() and r.pending.player_id == "blue", "Ramya: сначала реакция первого соперника")
+	check(state.players["green"].deck.draw_pile.is_empty(), "Ramya: следующий соперник ещё не получает карту")
+	TurnEngine.resume_card(state, false, r)
+	check_eq(state.players["blue"].deck.draw_pile, [outcast] as Array[String], "Ramya: отказ от реакции сохраняет верх колоды")
+	check(state.players["green"].deck.draw_pile.is_empty() and not r.is_waiting(), "Ramya: последняя карта досталась первому сопернику")
+
+	state = _ramya_state()
+	state.players["blue"].deck.hand.append(ShadowCards.CRAWLING_CLAWS)
+	r = _play(state, "red", "49115")
+	TurnEngine.resume_card(state, 0, r)
+	TurnEngine.resume_card(state, true, r)
+	_auto_resolve(state, r, false)
+	check(state.players["blue"].deck.hand.has(outcast) and state.players["blue"].deck.draw_pile.is_empty(), "Ramya: Туманный ужас может перенаправить Outcast в руку")
+
+	state = _ramya_state()
+	while state.supplies.remaining(outcast) > 1: state.supplies.take(outcast)
+	state.players["blue"].deck.hand.append(FreljordCards.HILL_GIANT)
+	r = _play(state, "red", "49115")
+	TurnEngine.resume_card(state, 0, r)
+	check(r.is_waiting() and r.pending.player_id == "blue", "Ramya: Холмовой великан предлагает защиту")
+	TurnEngine.resume_card(state, true, r)
+	check(state.players["blue"].deck.draw_pile.is_empty(), "Ramya: защита отменяет получение")
+	check_eq(state.players["green"].deck.draw_pile, [outcast] as Array[String], "Ramya: отменённая карта остаётся следующему сопернику")
+
+	state = _ramya_state()
+	while state.supplies.take(outcast): pass
+	r = _play(state, "red", "49115")
+	TurnEngine.resume_card(state, 0, r)
+	check(not r.is_waiting() and state.players["red"].influence == 3, "Ramya: пустая стопка не мешает +3 Influence")
+	check(state.players["blue"].deck.draw_pile.is_empty() and state.players["green"].deck.draw_pile.is_empty(), "Ramya: из пустой стопки карты не создаются")
+
+
 func test_shadow_isles() -> void:
 	section("New Era: полуколода Shadow Isles")
 	var deck := GameSetup.expand_half_deck("shadow")
@@ -6428,10 +6564,12 @@ func test_shadow_isles() -> void:
 	check_eq(red.deck.hand, ["48340"] as Array[String], "открытая стопка в руке")
 	check_eq(red.deck.discard_pile.size(), 4, "закрытая в сбросе")
 
-	# Chain Devil: Outcast в колоде стоят 0 VP
+	# Ankhtepot: Outcast в колоде стоят 0 VP. Новая Ramya этого не делает.
 	var s2 := _build_rich_state(12)
 	(s2.players["red"] as PlayerState).deck = Deck.new(["49115", outcast, outcast] as Array[String])
-	check_eq(int(Scoring.card_bonus_vp(s2, "red")["deck"]), 2, "Chain Devil: два Outcast по 0 вместо -1")
+	check_eq(int(Scoring.card_bonus_vp(s2, "red")["deck"]), 0, "Ramya больше не обнуляет штраф за Outcast")
+	(s2.players["red"] as PlayerState).deck = Deck.new(["49122", outcast, outcast] as Array[String])
+	check_eq(int(Scoring.card_bonus_vp(s2, "red")["deck"]), 2, "Ankhtepot: два Outcast по 0 вместо -1")
 
 	# все карты колоды разыгрываются до конца
 	for cid: String in ["49100", "49101", "49102", "49103", "49104", "49105", "49106", "49107", "49108",
