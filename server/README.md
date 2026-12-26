@@ -25,7 +25,7 @@
 - Auto-update: nginx (config `server/nginx-tyrants.conf`) serves `/opt/tyrants/www` at `http://129.101.123.70/tyrants/` — `game.pck` and `version.txt` ("<build> <sha256> <signature>") plus `TyrantsOfTheUnderdark.zip` (download link for new players: http://129.101.123.70/tyrants/TyrantsOfTheUnderdark.zip). `deploy.sh` stamps the build number (`engine/godot/build_info.gd`, not in git), uploads the new game and refreshes `GAME online/`. Clients: `scenes/updater.gd`.
 - GitHub download (2026-10-24): the same zip is a release asset, permanent link https://github.com/zhenyaapocalipsis/totug/releases/download/client/TyrantsOfTheUnderdark.zip (release tag `client`, the asset is replaced each time). `bash server/github-release.sh` uploads it; `deploy.sh` runs it at the end when GitHub CLI (`gh`) is installed and logged in (`gh auth login`, once).
 - Update signing key (Stage Sec-1): clients install an update only if `version.txt` carries a valid RSA signature of "<build> <sha256>" (`scenes/update_sign.gd`). The private key is `~/.ssh/tyrants_update.key` on the owner's PC only — never in git, keep a backup copy (USB stick). If it is lost, installed games can no longer be updated (players re-download the zip). The public half is `engine/godot/scenes/update_key.gd`. Create once: `"C:\godot\Godot_v4.7.2-stable_win64_console.exe" --headless --path engine/godot --script res://tools/sign_update.gd -- --genkey` (refuses to overwrite an existing key). `deploy.sh` signs automatically and stops if the key is missing.
-# Online menu, casual games and world chat (protocol 55)
+# Online menu, casual games and world chat (protocol 57)
 
 PLAY > ONLINE has world chat and population counts on the left, and player
 count, match type and half-deck preferences on the right. Ranked and casual
@@ -34,9 +34,13 @@ half-deck exclusions or card-ban phase, and do not change ratings, rated game
 counts, rated wins or world records. The match type survives reconnects and
 server save/restore. Existing matchmaking rewards still apply.
 
-World chat shares the authenticated menu presence connection. It keeps the
-latest 60 messages in memory until the server restarts, accepts up to 300
-characters per message, and limits sends to one per 1.5 seconds per connection.
+World chat shares the authenticated menu presence connection. Production stores
+the complete archive in a separate private SQLite database, commits each message
+before broadcasting it, and reloads the latest 100 after server restarts. Clients
+can load older pages without deleting archived messages. It accepts up to 300
+characters per message and limits sends to one per 1.5 seconds per connection.
+See [persistent world-chat setup and backups](accounts/WORLD_CHAT.md). Without
+configured storage, isolated development/test servers use an in-memory cache.
 Names come from the server's player profile. Message bodies are displayed as
 literal text. Recent messages and their translations are reused on reopening
 the menu, and changing the client language rerenders the history immediately.

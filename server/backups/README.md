@@ -7,7 +7,8 @@ private keys, OAuth tokens and the owner's Drive folder ID are never committed.
 ## Snapshot and restore contract
 
 `backup.py` uses SQLite's online backup API, including committed WAL data, to
-produce a standalone account database. It captures the persistent Godot books,
+produce standalone account and world-chat databases. World-chat snapshots include
+all archived messages and are checked with SQLite integrity validation. It captures the persistent Godot books,
 saved-game journals, replay files, pending reward outbox, account service source,
 catalog, pinned TLS identity, service configuration and signed build metadata.
 Logs, bug-report images, generated boards and full PCK/exe assets are excluded.

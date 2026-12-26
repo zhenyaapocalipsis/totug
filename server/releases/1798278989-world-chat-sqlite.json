@@ -1,0 +1,51 @@
+{
+  "build": 1798278989,
+  "client_only": false,
+  "base_build": 1798277295,
+  "base_sha": "fb9660e3108ca45d1d2260df8b84c3d2138513a036ed2343a5e4853a78348bc7",
+  "target_sha": "c4a6f3fad77e3ae4092f4d8248be7901023f804c4f98d49a09811750c978cdb6",
+  "target_size": 709039985,
+  "resources": [
+    "data/localization/en.json",
+    "data/localization/ru.json",
+    "net/net_session.gd",
+    "net/world_chat.gd",
+    "scenes/ui/world_chat_panel.gd",
+    "scenes/launcher.gd",
+    "net/bug_report.gd",
+    "net/account_config.gd",
+    "build_info.gd",
+    ".godot/global_script_class_cache.cfg"
+  ],
+  "source": "0e799245f6537a71636c451181affe9a674c107a",
+  "patch_size": 747933,
+  "public_verified": true,
+  "progress_books_preserved": 9,
+  "game_service_restarted": true,
+  "zip_repacked": false,
+  "configuration_revision": "0e799245f6537a71636c451181affe9a674c107a",
+  "verified_at": "2026-12-26T10:08:23.169Z",
+  "world_chat": {
+    "storage": "SQLite WAL synchronous FULL",
+    "archive_pruned": false,
+    "migrated_messages": 0,
+    "initial_page": 100,
+    "older_pages": true,
+    "backup_restore_verified": true,
+    "offsite_verified": false
+  },
+  "tests": {
+    "sqlite_backend": 24,
+    "sqlite_godot": 9,
+    "accounts_backend": 74,
+    "accounts_godot": 58,
+    "backup_linux": 16,
+    "packaged_network": 175,
+    "packaged_online_network": 34,
+    "packaged_online_menu": 27,
+    "linux_online_network": 34,
+    "linux_online_menu": 27,
+    "linux_storage_read": true,
+    "launcher": true
+  }
+}

@@ -14,7 +14,8 @@ func run() -> void:
 	check(await first.load_history() and first.messages.is_empty(), "new storage is empty")
 	check(await first.submit("Tyrant", "Сохранить после перезапуска"), "commit succeeds")
 	var id := int(first.messages.back().id)
-	first.free()
+	first.queue_free()
+	await process_frame
 	var restarted := Chat.new()
 	root.add_child(restarted)
 	check(await restarted.load_history(), "fresh game-server instance loads SQLite")
@@ -26,6 +27,7 @@ func run() -> void:
 	restarted.storage_url = "http://127.0.0.1:1"
 	check(not await restarted.submit("Tyrant", "must not appear as saved"), "storage outage rejects send")
 	check(restarted.messages.size() == before, "failed save never broadcasts or enters cache")
-	restarted.free()
+	restarted.queue_free()
+	await process_frame
 	print("WORLD CHAT PERSISTENCE PASSED checks=%d failures=%d" % [checks, failures])
 	quit(0 if failures == 0 else 1)
