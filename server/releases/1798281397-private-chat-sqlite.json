@@ -1,0 +1,67 @@
+{
+  "build": 1798281397,
+  "client_only": false,
+  "base_build": 1798279955,
+  "base_sha": "5047919331b553bf27c9fe1059aa6bd1dcab6b8f158f017dda7d52282ec952a2",
+  "target_sha": "e4a47e3f5eaa9bc0a0a1d3f44643f526cb30ff2ac789f6c58fa4edfabc81cf7f",
+  "target_size": 709351905,
+  "resources": [
+    "net/friend_book.gd",
+    "net/net_session.gd",
+    "net/private_chat.gd",
+    "scenes/ui/friends_page.gd",
+    "scenes/launcher.gd",
+    "net/bug_report.gd",
+    "net/account_config.gd",
+    "build_info.gd",
+    ".godot/global_script_class_cache.cfg"
+  ],
+  "source": "d6366720554877044669066ecf2158af8b1254b2",
+  "patch_size": 677693,
+  "public_verified": true,
+  "progress_books_preserved": 9,
+  "game_service_restarted": true,
+  "zip_repacked": false,
+  "configuration_revision": "d6366720554877044669066ecf2158af8b1254b2",
+  "verified_at": "2026-12-26T10:46:26.785Z",
+  "private_chat": {
+    "database": "world-chat.sqlite",
+    "separate_tables": true,
+    "migrated_conversations": 4,
+    "migrated_messages": 10,
+    "migrated_unread": 2,
+    "original_text_order_time_verified": true,
+    "unread_preserved": true,
+    "archive_pruned": false,
+    "legacy_json_metadata_only_after_migration": true,
+    "backup_restore_verified": true,
+    "offsite_verified": false
+  },
+  "tests": {
+    "core_source": 3443,
+    "online_menu_source": 38,
+    "private_sqlite": 38,
+    "private_godot": 15,
+    "private_network_source": 175,
+    "private_network_packaged": 175,
+    "private_godot_packaged": 15,
+    "world_sqlite": 24,
+    "world_godot_packaged": 9,
+    "accounts_backend": 74,
+    "accounts_godot": 58,
+    "backup_linux": 17,
+    "online_network_packaged": 34,
+    "online_menu_packaged": 38,
+    "linux_online_network": 34,
+    "linux_online_menu": 38,
+    "linux_private_storage_read": true
+  },
+  "ownership_fix": {
+    "files": [
+      "ratings_names.json",
+      "ratings_friends.json"
+    ],
+    "owner": "tyrants:tyrants",
+    "game_user_read_write_verified": true
+  }
+}
