@@ -81,6 +81,20 @@ class BackupTests(unittest.TestCase):
         source, _, _ = self.make_archive()
         self.assertEqual((source / 'accounts/reward-outbox' / event.name).read_bytes(), event.read_bytes())
 
+    def test_world_chat_snapshot_preserves_wal_and_key(self):
+        key = self.accounts / 'data/world-chat.key'
+        key.write_text('a' * 64)
+        with sqlite3.connect(self.accounts / 'data/world-chat.sqlite') as chat:
+            chat.execute('PRAGMA journal_mode=WAL')
+            chat.execute('CREATE TABLE messages(id INTEGER PRIMARY KEY,text TEXT)')
+            chat.execute('INSERT INTO messages VALUES(1,?)', ('persistent world chat',))
+            chat.commit()
+            _, archive, manifest = self.make_archive('chat.tar.gz')
+            result = backup.verify_tar(archive, self.root / 'restored-chat')
+            self.assertEqual(result['summary']['world_chat_messages'], 1)
+            self.assertEqual(manifest['summary']['world_chat_messages'], 1)
+            self.assertEqual((self.root / 'restored-chat/config/accounts/data/world-chat.key').read_text(), 'a' * 64)
+
     def test_retries_changed_game_books_without_stopping_services(self):
         original = backup.sqlite_snapshot
         calls = []

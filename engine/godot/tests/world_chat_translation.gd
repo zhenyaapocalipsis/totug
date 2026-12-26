@@ -23,7 +23,7 @@ func run() -> void:
 	root.add_child(chat)
 	for i in 100:
 		chat.submit("Tyrant", "message %d" % i)
-	check(chat.messages.size() == Chat.HISTORY_LIMIT and chat.messages[0].id == 41, "history is bounded")
+	check(chat.messages.size() == Chat.HISTORY_LIMIT and chat.messages[0].id == 101 - Chat.HISTORY_LIMIT, "history cache is bounded")
 	chat.submit("Tyrant", " \n\t ")
 	check(chat.messages.size() == Chat.HISTORY_LIMIT and chat.messages.back().id == 100, "blank messages are ignored")
 	chat.submit("Tyrant", "a".repeat(500))

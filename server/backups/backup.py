@@ -77,8 +77,9 @@ def inventory(config):
     if outbox.is_dir():
         for source in outbox.glob('*.json'):
             add(source, 'accounts/reward-outbox/' + source.name)
-    for name in ('service.cjs', 'economy.cjs', 'profile-codec.cjs', 'catalog.json'):
+    for name in ('service.cjs', 'economy.cjs', 'profile-codec.cjs', 'catalog.json', 'world-chat.cjs', 'import-world-chat.cjs'):
         add(accounts / name, 'runtime/accounts/' + name)
+    add(accounts / 'data/world-chat.key', 'config/accounts/data/world-chat.key')
     for name in ('server.crt', 'server.key'):
         add(accounts / 'tls' / name, 'config/accounts/tls/' + name)
     for number, name in enumerate(config.get('restore_configs', [])):
@@ -169,22 +170,32 @@ def snapshot(config, target):
             sources = inventory(config)
             estimated = sum(source.stat().st_size for source in sources.values())
             estimated += (Path(config['accounts_root']) / 'data/accounts.sqlite').stat().st_size
+            chat_source = Path(config['accounts_root']) / 'data/world-chat.sqlite'
+            if chat_source.exists():
+                estimated += chat_source.stat().st_size
             if shutil.disk_usage(target).free < config.get('min_free_bytes', 192 * MIB) + 3 * estimated:
                 raise BackupError('insufficient_free_space')
             entries = copy_sources(sources, target, maximum)
             database = target / 'accounts/accounts.sqlite'
             database.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
             sqlite_snapshot(Path(config['accounts_root']) / 'data/accounts.sqlite', database)
-            if sum(value['bytes'] for value in entries.values()) + database.stat().st_size > maximum:
+            chat_source = Path(config['accounts_root']) / 'data/world-chat.sqlite'
+            chat_database = target / 'accounts/world-chat.sqlite'
+            if chat_source.exists():
+                sqlite_snapshot(chat_source, chat_database)
+            if sum(value['bytes'] for value in entries.values()) + database.stat().st_size + (chat_database.stat().st_size if chat_database.exists() else 0) > maximum:
                 raise BackupError('snapshot_size_limit')
             after = inventory(config)
             if sources != after or any(sha(after[name]) != value['sha256'] for name, value in entries.items()):
                 raise BackupError('game_files_changed')
             summary = validate_database(database)
+            if chat_database.exists():
+                summary['world_chat_messages'] = validate_chat_database(chat_database)
+                entries['accounts/world-chat.sqlite'] = {'sha256': sha(chat_database), 'bytes': chat_database.stat().st_size}
             entries['accounts/accounts.sqlite'] = {'sha256': sha(database), 'bytes': database.stat().st_size}
             manifest = {'format': 1, 'created_utc': dt.datetime.now(dt.timezone.utc).isoformat(),
                         'files': entries, 'summary': summary,
-                        'scope': 'accounts, economy, ratings, friends, histories, saved games, replays, reward outbox, TLS identity, restore configuration',
+                        'scope': 'accounts, economy, ratings, friends, histories, saved games, replays, world chat, reward outbox, TLS identity, restore configuration',
                         'excluded': 'logs, bug-report media, generated board caches, full PCK/exe assets'}
             (target / 'manifest.json').write_bytes(encoded(manifest))
             return manifest
@@ -246,9 +257,19 @@ def verify_tar(archive_path, destination, maximum=128 * MIB, max_files=12000):
         if target.suffix == '.json':
             json.loads(target.read_text(encoding='utf-8-sig'))
     summary = validate_database(destination / 'accounts/accounts.sqlite')
+    chat_database = destination / 'accounts/world-chat.sqlite'
+    if chat_database.exists():
+        summary['world_chat_messages'] = validate_chat_database(chat_database)
     if summary != manifest.get('summary'):
         raise BackupError('restored_database_summary_mismatch')
     return manifest
+
+
+def validate_chat_database(filename):
+    with closing(sqlite3.connect(Path(filename).resolve().as_uri() + '?mode=ro', uri=True)) as db:
+        if db.execute('PRAGMA integrity_check').fetchone()[0] != 'ok':
+            raise BackupError('world_chat_integrity_failed')
+        return db.execute('SELECT count(*) FROM messages').fetchone()[0]
 
 
 def command(args, timeout=90):

@@ -8,6 +8,7 @@ const { promisify } = require('node:util');
 const { DatabaseSync } = require('node:sqlite');
 const { createEconomy } = require('./economy.cjs');
 const { withoutCollection } = require('./profile-codec.cjs');
+const { createWorldChat } = require('./world-chat.cjs');
 const scrypt = promisify(crypto.scrypt);
 const hash = text => crypto.createHash('sha256').update(text).digest('hex');
 const random = () => crypto.randomBytes(32).toString('hex');
@@ -30,6 +31,8 @@ function createAccounts({ directory, clock = Date.now, trustProxy = false, rando
   if (!db.prepare('PRAGMA table_info(sessions)').all().some(column => column.name === 'remember'))
     db.exec('ALTER TABLE sessions ADD COLUMN remember INTEGER NOT NULL DEFAULT 0');
   const economy = createEconomy(db, {clock, ...(randomInt ? {randomInt} : {})});
+  const chat = createWorldChat(directory, { clock });
+  chat.snapshot();
   const outbox = path.join(directory, 'reward-outbox');
   fs.mkdirSync(outbox, {recursive:true, mode:0o700});
   let kdfs = 0;
@@ -101,6 +104,19 @@ function createAccounts({ directory, clock = Date.now, trustProxy = false, rando
     return { id: row.id, login: row.login, legacy_id: row.legacy_id, profile: economy.profile(row), revision: row.revision, token, ...economy.get(row.legacy_id) };
   }
   async function route(req, body, ip) {
+    let parsedUrl;
+    try { parsedUrl = new URL(req.url, 'http://localhost'); }
+    catch { fail(400, 'Invalid request URL.'); }
+    if (parsedUrl.pathname.startsWith('/internal/world-chat/')) {
+      try {
+        chat.authorize(req);
+        if (req.method === 'GET' && parsedUrl.pathname === '/internal/world-chat/history')
+          return chat.list(Number(parsedUrl.searchParams.get('before') || 0));
+        if (req.method === 'POST' && parsedUrl.pathname === '/internal/world-chat/append')
+          return { message: chat.append(body) };
+        fail(404, 'Not found.');
+      } catch (error) { if (!error.status) error.status = 503; throw error; }
+    }
     if (unhealthy) fail(503, 'Account service requires maintenance.');
     if(req.headers['x-tyrants-economy']!=='2')fail(426,'Update the game to use the server collection. Your local progress was kept.');
     const url = req.url;
@@ -141,6 +157,10 @@ function createAccounts({ directory, clock = Date.now, trustProxy = false, rando
       return result(db.prepare('SELECT * FROM accounts WHERE id=?').get(row.id), token);
     }
     const row = session(req);
+    if (req.method === 'GET' && parsedUrl.pathname === '/v2/world-chat') {
+      try { return chat.list(Number(parsedUrl.searchParams.get('before') || 0)); }
+      catch (error) { if (!error.status) error.status = 503; throw error; }
+    }
     if (req.method === 'GET' && url === '/v1/me') return result(row);
     if(req.method==='GET' && url==='/v2/collection')return economy.get(row.legacy_id) || {error:'Sign in again to migrate your collection.'};
     if(req.method==='POST' && url==='/v2/economy') {
@@ -191,7 +211,7 @@ function createAccounts({ directory, clock = Date.now, trustProxy = false, rando
     try {
       // Public listener is nginx HTTPS. It overwrites, rather than appends, this header.
       const ip = trustProxy ? req.headers['x-real-ip'] || req.socket.remoteAddress : req.socket.remoteAddress;
-      limit('requests:' + ip, 240, 60 * 1000);
+      if (!req.url.startsWith('/internal/world-chat/')) limit('requests:' + ip, 240, 60 * 1000);
       const chunks = [];
       let bytes = 0;
       for await (const chunk of req) {
@@ -237,7 +257,7 @@ function createAccounts({ directory, clock = Date.now, trustProxy = false, rando
   processRewards();
   const rewardTimer=setInterval(processRewards,1000);
   rewardTimer.unref();
-  return { server, db, economy, processRewards, close: async () => {clearInterval(rewardTimer); await new Promise(resolve => server.close(resolve)); db.close(); } };
+  return { server, db, economy, chat, processRewards, close: async () => {clearInterval(rewardTimer); await new Promise(resolve => server.close(resolve)); await chat.close(); db.close(); } };
 }
 module.exports = { createAccounts, hash };
 if (require.main === module) {
@@ -246,4 +266,5 @@ if (require.main === module) {
   if (!directory) throw new Error('Set TYRANTS_ACCOUNTS_DIR to a private persistent directory.');
   const app = createAccounts({ directory, trustProxy: true });
   app.server.listen(Number(process.env.TYRANTS_ACCOUNTS_PORT || 7790), '127.0.0.1', () => console.log('Tyrants accounts ready (loopback only).'));
+  for (const signal of ['SIGTERM', 'SIGINT']) process.once(signal, () => app.close().then(() => process.exit(0), () => process.exit(1)));
 }

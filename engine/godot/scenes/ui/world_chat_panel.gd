@@ -16,6 +16,10 @@ var _subscribed := false
 var _last_connected := false
 var _pending_text := ""
 var _pending_after := 0
+var _older: Button
+var _archive: Array = []
+var _archive_busy := false
+var _archive_exhausted := false
 
 
 func _init(session: NetSession = null) -> void:
@@ -36,6 +40,11 @@ func _init(session: NetSession = null) -> void:
 	_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_status.add_theme_color_override("font_color", PixelTheme.TEXT_DIM)
 	add_child(_status)
+	_older = Button.new()
+	L10n.bind(_older, "online.older")
+	SetupScreen._style_button(_older)
+	_older.pressed.connect(_load_older)
+	add_child(_older)
 	_messages = RichTextLabel.new()
 	_messages.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	_messages.bbcode_enabled = false
@@ -67,7 +76,7 @@ func _ready() -> void:
 	if net != null:
 		net.leaderboard_received.connect(show_population)
 		net.world_chat_received.connect(show_messages)
-		net.world_chat_rejected.connect(func(_reason: String): L10n.bind(_status, "online.slow_down"))
+		net.world_chat_rejected.connect(func(reason: String): L10n.bind(_status, "online.storage_error" if reason == "storage" else "online.slow_down"))
 		show_messages(net.world_messages, net.world_translation_available)
 
 
@@ -113,6 +122,26 @@ func show_messages(messages: Array, translation_available: bool) -> void:
 	_refresh()
 
 
+func _load_older() -> void:
+	if _archive_busy: return
+	var accounts := AccountClient.current
+	if accounts == null or accounts.token.is_empty(): return
+	var all := _archive + _rows
+	if all.is_empty(): return
+	_archive_busy = true
+	_older.disabled = true
+	var reply := await accounts._request(HTTPClient.METHOD_GET, "/v2/world-chat?before=%d" % int(all[0].id))
+	_archive_busy = false
+	_older.disabled = false
+	if reply.get("messages") is Array:
+		_archive = (reply.messages as Array) + _archive
+		_archive_exhausted = not bool(reply.get("has_more", false))
+		_refresh()
+		_older.visible = bool(reply.get("has_more", false))
+	else:
+		L10n.bind(_status, "online.storage_error")
+
+
 func _submit() -> void:
 	var text := Chat.clean_text(_input.text)
 	if text.is_empty() or net == null or not net.is_connected_to_server(): return
@@ -139,7 +168,8 @@ func _refresh() -> void:
 	var bar := _messages.get_v_scroll_bar()
 	var at_bottom := bar.value >= bar.max_value - bar.page - 2
 	_messages.clear()
-	for message: Dictionary in _rows:
+	_older.visible = not _archive_exhausted and not (_archive + _rows).is_empty() and int((_archive + _rows)[0].get("id", 0)) > 1
+	for message: Dictionary in _archive + _rows:
 		var translations: Dictionary = message.get("translations", {})
 		var body := String(translations.get(L10n.locale(), message.get("text", "")))
 		var time := Time.get_datetime_dict_from_unix_time(int(message.get("time", 0)))

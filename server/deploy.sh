@@ -161,7 +161,7 @@ import hashlib,json
 from pathlib import Path
 report=json.loads(Path('release-checks/artifacts.json').read_text())
 tests=json.loads(Path('release-checks/tests.json').read_text())
-assert tests['passed'] and len(tests['suites'])==13 and all(row['passed'] for row in tests['suites'])
+assert tests['passed'] and len(tests['suites'])==15 and all(row['passed'] for row in tests['suites'])
 paths={
  'engine/build/tyrants_server.pck':'tyrants_server.pck.new',
  'engine/build/TyrantsOfTheUnderdark.pck':'www/game.pck.new',

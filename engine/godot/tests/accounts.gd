@@ -140,7 +140,7 @@ func run() -> void:
 	check(AccountClient._text(PlayerProfile.path()) == pending, "pending local collection survives conflict")
 	var missing := Tickets.new(folder + "missing.json")
 	check(missing.resolve(1, key) == "", "missing configured bridge fails closed")
-	check(ReplayBook.same_rules(50) and ReplayBook.same_rules(49), "existing replays stay compatible")
+	check(ReplayBook.same_rules(NetSession.PROTOCOL) and not ReplayBook.same_rules(49), "account changes preserve the current replay-rules boundary")
 	await _network(client, bridge_path, key)
 	# Build the actual account screen as well, catching UI parse/runtime errors.
 	var screen := Screen.new()

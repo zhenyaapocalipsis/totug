@@ -1711,11 +1711,16 @@ func _world_up(version: int, text: String) -> void:
 		_world = WorldChat.new()
 		add_child(_world)
 		_world.changed.connect(_broadcast_world_chat)
+	if not await _world.load_history():
+		_send(peer, "_world_rejected", ["storage"])
+		return
+	if not multiplayer.get_peers().has(peer) or _dropping.has(peer): return
 	_world_subscribers[peer] = true
 	if text.is_empty():
 		_send(peer, "_world_down", [_world.messages, _world.available(), true])
 		return
-	_world.submit(String(person.get("name", "")), text)
+	if not await _world.submit(String(person.get("name", "")), text):
+		if multiplayer.get_peers().has(peer): _send(peer, "_world_rejected", ["storage"])
 
 
 func _broadcast_world_chat(message: Dictionary) -> void:

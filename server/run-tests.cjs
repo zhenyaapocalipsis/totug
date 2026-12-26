@@ -15,6 +15,8 @@ const suites = [
   ['online-menu', godot, ['--headless', '--path', project, '--script', 'res://tests/online_menu.gd'], /ONLINE MENU PASSED checks=(\d+) failures=0/],
   ['online-network', godot, ['--headless', '--path', project, '--script', 'res://tests/online_network.gd'], /ONLINE NETWORK PASSED checks=(\d+) failures=0/],
   ['world-translation', process.execPath, [path.join(project, 'tests/online_translation_test.cjs'), godot], /ONLINE TRANSLATION FIXTURE PASSED requests=(\d+)/],
+  ['world-chat-sqlite', process.execPath, [path.join(root, 'server/accounts/world-chat-test.cjs')], /WORLD CHAT SQLITE PASSED checks=(\d+)/],
+  ['world-chat-persistence', process.execPath, [path.join(root, 'server/accounts/world-chat-godot-test.cjs'), godot], /WORLD CHAT PERSISTENCE PASSED checks=(\d+) failures=0/],
   ['server-launcher', godot, ['--headless', '--path', project, '--script', path.join(root, 'server/launcher-smoke.gd')], /SERVER LAUNCHER PASSED/],
   ['bank-contract', godot, ['--headless', '--path', project, '--script', path.join(root, 'tools/board/fixed_bank_contract.gd')], /FIXED BANK CONTRACT/],
   ['bank-audit', godot, ['--headless', '--path', project, '--script', path.join(root, 'tools/board/fixed_bank_audit.gd')], /FIXED BANK FULL AUDIT boards=8 failures=0/],
