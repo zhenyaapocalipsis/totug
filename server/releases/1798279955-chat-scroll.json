@@ -1,0 +1,43 @@
+{
+  "build": 1798279955,
+  "client_only": true,
+  "base_build": 1798278989,
+  "base_sha": "c4a6f3fad77e3ae4092f4d8248be7901023f804c4f98d49a09811750c978cdb6",
+  "target_sha": "5047919331b553bf27c9fe1059aa6bd1dcab6b8f158f017dda7d52282ec952a2",
+  "target_size": 709184961,
+  "resources": [
+    "data/localization/en.json",
+    "data/localization/ru.json",
+    "scenes/ui/world_chat_panel.gd",
+    "scenes/launcher.gd",
+    "net/bug_report.gd",
+    "net/account_config.gd",
+    "build_info.gd",
+    ".godot/global_script_class_cache.cfg"
+  ],
+  "source": "fb14f18b7d14d5c4eda2b5cfe9abd8353fbf2569",
+  "patch_size": 643053,
+  "public_verified": true,
+  "game_service_restarted": false,
+  "zip_repacked": false,
+  "configuration_revision": "fb14f18b7d14d5c4eda2b5cfe9abd8353fbf2569",
+  "verified_at": "2026-12-26T10:16:19.767Z",
+  "server_build": 1798278989,
+  "server_pack_sha": "c4a6f3fad77e3ae4092f4d8248be7901023f804c4f98d49a09811750c978cdb6",
+  "tests": {
+    "online_menu_source": 38,
+    "online_menu_packaged": 38,
+    "public_signed_patch": true,
+    "game_pid_unchanged": true,
+    "accounts_pid_unchanged": true,
+    "server_pack_unchanged": true
+  },
+  "world_chat": {
+    "storage": "SQLite",
+    "latest_messages_automatic": 100,
+    "older_pages_automatic_on_upward_scroll": true,
+    "reading_position_preserved": true,
+    "load_older_button": false,
+    "server_restart": false
+  }
+}
