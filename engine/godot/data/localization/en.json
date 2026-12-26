@@ -774,6 +774,5 @@
   "online.translation_off": "Messages are shown in their original language.",
   "online.original": "(original)",
   "online.slow_down": "Please wait a moment before sending again.",
-  "online.older": "OLDER MESSAGES",
   "online.storage_error": "Could not save or load messages. Please try again."
 }

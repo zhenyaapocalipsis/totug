@@ -5,6 +5,21 @@ const ChatPanel := preload("res://scenes/ui/world_chat_panel.gd")
 var failures := 0
 var checks := 0
 
+class ArchiveAccount extends AccountClient:
+	var requests: Array = []
+	func _ready() -> void:
+		current = self
+		token = "isolated-chat-history-fixture"
+	func _request(_method: HTTPClient.Method, endpoint: String, _body: Dictionary = {}) -> Dictionary:
+		requests.append(endpoint)
+		for i in 3: await get_tree().process_frame
+		var before := int(endpoint.get_slice("=", 1))
+		var page: Array = []
+		for id in range(maxi(1, before - 100), before):
+			page.append({"id": id, "name": "Tyrant", "time": 1798195200, "text": "Message %d, original archive text" % id})
+		return {"messages": page, "has_more": before > 101}
+
+
 
 func _initialize() -> void:
 	PlayerProfile.path_override = "user://online_menu/profile.cfg"
@@ -81,5 +96,51 @@ func run() -> void:
 			await RenderingServer.frame_post_draw
 			root.get_texture().get_image().save_png("res://../../Codex outputs/online_menu_" + language + ".png")
 		menu.free()
+	await check_chat_scrolling()
 	print("ONLINE MENU PASSED checks=%d failures=%d" % [checks, failures])
 	quit(0 if failures == 0 else 1)
+
+
+func check_chat_scrolling() -> void:
+	var previous_account := AccountClient.current
+	var accounts := ArchiveAccount.new()
+	root.add_child(accounts)
+	accounts.set_process(false)
+	var chat := ChatPanel.new()
+	root.add_child(chat)
+	chat.set_process(false)
+	chat.size = Vector2(420, 420)
+	var rows: Array = []
+	for id in range(201, 301):
+		rows.append({"id": id, "name": "Tyrant", "time": 1798195200, "text": "Message %d, original archive text" % id})
+	chat.show_messages(rows, false)
+	for i in 8: await process_frame
+	var bar := chat._messages.get_v_scroll_bar()
+	check(chat._rows.size() == 100 and accounts.requests.is_empty(), "latest 100 render automatically without loading older pages")
+	check(bar.value >= bar.max_value - bar.page - 2, "initial chat opens at newest messages")
+	check(chat.find_children("*", "Button", true, false).size() == 1, "chat only has the send button")
+	bar.value = 20
+	chat._scroll_changed(10)
+	for i in 12: await process_frame
+	check(accounts.requests == ["/v2/world-chat?before=201"], "scrolling near top fetches one older page; concurrent requests are suppressed")
+	check(chat._archive.size() == 100 and int(chat._archive[0].id) == 101, "first older page prepended")
+	check(absf(bar.value - (20 + chat._messages.get_content_height() / 2.0)) < 8, "prepending keeps the same visible message position")
+	var scroll_before := bar.value
+	var advanced := rows.slice(1).duplicate(true)
+	advanced.append({"id": 301, "name": "New", "time": 1798195200, "text": "Live message"})
+	chat.show_messages(advanced, false)
+	for i in 8: await process_frame
+	check(chat._archive.any(func(message):return int(message.id) == 201), "live cache advance preserves the oldest visible message")
+	check(absf(bar.value - scroll_before) < 2, "live messages do not move a reader away from older history")
+	bar.value = 0
+	for i in 12: await process_frame
+	check(accounts.requests.size() == 2 and accounts.requests[1] == "/v2/world-chat?before=101", "continued upward scrolling loads the next page automatically")
+	check(chat._archive_exhausted and int(chat._archive[0].id) == 1, "oldest page marks the archive exhausted")
+	bar.value = 0
+	chat._scroll_changed(0)
+	for i in 8: await process_frame
+	check(accounts.requests.size() == 2, "no more requests after reaching the beginning")
+	chat.queue_free()
+	accounts.queue_free()
+	await process_frame
+	AccountClient.current = previous_account

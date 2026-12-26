@@ -37,7 +37,8 @@ server save/restore. Existing matchmaking rewards still apply.
 World chat shares the authenticated menu presence connection. Production stores
 the complete archive in a separate private SQLite database, commits each message
 before broadcasting it, and reloads the latest 100 after server restarts. Clients
-can load older pages without deleting archived messages. It accepts up to 300
+automatically load older pages when scrolling upward, preserving the visible
+message position without deleting archived messages. It accepts up to 300
 characters per message and limits sends to one per 1.5 seconds per connection.
 See [persistent world-chat setup and backups](accounts/WORLD_CHAT.md). Without
 configured storage, isolated development/test servers use an in-memory cache.

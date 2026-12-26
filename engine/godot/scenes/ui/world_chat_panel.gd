@@ -16,10 +16,16 @@ var _subscribed := false
 var _last_connected := false
 var _pending_text := ""
 var _pending_after := 0
-var _older: Button
 var _archive: Array = []
 var _archive_busy := false
 var _archive_exhausted := false
+var _archive_retry_after := 0
+var _render_pending := false
+var _render_version := 0
+var _scroll_anchor := 0.0
+var _height_anchor := 0.0
+var _bottom_anchor := true
+var _prepend_anchor := false
 
 
 func _init(session: NetSession = null) -> void:
@@ -40,18 +46,15 @@ func _init(session: NetSession = null) -> void:
 	_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_status.add_theme_color_override("font_color", PixelTheme.TEXT_DIM)
 	add_child(_status)
-	_older = Button.new()
-	L10n.bind(_older, "online.older")
-	SetupScreen._style_button(_older)
-	_older.pressed.connect(_load_older)
-	add_child(_older)
 	_messages = RichTextLabel.new()
 	_messages.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	_messages.bbcode_enabled = false
-	_messages.scroll_following = true
+	_messages.scroll_following = false
 	_messages.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_messages.custom_minimum_size.y = 230
 	add_child(_messages)
+	_messages.get_v_scroll_bar().value_changed.connect(_scroll_changed)
+	_messages.gui_input.connect(_scroll_input)
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 4)
 	add_child(row)
@@ -117,28 +120,47 @@ func show_messages(messages: Array, translation_available: bool) -> void:
 				if Chat.clean_text(_input.text) == _pending_text: _input.clear()
 				_pending_text = ""
 				break
+	# Keep already visible history when the server advances its latest-100 cache.
+	if not messages.is_empty():
+		var first_id := int(messages[0].get("id", 0))
+		for old: Dictionary in _rows:
+			if int(old.get("id", 0)) < first_id: _archive.append(old)
 	_rows = messages.duplicate(true)
 	_translation_available = translation_available
 	_refresh()
 
 
+func _scroll_changed(value: float) -> void:
+	if not _render_pending and value <= 40.0: _load_older()
+
+
+func _scroll_input(event: InputEvent) -> void:
+	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_WHEEL_UP:
+		if not _render_pending and _messages.get_v_scroll_bar().value <= 40.0: _load_older()
+
+
 func _load_older() -> void:
-	if _archive_busy: return
+	if _archive_busy or _archive_exhausted or Time.get_ticks_msec() < _archive_retry_after: return
 	var accounts := AccountClient.current
 	if accounts == null or accounts.token.is_empty(): return
 	var all := _archive + _rows
 	if all.is_empty(): return
+	var before := int(all[0].get("id", 0))
+	if before <= 1:
+		_archive_exhausted = true
+		return
 	_archive_busy = true
-	_older.disabled = true
-	var reply := await accounts._request(HTTPClient.METHOD_GET, "/v2/world-chat?before=%d" % int(all[0].id))
+	var reply := await accounts._request(HTTPClient.METHOD_GET, "/v2/world-chat?before=%d" % before)
 	_archive_busy = false
-	_older.disabled = false
 	if reply.get("messages") is Array:
-		_archive = (reply.messages as Array) + _archive
-		_archive_exhausted = not bool(reply.get("has_more", false))
-		_refresh()
-		_older.visible = bool(reply.get("has_more", false))
+		var page: Array = []
+		for message: Dictionary in reply.messages:
+			if int(message.get("id", 0)) < before: page.append(message)
+		_archive = page + _archive
+		_archive_exhausted = page.is_empty() or not bool(reply.get("has_more", false))
+		_refresh(not page.is_empty())
 	else:
+		_archive_retry_after = Time.get_ticks_msec() + 3000
 		L10n.bind(_status, "online.storage_error")
 
 
@@ -159,16 +181,21 @@ func _refresh_counts() -> void:
 			"online": int(_population.get("online", 0)), "playing": int(_population.get("in_game", 0))})
 
 
-func _refresh() -> void:
+func _refresh(prepended: bool = false) -> void:
 	_refresh_counts()
 	var connected := net != null and net.is_connected_to_server()
 	L10n.bind(_status, "online.connecting" if not connected else
 		("online.translation_on" if _translation_available else "online.translation_off"))
-	var previous_scroll := _messages.get_v_scroll_bar().value
 	var bar := _messages.get_v_scroll_bar()
-	var at_bottom := bar.value >= bar.max_value - bar.page - 2
+	if not _render_pending:
+		_scroll_anchor = bar.value
+		_height_anchor = _messages.get_content_height()
+		_bottom_anchor = _messages.get_total_character_count() == 0 or bar.value >= bar.max_value - bar.page - 2
+		_prepend_anchor = false
+	_render_pending = true
+	_prepend_anchor = _prepend_anchor or prepended
+	_render_version += 1
 	_messages.clear()
-	_older.visible = not _archive_exhausted and not (_archive + _rows).is_empty() and int((_archive + _rows)[0].get("id", 0)) > 1
 	for message: Dictionary in _archive + _rows:
 		var translations: Dictionary = message.get("translations", {})
 		var body := String(translations.get(L10n.locale(), message.get("text", "")))
@@ -185,4 +212,20 @@ func _refresh() -> void:
 			_messages.add_text(" " + L10n.text("online.original"))
 			_messages.pop()
 		_messages.add_text("\n\n")
-	if not at_bottom: _messages.get_v_scroll_bar().set_deferred("value", previous_scroll)
+	_restore_scroll.call_deferred(_render_version)
+
+
+func _restore_scroll(version: int) -> void:
+	if not is_inside_tree(): return
+	# RichTextLabel updates wrapped line heights and its scrollbar during layout.
+	await get_tree().process_frame
+	await get_tree().process_frame
+	if version != _render_version: return
+	var bar := _messages.get_v_scroll_bar()
+	if _prepend_anchor:
+		bar.value = _scroll_anchor + _messages.get_content_height() - _height_anchor
+	elif _bottom_anchor:
+		bar.value = bar.max_value - bar.page
+	else:
+		bar.value = _scroll_anchor
+	_render_pending = false

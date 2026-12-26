@@ -4,7 +4,9 @@ World chat uses `world-chat.sqlite` in the private account data directory,
 separate from `accounts.sqlite` and all downloadable game packages. SQLite WAL
 with synchronous FULL commits each message before the game broadcasts it. The
 archive has no automatic message deletion. The game caches the latest 100;
-older messages are loaded in pages through the authenticated account API.
+older messages load automatically in pages when scrolling upward, through the
+authenticated account API. Prepending a page preserves the current reading
+position. New live messages retain already displayed history.
 
 The existing Node account backend owns SQLite; no extra service or npm package
 is needed. Install `world-chat.cjs` beside `service.cjs` before restarting the
