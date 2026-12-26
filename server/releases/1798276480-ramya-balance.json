@@ -1,0 +1,70 @@
+{
+  "build": 1798276480,
+  "client_only": false,
+  "base_build": 1798204003,
+  "base_sha": "e438d4ba930b9c26639d958d45cf49d90737d6ddfc6218f15ac284edb0ea0c4c",
+  "target_sha": "179a1b255b9a40820663c862aefa4aed2d82099a5503aacbdf35370aad0c3732",
+  "target_size": 708646629,
+  "resources": [
+    "data/cards/cards.json",
+    "data/cards/half_decks.json",
+    "data/localization/cards_ru.json",
+    "data/localization/options_ru.json",
+    "core/cards/shadow_cards.gd",
+    "core/cards/card_live.gd",
+    "core/effects/primitives/give_insane_outcast.gd",
+    "core/rules/scoring.gd",
+    "scenes/card_text.gd",
+    "scenes/ui/option_card.gd",
+    "scenes/ui/event_log_panel.gd",
+    "net/net_session.gd",
+    "net/replay_book.gd",
+    "scenes/launcher.gd",
+    "net/bug_report.gd",
+    "build_info.gd"
+  ],
+  "source": "50b754119b4ec4871f710f0aefa6bb1e57630237",
+  "patch_size": 1082209,
+  "public_verified": true,
+  "game_service_restarted": true,
+  "account_service_updated": false,
+  "zip_repacked": false,
+  "verified_at": "2026-12-26T09:21:40.482Z",
+  "protocol": 57,
+  "tests": {
+    "source_core": 3443,
+    "source_network": 175,
+    "packaged_card_balance": true,
+    "packaged_gameplay": 52,
+    "packaged_board_audit": 8,
+    "linux_card_balance": true,
+    "linux_launcher": true,
+    "linux_board_audit": 8,
+    "public_protocol_57": true,
+    "old_protocol_55_update_required": true
+  },
+  "source_tests": {
+    "rules": 3443,
+    "network": 175,
+    "balance_and_journals": 217,
+    "replay_ui": 531,
+    "choice_and_ramya": 70
+  },
+  "packaged_tests": {
+    "balance_and_journals": 217,
+    "board_bank": 8,
+    "gameplay": 52,
+    "ramya_runtime": true
+  },
+  "deployment_scope": "16 resources replaced; every unrelated PCK resource preserved; no full ZIP export",
+  "cleanup": {
+    "owner_authorized": true,
+    "retained_full_rollback": 1798204003,
+    "player_data_backups_preserved": true,
+    "system_journal_unchanged": true,
+    "free_space_after": "3.9 GiB"
+  },
+  "account_service_unchanged": true,
+  "source_commit": "50b754119b",
+  "completed_at": "2026-12-26T09:21:45.793Z"
+}
