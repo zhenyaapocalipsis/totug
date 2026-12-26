@@ -1,0 +1,36 @@
+{
+  "build": 1798277295,
+  "client_only": true,
+  "base_build": 1798276480,
+  "base_sha": "179a1b255b9a40820663c862aefa4aed2d82099a5503aacbdf35370aad0c3732",
+  "target_sha": "fb9660e3108ca45d1d2260df8b84c3d2138513a036ed2343a5e4853a78348bc7",
+  "target_size": 708790129,
+  "resources": [
+    "net/net_session.gd",
+    "scenes/launcher.gd",
+    "net/bug_report.gd",
+    "net/account_config.gd",
+    "build_info.gd",
+    ".godot/global_script_class_cache.cfg"
+  ],
+  "source": "0cd4435c7b100a7a91b451138bf86e3a8c648c7e",
+  "patch_size": 613069,
+  "public_verified": true,
+  "game_service_restarted": false,
+  "zip_repacked": false,
+  "configuration_revision": "0cd4435c7b100a7a91b451138bf86e3a8c648c7e",
+  "verified_at": "2026-12-26T09:33:25.758Z",
+  "protocol": 57,
+  "account_service_restarted": false,
+  "server_package_unchanged": true,
+  "world_chat_server_history_preserved": true,
+  "public_patch_reconstructed": true,
+  "tests": {
+    "source_login_regression_before_failures": 4,
+    "source_online_network": 34,
+    "source_network": 175,
+    "packaged_online_network": 34,
+    "packaged_network": 175,
+    "packaged_menu": 27
+  }
+}
