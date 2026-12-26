@@ -9,6 +9,18 @@ var sessions: Array[NetSession] = []
 var views := {}
 var boards := {}
 
+class DelayedAccounts extends Node:
+	var account_id := "login-timing-fixture"
+	var game_address := "127.0.0.1"
+	var note := ""
+	var key := ""
+	var waiting := false
+	func game_ticket() -> String:
+		waiting = true
+		await get_tree().create_timer(0.4).timeout
+		waiting = false
+		return key
+
 
 func _initialize() -> void:
 	PlayerProfile.path_override = DIR + "profile.cfg"
@@ -130,10 +142,33 @@ func run() -> void:
 	else:
 		check(message.translations.is_empty() and not casual[0].world_translation_available, "unconfigured translation keeps original messages")
 	var late := session()
+	var accounts := DelayedAccounts.new()
+	accounts.name = "Accounts"
+	accounts.key = late.rating_key
+	root.add_child(accounts)
+	var arrived := [0]
+	late.world_chat_received.connect(func(_messages, _available):
+		if arrived[0] == 0: arrived[0] = Time.get_ticks_msec())
+	var panel := preload("res://scenes/ui/world_chat_panel.gd").new(late)
+	root.add_child(panel)
+	var began := Time.get_ticks_msec()
 	late.watch("127.0.0.1", PORT)
-	await until(func(): return server.peer_account.size() >= 7, "late menu presence is authenticated")
-	late.subscribe_world_chat()
+	await until(func(): return accounts.waiting, "account ticket is deliberately delayed")
+	check(not late.is_connected_to_server(), "menu waits for credentials before sending authenticated requests")
 	await until(func(): return late.world_messages.size() == 1, "late subscriber receives bounded recent history")
+	check(arrived[0] > 0 and arrived[0] - began < 1500, "first login receives history immediately after credentials, without five-second retry")
+	late.close()
+	await process_frame
+	arrived[0] = 0
+	began = Time.get_ticks_msec()
+	late.watch("127.0.0.1", PORT)
+	await until(func(): return accounts.waiting, "reconnect obtains a fresh account ticket")
+	check(not late.is_connected_to_server(), "reconnect resets credential readiness")
+	await until(func(): return arrived[0] > 0, "reconnect refreshes cached chat history")
+	check(arrived[0] - began < 1500, "reconnect also avoids five-second retry")
+	panel.queue_free()
+	accounts.queue_free()
+	await process_frame
 	var ratings_before := server.ratings.accounts.duplicate(true)
 	var records_before := server.ratings.records.table.duplicate(true)
 	room.server.state.game_over = true

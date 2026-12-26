@@ -95,6 +95,9 @@ const EconomyRewards := preload("res://net/economy_rewards.gd")
 const AccountTickets := preload("res://net/account_tickets.gd")
 var account_tickets := AccountTickets.new()
 var _connection_ticket := ""
+## ENet connects before the asynchronous HTTPS ticket is ready. Menu polling
+## must wait so its first chat subscription follows _profile_up on the wire.
+var _credentials_ready := false
 var _account_credentials: Dictionary = {}
 var _account_check := 0.0
 ## Режим партий, собранных поиском игры: зависит от размера стола
@@ -274,6 +277,7 @@ func _ready() -> void:
 
 
 func _lost(reason: String) -> void:
+	_credentials_ready = false
 	multiplayer.multiplayer_peer = null
 	connection_lost.emit(reason)
 
@@ -512,6 +516,7 @@ func _connect(address: String, port: int, then: Callable) -> int:
 				_lost(accounts.note)
 				return
 			_connection_ticket = ticket
+		_credentials_ready = true
 		then.call()
 		var p := PlayerProfile.clean(profile)
 		_profile_up.rpc_id(1, p["name"], p["emblem"], p["back"], _client_key(), p["colour"], p["shader"], p["arts"],
@@ -520,6 +525,7 @@ func _connect(address: String, port: int, then: Callable) -> int:
 
 
 func close() -> void:
+	_credentials_ready = false
 	if _world != null:
 		remove_child(_world)
 		_world.queue_free()
@@ -1813,7 +1819,7 @@ func watch(address: String, port: int) -> int:
 
 func is_connected_to_server() -> bool:
 	var peer := multiplayer.multiplayer_peer
-	return peer != null and not is_host \
+	return _credentials_ready and peer != null and not is_host \
 		and peer.get_connection_status() == MultiplayerPeer.CONNECTION_CONNECTED
 
 
