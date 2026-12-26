@@ -1,0 +1,58 @@
+{
+  "build": 1798287402,
+  "client_only": false,
+  "base_build": 1798281397,
+  "base_sha": "e4a47e3f5eaa9bc0a0a1d3f44643f526cb30ff2ac789f6c58fa4edfabc81cf7f",
+  "target_sha": "cd376c469034e3ad91bc4aec9becdbe7929aa5421b35012528d74d1d0ed68c04",
+  "target_size": 709772245,
+  "resources": [
+    "data/cards/cards.json",
+    "data/cards/half_decks.json",
+    "data/localization/cards_ru.json",
+    "net/net_session.gd",
+    "net/replay_book.gd",
+    "scenes/launcher.gd",
+    "net/bug_report.gd",
+    "build_info.gd"
+  ],
+  "source": "96340e625908be6f97dfd68cb4a5812cc026f44e",
+  "patch_size": 918417,
+  "public_verified": true,
+  "game_service_restarted": true,
+  "account_service_updated": false,
+  "zip_repacked": false,
+  "verified_at": "2026-12-26T12:22:15.760Z",
+  "protocol": 58,
+  "tests": {
+    "source_core": 3444,
+    "source_network": 175,
+    "packaged_card_balance": true,
+    "packaged_gameplay": 52,
+    "packaged_board_audit": 8,
+    "linux_card_balance": true,
+    "linux_launcher": true,
+    "linux_board_audit": 8,
+    "public_protocol_58": true,
+    "old_protocol_57_update_required": true
+  },
+  "source_tests": {
+    "rules": 3444,
+    "network": 175,
+    "balance_and_journals": 218,
+    "replay_ui": 532
+  },
+  "packaged_tests": {
+    "balance_and_journals": 218,
+    "board_bank": 8,
+    "gameplay": 52,
+    "ramya_runtime": true
+  },
+  "changes": {
+    "behir_aspect": "AMBITION",
+    "warforged_titan_copies": 4,
+    "spirit_talisman_statue_copies": 3
+  },
+  "deployment_scope": "8 resources; unrelated PCK resource bytes preserved; full ZIP unchanged",
+  "source_commit": "96340e6259",
+  "completed_at": "2026-12-26T12:22:51.327Z"
+}
