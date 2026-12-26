@@ -8,7 +8,9 @@ extends RefCounted
 ## Дружба — по заявке: A просит, B принимает. Встречная заявка (B сам уже
 ## просил A) — сразу дружба. Сообщения — только между друзьями; хранятся на
 ## сервере и доходят, даже если друг был не в сети (почта): у пары общая
-## переписка (последние THREAD_MAX), у получателя — счётчик непрочитанных.
+## переписка (последние THREAD_MAX в локальном JSON-режиме), у получателя —
+## счётчик непрочитанных. В production SQLite хранит почту и непрочитанные,
+## здесь после подтверждения миграции остаются только links/people.
 
 const THREAD_MAX := 50
 const TEXT_MAX := 120
@@ -23,6 +25,8 @@ var threads: Dictionary = {}
 ## Учётная запись -> {от кого: сколько непрочитанных}.
 var unread: Dictionary = {}
 var _path := ""
+## Set only after the external SQLite migration has been verified.
+var external_chat := false
 
 
 func _init(path: String) -> void:
@@ -35,7 +39,10 @@ func _init(path: String) -> void:
 
 
 func save() -> void:
-	RatingBook._write(_path, {"links": links, "people": people, "threads": threads, "unread": unread})
+	if external_chat:
+		RatingBook._write(_path, {"links": links, "people": people, "chat_storage": "sqlite"})
+	else:
+		RatingBook._write(_path, {"links": links, "people": people, "threads": threads, "unread": unread})
 
 
 ## Запомнить, под каким именем и с какой эмблемой игрок сейчас.

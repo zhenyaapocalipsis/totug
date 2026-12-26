@@ -9,6 +9,7 @@ const { DatabaseSync } = require('node:sqlite');
 const { createEconomy } = require('./economy.cjs');
 const { withoutCollection } = require('./profile-codec.cjs');
 const { createWorldChat } = require('./world-chat.cjs');
+const { createPrivateChat } = require('./private-chat.cjs');
 const scrypt = promisify(crypto.scrypt);
 const hash = text => crypto.createHash('sha256').update(text).digest('hex');
 const random = () => crypto.randomBytes(32).toString('hex');
@@ -32,6 +33,7 @@ function createAccounts({ directory, clock = Date.now, trustProxy = false, rando
     db.exec('ALTER TABLE sessions ADD COLUMN remember INTEGER NOT NULL DEFAULT 0');
   const economy = createEconomy(db, {clock, ...(randomInt ? {randomInt} : {})});
   const chat = createWorldChat(directory, { clock });
+  const privateChat = createPrivateChat(chat.db, { clock });
   chat.snapshot();
   const outbox = path.join(directory, 'reward-outbox');
   fs.mkdirSync(outbox, {recursive:true, mode:0o700});
@@ -107,6 +109,15 @@ function createAccounts({ directory, clock = Date.now, trustProxy = false, rando
     let parsedUrl;
     try { parsedUrl = new URL(req.url, 'http://localhost'); }
     catch { fail(400, 'Invalid request URL.'); }
+    if (parsedUrl.pathname.startsWith('/internal/private-chat/')) {
+      try {
+        chat.authorize(req);
+        if (req.method === 'GET' && parsedUrl.pathname === '/internal/private-chat/state') return privateChat.state();
+        if (req.method === 'POST' && parsedUrl.pathname === '/internal/private-chat/append') return privateChat.append(body);
+        if (req.method === 'POST' && parsedUrl.pathname === '/internal/private-chat/thread') return privateChat.thread(body);
+        fail(404, 'Not found.');
+      } catch (error) { if (!error.status) error.status = 503; throw error; }
+    }
     if (parsedUrl.pathname.startsWith('/internal/world-chat/')) {
       try {
         chat.authorize(req);
@@ -211,7 +222,7 @@ function createAccounts({ directory, clock = Date.now, trustProxy = false, rando
     try {
       // Public listener is nginx HTTPS. It overwrites, rather than appends, this header.
       const ip = trustProxy ? req.headers['x-real-ip'] || req.socket.remoteAddress : req.socket.remoteAddress;
-      if (!req.url.startsWith('/internal/world-chat/')) limit('requests:' + ip, 240, 60 * 1000);
+      if (!req.url.startsWith('/internal/world-chat/') && !req.url.startsWith('/internal/private-chat/')) limit('requests:' + ip, 240, 60 * 1000);
       const chunks = [];
       let bytes = 0;
       for await (const chunk of req) {
@@ -257,7 +268,7 @@ function createAccounts({ directory, clock = Date.now, trustProxy = false, rando
   processRewards();
   const rewardTimer=setInterval(processRewards,1000);
   rewardTimer.unref();
-  return { server, db, economy, chat, processRewards, close: async () => {clearInterval(rewardTimer); await new Promise(resolve => server.close(resolve)); await chat.close(); db.close(); } };
+  return { server, db, economy, chat, privateChat, processRewards, close: async () => {clearInterval(rewardTimer); await new Promise(resolve => server.close(resolve)); await chat.close(); db.close(); } };
 }
 module.exports = { createAccounts, hash };
 if (require.main === module) {

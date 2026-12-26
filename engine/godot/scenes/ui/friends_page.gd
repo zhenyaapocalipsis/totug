@@ -46,6 +46,8 @@ var _thread: VBoxContainer
 var _message: LineEdit
 var _invite: Button
 var _watch: Button
+var _pending_message := ""
+var _pending_recipient := ""
 
 
 func _init(session: NetSession = null) -> void:
@@ -133,6 +135,9 @@ func _init(session: NetSession = null) -> void:
 
 
 func _process(delta: float) -> void:
+	if net != null and not net.is_connected_to_server():
+		_pending_message = ""
+		_pending_recipient = ""
 	_wait -= delta
 	if _wait > 0.0 or net == null:
 		return
@@ -160,13 +165,22 @@ func _send_message() -> void:
 	var text := FriendBook.clean_text(_message.text)
 	if text == "" or _selected == "" or net == null:
 		return
+	if not net.is_connected_to_server() or not _pending_message.is_empty(): return
+	_pending_message = text
+	_pending_recipient = _selected
 	net.friends_action("send", [_selected, text])
-	_message.text = ""
+	# Keep the draft until the server confirms the SQLite commit.
 
 
 ## Снимок с сервера (NetSession.friends_data).
 func show_data(data: Dictionary) -> void:
 	_data = data
+	var note := String(data.get("note", ""))
+	if not note.is_empty() and not _pending_message.is_empty():
+		if note == "Message sent." and _selected == _pending_recipient and FriendBook.clean_text(_message.text) == _pending_message:
+			_message.clear()
+		_pending_message = ""
+		_pending_recipient = ""
 	if String(data.get("note", "")) != "":
 		PageText.bind(_note, String(data["note"]))
 	for child in _list.get_children():

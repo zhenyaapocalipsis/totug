@@ -77,7 +77,7 @@ def inventory(config):
     if outbox.is_dir():
         for source in outbox.glob('*.json'):
             add(source, 'accounts/reward-outbox/' + source.name)
-    for name in ('service.cjs', 'economy.cjs', 'profile-codec.cjs', 'catalog.json', 'world-chat.cjs', 'import-world-chat.cjs'):
+    for name in ('service.cjs', 'economy.cjs', 'profile-codec.cjs', 'catalog.json', 'world-chat.cjs', 'import-world-chat.cjs', 'private-chat.cjs', 'import-private-chat.cjs'):
         add(accounts / name, 'runtime/accounts/' + name)
     add(accounts / 'data/world-chat.key', 'config/accounts/data/world-chat.key')
     for name in ('server.crt', 'server.key'):
@@ -190,12 +190,12 @@ def snapshot(config, target):
                 raise BackupError('game_files_changed')
             summary = validate_database(database)
             if chat_database.exists():
-                summary['world_chat_messages'] = validate_chat_database(chat_database)
+                summary.update(validate_chat_summary(chat_database))
                 entries['accounts/world-chat.sqlite'] = {'sha256': sha(chat_database), 'bytes': chat_database.stat().st_size}
             entries['accounts/accounts.sqlite'] = {'sha256': sha(database), 'bytes': database.stat().st_size}
             manifest = {'format': 1, 'created_utc': dt.datetime.now(dt.timezone.utc).isoformat(),
                         'files': entries, 'summary': summary,
-                        'scope': 'accounts, economy, ratings, friends, histories, saved games, replays, world chat, reward outbox, TLS identity, restore configuration',
+                        'scope': 'accounts, economy, ratings, friends, histories, saved games, replays, world and private chat, reward outbox, TLS identity, restore configuration',
                         'excluded': 'logs, bug-report media, generated board caches, full PCK/exe assets'}
             (target / 'manifest.json').write_bytes(encoded(manifest))
             return manifest
@@ -259,7 +259,7 @@ def verify_tar(archive_path, destination, maximum=128 * MIB, max_files=12000):
     summary = validate_database(destination / 'accounts/accounts.sqlite')
     chat_database = destination / 'accounts/world-chat.sqlite'
     if chat_database.exists():
-        summary['world_chat_messages'] = validate_chat_database(chat_database)
+        summary.update(validate_chat_summary(chat_database))
     if summary != manifest.get('summary'):
         raise BackupError('restored_database_summary_mismatch')
     return manifest
@@ -270,6 +270,18 @@ def validate_chat_database(filename):
         if db.execute('PRAGMA integrity_check').fetchone()[0] != 'ok':
             raise BackupError('world_chat_integrity_failed')
         return db.execute('SELECT count(*) FROM messages').fetchone()[0]
+
+
+def validate_chat_summary(filename):
+    summary = {'world_chat_messages': validate_chat_database(filename)}
+    with closing(sqlite3.connect(Path(filename).resolve().as_uri() + '?mode=ro', uri=True)) as db:
+        tables = {row[0] for row in db.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+        if 'private_messages' in tables:
+            if not {'private_unread', 'private_chat_meta'}.issubset(tables):
+                raise BackupError('private_chat_schema_incomplete')
+            summary['private_chat_messages'] = db.execute('SELECT count(*) FROM private_messages').fetchone()[0]
+            summary['private_chat_unread'] = db.execute('SELECT coalesce(sum(count),0) FROM private_unread').fetchone()[0]
+    return summary
 
 
 def command(args, timeout=90):

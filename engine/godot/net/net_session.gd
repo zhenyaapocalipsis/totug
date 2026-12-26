@@ -226,6 +226,8 @@ var ignore_refusal := false
 var peer_account: Dictionary = {}
 const WorldChat := preload("res://net/world_chat.gd")
 var _world: WorldChat
+const PrivateChat := preload("res://net/private_chat.gd")
+var _private: PrivateChat
 var _world_subscribers: Dictionary = {}
 var _world_sent_at: Dictionary = {}
 var _world_subscribed_at: Dictionary = {}
@@ -2022,6 +2024,19 @@ func _friends_up(version: int, key: String, action: String, args: Array) -> void
 		return
 	peer_account[peer] = me
 	var book := ratings.friends
+	if not OS.get_environment("TYRANTS_PRIVATE_CHAT_STORAGE_URL").is_empty():
+		if _private == null:
+			_private = PrivateChat.new()
+			add_child(_private)
+		if not await _private.load_unread():
+			_send(peer, "_friends_down", [friends_data(me, "Message storage unavailable. Try again shortly.")])
+			return
+		if not multiplayer.get_peers().has(peer) or _dropping.has(peer): return
+		book.unread = _private.unread
+		if not book.external_chat:
+			book.external_chat = true
+			book.save()
+			book.threads.clear()
 	var other_name := String(args[0]) if not args.is_empty() else ""
 	var other := String(ratings.names.get(RatingBook.name_id(other_name), ""))
 	var shown := book.name_of(other) if other != "" and book.name_of(other) != "" else other_name
@@ -2062,11 +2077,27 @@ func _friends_up(version: int, key: String, action: String, args: Array) -> void
 		"send":
 			if not _may_speak(peer):
 				note = "Too many messages. Wait a moment."
+			elif _private != null:
+				var text := FriendBook.clean_text(String(args[1]) if args.size() > 1 else "")
+				if not book.are_friends(me, other) or text.is_empty():
+					note = "Message not sent. Choose a friend and enter a message."
+				elif await _private.append(me, other, text):
+					book.unread = _private.unread
+					note = "Message sent."
+					_push_friends(other)
+				else:
+					note = "Message storage unavailable. Try again shortly."
 			elif book.send(me, other, String(args[1]) if args.size() > 1 else "", int(Time.get_unix_time_from_system())):
+				note = "Message sent."
 				_push_friends(other)
-			_send(peer, "_thread_down", [shown, book.read_thread(me, other)])
+			else:
+				note = "Message not sent. Choose a friend and enter a message."
+			if note == "Message sent.":
+				# Acknowledge the commit even if the subsequent history read fails.
+				_send(peer, "_friends_down", [friends_data(me, note)])
+				note = await _send_private_thread(peer, me, other, shown)
 		"thread":
-			_send(peer, "_thread_down", [shown, book.read_thread(me, other)])
+			note = await _send_private_thread(peer, me, other, shown)
 		"invite":
 			note = _invite(peer, me, other, shown)
 		"watch":
@@ -2074,6 +2105,18 @@ func _friends_up(version: int, key: String, action: String, args: Array) -> void
 			if note == "":
 				return
 	_send(peer, "_friends_down", [friends_data(me, note)])
+
+
+func _send_private_thread(peer: int, owner: String, other: String, shown: String) -> String:
+	if _private == null:
+		_send(peer, "_thread_down", [shown, ratings.friends.read_thread(owner, other)])
+		return ""
+	var reply := await _private.thread(owner, other)
+	if not reply.get("messages") is Array: return "Message storage unavailable. Try again shortly."
+	ratings.friends.unread = _private.unread
+	if multiplayer.get_peers().has(peer) and not _dropping.has(peer):
+		_send(peer, "_thread_down", [shown, reply.messages])
+	return ""
 
 
 # --- зрители (владелец, 2026-10-11) -----------------------------------------

@@ -95,6 +95,24 @@ class BackupTests(unittest.TestCase):
             self.assertEqual(manifest['summary']['world_chat_messages'], 1)
             self.assertEqual((self.root / 'restored-chat/config/accounts/data/world-chat.key').read_text(), 'a' * 64)
 
+    def test_private_chat_snapshot_preserves_messages_and_unread_wal(self):
+        with sqlite3.connect(self.accounts / 'data/world-chat.sqlite') as chat:
+            chat.executescript('''PRAGMA journal_mode=WAL;
+              CREATE TABLE messages(id INTEGER PRIMARY KEY,text TEXT);
+              CREATE TABLE private_messages(id INTEGER PRIMARY KEY,text TEXT);
+              CREATE TABLE private_unread(owner TEXT,peer TEXT,count INTEGER);
+              CREATE TABLE private_chat_meta(name TEXT,value TEXT);''')
+            chat.execute('INSERT INTO private_messages VALUES(1,?)', ('private archive',))
+            chat.execute('INSERT INTO private_unread VALUES(?,?,?)', ('a', 'b', 75))
+            chat.commit()
+            _, archive, manifest = self.make_archive('private-chat.tar.gz')
+            result = backup.verify_tar(archive, self.root / 'restored-private-chat')
+            self.assertEqual(result['summary']['private_chat_messages'], 1)
+            self.assertEqual(manifest['summary']['private_chat_unread'], 75)
+            with sqlite3.connect(self.root / 'restored-private-chat/accounts/world-chat.sqlite') as restored:
+                self.assertEqual(restored.execute('SELECT text FROM private_messages').fetchone()[0], 'private archive')
+                self.assertEqual(restored.execute('SELECT count FROM private_unread').fetchone()[0], 75)
+
     def test_retries_changed_game_books_without_stopping_services(self):
         original = backup.sqlite_snapshot
         calls = []

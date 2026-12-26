@@ -100,3 +100,6 @@ on the installed Linux pack. The live service must announce the complete
 saved drawings are retained even for games predating independent map seeds.
 `--build-only` also supports the full server/client build; a subsequent
 `--publish-only` publishes those exact tested artifacts without rebuilding.
+
+Private correspondence is stored in separate SQLite tables with durable unread
+counters; see [private-chat migration and backups](accounts/PRIVATE_CHAT.md).

@@ -337,7 +337,7 @@ func _process(delta: float) -> bool:
 				_step = "friends_mail"
 		"friends_mail":
 			var theirs: Array = _watcher_friends().get("friends", [])
-			if not theirs.is_empty() and int(theirs[0]["unread"]) == 1:
+			if not theirs.is_empty() and int(theirs[0]["unread"]) == 1 and not (_threads[players[0]] as Array).is_empty():
 				check(_threads[players[0]].size() == 1 and _threads[players[0]][0]["mine"],
 					"[friends] отправившему вернулась переписка")
 				_watcher.friends_action("thread", [players[0].profile["name"]])

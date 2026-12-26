@@ -1,7 +1,8 @@
 # Persistent world chat
 
 World chat uses `world-chat.sqlite` in the private account data directory,
-separate from `accounts.sqlite` and all downloadable game packages. SQLite WAL
+separate from `accounts.sqlite` and all downloadable game packages. Private
+correspondence uses separate tables in this database; see [private chat](PRIVATE_CHAT.md). SQLite WAL
 with synchronous FULL commits each message before the game broadcasts it. The
 archive has no automatic message deletion. The game caches the latest 100;
 older messages load automatically in pages when scrolling upward, through the
