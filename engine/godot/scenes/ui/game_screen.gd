@@ -93,7 +93,7 @@ const COL := float(MarketPanel.WIDTH) + HALL_EXTRA
 const TRACKER_W := float(DeckTracker.WIDTH)
 ## Высота стопок INNER и DEVOUR под дектрекером.
 const PILES_H := 48.0
-const TURN_BAR_H := 16.0
+const TURN_BAR_H := float(PlayerProfile.SIZE)
 const END_TURN_W := 96.0
 const TIMER_W := 44.0
 const TURN_EMBLEM_SIZE := float(PlayerProfile.SIZE)
@@ -1229,7 +1229,7 @@ func _layout() -> void:
 	# высоту; доска — всё между ним и правой колонкой, от таймера до руки.
 	# Ширины сводки доске не жалко: масштаб схемы от неё не падает ни на
 	# двоих, ни на четверых.
-	var turn_bar_y := top_y
+	var turn_bar_y := top_y - 1.0
 	var board_y := turn_bar_y + TURN_BAR_H + BOARD_GAP
 	var board_h := bottom_y - GAP - board_y
 	_place(_feed, a_x, top_y, TurnFeed.WIDTH, h - MARGIN - top_y)
@@ -1261,7 +1261,8 @@ func _layout() -> void:
 	_place(_end_turn_button, 0, 0, END_TURN_W, TURN_BAR_H)
 	_place(_turn_label, 0, caption_y, END_TURN_W, PixelTheme.LINE_H)
 	_place(_turn_emblem, 4, floorf((TURN_BAR_H - TURN_EMBLEM_SIZE) * 0.5), TURN_EMBLEM_SIZE, TURN_EMBLEM_SIZE)
-	_place(_end_label, 0, caption_y, END_TURN_W, PixelTheme.LINE_H)
+	var end_text_x := 4 + TURN_EMBLEM_SIZE + GAP
+	_place(_end_label, end_text_x, caption_y, END_TURN_W - end_text_x, PixelTheme.LINE_H)
 
 
 ## Resources sit between the action strip and hand with equal gaps.

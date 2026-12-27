@@ -36,12 +36,12 @@ const MARKET_SAMPLE := ["48336", "48334", "48331", "48329", "48316", "48320"]
 ## "<место><номер>" (A0, B2) и "R<номер>" для клеток на пути.
 const MAP_SITES := {
 	"A": {"name": "Menzoberranzan", "vp": 3, "slots": 3, "at": [4, 10], "starting": true},
-	"B": {"name": "Araumycos", "vp": 2, "slots": 3, "at": [81, 10]},
-	"C": {"name": "Blingdenstone", "vp": 4, "slots": 2, "at": [48, 44], "marker": true},
+	"B": {"name": "Araumycos", "vp": 3, "slots": 4, "at": [127, 10]},
+	"C": {"name": "Blingdenstone", "vp": 4, "slots": 2, "at": [88, 47], "marker": true},
 }
-const MAP_RINGS := [[56, 20], [70, 20]]
-const MAP_TRACES := [[43, 20, 81, 20], [70, 20, 70, 44]]
-const MAP_SIZE := [128, 66]
+const MAP_RINGS := [[87, 24], [108, 24]]
+const MAP_TRACES := [[70, 24, 127, 24], [108, 24, 108, 47]]
+const MAP_SIZE := [181, 81]
 
 var _pages: Array = []
 var _page := 0
@@ -384,10 +384,10 @@ func _pic_overview() -> Control:
 func _pic_control() -> Control:
 	var sites := {
 		"A": {"name": "Menzoberranzan", "vp": 3, "slots": 4, "at": [4, 10], "marker": true},
-		"B": {"name": "Araumycos", "vp": 2, "slots": 3, "at": [72, 14]},
+		"B": {"name": "Araumycos", "vp": 3, "slots": 4, "at": [111, 10]},
 	}
-	var img := mini_board(sites, [[58, 24]], [[43, 24, 72, 24]], [120, 44],
-		{"A0": "red", "A1": "red", "A2": "blue", "A3": "white", "B0": "red", "B1": "red", "B2": "red"},
+	var img := mini_board(sites, [[96, 24]], [[81, 24, 111, 24]], [165, 63],
+		{"A0": "red", "A1": "red", "A2": "blue", "A3": "white", "B0": "red", "B1": "red", "B2": "red", "B3": "red"},
 		{}, [], _emblem)
 	return _board_block(img, "Left: red controls (2 troops against 1 and 1).\n"
 		+ "Right: red has total control.")
@@ -395,7 +395,7 @@ func _pic_control() -> Control:
 
 func _pic_spies() -> Control:
 	var img := mini_board(MAP_SITES, MAP_RINGS, MAP_TRACES, MAP_SIZE,
-		{"B0": "red", "B1": "red", "B2": "red"}, {"B": ["blue"], "C": ["red"]}, [], _emblem)
+		{"B0": "red", "B1": "red", "B2": "red", "B3": "red"}, {"B": ["blue"], "C": ["red"]}, [], _emblem)
 	return _board_block(img, "Blue spy at the right site: red controls it,\n"
 		+ "but has no total control. Red spy below.")
 
@@ -463,7 +463,7 @@ static func _colour(pid: String) -> Color:
 static func mini_board(sites: Dictionary, rings: Array, traces: Array, size: Array,
 		troops: Dictionary, spies: Dictionary, marks: Array, emblem: String = "",
 		mark_colour: Color = BoardPanel.DEPLOY_COLOR) -> Image:
-	var schematic := {"size": size, "traces": traces, "rings": {}, "sites": {}}
+	var schematic := {"size": size, "traces": traces, "rings": {}, "sites": {}, "troop_diameter": PlayerProfile.SIZE}
 	var slot_at := {}
 	for i in rings.size():
 		schematic["rings"]["R%d" % i] = rings[i]
@@ -471,7 +471,7 @@ static func mini_board(sites: Dictionary, rings: Array, traces: Array, size: Arr
 	var rects := {}
 	for id: String in sites:
 		var s: Dictionary = sites[id]
-		var box := BoardSchematic.site_box(String(s["name"]), int(s["slots"]), bool(s.get("marker", false)))
+		var box := BoardSchematic.site_box(String(s["name"]), int(s["slots"]), bool(s.get("marker", false)), PlayerProfile.RADIUS)
 		var at := Vector2i(int(s["at"][0]), int(s["at"][1]))
 		var slots := {}
 		for k in (box["slots"] as Array).size():
@@ -485,7 +485,7 @@ static func mini_board(sites: Dictionary, rings: Array, traces: Array, size: Arr
 		}
 	var img := SchematicPainter.paint(schematic)
 
-	var r := BoardSchematic.SLOT_R
+	var r := PlayerProfile.RADIUS
 	for key: String in marks:
 		var c: Vector2i = slot_at[key]
 		for dy in range(-r - 2, r + 3):

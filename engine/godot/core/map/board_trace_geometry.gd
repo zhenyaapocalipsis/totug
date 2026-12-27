@@ -12,12 +12,13 @@ const RING_BEND_LEAD:=Metrics.RADIUS+CITY_BEND_LEAD
 
 static func entry_guards(s: Dictionary) -> Array:
 	var guards:=[]
+	var radius:=Metrics.drawing_radius(s)
 	for city: Dictionary in s.get("sites",{}).values():
 		var r: Array=city["rect"]
 		var pixels:=Rect2(r[0]-0.5,r[1]-0.5,r[2],r[3])
 		guards.append(pixels.grow(ENTRY_LEAD-1))
 	for p: Array in s.get("rings",{}).values():
-		var pixels:=Rect2(p[0]-Metrics.RADIUS-0.5,p[1]-Metrics.RADIUS-0.5,Metrics.DIAMETER,Metrics.DIAMETER)
+		var pixels:=Rect2(p[0]-radius-0.5,p[1]-radius-0.5,radius*2+1,radius*2+1)
 		guards.append(pixels.grow(ENTRY_LEAD-1))
 	return guards
 
@@ -67,11 +68,12 @@ static func visible_strokes(s: Dictionary) -> Dictionary:
 	var hidden:=Image.create(width,height,false,Image.FORMAT_L8);hidden.fill(Color.BLACK)
 	for city: Dictionary in s.get("sites",{}).values():
 		var r: Array=city.rect;hidden.fill_rect(Rect2i(r[0],r[1],r[2],r[3]),Color.WHITE)
+	var radius:=Metrics.drawing_radius(s)
 	for at: Array in s.get("rings",{}).values():
-		for dx in range(-Metrics.RADIUS,Metrics.RADIUS+1):
-			for dy in range(-Metrics.RADIUS,Metrics.RADIUS+1):
+		for dx in range(-radius,radius+1):
+			for dy in range(-radius,radius+1):
 				var p:=Vector2i(at[0]+dx,at[1]+dy)
-				if dx*dx+dy*dy<=Metrics.RADIUS*Metrics.RADIUS+Metrics.RADIUS and p.x>=0 and p.x<width and p.y>=0 and p.y<height:hidden.set_pixel(p.x,p.y,Color.WHITE)
+				if dx*dx+dy*dy<=radius*(radius+1) and p.x>=0 and p.x<width and p.y>=0 and p.y<height:hidden.set_pixel(p.x,p.y,Color.WHITE)
 	var mask:=hidden.get_data();var guards:=entry_guards(s);var pixels:={};var owners:={}
 	for edge in s.traces.size():
 		var points:=PackedVector2Array();var flat: Array=s.traces[edge]

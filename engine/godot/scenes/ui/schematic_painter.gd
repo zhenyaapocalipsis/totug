@@ -55,6 +55,7 @@ static var _object_cache: Dictionary = {}   # tile id -> Image or null (нет �
 
 static func paint(schematic: Dictionary, show_art := false, show_objects := false) -> Image:
 	var size: Array = schematic.get("size", [1, 1])
+	var radius := TraceRendering.Metrics.drawing_radius(schematic)
 	var img := Image.create(maxi(1, int(size[0])), maxi(1, int(size[1])), false, Image.FORMAT_RGBA8)
 	# Заливка прозрачная, а не BG: под доской лежит живой фон экрана
 	# (scenes/ui/underdark_bg.gd), и схема должна плыть поверх него.
@@ -78,11 +79,11 @@ static func paint(schematic: Dictionary, show_art := false, show_objects := fals
 	for slot_id: String in (schematic.get("rings", {}) as Dictionary).keys():
 		var at: Array = schematic["rings"][slot_id]
 		var c := Vector2i(roundi(at[0]), roundi(at[1]))
-		disc(img, c, BoardSchematic.RING_R, TRACE)
-		disc(img, c, BoardSchematic.RING_R - SPACE_OUTLINE_WIDTH, BG)
+		disc(img, c, radius, TRACE)
+		disc(img, c, radius - SPACE_OUTLINE_WIDTH, BG)
 	for site_id: String in (schematic.get("sites", {}) as Dictionary).keys():
 		if site_id in schematic.get("hidden_sites", []):continue
-		_site(img, schematic["sites"][site_id])
+		_site(img, schematic["sites"][site_id], radius)
 	return img
 
 
@@ -106,19 +107,20 @@ static func disc(img: Image, c: Vector2i, r: int, colour: Color) -> void:
 ## A troop token as a small image: coloured disc with a dark rim. The
 ## player's emblem (PlayerProfile) is painted over the disc; its empty
 ## pixels keep the seat colour.
-static func token(colour: Color, emblem: String = "") -> Image:
-	var r := BoardSchematic.SLOT_R
+static func token(colour: Color, emblem: String = "", r := PlayerProfile.RADIUS) -> Image:
 	var img := Image.create(r * 2 + 1, r * 2 + 1, false, Image.FORMAT_RGBA8)
 	img.fill(Color(0, 0, 0, 0))
 	disc(img, Vector2i(r, r), r, Color(0.04, 0.03, 0.06))
 	disc(img, Vector2i(r, r), r - 1, colour)
 	if emblem != "":
 		var pixels := PlayerProfile.emblem_pixels(emblem)
-		# Saved 9x9 emblems are upgraded to the current canvas by PlayerProfile.
-		var offset := (img.get_width() - PlayerProfile.SIZE) / 2
 		for i in pixels.size():
 			if pixels[i].a > 0.0:
-				img.set_pixel(offset + i % PlayerProfile.SIZE, offset + i / PlayerProfile.SIZE, pixels[i])
+				var x := i % PlayerProfile.SIZE - PlayerProfile.RADIUS
+				var y := i / PlayerProfile.SIZE - PlayerProfile.RADIUS
+				# An old replay keeps its original troop footprint and rim.
+				if x * x + y * y <= (r - 1) * r:
+					img.set_pixel(r + x, r + y, pixels[i])
 	return img
 
 
@@ -134,7 +136,7 @@ static func _line(img: Image, a: Vector2, b: Vector2, colour: Color) -> void:
 		img.fill_rect(Rect2i(p.x - off, p.y - off, TRACE_WIDTH, TRACE_WIDTH), colour)
 
 
-static func _site(img: Image, site: Dictionary) -> void:
+static func _site(img: Image, site: Dictionary, radius := BoardSchematic.SLOT_R) -> void:
 	var r: Array = site["rect"]
 	var rect := Rect2i(roundi(r[0]), roundi(r[1]), roundi(r[2]), roundi(r[3]))
 	var dark := bool(site.get("starting", false))
@@ -145,7 +147,7 @@ static func _site(img: Image, site: Dictionary) -> void:
 	# All city frames, including gold control-marker cities, are one pixel.
 	img.fill_rect(rect, MARKER_EDGE if marker else (BOX_LIGHT if dark else INK))
 	img.fill_rect(rect.grow(-1), fill)
-	var box := BoardSchematic.site_box(String(site["name"]), (site["slots"] as Dictionary).size(), marker)
+	var box := BoardSchematic.site_box(String(site["name"]), (site["slots"] as Dictionary).size(), marker, radius)
 	var name_at: Vector2 = box["name_at"]
 	var caption := SiteText.short_name(String(site["name"]))
 	# Translate inside the existing rectangle; never feed localized text into site_box.
@@ -161,8 +163,8 @@ static func _site(img: Image, site: Dictionary) -> void:
 	for slot_id: String in (site["slots"] as Dictionary).keys():
 		var at: Array = site["slots"][slot_id]
 		var c := Vector2i(roundi(at[0]), roundi(at[1]))
-		disc(img, c, BoardSchematic.SLOT_R, ink)
-		disc(img, c, BoardSchematic.SLOT_R - SPACE_OUTLINE_WIDTH, fill)
+		disc(img, c, radius, ink)
+		disc(img, c, radius - SPACE_OUTLINE_WIDTH, fill)
 
 
 # --- фон из арта гексов (Stage 0) ---------------------------------------------

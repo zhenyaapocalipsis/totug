@@ -181,7 +181,8 @@ static func same_rules(protocol: int, _teams: bool = false, _mode: String = "") 
 
 
 ## Version 49 stored the bank seed, but not the drawing. Read that exact
-## entry from the bundled bank; never construct or substitute another board.
+## entry from the launch bank preserved with the legacy replays.
+const LEGACY_BANK_DRAWINGS := "res://data/board/legacy_replay_boards.json"
 static func board_drawing(replay: Dictionary) -> Dictionary:
 	var header: Dictionary = replay.get("header", {})
 	var saved: Dictionary = header.get("board_schematic", {})
@@ -191,13 +192,10 @@ static func board_drawing(replay: Dictionary) -> Dictionary:
 		return {}
 	var players := (header.get("ids", []) as Array).size()
 	var seed_value := int(header.get("board_seed") if header.get("board_seed") != null else header.get("seed", 0))
-	var path := "res://data/board/fixed_bank/%d_%d.json" % [players, seed_value]
-	if not FileAccess.file_exists(path):
+	var legacy = JSON.parse_string(FileAccess.get_file_as_string(LEGACY_BANK_DRAWINGS))
+	if not legacy is Dictionary:
 		return {}
-	var entry = JSON.parse_string(FileAccess.get_file_as_string(path))
-	if not entry is Dictionary or int(entry.get("players", 0)) != players or int(entry.get("seed", 0)) != seed_value:
-		return {}
-	return (entry.get("schematic", {}) as Dictionary).duplicate(true)
+	return legacy.get("%d_%d" % [players, seed_value], {})
 
 
 static func is_random_mode(mode: String) -> bool:

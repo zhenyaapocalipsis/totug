@@ -107,10 +107,11 @@ static func endpoint_issues(s: Dictionary,chain: Dictionary,flat: Array) -> int:
 
 static func normal_lead(s: Dictionary,id: String,flat: Array) -> bool:
 	var rect:=Chains.Repair._node_rect(s,id);var centre:=rect.get_center().floor()
+	var radius:=Geometry.Metrics.drawing_radius(s)
 	if s.rings.has(id):centre=Vector2(s.rings[id][0],s.rings[id][1])
 	for k in range(2,flat.size(),2):
 		var p:=Vector2(flat[k],flat[k+1]);var previous:=Vector2(flat[k-2],flat[k-1])
-		var inside:=p.distance_squared_to(centre)<=Geometry.Metrics.RADIUS*Geometry.Metrics.RADIUS+Geometry.Metrics.RADIUS if s.rings.has(id) else rect.has_point(p)
+		var inside:=p.distance_squared_to(centre)<=radius*(radius+1) if s.rings.has(id) else rect.has_point(p)
 		if inside:continue
 		var direction:=p-previous
 		var diagonal:bool=false

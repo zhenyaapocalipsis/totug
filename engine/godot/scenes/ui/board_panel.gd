@@ -441,7 +441,7 @@ func _draw_kills() -> void:
 func _draw_assassinate(pos: Vector2, victim: String, t: float, site_id: String) -> void:
 	var z := _zoom
 	var tl := _token_corner(pos)
-	var r := float(BoardSchematic.SLOT_R)
+	var r := float(_drawing_troop_radius())
 	if t < KILL_STRIKE:
 		if site_id != "":
 			_outline_site(site_id, Color(MARK_COLOR, 0.9 if int(t / 0.05) % 2 == 0 else 0.4))
@@ -478,29 +478,31 @@ func _draw_assassinate(pos: Vector2, victim: String, t: float, site_id: String) 
 func _draw_supplant(pos: Vector2, victim: String, killer: String, t: float) -> void:
 	var tl := _token_corner(pos)
 	var rx := 0.0
+	var r := _drawing_troop_radius()
+	var pool_radius := float(r + 2)
 	if t < 0.1:
-		rx = 4.0 + 40.0 * t
+		rx = pool_radius * (0.5 + 5.0 * t)
 	elif t < 0.44:
-		rx = 8.0
+		rx = pool_radius
 	else:
-		rx = 8.0 * (1.0 - (t - 0.44) / (KILL_END - 0.44))
+		rx = pool_radius * (1.0 - (t - 0.44) / (KILL_END - 0.44))
 	if rx >= 1.0:
 		_draw_pool(tl, int(roundf(rx)))
-	var h := BoardSchematic.SLOT_R * 2 + 1
+	var h := r * 2 + 1
 	if t < SUPPLANT_STRIKE:
 		_draw_sunk(tl, victim, int(roundf(clampf((t - 0.04) / 0.2, 0.0, 1.0) * h)))
 	elif t < 0.3:
 		# Утонула — по луже бегут пузыри.
 		var z := _zoom
 		for b in [Vector2(-2, 2), Vector2(3, 1), Vector2(0, -1)]:
-			draw_rect(Rect2(tl + (Vector2(4, 8) + b) * z, Vector2(z, z)), POOL_RIM.lightened(0.3))
+			draw_rect(Rect2(tl + (Vector2(r - 2, r + 2) + b) * z, Vector2(z, z)), POOL_RIM.lightened(0.3))
 	else:
 		_draw_sunk(tl, killer, int(roundf(clampf(1.0 - (t - 0.3) / (SUPPLANT_SURFACE - 0.3), 0.0, 1.0) * h)))
 
 
 ## Левый верхний угол картинки фишки с центром в pos — как её ставит _draw_troop.
 func _token_corner(pos: Vector2) -> Vector2:
-	var side := float(BoardSchematic.SLOT_R * 2 + 1)
+	var side := float(_drawing_troop_radius() * 2 + 1)
 	# Keep the same sampling grid as the board texture, also at fractional zoom.
 	# Rounding this corner independently shifts a troop relative to its circle.
 	return pos - Vector2(side, side) * 0.5 * _zoom
@@ -521,7 +523,7 @@ func _draw_sunk(tl: Vector2, owner: String, sunk: int) -> void:
 ## Строками целых пикселей: овал из примитивов на пиксельной схеме мылится.
 func _draw_pool(tl: Vector2, rx: int) -> void:
 	var z := _zoom
-	var r := BoardSchematic.SLOT_R
+	var r := _drawing_troop_radius()
 	var ry := maxi(1, int(roundf(rx / 2.5)))
 	for pass_i in 2:
 		var ax := rx - pass_i
@@ -537,9 +539,10 @@ func _draw_pool(tl: Vector2, rx: int) -> void:
 ## Половина фишки owner по линии раскола «\»: upper — верхняя правая.
 func _draw_half(tl: Vector2, owner: String, upper: bool, alpha: float) -> void:
 	var emblem := "" if owner == GameState.WHITE else PlayerProfile.emblem_of(owner)
-	var key := "%s%s|half|%s" % [troop_colour(owner).to_html(), emblem, upper]
+	var radius := _drawing_troop_radius()
+	var key := "%s%s|half|%s|%d" % [troop_colour(owner).to_html(), emblem, upper, radius]
 	if not _tokens.has(key):
-		var img := SchematicPainter.token(troop_colour(owner), emblem)
+		var img := SchematicPainter.token(troop_colour(owner), emblem, radius)
 		var h := img.get_width() / 2
 		for y in img.get_height():
 			for x in img.get_width():
@@ -557,7 +560,7 @@ func _draw_skull(tl: Vector2, lift: float, alpha: float) -> void:
 	if alpha <= 0.0:
 		return
 	var z := _zoom
-	var origin := tl + Vector2(BoardSchematic.SLOT_R - 2, -lift - 2) * z
+	var origin := tl + Vector2(_drawing_troop_radius() - 2, -lift - 2) * z
 	for outline in [true, false]:
 		for y in SKULL.size():
 			var row: String = SKULL[y]
@@ -737,7 +740,7 @@ func _arrival_owner(key: String) -> String:
 func _arrival_radius(key: String) -> float:
 	if key.begins_with("spy|"):
 		return spy_half()
-	return highlight_radius_world(false) * _zoom if _schematic_on() else troop_radius()
+	return highlight_radius_world(false, _drawing_troop_radius()) * _zoom if _schematic_on() else troop_radius()
 
 
 ## Точка на целых экранных пикселях — как и всё на схеме.
@@ -1075,7 +1078,11 @@ func _slot_world(slot_id: String) -> Variant:
 
 
 func _slot_radius_world() -> float:
-	return BoardSchematic.SLOT_R + 0.5 if _schematic_on() else SLOT_RADIUS_WORLD
+	return _drawing_troop_radius() + 0.5 if _schematic_on() else SLOT_RADIUS_WORLD
+
+
+func _drawing_troop_radius() -> int:
+	return PlayerProfile.Metrics.drawing_radius(_board.get("schematic", {}))
 
 
 ## Box of a site on the schematic, or null in hex view.
@@ -1127,7 +1134,7 @@ func _board_rect() -> Rect2:
 			var box := Rect2(r[0], r[1], r[2], r[3])
 			bounds = bounds.merge(box) if bounds.has_area() else box
 		for at: Array in drawing.get("rings", {}).values():
-			var radius := float(BoardSchematic.RING_R)
+			var radius := float(_drawing_troop_radius())
 			bounds = bounds.merge(Rect2(Vector2(at[0], at[1]) - Vector2.ONE * radius, Vector2.ONE * (radius * 2.0 + 1.0)))
 		for path: Array in drawing.get("traces", []):
 			for i in range(0, path.size(), 2):
@@ -1643,8 +1650,8 @@ func _draw_captures() -> void:
 ## Больше делать нельзя: шаг между
 ## местами BoardSchematic.SLOT_PITCH, и кольца соседей начнут пересекаться
 ## (проверяется тестом).
-static func highlight_radius_world(occupied: bool) -> float:
-	return BoardSchematic.SLOT_R + (0.5 if occupied else 0.0)
+static func highlight_radius_world(occupied: bool, radius := PlayerProfile.RADIUS) -> float:
+	return radius + (0.5 if occupied else 0.0)
 
 
 ## Подсветка одного места: пустое — бледной «заготовкой» войска внутри самого
@@ -1662,7 +1669,7 @@ func _mark_slot(pos: Vector2, colour: Color, occupied: bool) -> void:
 	var r: float
 	if _schematic_on():
 		width = maxf(1.0, roundf(_zoom))
-		r = highlight_radius_world(occupied) * _zoom
+		r = highlight_radius_world(occupied, _drawing_troop_radius()) * _zoom
 	else:
 		r = _slot_radius_world() * _zoom * (1.18 if occupied else 1.0)
 		width = maxf(2.0, r * 0.16)
@@ -1696,9 +1703,10 @@ func _pulse() -> float:
 
 
 func _token(colour: Color, emblem: String = "") -> ImageTexture:
-	var key := colour.to_html() + emblem
+	var radius := _drawing_troop_radius()
+	var key := "%s%s|%d" % [colour.to_html(), emblem, radius]
 	if not _tokens.has(key):
-		_tokens[key] = ImageTexture.create_from_image(SchematicPainter.token(colour, emblem))
+		_tokens[key] = ImageTexture.create_from_image(SchematicPainter.token(colour, emblem, radius))
 	return _tokens[key]
 
 

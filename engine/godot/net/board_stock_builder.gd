@@ -1,7 +1,10 @@
 extends RefCounted
 const Prepared=preload("res://core/map/prepared/constructor.gd")
 const Factory=preload("res://core/map/constructor/factory.gd")
-const VERSION=1
+const Metrics=preload("res://core/map/board_metrics.gd")
+const Rendering=Prepared.Strict.Rules.Rendering
+const Quality=Rendering.Quality
+const VERSION=2
 
 # Independent of the bootstrap file and its containing manifest, avoiding
 # a circular digest. A bundled fixed-point proof must bind every current
@@ -40,9 +43,64 @@ static func reference_for(builder:RefCounted,state:GameState,drawing:Dictionary)
 static func validate(state:GameState,drawing:Dictionary)->bool:
 	if drawing.is_empty() or not int(state.layout.get("player_count",0)) in [2,4]:return false
 	Factory.prepared_mutex.lock()
-	var builder:=Prepared.new();var reference:Dictionary=reference_for(builder,state,drawing)
-	var good:bool=not reference.is_empty() and Prepared.Zones.issues(drawing).is_empty() and Prepared.Strict.Rules.Rendering.inspect(drawing).is_empty() and Prepared.Strict.Rules.Rendering.entry_issues(drawing).is_empty() and Prepared.Strict.EntryPolicy.straight_lead_issues(drawing).is_empty()
-	Factory.prepared_mutex.unlock();return good
+	var good:=_validate_locked(state,drawing)
+	Factory.prepared_mutex.unlock()
+	return good
+
+
+static func _validate_locked(state:GameState,drawing:Dictionary)->bool:
+	var builder:=Prepared.new()
+	var good:=false
+	if drawing.get("troop_diameter") == Metrics.TROOP_DIAMETER:
+		good=_validate_current(state,drawing,builder)
+	elif not drawing.has("troop_diameter") or drawing.troop_diameter==Metrics.DIAMETER:
+		good=not reference_for(builder,state,drawing).is_empty()
+	return good and Quality.layout_issues(drawing).is_empty() and Rendering.inspect(drawing).is_empty() \
+		and Rendering.entry_issues(drawing).is_empty() and Prepared.Strict.EntryPolicy.straight_lead_issues(drawing).is_empty()
+
+## The precomputed 13px modules supply the independent native graph and
+## city metadata. Their coordinates and city dimensions are version-specific.
+static func _validate_current(state:GameState, drawing:Dictionary, builder:RefCounted)->bool:
+	var pad:=Metrics.FRAME_PADDING
+	var frame:=Metrics.BANK_FRAME
+	if not Prepared.same_value(drawing.get("frame_bounds"),[pad,pad,frame.x,frame.y]):return false
+	if not Prepared.same_value(drawing.get("size"),[frame.x+2*pad,frame.y+2*pad]):return false
+	if not drawing.get("grid_routed",false) or drawing.get("trace_rendering_revision",0)!=1:return false
+	var reference:Dictionary=builder.seed_drawing(state,true)
+	if reference.is_empty():return false
+	for field:String in ["tile_cells","city_gap","ring_gap","ring_city_gap","city_trace_gap","ring_trace_gap",
+			"parallel_trace_gap","city_corner_gap","normal_city_entries","short_diagonal_ring_nodes"]:
+		if not Prepared.same_value(drawing.get(field),reference[field]):return false
+	if drawing.traces.size()!=drawing.trace_ends.size() or not drawing.ports.is_empty():return false
+	if not Prepared.Native.matches_drawing(drawing,builder.profiles) or not Quality.topology_issues(drawing,state.graph).is_empty():return false
+	if not _current_city_shapes(drawing,reference):return false
+	return (Prepared.Identity.identity_entry_issues(drawing).is_empty() and Prepared.Strict.valid(drawing)
+		and Prepared.Strict.no_shoulders(drawing) and Rendering.trace_clearance_valid(drawing))
+
+
+static func _current_city_shapes(drawing:Dictionary,reference:Dictionary)->bool:
+	if not drawing.slots.has_all(reference.slots.keys()):return false
+	for id:String in reference.slots:
+		var expected:Dictionary=reference.slots[id].duplicate()
+		expected.x=drawing.slots[id].x
+		expected.y=drawing.slots[id].y
+		if not Prepared.same_value(expected,drawing.slots[id]):return false
+	for id:String in drawing.sites:
+		var city:Dictionary=drawing.sites[id]
+		var original:Dictionary=reference.sites[id]
+		var rect:Array=city.rect
+		if rect.size()!=4 or not city.slots.has_all(original.slots.keys()) or city.slots.size()!=original.slots.size():return false
+		for field:String in ["name","vp","starting","marker","marker_vp"]:
+			if not Prepared.same_value(city.get(field),original.get(field)):return false
+		var box:=BoardSchematic.site_box(city.name,city.slots.size(),city.marker,Metrics.TROOP_RADIUS)
+		if not Prepared.same_value(rect.slice(2),[box.w,box.h]):return false
+		var positions:Array=[]
+		for id_slot:String in city.slots:
+			var point:Array=city.slots[id_slot]
+			positions.append(Vector2(point[0]-rect[0],point[1]-rect[1]))
+		for point:Vector2 in box.slots:
+			if not positions.has(point):return false
+	return true
 
 static func qualified(drawing:Dictionary)->bool:
 	var proof:Dictionary=drawing.get("prepared_optimization",{})
@@ -55,6 +113,11 @@ static func build(state:GameState,entry:Dictionary,budget_ms:int,cancelled:Calla
 
 static func build_locked(state:GameState,entry:Dictionary,budget_ms:int,cancelled:Callable,epoch:String)->Dictionary:
 	var started:int=Time.get_ticks_msec();var builder:=Prepared.new();var drawing:Dictionary=entry.get("schematic",{})
+	if drawing.get("troop_diameter")==Metrics.TROOP_DIAMETER:
+		if cancelled.call():return {"cancelled":true,"draft":entry}
+		if layout_key(state.layout)==entry.get("layout","") and qualified(drawing) and _validate_locked(state,drawing):
+			return {"ready":true,"entry":entry_for(state,drawing,epoch),"ms":Time.get_ticks_msec()-started}
+		return {"error":"invalid_current_bank_drawing","invalid_source":true}
 	var reference:Dictionary={}
 	if not drawing.is_empty() and layout_key(state.layout)==entry.get("layout",""):reference=reference_for(builder,state,drawing)
 	if reference.is_empty():

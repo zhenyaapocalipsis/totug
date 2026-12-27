@@ -12,7 +12,7 @@ static var raw_checks:Dictionary={}
 # Candidates inherit metadata through copy-on-write, so cache by content,
 # never by Dictionary identity or an inherited cached-score property.
 static func score(view:Dictionary)->Array:
-	var key:String=JSON.stringify([view.sites,view.rings,view.ports,view.traces,view.trace_ends,view.get("short_diagonal_ring_nodes",[]),view.get("city_corner_gap",2),view.get("normal_city_entries",false)]).sha256_text()
+	var key:String=JSON.stringify([view.sites,view.rings,view.ports,view.traces,view.trace_ends,view.get("short_diagonal_ring_nodes",[]),view.get("city_corner_gap",2),view.get("normal_city_entries",false),view.get("troop_diameter")]).sha256_text()
 	if not scores.has(key):
 		if scores.size()>=2048:scores.clear()
 		scores[key]=Terms.score(view)

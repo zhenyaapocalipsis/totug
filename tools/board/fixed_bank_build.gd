@@ -59,6 +59,7 @@ func accept(entry:Dictionary,center:String)->bool:
 	if records.filter(func(row):return int(row.players)==players and row.center==center).size()>=QUOTA:return false
 	# JSON round trip and a fresh full audit are required, not just stored flags.
 	entry=JSON.parse_string(JSON.stringify(entry,"",true,true))
+	if entry.get("schematic",{}).get("troop_diameter")!=Builder.Metrics.TROOP_DIAMETER:return false
 	if not Builder.qualified(entry.schematic) or not Builder.validate(state,entry.schematic):return false
 	entry.erase("fingerprint")
 	var name:String=str(players)+"_"+str(int(entry.seed))+".json"

@@ -31,6 +31,7 @@ static func issues(view:Dictionary)->Array:
 # on its normal ray. The sole native C8 fifth radial entry is exempt.
 static func straight_lead_issues(view:Dictionary,edges:Array=[])->Array:
 	var issues:Array=[];var bodies:Dictionary=Rendering.body_pixels(view)
+	var radius:=Metrics.drawing_radius(view)
 	var selected:Array=range(view.traces.size()) if edges.is_empty() else edges
 	for edge:int in selected:
 		var pixels:Array=Geometry.raster_path(Rendering.segments(view,edge,[],bodies))
@@ -42,7 +43,7 @@ static func straight_lead_issues(view:Dictionary,edges:Array=[])->Array:
 			for k:int in range(2,path.size(),2):
 				var p:=Vector2i(path[k],path[k+1]);var inside:bool
 				if view.rings.has(node):
-					var c:Array=view.rings[node];inside=(p-Vector2i(c[0],c[1])).length_squared()<=Metrics.RADIUS*Metrics.RADIUS+Metrics.RADIUS
+					var c:Array=view.rings[node];inside=(p-Vector2i(c[0],c[1])).length_squared()<=radius*(radius+1)
 				else:
 					var r:Array=view.sites[node].rect;inside=Rect2i(r[0],r[1],r[2],r[3]).has_point(p)
 				if inside:continue

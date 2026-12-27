@@ -41,16 +41,35 @@ static func chamfer_clear(view:Dictionary,edge:int,a:Vector2,b:Vector2,bodies:Di
 
 static func body_pixels(view:Dictionary)->Dictionary:
 	var bodies:Dictionary={}
+	var radius:=Metrics.drawing_radius(view)
 	for node:String in view.sites:
 		var r:Array=view.sites[node].rect
 		for x:int in range(int(r[0]),int(r[0]+r[2])):
 			for y:int in range(int(r[1]),int(r[1]+r[3])):bodies[Vector2i(x,y)]=node
 	for node:String in view.rings:
 		var p:Array=view.rings[node]
-		for x:int in range(-Metrics.RADIUS,Metrics.RADIUS+1):
-			for y:int in range(-Metrics.RADIUS,Metrics.RADIUS+1):
-				if x*x+y*y<=Metrics.RADIUS*Metrics.RADIUS+Metrics.RADIUS:bodies[Vector2i(p[0]+x,p[1]+y)]=node
+		for x:int in range(-radius,radius+1):
+			for y:int in range(-radius,radius+1):
+				if x*x+y*y<=radius*(radius+1):bodies[Vector2i(p[0]+x,p[1]+y)]=node
 	return bodies
+
+## Clearance applies also to approaching ends and nonparallel road pixels.
+static func trace_clearance_valid(view:Dictionary)->bool:
+	var bodies:=body_pixels(view)
+	var roads:Dictionary={}
+	for edge:int in view.traces.size():
+		var gap:int=int(view.parallel_trace_gap)
+		var pixels:Array=Geometry.raster_path(segments(view,edge,[],bodies))
+		for i:int in range(0,pixels.size(),2):
+			var pixel:=Vector2i(pixels[i],pixels[i+1])
+			if bodies.has(pixel):continue
+			for dx:int in range(-gap,gap+1):
+				for dy:int in range(-gap,gap+1):
+					var neighbour:=pixel+Vector2i(dx,dy)
+					if roads.has(neighbour) and roads[neighbour]!=edge:return false
+					if bodies.has(neighbour) and not view.trace_ends[edge].has(bodies[neighbour]):return false
+			roads[pixel]=edge
+	return true
 
 static func inspect(view:Dictionary)->Array:
 	var bodies:Dictionary=body_pixels(view);var pixels:Dictionary={};var owners:Dictionary={};var issues:Array=corner_issues(view,bodies)

@@ -596,7 +596,8 @@ static func _node_rect(s: Dictionary, id: String) -> Rect2:
 		var r: Array = s["sites"][id]["rect"]
 		return Rect2(r[0], r[1], r[2], r[3])
 	var p: Array = s["rings"][id]
-	return Rect2(p[0] - Metrics.RADIUS, p[1] - Metrics.RADIUS, Metrics.DIAMETER, Metrics.DIAMETER)
+	var radius:=Metrics.drawing_radius(s)
+	return Rect2(p[0]-radius,p[1]-radius,radius*2+1,radius*2+1)
 
 
 static func _separate_nodes(s: Dictionary, quality: Dictionary, repack_edge := false, work_budget: Dictionary = {}) -> Dictionary:

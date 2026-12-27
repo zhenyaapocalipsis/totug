@@ -29,7 +29,7 @@ const COLUMNS: Array[Array] = [
 ]
 ## Full-size emblem beside both text lines, never over the numeric row.
 const Metrics := preload("res://core/map/board_metrics.gd")
-const TOKEN_SIZE := float(Metrics.DIAMETER)
+const TOKEN_SIZE := float(Metrics.TROOP_DIAMETER)
 const TOKEN_GAP := 2.0
 const TOKEN_W := TOKEN_SIZE+TOKEN_GAP
 ## Bitmap glyphs need their complete 6px advance. Each pair already ends

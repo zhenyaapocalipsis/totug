@@ -61,7 +61,7 @@ func _run() -> void:
 	root.get_node("SharpScale").queue_free()
 	await process_frame
 	var ids := GameScreen.player_ids_for(4)
-	var bank: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/board/fixed_bank/4_1257878398.json"))
+	var bank: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/board/fixed_bank/4_2026122007.json"))
 	var state := GameSetup.new_game(ids, 4711, [], false, true, true, GameSetup.MODE_RANDOM_4,
 		false, [], [], [], int(bank.seed))
 	var header := ReplayBook.header_for(state, ids, 4711, GameSetup.MODE_RANDOM_4, true, {}, "blue", "", [], bank.schematic)
@@ -73,9 +73,12 @@ func _run() -> void:
 		check(not ReplayBook.same_rules(version), "incompatible protocol rejected: %d" % version)
 	var yesterday := replay.duplicate(true)
 	yesterday.header.protocol = 49
+	yesterday.header.board_seed = 1257878398
 	yesterday.header.erase("board_schematic")
 	check(not ReplayBook.same_version(yesterday), "old card rules cannot replay with the new card data")
-	check(JSON.stringify(ReplayBook.board_drawing(yesterday)) == JSON.stringify(bank.schematic), "protocol 49 loads its exact bank drawing")
+	var legacy := ReplayBook.board_drawing(yesterday)
+	check(legacy.get("frame_bounds", []) == [4.0, 4.0, 633.0, 306.0] and not legacy.has("troop_diameter"), "protocol 49 loads its original 13px drawing")
+	check(preload("res://core/map/board_quality.gd").topology_issues(legacy, GameSetup.new_game(ids, 1257878398).graph).is_empty(), "historic bank seed keeps its exact native links")
 	var missing := yesterday.duplicate(true)
 	missing.header.board_seed = -1
 	check(ReplayBook.board_drawing(missing).is_empty(), "missing bank entry is never replaced with another board")

@@ -10,7 +10,7 @@ func check(ok: bool, message: String) -> void:
 		printerr("CARD BALANCE FAIL: ", message)
 
 func _initialize() -> void:
-	check(NetSession.PROTOCOL == 58, "owner-reviewed card rules protocol")
+	check(ReplayBook.RULES_PROTOCOL == 58, "owner-reviewed card rules protocol")
 	for version in range(49, 58):
 		check(not ReplayBook.same_rules(version), "old replay rules rejected")
 	check(ReplayBook.same_rules(58), "current replay rules supported")
@@ -48,14 +48,16 @@ func _initialize() -> void:
 	var room := GameRoom.new("CURRENT", 4, GameSetup.MODE_RANDOM_4)
 	room.ids = ids
 	room.game_seed = 4711
-	room.board_seed = 1257878398
-	var bank: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/board/fixed_bank/4_1257878398.json"))
+	room.board_seed = 2026122007
+	var bank: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/board/fixed_bank/4_2026122007.json"))
 	room.cached_board = {"schematic": bank.schematic}
 	room.server = GameServer.new(GameSetup.new_game(ids, room.game_seed, [], false, true, true, room.mode, false, [], [], [], room.board_seed))
 	net._save_room(room)
-	check(int(GameJournal.load_game("CURRENT", dir).header.protocol) == 58, "new journals record protocol")
+	check(int(GameJournal.load_game("CURRENT", dir).header.protocol) == NetSession.PROTOCOL, "new journals record protocol")
 	net._load_saved_rooms()
 	check(net.rooms.has("CURRENT"), "current journals restored")
+	if net.rooms.has("CURRENT"):
+		check(net.rooms["CURRENT"].cached_board.schematic.troop_diameter == 17, "continued room keeps the 17px drawing")
 	net.free()
 	for code in ["OLD","UNVERSIONED","CURRENT"]: GameJournal.erase(code, dir)
 	print("CARD BALANCE RELEASE passed=",passed," failed=",failed)

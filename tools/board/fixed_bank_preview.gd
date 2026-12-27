@@ -10,7 +10,7 @@ func _initialize():
 	if bank.error!="":quit(1);return
 	var sheet:=Image.create(1322,1436,false,Image.FORMAT_RGBA8)
 	sheet.fill(Color("101018"))
-	PixelFont.draw_text(sheet,12,10,"FIXED BANK - 8 BOARDS",Color("ece7f4"),2)
+	PixelFont.draw_text(sheet,12,10,"FIXED BANK - 8 BOARDS - 17X17 TROOPS",Color("ece7f4"),2)
 	var centers:Array=["A1","A2","A3","A9"]
 	for row:int in centers.size():
 		for col:int in 2:

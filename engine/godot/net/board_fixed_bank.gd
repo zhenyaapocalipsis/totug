@@ -79,7 +79,9 @@ func load_entry(row:Dictionary,state:GameState):
 	var entry=JSON.parse_string(FileAccess.get_file_as_string(path))
 	if not entry is Dictionary or int(entry.get("players",0))!=int(row.players) or int(entry.get("seed",0))!=int(row.seed):return
 	if entry.get("layout","")!=Builder.layout_key(state.layout) or state.layout.hex_by_slot.get("a","")!=row.center:return
-	if not Builder.qualified(entry.get("schematic",{})) or not Builder.validate(state,entry.schematic):return
+	var drawing:Dictionary=entry.get("schematic",{})
+	if drawing.get("troop_diameter")!=Builder.Metrics.TROOP_DIAMETER:return
+	if not Builder.qualified(drawing) or not Builder.validate(state,drawing):return
 	result=entry
 
 func close():

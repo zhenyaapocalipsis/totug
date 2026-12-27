@@ -901,12 +901,17 @@ static func short_name(full: String) -> String:
 ## Size of a site box and its troop spaces relative to the box's top-left corner.
 ## marker: город с маркером контроля — слева от мест столбик из двух значков
 ## (MARKER_ICONS_W x MARKER_ICONS_H): «◆1» над «корона N».
-static func site_box(site_name: String, slot_count: int, marker := false) -> Dictionary:
+static func site_box(site_name: String, slot_count: int, marker := false, radius := SLOT_R) -> Dictionary:
 	var name_w := PixelFont.text_width(short_name(site_name))
-	var cols := mini(maxi(slot_count, 1), SLOT_COLS)
-	var rows := int(ceil(slot_count / float(SLOT_COLS)))
-	var slots_w := (cols - 1) * SLOT_PITCH + SLOT_R * 2 + 1
-	var slots_h := maxi(0, rows - 1) * SLOT_PITCH + SLOT_R * 2 + 1
+	var columns := SLOT_COLS
+	if radius == Metrics.TROOP_RADIUS and slot_count == 4 and site_name in ["Xal Veldrin", "Ath-Qua", "Araumycos"]:
+		columns = 2
+	var diameter := radius * 2 + 1
+	var pitch := diameter + 1
+	var cols := mini(maxi(slot_count, 1), columns)
+	var rows := ceili(slot_count / float(columns))
+	var slots_w := (cols - 1) * pitch + diameter
+	var slots_h := maxi(0, rows - 1) * pitch + diameter
 	var icons_w := MARKER_ICONS_W + 2 if marker else 0
 	# Ширина цифры очков со свободным пикселем справа: без него цифра упиралась
 	# в рамку, а входящая в этом же ряду трасса читалась как перечёркивание.
@@ -926,11 +931,11 @@ static func site_box(site_name: String, slot_count: int, marker := false) -> Dic
 		h = maxi(h, top + slots_h + SLOT_BOTTOM_GAP + 1)
 	var slots: Array[Vector2] = []
 	for i in slot_count:
-		var row := i / SLOT_COLS
-		var in_row := mini(SLOT_COLS, slot_count - row * SLOT_COLS)
-		var shift := (cols - in_row) * SLOT_PITCH / 2
-		slots.append(Vector2(left + icons_w + shift + (i % SLOT_COLS) * SLOT_PITCH + SLOT_R,
-			top + row * SLOT_PITCH + SLOT_R))
+		var row := i / columns
+		var in_row := mini(columns, slot_count - row * columns)
+		var shift := (cols - in_row) * pitch / 2
+		slots.append(Vector2(left + icons_w + shift + (i % columns) * pitch + radius,
+			top + row * pitch + radius))
 	var result := {
 		"w": w, "h": h, "slots": slots,
 		"name_at": Vector2(1 + BOX_PAD + (inner_w - name_w) / 2, 1 + BOX_PAD),

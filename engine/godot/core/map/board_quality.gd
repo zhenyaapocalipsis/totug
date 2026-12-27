@@ -30,7 +30,8 @@ static func rendered_entry_issues(s: Dictionary, protect_entries := true) -> Arr
 	return issues
 
 ## Geometry checks on the exported pixels, independent of the layout solver.
-static func inspect(s: Dictionary, ring_radius := Metrics.RADIUS,changed_nodes: Dictionary = {},changed_edges: Dictionary = {}) -> Dictionary:
+static func inspect(s: Dictionary, ring_radius := -1,changed_nodes: Dictionary = {},changed_edges: Dictionary = {}) -> Dictionary:
+	if ring_radius<0:ring_radius=Metrics.drawing_radius(s)
 	var incremental:=not changed_nodes.is_empty() or not changed_edges.is_empty()
 	# Moving a city can reveal crossings previously hidden by its body.
 	# Placement's fast audit applies only while all city frames stay fixed.
@@ -292,7 +293,8 @@ static func _intersecting_segments(segments: Array,padding := 0) -> Array:
 
 ## Identify the face where the road actually leaves the visible marker.
 ## A bend hidden inside the circle must not disguise two exits on one face.
-static func ring_exit_side(s: Dictionary, edge: int, id: String, radius := Metrics.RADIUS,reference: Array = []) -> int:
+static func ring_exit_side(s: Dictionary, edge: int, id: String, radius := -1,reference: Array = []) -> int:
+	if radius<0:radius=Metrics.drawing_radius(s)
 	var diagonal:Dictionary=short_diagonal_entry(s,edge,id,reference)
 	if not diagonal.is_empty():return diagonal.face
 	var at: Array = s["rings"][id] if reference.is_empty() else reference

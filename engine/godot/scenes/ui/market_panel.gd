@@ -44,11 +44,12 @@ const SECTION_GAP := 0
 ## GameScreen задаёт ширину всей правой колонки.
 const WIDTH := SLOT.x * COLUMNS + CARD_GAP * (COLUMNS - 1) + PAD * 2
 ## Фишки на карте рынка (Blue Slaad, Performer Maestro): ромбик шпиона и
-## фишки войск размером как на схеме доски (13x13 + пиксель зазора).
+## фишки войск размером как в текущем банке досок, с пикселем зазора.
 const SPY_SIDE := 10.0
 const Metrics := preload("res://core/map/board_metrics.gd")
-const TOKEN_PITCH := Metrics.PITCH
-const TOKENS_PER_ROW := int((CardView.MINI_ART.w-1)/TOKEN_PITCH)
+const TOKEN_PITCH := Metrics.TROOP_PITCH
+const TOKENS_PER_ROW := int((CardView.MINI_ART.z-CardView.MINI_ART.x-1)/TOKEN_PITCH)
+const TOKEN_ROWS := int((CardView.MINI_ART.w-CardView.MINI_ART.y-1)/TOKEN_PITCH)
 
 ## Картинки фишек войск по цвету и эмблеме хозяина.
 var _half_decks: Array = []
@@ -320,15 +321,23 @@ func _mark_troops(i: int, troops: Dictionary) -> void:
 		mark.draw.connect(func(): _draw_troop_tokens(mark))
 		_boxes[i].add_child(mark)
 	_boxes[i].move_child(mark, -1)
-	var owners: Array = []
-	for pid in troops.keys():
-		for k in range(int(troops[pid])):
-			owners.append(String(pid))
-	var rows := ceili(float(owners.size()) / TOKENS_PER_ROW)
-	var cols := mini(owners.size(), TOKENS_PER_ROW)
+	var tokens: Array = []
+	var total := 0
+	for pid in troops:
+		total += int(troops[pid])
+	var crowded := total > TOKENS_PER_ROW * TOKEN_ROWS
+	for pid in troops:
+		var count := int(troops[pid])
+		if crowded:
+			tokens.append([String(pid), count])
+		else:
+			for k in count:
+				tokens.append([String(pid), 1])
+	var rows := ceili(float(tokens.size()) / TOKENS_PER_ROW)
+	var cols := mini(tokens.size(), TOKENS_PER_ROW)
 	mark.size = Vector2(cols * TOKEN_PITCH - 1, rows * TOKEN_PITCH - 1)
 	mark.position = Vector2(CardView.MINI_ART.x + 1, CardView.MINI_ART.w - 1 - mark.size.y)
-	mark.set_meta("owners", owners)
+	mark.set_meta("tokens", tokens)
 	L10n.bind(mark, "market.troops", {}, "tooltip_text")
 	mark.visible = true
 	mark.queue_redraw()
@@ -336,9 +345,9 @@ func _mark_troops(i: int, troops: Dictionary) -> void:
 
 ## Фишки рядами снизу вверх; картинки фишек — те же, что у схемы доски.
 func _draw_troop_tokens(mark: Control) -> void:
-	var owners: Array = mark.get_meta("owners", [])
-	for k in range(owners.size()):
-		var pid := String(owners[k])
+	var tokens: Array = mark.get_meta("tokens", [])
+	for k in tokens.size():
+		var pid := String(tokens[k][0])
 		var colour := BoardPanel.troop_colour(pid)
 		var emblem := "" if pid == GameState.WHITE else PlayerProfile.emblem_of(pid)
 		var key := colour.to_html() + emblem
@@ -346,7 +355,17 @@ func _draw_troop_tokens(mark: Control) -> void:
 			_token_cache[key] = ImageTexture.create_from_image(SchematicPainter.token(colour, emblem))
 		var row := k / TOKENS_PER_ROW
 		var col := k % TOKENS_PER_ROW
-		mark.draw_texture(_token_cache[key], Vector2(col * TOKEN_PITCH, mark.size.y + 1 - (row + 1) * TOKEN_PITCH))
+		var at := Vector2(col * TOKEN_PITCH, mark.size.y + 1 - (row + 1) * TOKEN_PITCH)
+		mark.draw_texture(_token_cache[key], at)
+		var count := int(tokens[k][1])
+		if count > 1:
+			var text := str(count)
+			var font := mark.get_theme_default_font()
+			var width := ceilf(font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, PixelTheme.SIZE).x)
+			var x := at.x + Metrics.TROOP_DIAMETER - width
+			var bottom := at.y + Metrics.TROOP_DIAMETER
+			mark.draw_rect(Rect2(x - 1, bottom - PixelTheme.SIZE, width + 1, PixelTheme.SIZE), PixelTheme.PANEL_LO)
+			mark.draw_string(font, Vector2(x, bottom - 2), text, HORIZONTAL_ALIGNMENT_LEFT, -1, PixelTheme.SIZE, PixelTheme.TEXT)
 
 
 ## Пустой слот: подложка с надписью «empty». Карта кладётся поверх неё.

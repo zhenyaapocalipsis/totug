@@ -12,13 +12,14 @@ static var graph_roads:Array=[]
 # corner cuts. No candidate, ranking or validity rule is changed here.
 static func score(view:Dictionary,native:bool=false)->Array:
 	if not view.ports.is_empty():return Router.System.score(view) if native else Rules.score(view)
+	var radius:=Geometry.Metrics.drawing_radius(view)
 	var topology:String=JSON.stringify([view.sites.keys(),view.rings.keys(),view.trace_ends])
 	if topology!=graph_key:graph_key=topology;graph_roads=Router.Chains.chains(view)
 	var entries:int=0;var faces:Dictionary={}
 	for edge:int in view.traces.size():
 		var bodies:Array=[]
 		for node:String in view.trace_ends[edge]:bodies.append([node,view.sites[node].rect if view.sites.has(node) else view.rings.get(node,[]),node in view.get("short_diagonal_ring_nodes",[])])
-		var key:String=JSON.stringify([view.traces[edge],bodies,view.get("city_corner_gap",2)])
+		var key:String=JSON.stringify([view.traces[edge],bodies,view.get("city_corner_gap",2),radius])
 		if not edges.has(key):
 			if edges.size()>8192:edges.clear()
 			var points:=PackedVector2Array();var flat:Array=view.traces[edge]
@@ -54,7 +55,7 @@ static func score(view:Dictionary,native:bool=false)->Array:
 				else:bounds=bounds.expand(p)
 		for node:String in chain.nodes:nodes.append([node,view.sites[node].rect if view.sites.has(node) else view.rings.get(node,[]),node in view.get("short_diagonal_ring_nodes",[])])
 		var near:Array=guards.filter(func(box):return box.intersects(bounds.grow(1.0)))
-		var key:String=JSON.stringify([paths,nodes,near])
+		var key:String=JSON.stringify([paths,nodes,near,radius])
 		if not roads.has(key):
 			if roads.size()>8192:roads.clear()
 			var local:Array=Rules.local_score(view,chain);var raw_missing:int=0

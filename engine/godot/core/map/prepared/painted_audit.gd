@@ -26,6 +26,7 @@ static func prepare_shapes(view:Dictionary):
 # No raster body dictionary is needed merely to choose a chamfer radius.
 static func chamfer_clear(view:Dictionary,edge:int,a:Vector2,b:Vector2)->bool:
 	var raster:Array=Rendering.Geometry.raster_path([[a,b]])
+	var radius:=Rendering.Metrics.drawing_radius(view)
 	for shape:Array in shapes:
 		if view.trace_ends[edge].has(shape[0]):continue
 		for k:int in range(0,raster.size(),2):
@@ -34,7 +35,7 @@ static func chamfer_clear(view:Dictionary,edge:int,a:Vector2,b:Vector2)->bool:
 				if x+2>=shape[2] and x-2<=shape[4] and y+2>=shape[3] and y-2<=shape[5]:return false
 			else:
 				var dx:int=maxi(0,absi(x-int(shape[2]))-2);var dy:int=maxi(0,absi(y-int(shape[3]))-2)
-				if dx*dx+dy*dy<=Rendering.Metrics.RADIUS*Rendering.Metrics.RADIUS+Rendering.Metrics.RADIUS:return false
+				if dx*dx+dy*dy<=radius*(radius+1):return false
 	return true
 
 static func painted_segments(view:Dictionary,edge:int,prepared:bool=false)->Array:
@@ -58,7 +59,8 @@ static func painted_segments(view:Dictionary,edge:int,prepared:bool=false)->Arra
 	return result
 
 static func bodies(view:Dictionary)->Dictionary:
-	var key:String=JSON.stringify([view.sites,view.rings]).sha256_text()
+	var radius:=Rendering.Metrics.drawing_radius(view)
+	var key:String=JSON.stringify([view.sites,view.rings,radius]).sha256_text()
 	if not body_cache.has(key):
 		if body_cache.size()>=4:body_cache.clear()
 		var cities:String=JSON.stringify(view.sites).sha256_text()
@@ -68,9 +70,9 @@ static func bodies(view:Dictionary)->Dictionary:
 		var result:Dictionary=city_body_cache[cities].duplicate()
 		for node:String in view.rings:
 			var p:Array=view.rings[node]
-			for x:int in range(-Rendering.Metrics.RADIUS,Rendering.Metrics.RADIUS+1):
-				for y:int in range(-Rendering.Metrics.RADIUS,Rendering.Metrics.RADIUS+1):
-					if x*x+y*y<=Rendering.Metrics.RADIUS*Rendering.Metrics.RADIUS+Rendering.Metrics.RADIUS:result[Vector2i(p[0]+x,p[1]+y)]=node
+			for x:int in range(-radius,radius+1):
+				for y:int in range(-radius,radius+1):
+					if x*x+y*y<=radius*(radius+1):result[Vector2i(p[0]+x,p[1]+y)]=node
 		body_cache[key]=result
 	return body_cache[key]
 
@@ -81,6 +83,7 @@ static func entry_issues(view:Dictionary)->Array:
 	var geometry:String=geometry_key(view)
 	if entry_verdicts.has(geometry):return entry_verdicts[geometry]
 	prepare_shapes(view)
+	var radius:=Rendering.Metrics.drawing_radius(view)
 	var painted:Dictionary=view.duplicate(false);painted.traces=[];var keys:Array=[]
 	for edge:int in view.traces.size():
 		if view.traces[edge].is_empty():painted.traces.append([]);keys.append("");continue
@@ -90,9 +93,9 @@ static func entry_issues(view:Dictionary)->Array:
 			if view.sites.has(node):
 				var r:Array=view.sites[node].rect;box=Rect2(r[0],r[1],r[2],r[3])
 			else:
-				var p:Array=view.rings[node];box=Rect2(p[0]-Rendering.Metrics.RADIUS,p[1]-Rendering.Metrics.RADIUS,Rendering.Metrics.DIAMETER,Rendering.Metrics.DIAMETER)
+				var p:Array=view.rings[node];box=Rect2(p[0]-radius,p[1]-radius,radius*2+1,radius*2+1)
 			if region.intersects(box):nearby.append([node,box])
-		var key:String=JSON.stringify([view.traces[edge],view.trace_ends[edge],nearby,view.get("short_diagonal_ring_nodes",[])]).sha256_text()
+		var key:String=JSON.stringify([view.traces[edge],view.trace_ends[edge],nearby,view.get("short_diagonal_ring_nodes",[]),radius]).sha256_text()
 		keys.append(key)
 		if not entry_cache.has(key):
 			if entry_cache.size()>=4096:entry_cache.clear()
@@ -140,7 +143,7 @@ static func addition_edges(view:Dictionary,source:Dictionary)->Dictionary:
 	var selected:Dictionary={};var moved:Array=[]
 	for node:String in view.rings:
 		if source.rings.has(node):continue
-		var p:Array=view.rings[node];var radius:int=Rendering.Metrics.RADIUS
+		var p:Array=view.rings[node];var radius:=Rendering.Metrics.drawing_radius(view)
 		moved.append(Rect2(p[0]-radius,p[1]-radius,2*radius+1,2*radius+1).grow(5))
 	for edge:int in view.traces.size():
 		if view.traces[edge].is_empty():continue
@@ -171,7 +174,7 @@ static func inspect(view:Dictionary,source:Dictionary={})->Array:
 	var key:String=geometry_key(view)
 	if cache.has(key):return cache[key]
 	var result:Array
-	if source.is_empty() or view.sites!=source.sites or view.sites.keys()!=source.sites.keys() or view.rings.keys()!=source.rings.keys() or view.trace_ends!=source.trace_ends or view.get("short_diagonal_ring_nodes",[])!=source.get("short_diagonal_ring_nodes",[]):result=Rendering.inspect(view)
+	if source.is_empty() or view.get("troop_diameter")!=source.get("troop_diameter") or view.sites!=source.sites or view.sites.keys()!=source.sites.keys() or view.rings.keys()!=source.rings.keys() or view.trace_ends!=source.trace_ends or view.get("short_diagonal_ring_nodes",[])!=source.get("short_diagonal_ring_nodes",[]):result=Rendering.inspect(view)
 	else:
 		var old_key:String=geometry_key(source)
 		if not cache.has(old_key):remember(old_key,Rendering.inspect(source))
@@ -180,14 +183,14 @@ static func inspect(view:Dictionary,source:Dictionary={})->Array:
 	remember(key,result);return result
 
 static func inspect_context(view:Dictionary,source:Dictionary)->Array:
-	if view.sites.keys()!=source.sites.keys() or view.traces.size()!=source.traces.size() or not inspect(source).is_empty():return inspect(view)
+	if view.get("troop_diameter")!=source.get("troop_diameter") or view.sites.keys()!=source.sites.keys() or view.traces.size()!=source.traces.size() or not inspect(source).is_empty():return inspect(view)
 	var key:String=geometry_key(view)
 	if cache.has(key):return cache[key]
 	var result:Array=changed_issues(view,source)
 	remember(key,result);return result
 
 static func geometry_key(view:Dictionary)->String:
-	return JSON.stringify([view.sites.keys(),view.rings.keys(),view.sites,view.rings,view.traces,view.trace_ends,view.get("short_diagonal_ring_nodes",[])],"",true,true).sha256_text()
+	return JSON.stringify([view.sites.keys(),view.rings.keys(),view.sites,view.rings,view.traces,view.trace_ends,view.get("short_diagonal_ring_nodes",[]),view.get("troop_diameter")],"",true,true).sha256_text()
 
 # Add one complete road to a certified partial drawing. Only newly added
 # bodies/strokes and strokes whose rounding guards changed can introduce
@@ -226,7 +229,7 @@ static func changed_issues(view:Dictionary,source:Dictionary)->Array:
 		for r:Array in [view.sites[node].rect,source.sites[node].rect]:moved.append(Rect2(r[0],r[1],r[2],r[3]).grow(5))
 	for node:String in source.rings:
 		if view.rings.has(node):continue
-		var p:Array=source.rings[node];var radius:int=Rendering.Metrics.RADIUS
+		var p:Array=source.rings[node];var radius:=Rendering.Metrics.drawing_radius(source)
 		moved.append(Rect2(p[0]-radius,p[1]-radius,2*radius+1,2*radius+1).grow(5))
 	for node:String in view.rings:
 		if source.rings.has(node) and Components.same_points(view.rings[node],source.rings[node]):continue
@@ -234,7 +237,7 @@ static func changed_issues(view:Dictionary,source:Dictionary)->Array:
 		if source.rings.has(node):positions.append(source.rings[node])
 		for position:Array in positions:
 			# Includes the painted body's 2px neighbourhood and rounding.
-			var radius:int=Rendering.Metrics.RADIUS
+			var radius:=Rendering.Metrics.drawing_radius(view)
 			moved.append(Rect2(position[0]-radius,position[1]-radius,2*radius+1,2*radius+1).grow(3))
 	for edge:int in view.traces.size():
 		var box:Rect2=bounds(view.traces[edge]);candidates.append(box)

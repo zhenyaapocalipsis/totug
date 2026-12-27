@@ -4314,6 +4314,8 @@ func test_board_schematic() -> void:
 			if entry.is_empty():
 				continue
 			var s: Dictionary = entry.schematic
+			check_eq(int(s.troop_diameter), PlayerProfile.SIZE, tag + ": фишки банка 17×17")
+			check(Builder.Prepared.same_value(s.frame_bounds, [4, 4, 637, 310]), tag + ": рамка 637×310")
 			check(Builder.validate(state, s), tag + ": исходные игровые связи и полная геометрия")
 			check(Builder.qualified(s), tag + ": завершён актуальный проход оптимизатора")
 			check(Quality.topology_issues(s, state.graph).is_empty(), tag + ": у каждой игровой связи есть трасса")
@@ -4339,9 +4341,9 @@ func test_board_schematic() -> void:
 			checked += 1
 	bank.close()
 	check_eq(checked, 8, "проверены все восемь досок")
-	check(BoardPanel.highlight_radius_world(false) * 2.0 <= BoardSchematic.SLOT_PITCH,
+	check(BoardPanel.highlight_radius_world(false) * 2.0 <= Builder.Metrics.TROOP_PITCH,
 		"кольцо подсветки пустого места уже шага между местами")
-	check(BoardPanel.highlight_radius_world(true) * 2.0 <= BoardSchematic.SLOT_PITCH,
+	check(BoardPanel.highlight_radius_world(true) * 2.0 <= Builder.Metrics.TROOP_PITCH,
 		"кольцо подсветки вокруг фишки уже шага между местами")
 
 
@@ -4458,7 +4460,7 @@ func test_update_signature() -> void:
 
 func test_player_profile() -> void:
 	section("профиль игрока: имя и герб на фишке")
-	check(PlayerProfile.SIZE == BoardSchematic.SLOT_R * 2 + 1, "сохранённый герб помещается на фишке войска")
+	check_eq(PlayerProfile.SIZE, 17, "герб рисуется на фишке 17×17")
 	check(PlayerProfile.paintable(PlayerProfile.RADIUS, PlayerProfile.RADIUS) and PlayerProfile.paintable(1, PlayerProfile.RADIUS), "центр и край кружка красятся")
 	check(not PlayerProfile.paintable(0, PlayerProfile.RADIUS) and not PlayerProfile.paintable(0, 0), "ободок и угол не красятся")
 	check_eq(PlayerProfile.clean_name("  Dr0w Лорд <b>King of all  "), "Dr0w Лорд bK", "имя: только знаки шрифта, до 12")
@@ -4470,19 +4472,27 @@ func test_player_profile() -> void:
 	pixels[PlayerProfile.RADIUS * PlayerProfile.SIZE + PlayerProfile.RADIUS] = Color("ac3232")
 	pixels[0] = Color("ffffff")  # угол — вне кружка, должен стереться
 	var emblem := PlayerProfile.emblem_from_pixels(pixels)
-	check_eq(emblem.length(), PlayerProfile.EMBLEM_LENGTH, "герб — строка 1352 знака")
+	check_eq(emblem.length(), PlayerProfile.EMBLEM_LENGTH, "герб кодирует холст 17×17")
 	var back := PlayerProfile.emblem_pixels(emblem)
 	check(back[PlayerProfile.RADIUS * PlayerProfile.SIZE + PlayerProfile.RADIUS].to_html(false) == "ac3232" and back[0].a == 0.0, "герб переживает кодирование, угол стёрт")
 	check(not PlayerProfile.is_blank(emblem) and PlayerProfile.is_blank(PlayerProfile.blank_emblem()), "пустой герб узнаётся")
 
 	var img := SchematicPainter.token(Color("d93838"), emblem)
-	var centre := BoardSchematic.SLOT_R
+	var centre := PlayerProfile.RADIUS
 	check_eq(img.get_width(), centre * 2 + 1, "размер картинки соответствует фишке")
 	check(img.get_pixel(centre, centre).to_html(false) == "ac3232", "герб по центру фишки")
 	check(img.get_pixel(centre - 1, centre).is_equal_approx(Color("d93838")), "пустой пиксель герба — цвет места")
 	check(img.get_pixel(0, centre).a > 0.9 and img.get_pixel(0, centre).v < 0.1, "ободок фишки остаётся тёмным")
 
-	check_eq(PlayerProfile.paintable_count(), 97, "внутри кружка 97 пикселей")
+	check_eq(PlayerProfile.paintable_count(), 177, "внутри кружка 177 пикселей")
+	var old := PackedByteArray()
+	old.resize(13 * 13 * 4)
+	old[4 * (6 * 13 + 11)] = 172
+	old[4 * (6 * 13 + 11) + 3] = 255
+	var upgraded := PlayerProfile.clean_emblem(old.hex_encode())
+	check_eq(upgraded.length(), PlayerProfile.EMBLEM_LENGTH, "гербы 13×13 открываются на новом холсте")
+	check_eq(PlayerProfile.emblem_pixels(upgraded)[8 * 17 + 13].r8, 172, "положение старых пикселей относительно центра сохранено")
+	check_eq(SchematicPainter.token(Color.WHITE, upgraded, 6).get_pixel(11, 6).r8, 172, "старый повтор сохраняет размер и положение герба")
 	var full: Array[Color] = []
 	full.resize(PlayerProfile.SIZE * PlayerProfile.SIZE)
 	full.fill(Color("000000"))
@@ -4675,10 +4685,10 @@ func test_how_to_play() -> void:
 	check_eq(screen.current_page(), screen.page_count() - 1, "дальше последней страницы не листается")
 	screen.free()
 
-	var sites := {"A": {"name": "Araumycos", "vp": 2, "slots": 3, "at": [2, 10]}}
+	var sites := {"A": {"name": "Araumycos", "vp": 3, "slots": 4, "at": [2, 10]}}
+	var box := BoardSchematic.site_box("Araumycos", 4, false, PlayerProfile.RADIUS)
 	var img: Image = load("res://scenes/ui/how_to_play_screen.gd").mini_board(
-		sites, [], [], [60, 40], {"A0": "red"}, {"A": ["blue"]}, ["A1"])
-	var box := BoardSchematic.site_box("Araumycos", 3)
+		sites, [], [], [box.w + 4, box.h + 12], {"A0": "red"}, {"A": ["blue"]}, ["A1"])
 	var slot0: Vector2 = Vector2(2, 10) + (box["slots"] as Array)[0]
 	check(_close_colour(img.get_pixelv(Vector2i(slot0)), BoardPanel.PLAYER_COLORS["red"]),
 		"на мини-доске красная фишка стоит в клетке")
