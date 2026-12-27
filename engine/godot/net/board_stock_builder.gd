@@ -5,7 +5,7 @@ const Metrics=preload("res://core/map/board_metrics.gd")
 const Rendering=Prepared.Strict.Rules.Rendering
 const Quality=Rendering.Quality
 const VERSION=2
-const PUBLISHED_MOVES_REVISION=4
+const PUBLISHED_MOVES_REVISION=5
 
 # Independent of the bootstrap file and its containing manifest, avoiding
 # a circular digest. A bundled fixed-point proof must bind every current

@@ -5,7 +5,8 @@ const Fan=Alignment.Fan
 const Pair=preload("res://core/map/prepared/joint_pair_optimizer.gd")
 const Shortcuts=preload("res://core/map/prepared/path_shortcuts.gd")
 const CityArms=preload("res://core/map/prepared/joint_city_arms.gd")
-const MOVES_REVISION=5
+const RingAlignment=preload("res://core/map/prepared/ring_alignment.gd")
+const MOVES_REVISION=6
 const Policy=Alignment.Policy
 const Rules=Tensor.Rules
 const System=Rules.Router.System
@@ -13,7 +14,8 @@ var operations:Array=[]
 var rejected_amendments:int=0
 var stage_reports:Array=[]
 
-# Roads, branch fans and balanced city moves share one strict objective.
+# Roads, branch fans and balanced city moves share the routing objective.
+# Ring alignment can also improve at equal turn count and road length.
 # No tile names, seed numbers or coordinates select special-case repairs.
 # A deadline only interrupts exploration; incomplete drafts never escape.
 func optimise(source:Dictionary,validator:Callable,budget_ms:int=600000,cancelled:Callable=Callable())->Dictionary:
@@ -24,12 +26,13 @@ func optimise(source:Dictionary,validator:Callable,budget_ms:int=600000,cancelle
 	var result:Dictionary=Tensor.repair_leads(source,abort);var settled:bool=false;var passes:int=0
 	while not abort.call():
 		passes+=1;var changed:bool=false;var interrupted:bool=false
-		var stages:Array=["joint_city_arms","shortcuts","roads","clearance","junction_clearance","city_translation","cities","junctions","connected_fans"]
-		var weights:Array=[15,10,10,10,15,5,30,10,20]
+		var stages:Array=["joint_city_arms","shortcuts","roads","clearance","junction_clearance","city_translation","cities","junctions","connected_fans","ring_alignment"]
+		var weights:Array=[15,10,10,10,15,5,30,10,20,10]
 		for index:int in stages.size():
 			var stage:String=stages[index]
 			if abort.call():break
 			var started:int=Time.get_ticks_msec();var candidate:Dictionary={}
+			var aligned:Array=[]
 			# Every transformation gets a share of the same absolute deadline.
 			# A truncated stage cannot certify a local fixed point. With a long
 			# offline budget these shares are correspondingly large; the search
@@ -45,6 +48,10 @@ func optimise(source:Dictionary,validator:Callable,budget_ms:int=600000,cancelle
 			elif stage=="junction_clearance":candidate=Alignment.junction_clearance(result,Policy.zones(source),stage_abort)
 			elif stage=="connected_fans":candidate=Pair.improve(result,stage_abort)
 			elif stage=="city_translation":candidate=Alignment.quick_improve(result,Policy.zones(source),stage_abort)
+			elif stage=="ring_alignment":
+				var alignment:=RingAlignment.improve(result,validator,stage_abort)
+				candidate=alignment.get("drawing",{})
+				aligned=alignment.get("pairs",[])
 			elif stage=="cities":
 				var groups:Dictionary={}
 				for node:String in result.sites:groups[node.get_slice(":",0)]=true
@@ -72,9 +79,15 @@ func optimise(source:Dictionary,validator:Callable,budget_ms:int=600000,cancelle
 			else:candidate=Fan.improve(result,stage_abort)
 			var cut:bool=stage_abort.call();interrupted=interrupted or cut
 			stage_reports.append({"stage":stage,"pass":passes,"ms":Time.get_ticks_msec()-started,"truncated":cut})
-			if candidate.is_empty() or not System.better(Rules.score(candidate),Rules.score(result)):continue
-			if not validator.call(candidate):rejected_amendments+=1;continue
-			operations.append({"stage":stage,"before":Rules.score(result),"after":Rules.score(candidate),"ms":Time.get_ticks_msec()-started})
+			if candidate.is_empty():continue
+			var before:=Rules.score(result)
+			var after:=Rules.score(candidate)
+			if aligned.is_empty():
+				if not System.better(after,before):continue
+				if not validator.call(candidate):rejected_amendments+=1;continue
+			var operation:Dictionary={"stage":stage,"before":before,"after":after,"ms":Time.get_ticks_msec()-started}
+			if not aligned.is_empty():operation.pairs=aligned
+			operations.append(operation)
 			result=candidate;changed=true
 			print("PREPARED OPT ",stage," ",Rules.score(result))
 		if not changed and not interrupted and not abort.call():settled=true;break

@@ -57,13 +57,23 @@ Moves revision 5 adds `joint_city_arms.gd`. It selects two bent arms
 from one junction to cities of the same tile, tries unused entry faces
 and alternative city orders, and solves the adjacent city envelopes
 and all affected straight lanes together. Each amendment passes the
-full geometry and pixel audit before acceptance. The bank loader still
-checks the original proofs of already published boards against the
-current geometry. A fresh publication requires revision 5.
+full geometry and pixel audit before acceptance. The bank loader checks
+the previous proofs of already published boards against the current
+geometry. A fresh publication requires the current moves revision.
 
 `joint_city_arms_contract.gd` restores the bent roads from the A1
 regression fixture over the current four-player bank entry, runs the
 ordinary optimiser and verifies both roads after JSON decoding.
+
+Moves revision 6 adds `ring_alignment.gd`. The pass finds nearby ring
+pairs offset by up to four pixels and tries shared integer coordinates
+between their centres. It moves the connected straight lanes together,
+preserves established nearby alignments, and accepts a move only after
+the full audit with neither the number of turns nor the road length
+increased. `ring_alignment_contract.gd` restores the two offset pairs on
+four-player A3 and checks that the regular optimiser recovers both axes.
+Pass an existing output directory after `--` to also run all bank entries
+and save the audited improvements there.
 
 ## Fixed, reusable game bank (owner request, 2026-12-21)
 
