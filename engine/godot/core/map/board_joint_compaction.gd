@@ -294,7 +294,7 @@ static func _gate_order_valid(legs: Array,faces: Array) -> bool:
 ## bends and troop markers together. City frames come from the grid solver.
 ## Collision constraints preserve a separating direction of the original
 ## valid drawing; no connection is greedily routed through another's lane.
-static func repair(source: Dictionary,target: Dictionary,cuts: Array = [],failure: Dictionary = {},template: Dictionary = {},allow_reorder := false,deadline:=9223372036854775807) -> Dictionary:
+static func repair(source: Dictionary,target: Dictionary,cuts: Array = [],failure: Dictionary = {},template: Dictionary = {},allow_reorder := false,deadline:=9223372036854775807,cancelled:Callable=Callable()) -> Dictionary:
 	var model:=_model(source,target) if template.is_empty() else _fix_cities(template,target)
 	if model.is_empty():
 		if OS.get_environment("SYSTEM_DETAIL")=="1":print("JOINT COMPACT MODEL NO FIT")
@@ -303,11 +303,12 @@ static func repair(source: Dictionary,target: Dictionary,cuts: Array = [],failur
 	for cut: Array in cuts:
 		if not Difference.add(model.graph[cut[0]],cut[1],cut[2],cut[3]):return {}
 		seen[cut]=true
+	var stop:Callable=func():return Time.get_ticks_msec()>=deadline or cancelled.is_valid() and cancelled.call()
 	while true:
-		if Time.get_ticks_msec()>=deadline:failure["reason"]="expired";return {}
+		if stop.call():failure["reason"]="expired";return {}
 		var xy:=[]
 		for axis in 2:
-			var values:=Difference.closest(model.graph[axis],model.reference[axis],model.order[axis],func():return Time.get_ticks_msec()>=deadline)
+			var values:=Difference.closest(model.graph[axis],model.reference[axis],model.order[axis],stop)
 			if values.is_empty():return {}
 			xy.append(values)
 		var collision:=_collision(model,xy)
@@ -315,7 +316,8 @@ static func repair(source: Dictionary,target: Dictionary,cuts: Array = [],failur
 			var result:=_drawing(model,xy)
 			result["joint_compaction"]={"passes":passes,"constraints":seen.size(),"coordinates":xy[0].size()+xy[1].size()}
 			if OS.get_environment("SYSTEM_DETAIL")=="1":print("JOINT COMPACT ",result.joint_compaction," valid=",_valid(result))
-			if not _valid(result):failure["branches"]=branches;return {}
+			failure["branches"]=branches
+			if not _valid(result):return {}
 			return result
 		var options:=_separations(collision.a,collision.b,collision.gap,xy,seen)
 		if not allow_reorder:
@@ -428,24 +430,37 @@ static func _fix_cities(template: Dictionary,target: Dictionary) -> Dictionary:
 	return model
 
 
-static func _model(source: Dictionary,target: Dictionary,free_cities := false) -> Dictionary:
+static func _model(source: Dictionary,target: Dictionary,free_cities := false,straight_faces: Dictionary = {}) -> Dictionary:
 	if not free_cities and (not Quality.city_spacing_issues(target).is_empty() or not Quality.layout_issues(target).is_empty()):return _model_failed("target frames "+str(Quality.city_spacing_issues(target))+" "+str(Quality.layout_issues(target)))
 	var original:=Repair.trim_terminal_loops(Repair._flatten_ports(source),[],true);var paths:=[];var faces:=[]
+	var ring_radius:=Metrics.drawing_radius(source)
 	for edge in original.traces.size():
+		if straight_faces.has(edge):
+			var city_face: int=straight_faces[edge]
+			var ends: Array=original.trace_ends[edge]
+			var city_first: bool=original.sites.has(ends[0])
+			var at: Array=original.rings[ends[1] if city_first else ends[0]]
+			var pin:=Vector2(at[0],at[1])
+			pin-=Vector2([Vector2.RIGHT,Vector2.DOWN,Vector2.LEFT,Vector2.UP][city_face])*(ring_radius+Metrics.RING_CITY_GAP+3)
+			var straight: Array=[pin.x,pin.y,at[0],at[1]]
+			var gate: Array=[city_face,(city_face+2)%4]
+			if not city_first:straight=Repair._reverse_path(straight);gate.reverse()
+			paths.append(straight);faces.append(gate)
+			continue
 		var path: Array=original.traces[edge].duplicate();var entry_faces:=[]
 		for end in 2:
 			if end==1:path=Repair._reverse_path(path)
 			var id: String=original.trace_ends[edge][end]
 			var references: Array=original.get("embedding_frames",{}).get(str(edge),[])
 			var reference: Array=references[end] if references.size()==2 else []
-			var centre: Array=[reference[0]+Metrics.RADIUS,reference[1]+Metrics.RADIUS] if original.rings.has(id) and reference.size()==4 else []
-			var face:=Quality.city_exit_side(original,edge,id,reference) if original.sites.has(id) else Quality.ring_exit_side(original,edge,id,Metrics.RADIUS,centre)
+			var centre: Array=[reference[0]+ring_radius,reference[1]+ring_radius] if original.rings.has(id) and reference.size()==4 else []
+			var face:=Quality.city_exit_side(original,edge,id,reference) if original.sites.has(id) else Quality.ring_exit_side(original,edge,id,ring_radius,centre)
 			var normalise_face:=face<0
 			var box:=Repair._node_rect(original,id);var pin:=Vector2(path[0],path[1]);var outside:=-1
 			if reference.size()==4:box=Rect2(reference[0],reference[1],reference[2],reference[3])
 			for k in range(2,path.size(),2):
 				var p:=Vector2(path[k],path[k+1])
-				if (not box.has_point(p)) if original.sites.has(id) else p.distance_squared_to(box.get_center()-Vector2(0.5,0.5))>Metrics.RADIUS*Metrics.RADIUS+Metrics.RADIUS:outside=k;break
+				if (not box.has_point(p)) if original.sites.has(id) else p.distance_squared_to(box.get_center()-Vector2(0.5,0.5))>ring_radius*(ring_radius+1):outside=k;break
 			# Moving a city into its cell can temporarily hide a short edge
 			# inside a node. Its last nonzero segment still defines the normal
 			# face; shared coordinate inequalities can stretch that segment.
@@ -553,8 +568,8 @@ static func _model(source: Dictionary,target: Dictionary,free_cities := false) -
 		var point: int=model.ring_points[id]
 		for axis in 2:
 			var variable: int=model.point_vars[axis][point]
-			lower[axis][variable]=maxi(lower[axis][variable],int(frame[axis])+Metrics.RADIUS)
-			upper[axis][variable]=mini(upper[axis][variable],int(frame[axis]+frame[axis+2])-Metrics.RADIUS-1)
+			lower[axis][variable]=maxi(lower[axis][variable],int(frame[axis])+ring_radius)
+			upper[axis][variable]=mini(upper[axis][variable],int(frame[axis]+frame[axis+2])-ring_radius-1)
 	for axis in 2:
 		var graph:=Difference.create(lower[axis],upper[axis])
 		if graph.is_empty():return _model_failed("coordinate domains")
@@ -596,14 +611,14 @@ static func _model(source: Dictionary,target: Dictionary,free_cities := false) -
 				var axis:=0 if face in [0,2] else 1;var bend: int=line[1] if end==0 else line[-2]
 				var from: int=model.point_vars[axis][point];var to: int=model.point_vars[axis][bend]
 				if face in [2,3]:var swap:=from;from=to;to=swap
-				if not Difference.add(model.graph[axis],from,to,Quality.TraceGeometry.CITY_PIN_BEND_LEAD if original.sites.has(id) else Quality.TraceGeometry.RING_BEND_LEAD):return _model_failed("entry lead "+id+" edge "+str(edge))
+				if not Difference.add(model.graph[axis],from,to,Quality.TraceGeometry.CITY_PIN_BEND_LEAD if original.sites.has(id) else ring_radius+Quality.TraceGeometry.CITY_BEND_LEAD):return _model_failed("entry lead "+id+" edge "+str(edge))
 	for id: String in target.sites:
 		var r: Array=target.sites[id].rect;var old: Array=original.sites[id].rect;var v: Array=model.cities[id]
 		var node:={"id":id,"kind":"city","x0":Vector2i(v[0],0),"x1":Vector2i(v[0],int(r[2])-1),"y0":Vector2i(v[1],0),"y1":Vector2i(v[1],int(r[3])-1),"old":Rect2(old[0],old[1],old[2],old[3])}
 		model.nodes.append(node);model.node_by_id[id]=node
 	for id: String in model.ring_points:
 		var point: int=model.ring_points[id];var x: int=model.point_vars[0][point];var y: int=model.point_vars[1][point];var p: Array=original.rings[id]
-		var node:={"id":id,"kind":"ring","x0":Vector2i(x,-Metrics.RADIUS),"x1":Vector2i(x,Metrics.RADIUS),"y0":Vector2i(y,-Metrics.RADIUS),"y1":Vector2i(y,Metrics.RADIUS),"old":Rect2(p[0]-Metrics.RADIUS,p[1]-Metrics.RADIUS,Metrics.DIAMETER,Metrics.DIAMETER)}
+		var node:={"id":id,"kind":"ring","x0":Vector2i(x,-ring_radius),"x1":Vector2i(x,ring_radius),"y0":Vector2i(y,-ring_radius),"y1":Vector2i(y,ring_radius),"old":Rect2(p[0]-ring_radius,p[1]-ring_radius,ring_radius*2+1,ring_radius*2+1)}
 		model.nodes.append(node);model.node_by_id[id]=node
 	return model
 

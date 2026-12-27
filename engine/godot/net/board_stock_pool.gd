@@ -121,7 +121,7 @@ func work(state:GameState,job:Dictionary):
 	var entry:Dictionary={}
 	if job.has("bootstrap"):
 		entry=job.bootstrap.duplicate(true)
-		if not Builder.qualified(entry.schematic) or not Builder.validate(state,entry.schematic):result={"error":"bootstrap_audit_failed"};return
+		if not Builder.qualified_bundle(entry.schematic) or not Builder.validate(state,entry.schematic):result={"error":"bootstrap_audit_failed"};return
 		# Only the sealed, source-bound bundle may inherit its completed
 		# optimisation proof. The full current native/raster audit still runs.
 		entry.fingerprint=epoch

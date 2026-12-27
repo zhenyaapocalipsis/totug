@@ -65,10 +65,17 @@ static func _try_representation(source: Dictionary,placement: Dictionary,forced:
 	return _joint_search(placement,forced,state_limit,diagnostics,template,true,deadline)
 
 
-static func _joint_search(s: Dictionary,forced: Dictionary,state_limit: int,diagnostics: Dictionary,template: Dictionary,allow_reorder: bool,deadline:=9223372036854775807) -> Dictionary:
+static func search_straight_arms(source:Dictionary,placement:Dictionary,faces:Dictionary,accept:Callable,deadline:int,cancelled:Callable)->Dictionary:
+	if Time.get_ticks_msec()>=deadline or cancelled.call():return {}
+	var template:=Joint._model(source,placement,true,faces)
+	if template.is_empty():return {}
+	return _joint_search(placement,{},128,{},template,true,deadline,cancelled,accept)
+
+
+static func _joint_search(s: Dictionary,forced: Dictionary,state_limit: int,diagnostics: Dictionary,template: Dictionary,allow_reorder: bool,deadline:=9223372036854775807,cancelled:Callable=Callable(),accept:Callable=Callable()) -> Dictionary:
 	var pending: Array=[[]];var visited:={};var work:=state_limit
 	while not pending.is_empty() and work>0:
-		if Time.get_ticks_msec()>=deadline:return {}
+		if Time.get_ticks_msec()>=deadline or cancelled.is_valid() and cancelled.call():return {}
 		var cuts: Array=pending.pop_back();var keys:=[]
 		for cut: Array in cuts:keys.append(str(cut))
 		keys.sort();var signature:=str(keys)
@@ -84,8 +91,8 @@ static func _joint_search(s: Dictionary,forced: Dictionary,state_limit: int,diag
 		if not frames.get("city_spacing",{}).get("complete",false):
 			diagnostics["frame_conflict"]=frames.get("city_spacing",{}).get("conflict",[])
 			continue
-		var failure:={};var solved:=Joint.repair(s,frames,cuts,failure,template,allow_reorder,deadline)
-		if not solved.is_empty():
+		var failure:={};var solved:=Joint.repair(s,frames,cuts,failure,template,allow_reorder,deadline,cancelled)
+		if not solved.is_empty() and (not accept.is_valid() or accept.call(solved)):
 			solved.city_spacing["joint_states"]=visited.size()
 			return solved
 		if not diagnostics.has("hexes"):diagnostics["hexes"]={}

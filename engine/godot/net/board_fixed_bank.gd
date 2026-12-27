@@ -81,7 +81,7 @@ func load_entry(row:Dictionary,state:GameState):
 	if entry.get("layout","")!=Builder.layout_key(state.layout) or state.layout.hex_by_slot.get("a","")!=row.center:return
 	var drawing:Dictionary=entry.get("schematic",{})
 	if drawing.get("troop_diameter")!=Builder.Metrics.TROOP_DIAMETER:return
-	if not Builder.qualified(drawing) or not Builder.validate(state,drawing):return
+	if not Builder.qualified_bundle(drawing) or not Builder.validate(state,drawing):return
 	result=entry
 
 func close():

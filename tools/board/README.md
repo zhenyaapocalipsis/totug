@@ -53,6 +53,18 @@ two reported defects; `fixed_bank_shortcut_corpus.gd` checks all usable
 control drawings and generated bank candidates. This is a local improvement
 pass, not a certificate of a global optimum.
 
+Moves revision 5 adds `joint_city_arms.gd`. It selects two bent arms
+from one junction to cities of the same tile, tries unused entry faces
+and alternative city orders, and solves the adjacent city envelopes
+and all affected straight lanes together. Each amendment passes the
+full geometry and pixel audit before acceptance. The bank loader still
+checks the original proofs of already published boards against the
+current geometry. A fresh publication requires revision 5.
+
+`joint_city_arms_contract.gd` runs the ordinary optimiser on the
+published four-player A1, without a manually edited seed. It verifies
+both straightened roads and the saved result after JSON decoding.
+
 ## Fixed, reusable game bank (owner request, 2026-12-21)
 
 `fixed_bank_build.py` prepares exactly 8 unique native layouts offline:

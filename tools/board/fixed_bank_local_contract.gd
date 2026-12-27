@@ -29,7 +29,7 @@ func _process(_delta:float)->bool:
 		if not child is GameScreen or child.server==null:continue
 		child._local_pause=true
 		var players:int=4 if index==0 else 2
-		var valid:bool=child.server.state.turn_order.size()==players and child.bots.size()==(1 if index==1 else 0) and scene._local_stock.fixed_bank!=null and scene._local_stock.pools.is_empty() and Builder.qualified(child.board_data.schematic) and Builder.validate(child.server.state,child.board_data.schematic)
+		var valid:bool=child.server.state.turn_order.size()==players and child.bots.size()==(1 if index==1 else 0) and scene._local_stock.fixed_bank!=null and scene._local_stock.pools.is_empty() and Builder.qualified_bundle(child.board_data.schematic) and Builder.validate(child.server.state,child.board_data.schematic)
 		failed=failed or not valid
 		rows.append({"players":players,"bots":index==1,"ms":Time.get_ticks_msec()-started,"valid":valid})
 		print("LOCAL BANK START ",rows[-1])

@@ -4317,7 +4317,7 @@ func test_board_schematic() -> void:
 			check_eq(int(s.troop_diameter), PlayerProfile.SIZE, tag + ": фишки банка 17×17")
 			check(Builder.Prepared.same_value(s.frame_bounds, [4, 4, 637, 310]), tag + ": рамка 637×310")
 			check(Builder.validate(state, s), tag + ": исходные игровые связи и полная геометрия")
-			check(Builder.qualified(s), tag + ": завершён актуальный проход оптимизатора")
+			check(Builder.qualified_bundle(s), tag + ": сохранено подтверждение завершённой оптимизации")
 			check(Quality.topology_issues(s, state.graph).is_empty(), tag + ": у каждой игровой связи есть трасса")
 			check(Quality.city_spacing_issues(s).is_empty(), tag + ": между городами четыре пустых пикселя")
 			check(Builder.Prepared.Zones.issues(s).is_empty(), tag + ": города в собственных зонах тайлов")

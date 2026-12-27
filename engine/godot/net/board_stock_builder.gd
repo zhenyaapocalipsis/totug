@@ -5,6 +5,7 @@ const Metrics=preload("res://core/map/board_metrics.gd")
 const Rendering=Prepared.Strict.Rules.Rendering
 const Quality=Rendering.Quality
 const VERSION=2
+const PUBLISHED_MOVES_REVISION=4
 
 # Independent of the bootstrap file and its containing manifest, avoiding
 # a circular digest. A bundled fixed-point proof must bind every current
@@ -102,9 +103,15 @@ static func _current_city_shapes(drawing:Dictionary,reference:Dictionary)->bool:
 			if not positions.has(point):return false
 	return true
 
-static func qualified(drawing:Dictionary)->bool:
+static func qualified(drawing:Dictionary,revision:int=Prepared.Optimizer.MOVES_REVISION)->bool:
 	var proof:Dictionary=drawing.get("prepared_optimization",{})
-	return bool(proof.get("settled",false)) and int(proof.get("moves_revision",0))==Prepared.Optimizer.MOVES_REVISION and int(proof.get("rejected_amendments",0))==0 and Prepared.same_value(proof.get("after",[]),Prepared.Strict.Rules.score(drawing)) and Prepared.Strict.EntryPolicy.straight_lead_issues(drawing).is_empty()
+	return bool(proof.get("settled",false)) and int(proof.get("moves_revision",0))==revision and int(proof.get("rejected_amendments",0))==0 and Prepared.same_value(proof.get("after",[]),Prepared.Strict.Rules.score(drawing)) and Prepared.Strict.EntryPolicy.straight_lead_issues(drawing).is_empty()
+
+
+## Only use at the bundled-data gate after verifying its file digest.
+## Reopening an approved board still requires the current geometry audit.
+static func qualified_bundle(drawing:Dictionary)->bool:
+	return qualified(drawing) or qualified(drawing,PUBLISHED_MOVES_REVISION)
 
 static func build(state:GameState,entry:Dictionary,budget_ms:int,cancelled:Callable,epoch:String)->Dictionary:
 	Factory.prepared_mutex.lock()
@@ -114,10 +121,7 @@ static func build(state:GameState,entry:Dictionary,budget_ms:int,cancelled:Calla
 static func build_locked(state:GameState,entry:Dictionary,budget_ms:int,cancelled:Callable,epoch:String)->Dictionary:
 	var started:int=Time.get_ticks_msec();var builder:=Prepared.new();var drawing:Dictionary=entry.get("schematic",{})
 	if drawing.get("troop_diameter")==Metrics.TROOP_DIAMETER:
-		if cancelled.call():return {"cancelled":true,"draft":entry}
-		if layout_key(state.layout)==entry.get("layout","") and qualified(drawing) and _validate_locked(state,drawing):
-			return {"ready":true,"entry":entry_for(state,drawing,epoch),"ms":Time.get_ticks_msec()-started}
-		return {"error":"invalid_current_bank_drawing","invalid_source":true}
+		return _refine_current(state,entry,budget_ms,cancelled,epoch,started)
 	var reference:Dictionary={}
 	if not drawing.is_empty() and layout_key(state.layout)==entry.get("layout",""):reference=reference_for(builder,state,drawing)
 	if reference.is_empty():
@@ -151,6 +155,28 @@ static func build_locked(state:GameState,entry:Dictionary,budget_ms:int,cancelle
 	drawing.constructor_generation.time_limit_ms=budget_ms;drawing.constructor_generation.background=true
 	var saved:Dictionary=entry_for(state,drawing,epoch);saved.optimization_attempts=entry.get("optimization_attempts",0)
 	return {"ready":ready,"entry":saved,"ms":Time.get_ticks_msec()-started}
+
+
+static func _refine_current(state:GameState,entry:Dictionary,budget_ms:int,cancelled:Callable,epoch:String,started:int)->Dictionary:
+	if cancelled.call():return {"cancelled":true,"draft":entry}
+	var drawing:Dictionary=entry.schematic
+	if layout_key(state.layout)!=entry.get("layout","") or not _validate_locked(state,drawing):
+		return {"error":"invalid_current_bank_drawing","invalid_source":true}
+	if qualified(drawing) and entry.get("fingerprint","")==epoch:
+		return {"ready":true,"entry":entry,"ms":Time.get_ticks_msec()-started}
+	var attempts:int=int(entry.get("optimization_attempts",0))
+	var allowance:int=mini(1800000,budget_ms*(1<<mini(3,attempts)))
+	var optimizer:=Prepared.Optimizer.new()
+	var proof:Dictionary=optimizer.optimise(drawing,func(value):return _validate_locked(state,value),allowance,cancelled)
+	drawing=proof.drawing.duplicate(false)
+	proof.erase("drawing")
+	drawing.prepared_optimization=proof
+	drawing.system_routing={"complete":true,"after":proof.get("after",[])}
+	var saved:=entry_for(state,drawing,epoch)
+	saved.optimization_attempts=attempts+1
+	if cancelled.call():return {"cancelled":true,"draft":saved}
+	return {"ready":qualified(drawing),"entry":saved,"ms":Time.get_ticks_msec()-started}
+
 
 static func entry_for(state:GameState,drawing:Dictionary,epoch:String)->Dictionary:
 	return {"players":int(state.layout.player_count),"seed":int(state.layout.seed),"layout":layout_key(state.layout),"fingerprint":epoch,"independent_deal":true,"schematic":drawing}

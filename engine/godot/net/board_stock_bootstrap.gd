@@ -14,5 +14,5 @@ static func entries(players:int)->Array:
 		snapshot=bundle
 	var result:Array=[]
 	for entry:Dictionary in snapshot.get("entries",[]):
-		if int(entry.get("players",0))==players and Builder.qualified(entry.get("schematic",{})):result.append(entry.duplicate(true))
+		if int(entry.get("players",0))==players and Builder.qualified_bundle(entry.get("schematic",{})):result.append(entry.duplicate(true))
 	return result
