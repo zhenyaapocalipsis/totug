@@ -71,6 +71,7 @@ func _run()->void:
 	root.close_requested.connect(func():_confirm_if_dirty(quit))
 	_build_ui()
 	_set_board(0)
+	if not model.view.is_empty():print("Board editor ready: ",rows.size()," bank drawings")
 
 
 func _build_ui()->void:
