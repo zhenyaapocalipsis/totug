@@ -61,9 +61,9 @@ full geometry and pixel audit before acceptance. The bank loader still
 checks the original proofs of already published boards against the
 current geometry. A fresh publication requires revision 5.
 
-`joint_city_arms_contract.gd` runs the ordinary optimiser on the
-published four-player A1, without a manually edited seed. It verifies
-both straightened roads and the saved result after JSON decoding.
+`joint_city_arms_contract.gd` restores the bent roads from the A1
+regression fixture over the current four-player bank entry, runs the
+ordinary optimiser and verifies both roads after JSON decoding.
 
 ## Fixed, reusable game bank (owner request, 2026-12-21)
 

@@ -904,7 +904,7 @@ static func short_name(full: String) -> String:
 static func site_box(site_name: String, slot_count: int, marker := false, radius := SLOT_R) -> Dictionary:
 	var name_w := PixelFont.text_width(short_name(site_name))
 	var columns := SLOT_COLS
-	if radius == Metrics.TROOP_RADIUS and slot_count == 4 and site_name in ["Xal Veldrin", "Ath-Qua", "Araumycos"]:
+	if radius == Metrics.TROOP_RADIUS and slot_count == 4 and site_name in ["Xal Veldrin", "Ath-Qua", "Araumycos", "Lolth Shrine"]:
 		columns = 2
 	var diameter := radius * 2 + 1
 	var pitch := diameter + 1

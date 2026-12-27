@@ -5,6 +5,7 @@ const Builder=Bank.Builder
 const Prepared=Builder.Prepared
 const Optimizer=Prepared.Optimizer
 const Rules=Prepared.Strict.Rules
+const BEFORE="res://../../tools/board/fixtures/a1_city_arms_before.json"
 
 var failures:=0
 
@@ -24,11 +25,16 @@ func _run()->void:
 	if bank.result.is_empty():
 		quit(2)
 		return
-	var entry:=bank.result
+	var entry:=bank.result.duplicate(true)
 	var source:Dictionary=entry.schematic
+	if not _restore_before(source):
+		push_error("Cannot restore the A1 city arms fixture")
+		quit(3)
+		return
 	var original:=JSON.stringify(source)
 	var expected:=[["c_n2:C6_site0","c_n2:C6_route4"],["c_n2:C6_site1","c_n2:C6_route4"]]
-	_check(Prepared.Strict.score(source)==[0,0,0,22,2518.0],"original published A1 is still the input")
+	_check(Prepared.Strict.score(source)==[0,0,0,22,2555.0],"A1 starts with the original bent arms and the current Lolth layout")
+	_check(Builder.validate(state,source),"the restored starting position passes the full audit")
 	_check(_turns(source,expected)==[1,1],"both native roads start with one turn")
 	_check(Optimizer.CityArms.improve(source,Time.get_ticks_msec()+1000,func():return true).is_empty(),"cancel before any placement work")
 	_check(JSON.stringify(source)==original,"cancel leaves input intact")
@@ -59,6 +65,29 @@ func _run()->void:
 		file.close()
 	print("JOINT CITY ARMS CONTRACT ",proof.before," -> ",proof.after," ms=",Time.get_ticks_msec()-started," failures=",failures)
 	quit(1 if failures>0 else 0)
+
+
+func _restore_before(source:Dictionary)->bool:
+	var before=JSON.parse_string(FileAccess.get_file_as_string(BEFORE))
+	if not before is Dictionary:return false
+	for node:String in before.cities:
+		if not source.sites.has(node):return false
+		var point:Array=before.cities[node]
+		var rect:Array=source.sites[node].rect
+		Prepared.Zones.translate_frame(source,node,Vector2(point[0]-rect[0],point[1]-rect[1]))
+	for node:String in before.rings:
+		if not source.rings.has(node):return false
+		var point:Array=before.rings[node]
+		source.rings[node]=point
+		source.slots[node].x=point[0]
+		source.slots[node].y=point[1]
+	for road:Array in before.roads:
+		var edge:int=source.trace_ends.find(road[0])
+		if edge<0:return false
+		source.traces[edge]=road[1]
+	source.erase("prepared_joint_city_arms")
+	source.erase("prepared_optimization")
+	return true
 
 
 func _turns(drawing:Dictionary,expected:Array)->Array:

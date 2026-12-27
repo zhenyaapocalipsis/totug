@@ -23,6 +23,11 @@ func run():
 			check(Time.get_ticks_msec()-began<10000,"Board load exceeded 10 seconds: "+str(players)+"/"+str(row.seed))
 			check(not bank.result.is_empty(),"Full native/pixel audit failed: "+str(players)+"/"+str(row.seed))
 			if bank.result.is_empty():continue
+			var drawing:Dictionary=bank.result.schematic
+			_check_lolth(drawing,row.seed)
+			if int(row.seed)==796129922:
+				check(drawing.rings["corner180:B3_route3"][0]==drawing.rings["c_n1:C3_route0"][0],"A3 vertical ring alignment")
+				check(drawing.rings["c_s1:C1_route1"][1]==drawing.rings["c_s1:C1_route3"][1],"A3 horizontal ring alignment")
 			check(not layouts.has(bank.result.layout),"Duplicate native layout: "+str(row.seed))
 			layouts[bank.result.layout]=true
 		# Exercise the common runtime provider and repeated completion. Fixed
@@ -49,3 +54,14 @@ func run():
 	check(layouts.size()==expected,"Bank contains duplicate or missing native layouts")
 	print("FIXED BANK FULL AUDIT boards=",layouts.size()," failures=",failures)
 	quit(1 if failures else 0)
+
+
+func _check_lolth(drawing:Dictionary,seed:int)->void:
+	for site:Dictionary in drawing.sites.values():
+		if site.name!="Lolth Shrine":continue
+		var xs:Dictionary={}
+		var ys:Dictionary={}
+		for point:Array in site.slots.values():
+			xs[point[0]]=true
+			ys[point[1]]=true
+		check(site.slots.size()==4 and xs.size()==2 and ys.size()==2,"Lolth troop spaces must form a 2 by 2 square: "+str(seed))
