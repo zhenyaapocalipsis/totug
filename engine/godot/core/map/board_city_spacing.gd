@@ -65,10 +65,16 @@ static func _try_representation(source: Dictionary,placement: Dictionary,forced:
 	return _joint_search(placement,forced,state_limit,diagnostics,template,true,deadline)
 
 
-static func search_straight_arms(source:Dictionary,placement:Dictionary,faces:Dictionary,accept:Callable,deadline:int,cancelled:Callable)->Dictionary:
+static func search_straight_arms(source:Dictionary,placement:Dictionary,faces:Dictionary,accept:Callable,deadline:int,cancelled:Callable,ring_centres:Dictionary={})->Dictionary:
 	if Time.get_ticks_msec()>=deadline or cancelled.call():return {}
 	var template:=Joint._model(source,placement,true,faces)
 	if template.is_empty():return {}
+	for id:String in ring_centres:
+		if not template.ring_points.has(id):return {}
+		var point:int=template.ring_points[id]
+		for axis:int in 2:
+			var variable:int=template.point_vars[axis][point]
+			if not Joint.Difference.fix(template.graph[axis],variable,ring_centres[id][axis]):return {}
 	return _joint_search(placement,{},128,{},template,true,deadline,cancelled,accept)
 
 

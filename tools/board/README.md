@@ -84,6 +84,14 @@ can still be read. Run `c8_formation_contract.gd` to fit and audit the four
 published layouts in memory and check the mirrored formation. Pass an
 absolute HTML path after `--` to save a single before-and-after review.
 
+Moves revision 9 jointly solves corners with one existing marker between
+two cities. It tests perpendicular entry faces and candidate marker
+positions, then moves obstructing city groups and connected marker lanes
+together. Only a complete audited improvement is accepted. The roads
+pass also derives native faces and marker cells for the 17px bank.
+`joint_marked_corners_contract.gd` runs the ordinary optimiser on A2
+seed 1140373748 and checks the Caer Sidi–Gallenghast road and fixed C8.
+
 ## Fixed, reusable game bank (owner request, 2026-12-21)
 
 `fixed_bank_build.py` prepares exactly 8 unique native layouts offline:

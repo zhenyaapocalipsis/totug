@@ -7,7 +7,8 @@ const Shortcuts=preload("res://core/map/prepared/path_shortcuts.gd")
 const CityArms=preload("res://core/map/prepared/joint_city_arms.gd")
 const RingAlignment=preload("res://core/map/prepared/ring_alignment.gd")
 const C8=preload("res://core/map/prepared/c8_formation.gd")
-const MOVES_REVISION=8
+const MarkedCorners=preload("res://core/map/prepared/joint_marked_corners.gd")
+const MOVES_REVISION=9
 const Policy=Alignment.Policy
 const Rules=Tensor.Rules
 const System=Rules.Router.System
@@ -29,8 +30,8 @@ func optimise(source:Dictionary,validator:Callable,budget_ms:int=600000,cancelle
 	if not C8.matches(result, formation):result=source
 	while not abort.call():
 		passes+=1;var changed:bool=false;var interrupted:bool=false
-		var stages:Array=["joint_city_arms","shortcuts","roads","clearance","junction_clearance","city_translation","cities","junctions","connected_fans","ring_alignment"]
-		var weights:Array=[15,10,10,10,15,5,30,10,20,10]
+		var stages:Array=["joint_city_arms","marked_corners","shortcuts","roads","clearance","junction_clearance","city_translation","cities","junctions","connected_fans","ring_alignment"]
+		var weights:Array=[15,15,10,10,10,15,5,30,10,20,10]
 		if not formation.is_empty():
 			stages.push_front("c8_vertical")
 			weights.push_front(10)
@@ -49,8 +50,9 @@ func optimise(source:Dictionary,validator:Callable,budget_ms:int=600000,cancelle
 			var stage_abort:Callable=func():return Time.get_ticks_msec()>=stage_until or cancelled.is_valid() and cancelled.call()
 			if stage=="c8_vertical":candidate=C8.improve(result,formation,checked,stage_abort)
 			elif stage=="joint_city_arms":candidate=CityArms.improve(result,stage_until,stage_abort)
+			elif stage=="marked_corners":candidate=MarkedCorners.improve(result,stage_until,stage_abort,checked)
 			elif stage=="shortcuts":candidate=Shortcuts.improve(result,stage_abort)
-			elif stage=="roads":candidate=Tensor.select(result,stage_abort)
+			elif stage=="roads":candidate=Tensor.select(result,stage_abort,func(value): return C8.matches(value,formation))
 			elif stage=="clearance":candidate=Alignment.clearance_improve(result,Policy.zones(source),stage_abort)
 			elif stage=="junction_clearance":candidate=Alignment.junction_clearance(result,Policy.zones(source),stage_abort)
 			elif stage=="connected_fans":candidate=Pair.improve(result,stage_abort)

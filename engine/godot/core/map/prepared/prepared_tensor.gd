@@ -13,9 +13,11 @@ static func record(key:String,value:int):profile[key]=int(profile.get(key,0))+va
 # The finite matrices are stored column-wise: face-pin columns and native
 # integer lane columns are shared instead of repeating their Cartesian
 # product. Selection decodes existing rows; no pathfinder/rerouter is used.
-static func select(source:Dictionary,abort:Callable=Callable())->Dictionary:
+static func select(source:Dictionary,abort:Callable=Callable(),accepts:Callable=Callable())->Dictionary:
 	if bank.is_empty():bank=JSON.parse_string(FileAccess.get_file_as_string(Runtime.Prepared.ROOT+"prepared_road_tensor.json"))
-	if not bank.get("complete",false) or int(bank.size[0])!=int(source.size[0]) or int(bank.size[1])!=int(source.size[1]):return source
+	if not bank.get("complete",false):return source
+	var native_geometry:bool=source.get("troop_diameter")==Chains.Metrics.TROOP_DIAMETER
+	if not native_geometry and (int(bank.size[0])!=int(source.size[0]) or int(bank.size[1])!=int(source.size[1])):return source
 	if bank.rules_sha256!=Runtime.Prepared.source_digest("res://core/map/prepared/drawing_rules.gd") or bank.renderer_sha256!=Runtime.Prepared.source_digest("res://core/map/board_trace_rendering.gd"):return source
 	var result:Dictionary=source.duplicate(true);var before:Array=Rules.score(source);var changed:bool=true;var accepted:int=0;var started:int=Time.get_ticks_msec()
 	while changed:
@@ -25,9 +27,14 @@ static func select(source:Dictionary,abort:Callable=Callable())->Dictionary:
 			if abort.is_valid() and abort.call():return result
 			var road_started:int=Time.get_ticks_msec()
 			if OS.get_environment("TENSOR_PROFILE")=="1" and int(Rules.local_score(result,chain)[1])>=2:print("TENSOR BEGIN ",chain.nodes," score=",Rules.local_score(result,chain))
-			var choice:Dictionary=best_choice(result,chain,[],false,abort)
+			# Native boards derive their own face and marker cells. Freeze
+			# foreign roads since the stored rebinding pool is for 13px boards.
+			var choice:Dictionary=best_choice(result,chain,[],native_geometry,abort,{}, {},native_geometry)
 			if OS.get_environment("TENSOR_PROFILE")=="1" and Time.get_ticks_msec()-road_started>100:print("TENSOR ROAD ms=",Time.get_ticks_msec()-road_started," nodes=",chain.nodes," score=",Rules.local_score(result,chain)," bound=",distance_bound(faces(result,chain.nodes[0]),faces(result,chain.nodes[-1]))," stats=",Cells.last_stats)
-			if not choice.is_empty():result=choice;changed=true;accepted+=1
+			if choice.is_empty():continue
+			if native_geometry and not Runtime.admissible(choice,result):continue
+			if accepts.is_valid() and not accepts.call(choice):continue
+			result=choice;changed=true;accepted+=1
 	result.prepared_tensor_selection={"accepted":accepted,"before":before,"after":Rules.score(result),"elapsed_ms":Time.get_ticks_msec()-started,"routing_called":false,"storage":"factorised finite native coordinate matrices"}
 	return result
 
