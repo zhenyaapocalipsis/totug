@@ -98,6 +98,13 @@ The optimiser keeps Lolth in place and commits the move after the full
 native and pixel audit. `vrith_side_contract.gd` checks the A2 improvement
 and verifies that unrelated off-axis positions still fail.
 
+Moves revision 11 adds two-bend alternatives for roads between two cities
+with one existing marker. It tries opposite entry faces, puts the marker
+on one of the bends and solves the affected city groups and lanes together.
+Established C8 and straight Vrith connections are preserved.
+`joint_marked_doglegs_contract.gd` checks the resulting two-bend route
+between Caer Sidi and Iron Wastes on A2.
+
 ## Fixed, reusable game bank (owner request, 2026-12-21)
 
 `fixed_bank_build.py` prepares exactly 8 unique native layouts offline:

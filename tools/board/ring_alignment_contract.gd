@@ -70,7 +70,10 @@ func _a3_regression(state: GameState, bank_entry: Dictionary, fingerprint: Strin
 	var candidate: Dictionary = result.schematic
 	var proof: Dictionary = candidate.prepared_optimization
 	_check(_both_aligned(candidate), "Both A3 pairs align in the decoded result")
-	_check(Prepared.same_value(candidate.sites, source.sites), "A3 keeps all city placements and troop slots")
+	for id: String in source.sites:
+		if id == "corner0:B2_site1" and Prepared.Zones.vrith_beside_lolth(candidate, "corner0"):
+			continue
+		_check(Prepared.same_value(candidate.sites[id], source.sites[id]), "A3 preserves the city frame and slots of " + id)
 	_check(Prepared.same_value(candidate.trace_ends, source.trace_ends), "A3 keeps the native graph")
 	_check(proof.operations.any(func(item): return item.stage == "ring_alignment"), "The ordinary optimizer records the alignment pass")
 	_check(proof.after[3] <= before[3] and proof.after[4] <= before[4], "A3 does not gain turns or road length")

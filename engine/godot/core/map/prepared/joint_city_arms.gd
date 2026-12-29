@@ -44,7 +44,7 @@ static func improve(source:Dictionary,deadline:int,cancelled:Callable)->Dictiona
 			var faces:Dictionary={plan.edges[0]:(int(free_faces[0])+2)%4,plan.edges[1]:(int(free_faces[1])+2)%4}
 			for placement:Dictionary in placements:
 				if stop.call():return {}
-				var candidate:=Spacing.search_straight_arms(source,placement,faces,accept,deadline,stop)
+				var candidate:=Spacing.search_lanes(source,placement,faces,accept,deadline,stop)
 				if candidate.is_empty():continue
 				candidate.erase("fixed_sites")
 				if source.has("fixed_sites"):candidate.fixed_sites=source.fixed_sites

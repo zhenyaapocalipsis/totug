@@ -65,7 +65,7 @@ static func _try_representation(source: Dictionary,placement: Dictionary,forced:
 	return _joint_search(placement,forced,state_limit,diagnostics,template,true,deadline)
 
 
-static func search_straight_arms(source:Dictionary,placement:Dictionary,faces:Dictionary,accept:Callable,deadline:int,cancelled:Callable,ring_centres:Dictionary={})->Dictionary:
+static func search_lanes(source:Dictionary,placement:Dictionary,faces:Dictionary,accept:Callable,deadline:int,cancelled:Callable,ring_centres:Dictionary={},horizontal_lanes:Dictionary={},state_limit:int=128)->Dictionary:
 	if Time.get_ticks_msec()>=deadline or cancelled.call():return {}
 	var template:=Joint._model(source,placement,true,faces)
 	if template.is_empty():return {}
@@ -75,7 +75,12 @@ static func search_straight_arms(source:Dictionary,placement:Dictionary,faces:Di
 		for axis:int in 2:
 			var variable:int=template.point_vars[axis][point]
 			if not Joint.Difference.fix(template.graph[axis],variable,ring_centres[id][axis]):return {}
-	return _joint_search(placement,{},128,{},template,true,deadline,cancelled,accept)
+	for edge:int in horizontal_lanes:
+		var line:Array=template.lines[edge]
+		if line.size()!=2:return {}
+		var variable:int=template.point_vars[1][line[0]]
+		if variable!=template.point_vars[1][line[1]] or not Joint.Difference.fix(template.graph[1],variable,horizontal_lanes[edge]):return {}
+	return _joint_search(placement,{},state_limit,{},template,true,deadline,cancelled,accept)
 
 
 static func _joint_search(s: Dictionary,forced: Dictionary,state_limit: int,diagnostics: Dictionary,template: Dictionary,allow_reorder: bool,deadline:=9223372036854775807,cancelled:Callable=Callable(),accept:Callable=Callable()) -> Dictionary:
