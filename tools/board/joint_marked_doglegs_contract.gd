@@ -14,7 +14,7 @@ func _initialize() -> void:
 
 
 func _run() -> void:
-	var raw: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(Bank.DIRECTORY + "4_1140373748.json"))
+	var raw: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://../../tools/board/fixtures/pre_c8/4_1140373748.json"))
 	var state := GameSetup.new_game(GameScreen.player_ids_for(4), SEED)
 	var deadline := Time.get_ticks_msec() + 30000
 	Builder.Factory.prepared_mutex.lock()

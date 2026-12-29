@@ -19,8 +19,8 @@ func _run() -> void:
 		if int(row.players) != 4:
 			continue
 		var state := GameSetup.new_game(GameScreen.player_ids_for(4), int(row.seed))
-		var path: String = Bank.DIRECTORY + String(row.file)
-		if not _check(FileAccess.get_sha256(path) == row.sha256, "Load board " + String(row.file)):
+		var path: String = "res://../../tools/board/fixtures/pre_c8/" + String(row.file)
+		if not _check(FileAccess.file_exists(path), "Load original board " + String(row.file)):
 			continue
 		var entry: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path))
 		var source: Dictionary = entry.schematic

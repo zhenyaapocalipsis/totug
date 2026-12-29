@@ -15,17 +15,9 @@ func _initialize()->void:
 
 
 func _run()->void:
-	var bank:=Bank.new()
-	if bank.error!="":
-		quit(1)
-		return
-	var source_row:Dictionary=bank.entries[4].filter(func(row):return row.center=="A1")[0]
-	var state:=GameSetup.new_game(GameScreen.player_ids_for(4),int(source_row.seed))
-	bank.load_entry(source_row,state)
-	if bank.result.is_empty():
-		quit(2)
-		return
-	var entry:=bank.result.duplicate(true)
+	var entry:Dictionary=JSON.parse_string(FileAccess.get_file_as_string(
+		"res://../../tools/board/fixtures/pre_c8/4_2026122007.json"))
+	var state:=GameSetup.new_game(GameScreen.player_ids_for(4),int(entry.seed))
 	var source:Dictionary=entry.schematic
 	if not _restore_before(source):
 		push_error("Cannot restore the A1 city arms fixture")

@@ -61,7 +61,7 @@
     "engine/godot/core/map/prepared/prune.gd": "7f657020cefae32a8de71b89a7cae8a28e998fde0a3ca331d9abf93a9af6d93f",
     "engine/godot/core/map/prepared/identity.gd": "61739248b679d52c0c07fe48eecd81edca9f92002e8483db4d8a1ad03e5663dd",
     "engine/godot/core/map/prepared/shoulders.gd": "b667f24dce5592b917ce6ed02a874111ed5fea0ad2ad814ee749125521241b67",
-    "engine/godot/data/board/prepared_stock_bootstrap.json": "8a1c5d6b57f88674d06b175b56f38865f175d1caadcb25abdaf972efbc702cc4",
+    "engine/godot/data/board/prepared_stock_bootstrap.json": "337334e0201b78206336ae1249db9fea589dc126e3bb216233679b91c2e78e85",
     "engine/godot/core/map/prepared/ring_alignment.gd": "eeb84fda0e90285310feccb744facae75cca5f9aed687550980e00c177b0be5c",
     "engine/godot/core/map/prepared/joint_city_arms.gd": "bc25b8a168dd5ea4ab9a46ca8ef63444df997d8503d3cb7b5d658ce8a58747b3",
     "engine/godot/core/map/prepared/c8_formation.gd": "67a6e997dec7651b5d1c928c4c48145456733a6edddb489aec1a2efeeb1cbf1d",

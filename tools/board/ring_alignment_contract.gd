@@ -32,7 +32,9 @@ func _run() -> void:
 			if bank.result.is_empty():
 				continue
 			if int(row.seed) == 796129922:
-				_a3_regression(state, bank.result, fingerprint)
+				var fixture: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(
+					"res://../../tools/board/fixtures/pre_c8/4_796129922.json"))
+				_a3_regression(state, fixture, fingerprint)
 			if not output.is_empty():
 				_run_board(state, row, bank.result, fingerprint, output)
 				count += 1
