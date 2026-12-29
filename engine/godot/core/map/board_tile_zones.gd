@@ -2,6 +2,7 @@ extends RefCounted
 
 const COLUMNS := 5
 const ROWS := 3
+const Metrics = preload("res://core/map/board_metrics.gd")
 
 
 ## Equal mathematical cells cover the whole frame. City coordinates stay
@@ -120,7 +121,65 @@ static func centred_axes(s: Dictionary,hex: String) -> Array:
 		var pinned: Array=s.get("edge_sites",{}).get(id,[false,false])
 		for axis in 2:
 			if pinned[axis]:result[axis]=false
+	if result[0] and vrith_beside_lolth(s,hex):result[0]=false
 	return result
+
+
+## B2 may use its horizontal axis for the two straight connections
+## through Vrith. The native graph determines the side of the entrance.
+static func vrith_connections(s: Dictionary, hex: String) -> Dictionary:
+	var lolth := hex + ":B2_site0"
+	var vrith := hex + ":B2_site1"
+	if s.get("troop_diameter") != Metrics.TROOP_DIAMETER or not s.sites.has(lolth) or not s.sites.has(vrith):
+		return {}
+	var frame: Array = s.get("frame_bounds", [])
+	if frame.size() != 4:
+		return {}
+	var shrine: Array = s.sites[lolth].rect
+	if shrine[0] != frame[0] and shrine[1] != frame[1] and (
+		shrine[0] + shrine[2] != frame[0] + frame[2] and shrine[1] + shrine[3] != frame[1] + frame[3]):
+		return {}
+	var result := {"lolth": lolth, "vrith": vrith}
+	var connections: Array = s.get("trace_ends", [])
+	for edge: int in connections.size():
+		var ends: Array = connections[edge]
+		if ends.size() != 2 or not ends.has(vrith):
+			continue
+		var other: String = ends[1] if ends[0] == vrith else ends[0]
+		if other == lolth and not result.has("inner"):
+			result.inner = edge
+		elif other.get_slice(":",0) != hex and not result.has("outer") and (s.sites.has(other) or s.rings.has(other)):
+			result.outer = edge
+			result.neighbour = other
+		else:
+			return {}
+	return result if result.has("inner") and result.has("outer") else {}
+
+
+static func vrith_beside_lolth(s: Dictionary, hex: String) -> bool:
+	var links := vrith_connections(s,hex)
+	if links.is_empty():
+		return false
+	var shrine: Array = s.sites[links.lolth].rect
+	var city: Array = s.sites[links.vrith].rect
+	if absf(city[1] + city[3] * 0.5 - shrine[1] - shrine[3] * 0.5) > 0.5001:
+		return false
+	var traces: Array = s.get("traces", [])
+	if maxi(links.inner, links.outer) >= traces.size():
+		return false
+	var inner: Array = traces[links.inner]
+	var outer: Array = traces[links.outer]
+	if inner.size() != 4 or outer.size() != 4 or inner[1] != inner[3] or inner[1] != outer[1] or outer[1] != outer[3]:
+		return false
+	var neighbour: String = links.neighbour
+	var limits: Array
+	if s.sites.has(neighbour):
+		var rect: Array = s.sites[neighbour].rect
+		limits = [rect[0], rect[0] + rect[2]]
+	else:
+		limits = [s.rings[neighbour][0], s.rings[neighbour][0]]
+	return (city[0] + city[2] <= shrine[0] and limits[1] <= city[0]) or (
+		city[0] >= shrine[0] + shrine[2] and limits[0] >= city[0] + city[2])
 
 
 ## Two cities pinned to the same board side may need the opposite order

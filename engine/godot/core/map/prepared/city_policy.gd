@@ -1,6 +1,7 @@
 extends RefCounted
 const Components=preload("res://core/map/prepared/prepared_components.gd")
 const Quality=preload("res://core/map/board_quality.gd")
+const Zones=preload("res://core/map/board_tile_zones.gd")
 
 static func same_value(a,b)->bool:
 	if (a is int or a is float) and (b is int or b is float):return a==b
@@ -46,6 +47,7 @@ static func placement_valid(source:Dictionary,moved:Dictionary,cities:Array,old_
 		var r:Array=source.sites[node].rect
 		for axis:int in 2:
 			if r[axis]==frame[axis] or r[axis]+r[axis+2]==frame[axis]+frame[axis+2]:centred[axis]=false
+	if centred[0] and Zones.vrith_beside_lolth(moved,String(cities[0]).get_slice(":",0)):centred[0]=false
 	# A boundary pin takes priority only on its own axis. On the other
 	# axes use the SAME native-pixel tolerance as BoardTileZones. Keeping
 	# the original envelope centre on a pinned axis was an extra restriction.

@@ -92,6 +92,12 @@ pass also derives native faces and marker cells for the 17px bank.
 `joint_marked_corners_contract.gd` runs the ordinary optimiser on A2
 seed 1140373748 and checks the Caer Sidi–Gallenghast road and fixed C8.
 
+Moves revision 10 lets Vrith sit beside the border-pinned Lolth Shrine
+when the two arms align with the connection to the neighbouring tile.
+The optimiser keeps Lolth in place and commits the move after the full
+native and pixel audit. `vrith_side_contract.gd` checks the A2 improvement
+and verifies that unrelated off-axis positions still fail.
+
 ## Fixed, reusable game bank (owner request, 2026-12-21)
 
 `fixed_bank_build.py` prepares exactly 8 unique native layouts offline:

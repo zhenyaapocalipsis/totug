@@ -38,7 +38,7 @@
     "engine/godot/data/board/prepared_road_tensor.json": "8ee196fd3b7571daf3282aaaaa1f08f087e55e06cc76c23e433e7fae857b979c",
     "engine/godot/core/map/prepared/packets.gd": "d92ea917a18603479cd49ff1eeee9558a6af3455651286d29b8ba13611e230fd",
     "engine/godot/core/map/prepared/city_alignment.gd": "f8fb0669ab0d71034060baa9cda193500860b974334d53328dd883c739b8dfd8",
-    "engine/godot/core/map/prepared/city_policy.gd": "5307fe47a13e6da493adf80f686f20c33a756ba8cb4efa2b57a84543ca2c39b4",
+    "engine/godot/core/map/prepared/city_policy.gd": "32b899b4249785eaa6bfe67e35c7de218a00697d996055d00dd964cec4ba58ae",
     "engine/godot/core/map/prepared/compose.gd": "e253540df77492555e6c8cc47771b7e89aed4b726f6c2c135fb7ec5ce48802db",
     "engine/godot/core/map/prepared/drawing_rules.gd": "540af8ab278ddd45bd3eb44e6b8ec1f38f5a79ff2ba5a1d68148478810f768ae",
     "engine/godot/core/map/prepared/entry_policy.gd": "a63a0fd37913d50b6cbb5502a10557a4ddb8715c48a82478d8bfb6286f9332e7",
@@ -54,18 +54,19 @@
     "engine/godot/core/map/prepared/score_terms.gd": "5a1441afcd00b7d5467c506db41dbf30d4f772855e1c1eea8df1dfa62db40d7b",
     "engine/godot/core/map/prepared/scored_choice.gd": "cbe2c096deb7fc40f2b22a70f4d848805a1310a155f1c1c643e5ceba50203035",
     "engine/godot/core/map/prepared/geometry_states.gd": "86489e9b047617cf10f894584545155cced6e0171ef400c290ae010d94c2cfe7",
-    "engine/godot/core/map/prepared/optimizer.gd": "a655065ce7d0b3b9b7a09e3072bfcc739978fc69e33255d55e5a99676f13a4bd",
+    "engine/godot/core/map/prepared/optimizer.gd": "926e528dd35625e4e438e177b9c15e9293900d92f5ff583f4140bc3bba298f51",
     "engine/godot/core/map/prepared/path_shortcuts.gd": "cddf8e7df09680ad6779d47dfa9b37852b398eba1a6f1a41e1acd73feb569f84",
     "engine/godot/core/map/prepared/router.gd": "7c3c2bed3c640ea51d5ecc5221f42346496b6699bfd060481ba64aff675a82a6",
     "engine/godot/core/map/prepared/constructor.gd": "3d2ebe12cfac2d9c9f3071737c74df9add77d96b653e3e5b180420426ea5a09f",
     "engine/godot/core/map/prepared/prune.gd": "7f657020cefae32a8de71b89a7cae8a28e998fde0a3ca331d9abf93a9af6d93f",
     "engine/godot/core/map/prepared/identity.gd": "61739248b679d52c0c07fe48eecd81edca9f92002e8483db4d8a1ad03e5663dd",
     "engine/godot/core/map/prepared/shoulders.gd": "b667f24dce5592b917ce6ed02a874111ed5fea0ad2ad814ee749125521241b67",
-    "engine/godot/data/board/prepared_stock_bootstrap.json": "e008e166884d5b117cd36cf84a5ebc100575e961ef1bbca4fd03d80d3cf46794",
+    "engine/godot/data/board/prepared_stock_bootstrap.json": "8ac5802f6ca451492b3f25c44c67c45fe314e47f71ff6f97d5581a1f35c0b9d0",
     "engine/godot/core/map/prepared/ring_alignment.gd": "eeb84fda0e90285310feccb744facae75cca5f9aed687550980e00c177b0be5c",
     "engine/godot/core/map/prepared/joint_city_arms.gd": "39d09c24689155e1a14d2e53bc091b45c0bcffc7bf6c0a29cd9944060d81b89e",
     "engine/godot/core/map/prepared/c8_formation.gd": "67a6e997dec7651b5d1c928c4c48145456733a6edddb489aec1a2efeeb1cbf1d",
-    "engine/godot/core/map/prepared/joint_marked_corners.gd": "19034095c4be3304d9eb7420585266e725199f1491bf6b5a6f170979196a660f"
+    "engine/godot/core/map/prepared/joint_marked_corners.gd": "19034095c4be3304d9eb7420585266e725199f1491bf6b5a6f170979196a660f",
+    "engine/godot/core/map/prepared/vrith_side.gd": "eba13009d4eab5943902a67d9e412664b8e46948c420fec9d65d2bafa032bae1"
   },
   "runtime_geometry_source_sha256": {
     "core/map/board_trace_rendering.gd": "95ab18317cb6d9a62afa78da7f187af431706fc3779edd95e8b605a98e911aee",
@@ -79,7 +80,8 @@
     "net/board_stock_builder.gd": "752a69c188e63a77050b69e3301a320b7188b971ae102cd48e069a3ab97d6554",
     "core/map/board_city_spacing.gd": "4e06ed96a5d39f134b04a61df0b049e3c09566dcd742bf3356d0947ddaa5f15e",
     "core/map/board_joint_compaction.gd": "59b7e3712dc0c87bd562074f951bf94d610f9ba041d34851e53a7e9f7cf5c12b",
-    "core/map/board_chain_layout.gd": "a2ab63d5afaff2dd8e814ac315cde9d3fc6f3cfd23ae70edb71bbb91433ae286"
+    "core/map/board_chain_layout.gd": "a2ab63d5afaff2dd8e814ac315cde9d3fc6f3cfd23ae70edb71bbb91433ae286",
+    "core/map/board_tile_zones.gd": "b8b3048e73d4c1cc19d4e11acfbebbbf2626e55e7ea8d2eaae496304dc8472c5"
   },
   "runtime_enabled": false,
   "ten_second_full_optimization_certified": false

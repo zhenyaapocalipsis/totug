@@ -8,7 +8,8 @@ const CityArms=preload("res://core/map/prepared/joint_city_arms.gd")
 const RingAlignment=preload("res://core/map/prepared/ring_alignment.gd")
 const C8=preload("res://core/map/prepared/c8_formation.gd")
 const MarkedCorners=preload("res://core/map/prepared/joint_marked_corners.gd")
-const MOVES_REVISION=9
+const VrithSide=preload("res://core/map/prepared/vrith_side.gd")
+const MOVES_REVISION=10
 const Policy=Alignment.Policy
 const Rules=Tensor.Rules
 const System=Rules.Router.System
@@ -30,8 +31,8 @@ func optimise(source:Dictionary,validator:Callable,budget_ms:int=600000,cancelle
 	if not C8.matches(result, formation):result=source
 	while not abort.call():
 		passes+=1;var changed:bool=false;var interrupted:bool=false
-		var stages:Array=["joint_city_arms","marked_corners","shortcuts","roads","clearance","junction_clearance","city_translation","cities","junctions","connected_fans","ring_alignment"]
-		var weights:Array=[15,15,10,10,10,15,5,30,10,20,10]
+		var stages:Array=["vrith_side","joint_city_arms","marked_corners","shortcuts","roads","clearance","junction_clearance","city_translation","cities","junctions","connected_fans","ring_alignment"]
+		var weights:Array=[5,15,15,10,10,10,15,5,30,10,20,10]
 		if not formation.is_empty():
 			stages.push_front("c8_vertical")
 			weights.push_front(10)
@@ -49,6 +50,7 @@ func optimise(source:Dictionary,validator:Callable,budget_ms:int=600000,cancelle
 			var stage_until:int=mini(until,started+maxi(1,(until-started)*int(weights[index])/remaining_weight))
 			var stage_abort:Callable=func():return Time.get_ticks_msec()>=stage_until or cancelled.is_valid() and cancelled.call()
 			if stage=="c8_vertical":candidate=C8.improve(result,formation,checked,stage_abort)
+			elif stage=="vrith_side":candidate=VrithSide.improve(result,stage_abort,checked)
 			elif stage=="joint_city_arms":candidate=CityArms.improve(result,stage_until,stage_abort)
 			elif stage=="marked_corners":candidate=MarkedCorners.improve(result,stage_until,stage_abort,checked)
 			elif stage=="shortcuts":candidate=Shortcuts.improve(result,stage_abort)
