@@ -61,41 +61,35 @@ static func _positions(drawing: Dictionary, zone: Array, cities: Array, hub: Str
 		# A more outward frame would put that arm in the corner margin.
 		var inset := Metrics.CITY_PIN_INSET
 		var x := axis - (int(r[2]) - 1 - inset if left else inset)
-		var y := int(r[1])
-		if index == 0:
-			y = top
-		elif index == 1:
+		var y := top
+		if index == 1:
 			x = outer if left else outer - int(r[2]) + 1
-		else:
+			y = roundi(zone[1] + (zone[3] - r[3]) * 0.5)
+		elif index == 2:
 			y = bottom - int(r[3])
 		positions[id] = Vector2i(x, y)
 	var upper_end: int = top + int(drawing.sites[cities[0]].rect[3])
 	var lower_start: int = positions[cities[2]].y
-	var gap := int(drawing.get("city_gap", Metrics.CITY_GAP))
+	var middle_y: int = positions[cities[1]].y
+	var middle_height: int = drawing.sites[cities[1]].rect[3]
+	var inset := Metrics.CITY_PIN_INSET
 	return {
 		"cities": cities, "hub": hub, "axis": axis, "positions": positions, "left": left,
-		"city_y": Vector2i(upper_end + gap, lower_start - gap - int(drawing.sites[cities[1]].rect[3])),
-		"hub_y": Vector2i(upper_end + reach, lower_start - reach - 1),
+		"hub_y": Vector2i(maxi(upper_end + reach, middle_y + inset),
+			mini(lower_start - reach - 1, middle_y + middle_height - inset - 1)),
 	}
 
 
 static func matches(drawing: Dictionary, formation: Dictionary) -> bool:
 	if formation.is_empty():
 		return true
-	var city: String = formation.cities[1]
 	var hub: Array = drawing.rings[formation.hub]
-	var middle: Array = drawing.sites[city].rect
 	if hub[0] != formation.axis or hub[1] < formation.hub_y.x or hub[1] > formation.hub_y.y:
-		return false
-	if middle[1] < formation.city_y.x or middle[1] > formation.city_y.y:
-		return false
-	var inset := Metrics.CITY_PIN_INSET
-	if hub[1] < middle[1] + inset or hub[1] > middle[1] + middle[3] - 1 - inset:
 		return false
 	for id: String in formation.cities:
 		var r: Array = drawing.sites[id].rect
 		var position: Vector2i = formation.positions[id]
-		if r[0] != position.x or (id != city and r[1] != position.y):
+		if r[0] != position.x or r[1] != position.y:
 			return false
 	var arms := _arms(drawing, formation)
 	if arms.size() != 3:
@@ -109,16 +103,16 @@ static func matches(drawing: Dictionary, formation: Dictionary) -> bool:
 	return true
 
 
-static func place(source: Dictionary, formation: Dictionary, city_y: int, hub_y: int) -> Dictionary:
+static func place(source: Dictionary, formation: Dictionary, hub_y: int) -> Dictionary:
 	var result := source.duplicate(true)
 	var middle: String = formation.cities[1]
 	var hub: String = formation.hub
 	for id: String in formation.cities:
 		var position: Vector2i = formation.positions[id]
-		if id == middle:
-			position.y = city_y
 		var r: Array = result.sites[id].rect
-		Zones.translate_frame(result, id, Vector2(position.x - r[0], position.y - r[1]))
+		var shift := Vector2(position.x - r[0], position.y - r[1])
+		if shift != Vector2.ZERO:
+			Zones.translate_frame(result, id, shift)
 		if result.has("edge_sites"):
 			result.edge_sites[id] = [id == middle, false]
 	var centre := Vector2i(formation.axis, hub_y)
@@ -156,8 +150,8 @@ static func _arms(drawing: Dictionary, formation: Dictionary) -> Dictionary:
 	return result
 
 
-## Try vertical positions with complete rerouting of the roads that touch
-## the moved frames or junction. Commit only a fully audited drawing.
+## Place the three frames and try vertical junction positions. Reroute
+## connections that touch the frames or junction before the full audit.
 static func fit(source: Dictionary, formation: Dictionary, validator: Callable, stop: Callable) -> Dictionary:
 	var best := {}
 	var limit: Array = []
@@ -176,8 +170,7 @@ static func fit(source: Dictionary, formation: Dictionary, validator: Callable, 
 	for hub_y: int in hub_rows:
 		if stop.call():
 			break
-		var city_y := clampi(hub_y - int(source.sites[formation.cities[1]].rect[3]) / 2, formation.city_y.x, formation.city_y.y)
-		var placed := place(source, formation, city_y, hub_y)
+		var placed := place(source, formation, hub_y)
 		var candidate := _route_pose(placed, formation, affected, all_chains, arm_edges, stop)
 		if not candidate.is_empty() and matches(candidate, formation) and validator.call(candidate):
 			var score := Tensor.Rules.score(candidate)
@@ -187,29 +180,23 @@ static func fit(source: Dictionary, formation: Dictionary, validator: Callable, 
 	return best
 
 
-## Both free Y coordinates can be changed while keeping the three arms
-## straight. A central city move may also change an exterior connection.
+## Shift the junction vertically while keeping the three arms straight.
 static func improve(source: Dictionary, formation: Dictionary, validator: Callable, stop: Callable) -> Dictionary:
-	var hub_y: int = source.rings[formation.hub][1]
-	var city_y: int = source.sites[formation.cities[1]].rect[1]
+	var hub: String = formation.hub
+	var hub_y: int = source.rings[hub][1]
 	var best := source
 	var score := Tensor.Rules.score(source)
 	var all_chains := Chains.chains(source)
 	var arms := _arms(source, formation).values()
-	for offset: Vector2i in [Vector2i(-1, 0), Vector2i(1, 0), Vector2i(0, -1), Vector2i(0, 1),
-			Vector2i(-1, -1), Vector2i(1, 1)]:
+	var affected := all_chains.filter(func(chain): return (
+		chain.nodes.has(hub) and not chain.edges.any(func(edge): return arms.has(edge))))
+	for offset: int in [-1, 1]:
 		if stop.call():
 			break
-		var posed := place(source, formation, city_y + offset.x, hub_y + offset.y)
-		if not matches(posed, formation):
+		var y := hub_y + offset
+		if y < formation.hub_y.x or y > formation.hub_y.y:
 			continue
-		var touched := []
-		if offset.x != 0:
-			touched.append(formation.cities[1])
-		if offset.y != 0:
-			touched.append(formation.hub)
-		var affected := all_chains.filter(func(chain): return (
-			chain.nodes.any(func(id): return touched.has(id)) and not chain.edges.any(func(edge): return arms.has(edge))))
+		var posed := place(source, formation, y)
 		var candidate := _route_pose(posed, formation, affected, all_chains, arms, stop)
 		if candidate.is_empty():
 			continue

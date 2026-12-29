@@ -164,9 +164,19 @@ static func build_locked(state:GameState,entry:Dictionary,budget_ms:int,cancelle
 static func _refine_current(state:GameState,entry:Dictionary,budget_ms:int,cancelled:Callable,epoch:String,started:int,form_c8:bool)->Dictionary:
 	if cancelled.call():return {"cancelled":true,"draft":entry}
 	var drawing:Dictionary=entry.schematic
-	if layout_key(state.layout)!=entry.get("layout","") or not _validate_locked(state,drawing):
+	if layout_key(state.layout)!=entry.get("layout",""):
 		return {"error":"invalid_current_bank_drawing","invalid_source":true}
-	if form_c8 and state.layout.hex_by_slot.values().has("C8") and not drawing.get("c8_formation",false):
+	var should_form_c8:bool=form_c8 and state.layout.hex_by_slot.values().has("C8")
+	if not _validate_locked(state,drawing):
+		if not should_form_c8 or not drawing.get("c8_formation",false):
+			return {"error":"invalid_current_bank_drawing","invalid_source":true}
+		# Refit a draft from the earlier movable-city rule after auditing
+		# the rest of its geometry. Its old optimisation proof is discarded.
+		drawing=drawing.duplicate(false)
+		drawing.erase("c8_formation")
+		if not _validate_locked(state,drawing):
+			return {"error":"invalid_current_bank_drawing","invalid_source":true}
+	if should_form_c8 and not drawing.get("c8_formation",false):
 		var deadline := started + budget_ms
 		var formed := prepare_c8(state,drawing,func():return cancelled.call() or Time.get_ticks_msec()>=deadline)
 		if cancelled.call():return {"cancelled":true,"draft":entry}

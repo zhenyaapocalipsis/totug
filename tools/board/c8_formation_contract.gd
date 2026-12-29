@@ -38,6 +38,10 @@ func _run() -> void:
 			continue
 		var decoded: Dictionary = JSON.parse_string(JSON.stringify(fitted, "", true, true))
 		_check(Formation.matches(decoded, formation) and Builder.validate(state, decoded), "Audit decoded formation")
+		var middle: String = formation.cities[1]
+		var tile: Array = decoded.tile_zones[middle.get_slice(":",0)]
+		var rect: Array = decoded.sites[middle].rect
+		_check(absf(rect[1] + rect[3] * 0.5 - tile[1] - tile[3] * 0.5) <= 0.5, "Center the middle city on the tile row axis")
 		_check(decoded.trace_ends == source.trace_ends and decoded.slots.size() == source.slots.size(), "Preserve native nodes and edges")
 		for slot: String in source.sites:
 			if not formation.cities.has(slot):
@@ -48,6 +52,9 @@ func _run() -> void:
 		drifted = decoded.duplicate(true)
 		drifted.sites[formation.cities[0]].rect[1] += 1
 		_check(not Formation.matches(drifted, formation), "Keep the upper city at the tile boundary")
+		drifted = decoded.duplicate(true)
+		Formation.Zones.translate_frame(drifted, middle, Vector2.DOWN)
+		_check(not Formation.matches(drifted, formation) and not Builder.validate(state, drifted), "Reject vertical movement of the middle city")
 		_check_mirror(decoded, formation)
 		if count == 0:
 			_check_optimizer(state, decoded, formation)
@@ -61,7 +68,8 @@ func _run() -> void:
 			file.store_string("""<!doctype html><meta charset="utf-8"><title>Формация C8</title>
 <style>body{background:#181825;color:#eee;font:18px system-ui;margin:2em auto;max-width:1120px;padding:0 1em}
 figure{margin:0 0 1em}img{width:100%;image-rendering:pixelated}section{border-top:1px solid #605e6a}
-figcaption{margin-bottom:.4em}</style><h1>Формация C8</h1>""" + review)
+figcaption{margin-bottom:.4em}</style><h1>Формация C8</h1>
+<p>Средний город закреплён на горизонтальной оси тайла. По вертикали двигается только кружок.</p>""" + review)
 			file.close()
 	print("C8 FORMATION CONTRACT boards=", count, " failures=", failures)
 	quit(1 if failures else 0)
@@ -76,14 +84,19 @@ func _check(condition: bool, message: String) -> bool:
 
 func _check_optimizer(state: GameState, drawing: Dictionary, formation: Dictionary) -> void:
 	var epoch := Builder.fingerprint()
-	var entry := Builder.entry_for(state, drawing, epoch)
-	var optimized := Builder.build(state, entry, 1600, func(): return false, epoch, true)
+	# Refit a draft saved under the previous rule, which allowed this offset.
+	var old_draft := drawing.duplicate(true)
+	Formation.Zones.translate_frame(old_draft, formation.cities[1], Vector2.DOWN)
+	var entry := Builder.entry_for(state, old_draft, epoch)
+	var optimized := Builder.build(state, entry, 6000, func(): return false, epoch, true)
 	var result: Dictionary = optimized.get("entry", {}).get("schematic", {})
 	if not _check(not result.is_empty(), "Ordinary optimiser returns a complete C8 drawing"):
 		return
 	var reports: Array = result.prepared_optimization.get("stage_reports", [])
-	_check(reports.any(func(stage): return stage.stage == "c8_vertical"), "Ordinary optimiser explores vertical C8 moves")
+	_check(reports.any(func(stage): return stage.stage == "c8_vertical"), "Ordinary optimiser explores vertical junction moves")
 	_check(Formation.matches(result, formation) and Builder.validate(state, result), "Ordinary optimiser preserves the formation and native geometry")
+	for id: String in formation.cities:
+		_check(Builder.Prepared.same_value(result.sites[id], drawing.sites[id]), "Ordinary optimiser leaves C8 city frames and slots fixed")
 
 
 func _check_mirror(source: Dictionary, left: Dictionary) -> void:
@@ -114,11 +127,15 @@ func _check_mirror(source: Dictionary, left: Dictionary) -> void:
 	if not _check(not right.is_empty() and right.axis == axis - left.axis and Formation.matches(mirrored, right), "Mirror the complete formation on the right"):
 		return
 	var centre: Array = mirrored.rings[right.hub]
-	var middle: Array = mirrored.sites[right.cities[1]].rect
+	var moved := false
 	for step: int in [-1, 1]:
-		var y := clampi(int(centre[1]) + step, right.hub_y.x, right.hub_y.y)
-		var city_y := clampi(int(middle[1]) + step, right.city_y.x, right.city_y.y)
-		_check(Formation.matches(Formation.place(mirrored, right, city_y, y), right), "Allow vertical movement inside the formation")
+		var y := int(centre[1]) + step
+		if y < right.hub_y.x or y > right.hub_y.y:
+			continue
+		var placed := Formation.place(mirrored, right, y)
+		_check(Formation.matches(placed, right) and placed.sites == mirrored.sites, "Move the mirrored junction vertically with the cities fixed")
+		moved = true
+	_check(moved, "Find a different junction height")
 
 
 func _add_review(row: Dictionary, before: Dictionary, after: Dictionary) -> void:
