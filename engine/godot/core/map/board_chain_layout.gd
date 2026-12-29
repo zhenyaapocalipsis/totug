@@ -586,7 +586,7 @@ static func _polyline_clear(s: Dictionary,chain: Dictionary,path: Array,compact 
 ## Ordered placement on a fixed polyline. Prefix minima solve
 ## min sum_i |p(t_i)-old_i|^2 subject to t_(i+1)-t_i >= separation_i,
 ## forbidden obstacle intervals and no off-centre turns inside a marker.
-static func _place_path(s: Dictionary,chain: Dictionary,path: Array, require_turns := false, masks: Dictionary = {},prefer_turns := false,compact := false,abort: Callable=Callable()) -> Dictionary:
+static func _place_path(s: Dictionary,chain: Dictionary,path: Array, require_turns := false, masks: Dictionary = {},prefer_turns := false,compact := false,abort: Callable=Callable(),ring_radius := Metrics.RADIUS) -> Dictionary:
 	if abort.is_valid() and abort.call():return {}
 	var points:=[];var turns:=[]
 	for j in range(0,path.size()-2,2):
@@ -617,7 +617,7 @@ static func _place_path(s: Dictionary,chain: Dictionary,path: Array, require_tur
 	var dimensions:=Vector2i(s["size"][0],s["size"][1])
 	for k in number:
 		if abort.is_valid() and abort.call():return {}
-		var id: String=nodes[k+1];var radius:=Metrics.RADIUS if s["rings"].has(id) else 0
+		var id: String=nodes[k+1];var radius:=ring_radius if s["rings"].has(id) else 0
 		var mask_key:=Vector2i(radius,1 if compact else 0)
 		if not masks.has(mask_key):
 			var grid:=Image.create(dimensions.x,dimensions.y,false,Image.FORMAT_L8);grid.fill(Color.WHITE)

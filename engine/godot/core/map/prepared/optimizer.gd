@@ -6,7 +6,8 @@ const Pair=preload("res://core/map/prepared/joint_pair_optimizer.gd")
 const Shortcuts=preload("res://core/map/prepared/path_shortcuts.gd")
 const CityArms=preload("res://core/map/prepared/joint_city_arms.gd")
 const RingAlignment=preload("res://core/map/prepared/ring_alignment.gd")
-const MOVES_REVISION=6
+const C8=preload("res://core/map/prepared/c8_formation.gd")
+const MOVES_REVISION=7
 const Policy=Alignment.Policy
 const Rules=Tensor.Rules
 const System=Rules.Router.System
@@ -16,18 +17,23 @@ var stage_reports:Array=[]
 
 # Roads, branch fans and balanced city moves share the routing objective.
 # Ring alignment can also improve at equal turn count and road length.
-# No tile names, seed numbers or coordinates select special-case repairs.
 # A deadline only interrupts exploration; incomplete drafts never escape.
 func optimise(source:Dictionary,validator:Callable,budget_ms:int=600000,cancelled:Callable=Callable())->Dictionary:
 	operations=[];rejected_amendments=0;stage_reports=[]
 	if not validator.call(source):return {"drawing":source,"settled":false,"invalid_input":true,"operations":[]}
 	var began:int=Time.get_ticks_msec();var until:int=began+budget_ms
 	var abort:Callable=func():return Time.get_ticks_msec()>=until or cancelled.is_valid() and cancelled.call()
+	var formation := C8.describe(source, Policy.zones(source)) if source.get("c8_formation", false) else {}
+	var checked := func(value): return C8.matches(value, formation) and validator.call(value)
 	var result:Dictionary=Tensor.repair_leads(source,abort);var settled:bool=false;var passes:int=0
+	if not C8.matches(result, formation):result=source
 	while not abort.call():
 		passes+=1;var changed:bool=false;var interrupted:bool=false
 		var stages:Array=["joint_city_arms","shortcuts","roads","clearance","junction_clearance","city_translation","cities","junctions","connected_fans","ring_alignment"]
 		var weights:Array=[15,10,10,10,15,5,30,10,20,10]
+		if not formation.is_empty():
+			stages.push_front("c8_vertical")
+			weights.push_front(10)
 		for index:int in stages.size():
 			var stage:String=stages[index]
 			if abort.call():break
@@ -41,7 +47,8 @@ func optimise(source:Dictionary,validator:Callable,budget_ms:int=600000,cancelle
 			for weight:int in weights.slice(index):remaining_weight+=weight
 			var stage_until:int=mini(until,started+maxi(1,(until-started)*int(weights[index])/remaining_weight))
 			var stage_abort:Callable=func():return Time.get_ticks_msec()>=stage_until or cancelled.is_valid() and cancelled.call()
-			if stage=="joint_city_arms":candidate=CityArms.improve(result,stage_until,stage_abort)
+			if stage=="c8_vertical":candidate=C8.improve(result,formation,checked,stage_abort)
+			elif stage=="joint_city_arms":candidate=CityArms.improve(result,stage_until,stage_abort)
 			elif stage=="shortcuts":candidate=Shortcuts.improve(result,stage_abort)
 			elif stage=="roads":candidate=Tensor.select(result,stage_abort)
 			elif stage=="clearance":candidate=Alignment.clearance_improve(result,Policy.zones(source),stage_abort)
@@ -49,7 +56,7 @@ func optimise(source:Dictionary,validator:Callable,budget_ms:int=600000,cancelle
 			elif stage=="connected_fans":candidate=Pair.improve(result,stage_abort)
 			elif stage=="city_translation":candidate=Alignment.quick_improve(result,Policy.zones(source),stage_abort)
 			elif stage=="ring_alignment":
-				var alignment:=RingAlignment.improve(result,validator,stage_abort)
+				var alignment:=RingAlignment.improve(result,checked,stage_abort)
 				candidate=alignment.get("drawing",{})
 				aligned=alignment.get("pairs",[])
 			elif stage=="cities":
@@ -71,6 +78,7 @@ func optimise(source:Dictionary,validator:Callable,budget_ms:int=600000,cancelle
 					while not group_abort.call():
 						var amendment:Dictionary=Alignment.improve(sweep,Policy.zones(source),group,group_abort)
 						if amendment.is_empty() or not System.better(Rules.score(amendment),Rules.score(sweep)):break
+						if not C8.matches(amendment,formation):break
 						if not validator.call(amendment):rejected_amendments+=1;break
 						sweep=amendment
 					if group_abort.call():interrupted=true
@@ -79,7 +87,7 @@ func optimise(source:Dictionary,validator:Callable,budget_ms:int=600000,cancelle
 			else:candidate=Fan.improve(result,stage_abort)
 			var cut:bool=stage_abort.call();interrupted=interrupted or cut
 			stage_reports.append({"stage":stage,"pass":passes,"ms":Time.get_ticks_msec()-started,"truncated":cut})
-			if candidate.is_empty():continue
+			if candidate.is_empty() or not C8.matches(candidate,formation):continue
 			var before:=Rules.score(result)
 			var after:=Rules.score(candidate)
 			if aligned.is_empty():

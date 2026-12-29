@@ -48,22 +48,23 @@
     "engine/godot/core/map/prepared/native_fragments.gd": "10fa88aa62eb34ef2f91a30bcf504ef0db3ed1a1d668cd36dfaace563eb6a402",
     "engine/godot/core/map/prepared/painted_audit.gd": "95799d8ffb728c0357c92829b0f90f00eaf606b7de871b265b5d006efa0d6d9c",
     "engine/godot/core/map/prepared/prepared_components.gd": "01fa1882f43ca853d26645b5fb464cb228713987d6e10c7ca51c69cd1e02959a",
-    "engine/godot/core/map/prepared/prepared_marker_cells.gd": "5fea6c881131a8970eaf55582238c6763f8ee305e4257d654fbd43db60ebcdc7",
-    "engine/godot/core/map/prepared/prepared_tensor.gd": "6c242593f91336de11031c4349750c878923d11a6d85509307d0cc11187002bf",
+    "engine/godot/core/map/prepared/prepared_marker_cells.gd": "f4d6dd8d782fe5492e5c3a31e42a36a492bbb51e7f208a22698749741b5fa50e",
+    "engine/godot/core/map/prepared/prepared_tensor.gd": "bc297934d9084f551f8d91c042b0e4aae84f74b2b7edee8a2925387dbd378185",
     "engine/godot/core/map/prepared/projection_index.gd": "e9d49c1d969bbdc772851bdc0e93e105f0c8cf010564011dab62241081b52e4c",
     "engine/godot/core/map/prepared/score_terms.gd": "5a1441afcd00b7d5467c506db41dbf30d4f772855e1c1eea8df1dfa62db40d7b",
     "engine/godot/core/map/prepared/scored_choice.gd": "cbe2c096deb7fc40f2b22a70f4d848805a1310a155f1c1c643e5ceba50203035",
     "engine/godot/core/map/prepared/geometry_states.gd": "86489e9b047617cf10f894584545155cced6e0171ef400c290ae010d94c2cfe7",
-    "engine/godot/core/map/prepared/optimizer.gd": "7c46b1eadbda1838532c66cd2e50698cbc58a44455bd8816137f940a7cda25de",
+    "engine/godot/core/map/prepared/optimizer.gd": "eefca5d3a60e9f6cdfdeb24e2a3b303fa76dbdab23986ae31ce809eb954d3660",
     "engine/godot/core/map/prepared/path_shortcuts.gd": "cddf8e7df09680ad6779d47dfa9b37852b398eba1a6f1a41e1acd73feb569f84",
     "engine/godot/core/map/prepared/router.gd": "7c3c2bed3c640ea51d5ecc5221f42346496b6699bfd060481ba64aff675a82a6",
     "engine/godot/core/map/prepared/constructor.gd": "3d2ebe12cfac2d9c9f3071737c74df9add77d96b653e3e5b180420426ea5a09f",
     "engine/godot/core/map/prepared/prune.gd": "7f657020cefae32a8de71b89a7cae8a28e998fde0a3ca331d9abf93a9af6d93f",
     "engine/godot/core/map/prepared/identity.gd": "61739248b679d52c0c07fe48eecd81edca9f92002e8483db4d8a1ad03e5663dd",
     "engine/godot/core/map/prepared/shoulders.gd": "b667f24dce5592b917ce6ed02a874111ed5fea0ad2ad814ee749125521241b67",
-    "engine/godot/data/board/prepared_stock_bootstrap.json": "b3f0f010c6cd19a9811463696af0883e18eeb452f4825d6fcc581d7ed4cae7df",
+    "engine/godot/data/board/prepared_stock_bootstrap.json": "ab15d682743320dd146a9fcbedd654a9d48c6aaa917f1cec5f13bdb4db2bbf46",
     "engine/godot/core/map/prepared/ring_alignment.gd": "eeb84fda0e90285310feccb744facae75cca5f9aed687550980e00c177b0be5c",
-    "engine/godot/core/map/prepared/joint_city_arms.gd": "39d09c24689155e1a14d2e53bc091b45c0bcffc7bf6c0a29cd9944060d81b89e"
+    "engine/godot/core/map/prepared/joint_city_arms.gd": "39d09c24689155e1a14d2e53bc091b45c0bcffc7bf6c0a29cd9944060d81b89e",
+    "engine/godot/core/map/prepared/c8_formation.gd": "06346802b7c29af5895b470698fcd4f65cc366d2d65050fa269f3409ac1efcff"
   },
   "runtime_geometry_source_sha256": {
     "core/map/board_trace_rendering.gd": "95ab18317cb6d9a62afa78da7f187af431706fc3779edd95e8b605a98e911aee",
@@ -74,9 +75,10 @@
     "core/map/board_entry_routes.gd": "057e1b7b5ff4b9f3c66945964ec48cc840228cfa52b62049327bfbbe90211f16",
     "core/map/board_schematic.gd": "43aac88430b1991768f0fe353537fd00bba983140ea315f6217f255c09de04f5",
     "scenes/ui/schematic_painter.gd": "e0fba16dcac6836117106f8d3a741eb90f7d8e20ca49486f7ee038a276c839b9",
-    "net/board_stock_builder.gd": "1db8bd4792e8c885039318ace296c1f023c5c2470924922b5c09f4cbf8c86960",
+    "net/board_stock_builder.gd": "132a81197b5d748f70765d61943a6f4023f0fd1525bd4527e4eeb1853ebe359b",
     "core/map/board_city_spacing.gd": "f8a5aec28214dea2d45373c846d6b9e945a6f56c168e83967834de3b784e13a1",
-    "core/map/board_joint_compaction.gd": "59b7e3712dc0c87bd562074f951bf94d610f9ba041d34851e53a7e9f7cf5c12b"
+    "core/map/board_joint_compaction.gd": "59b7e3712dc0c87bd562074f951bf94d610f9ba041d34851e53a7e9f7cf5c12b",
+    "core/map/board_chain_layout.gd": "a2ab63d5afaff2dd8e814ac315cde9d3fc6f3cfd23ae70edb71bbb91433ae286"
   },
   "runtime_enabled": false,
   "ten_second_full_optimization_certified": false

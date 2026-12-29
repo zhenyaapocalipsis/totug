@@ -41,10 +41,10 @@ static func repair_leads(source:Dictionary,abort:Callable=Callable())->Dictionar
 		if not candidate.is_empty() and Runtime.valid(candidate):result=candidate
 	return result
 
-static func best_choice(view:Dictionary,chain:Dictionary,bound:Array=[],intermediate:bool=false,abort:Callable=Callable(),painted_reference:Dictionary={},face_domains:Dictionary={})->Dictionary:
+static func best_choice(view:Dictionary,chain:Dictionary,bound:Array=[],intermediate:bool=false,abort:Callable=Callable(),painted_reference:Dictionary={},face_domains:Dictionary={},native_geometry:bool=false)->Dictionary:
 	var began:int=Time.get_ticks_usec()
 	Cells.last_stats={}
-	var result:Dictionary=choose(view,chain,bound,intermediate,abort,painted_reference,face_domains)
+	var result:Dictionary=choose(view,chain,bound,intermediate,abort,painted_reference,face_domains,false,native_geometry)
 	record("calls",1);record("total_us",Time.get_ticks_usec()-began)
 	for key:String in ["placement_ms","raw_ms","validation_ms","raw_rejected","empty"]:record("cells_"+key,int(Cells.last_stats.get(key,0)))
 	return result
@@ -55,11 +55,11 @@ static func best_choice(view:Dictionary,chain:Dictionary,bound:Array=[],intermed
 static func corridor(view:Dictionary,chain:Dictionary,abort:Callable=Callable(),face_domains:Dictionary={})->Dictionary:
 	return choose(view,chain,[0,3,INF],true,abort,{},face_domains,true)
 
-static func choose(view:Dictionary,chain:Dictionary,bound:Array=[],intermediate:bool=false,abort:Callable=Callable(),painted_reference:Dictionary={},face_domains:Dictionary={},geometry_only:bool=false)->Dictionary:
+static func choose(view:Dictionary,chain:Dictionary,bound:Array=[],intermediate:bool=false,abort:Callable=Callable(),painted_reference:Dictionary={},face_domains:Dictionary={},geometry_only:bool=false,native_geometry:bool=false)->Dictionary:
 	if abort.is_valid() and abort.call():return {}
 	var old:Array=Rules.local_score(view,chain) if bound.is_empty() else bound
 	var marker_count:int=chain.nodes.slice(1,-1).filter(func(node):return view.rings.has(node)).size()
-	var first:Array=faces(view,chain.nodes[0],chain.edges);var last:Array=faces(view,chain.nodes[-1],chain.edges)
+	var first:Array=faces(view,chain.nodes[0],chain.edges,native_geometry);var last:Array=faces(view,chain.nodes[-1],chain.edges,native_geometry)
 	var adapters:Dictionary=endpoint_adapters(view,chain)
 	if adapters.has(0):first=adapter_faces(adapters[0])
 	if adapters.has(chain.nodes.size()-1):last=adapter_faces(adapters[chain.nodes.size()-1])
@@ -69,9 +69,11 @@ static func choose(view:Dictionary,chain:Dictionary,bound:Array=[],intermediate:
 	var lower:float=distance_bound(first,last)
 	if int(old[1])==0 and float(old[2])<=lower:return {}
 	var clock:int=Time.get_ticks_usec()
-	var work:Dictionary=Cells.workspace(view,chain,intermediate);work.intermediate=intermediate;work.line_rects=line_rects(view,chain,work.movable,work.forced_turns);work.marker_rects=marker_rects(view,chain,work.movable,work.forced_turns);work.line_cache={};work.bridge_cache={};work.marker_cache={}
+	var radius:int=Chains.Metrics.drawing_radius(view) if native_geometry else Chains.Metrics.RADIUS
+	var work:Dictionary=Cells.workspace(view,chain,intermediate,radius);work.intermediate=intermediate;work.line_rects=line_rects(view,chain,work.movable,work.forced_turns);work.marker_rects=marker_rects(view,chain,work.movable,work.forced_turns);work.line_cache={};work.bridge_cache={};work.marker_cache={}
 	work.painted_reference=painted_reference
 	work.adapters=adapters
+	work.ring_radius=radius
 	record("workspace_us",Time.get_ticks_usec()-clock)
 	var best:Array=[old];var drawing:Array=[{}]
 	var accept:Callable=func(path):
@@ -198,7 +200,7 @@ static func marker_capacity(path:Array,count:int,first_lead:int,last_lead:int,ga
 	for i:int in range(1,lengths.size()-1):capacity+=maxi(0,int(lengths[i])/gap-1)
 	return capacity>=count
 
-static func faces(view:Dictionary,node:String,own:Array=[])->Array:
+static func faces(view:Dictionary,node:String,own:Array=[],native_geometry:bool=false)->Array:
 	var result:Array=[]
 	if view.rings.has(node):
 		var p:Array=view.rings[node];var occupied:Dictionary={}
@@ -210,7 +212,17 @@ static func faces(view:Dictionary,node:String,own:Array=[])->Array:
 				if not occupied.has(side):result.append({"axis":axis,"sign":direction,"fixed":int(p[axis]),"pins":[int(p[1-axis])],"lead":Rules.Router.Quality.TraceGeometry.RING_BEND_LEAD,"marker_lead":2*Chains.Metrics.RADIUS+int(view.ring_gap)+1})
 	else:
 		var box:Array=view.sites[node].rect;var key:String=str(int(box[2]))+"x"+str(int(box[3]))
-		for face:Dictionary in bank.city_faces.get(key,[]):
+		var faces_for_size: Array = bank.get("city_faces", {}).get(key, [])
+		if native_geometry and faces_for_size.is_empty():
+			# The original tensor only lists 13px city sizes. Current city
+			# frames use the same inset rule on their own integer bounds.
+			var inset: int = Chains.Metrics.CITY_PIN_INSET
+			for sign_value: int in [1, -1]:
+				for axis_value: int in 2:
+					faces_for_size.append({"axis": axis_value, "sign": sign_value,
+						"fixed": int(box[axis_value + 2]) - 1 if sign_value > 0 else 0,
+						"pins": range(inset, int(box[3 - axis_value]) - inset)})
+		for face:Dictionary in faces_for_size:
 			var axis:int=int(face.axis);var pins:Array=[]
 			for offset:int in face.pins:pins.append(int(box[1-axis])+offset)
 			result.append({"axis":axis,"sign":int(face.sign),"fixed":int(box[axis])+int(face.fixed),"pins":pins,"lead":Rules.Router.Quality.TraceGeometry.CITY_BEND_LEAD,"marker_lead":Chains.Metrics.RADIUS+int(view.ring_city_gap)+1})

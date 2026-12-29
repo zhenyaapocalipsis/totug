@@ -60,6 +60,7 @@ func accept(entry:Dictionary,center:String)->bool:
 	# JSON round trip and a fresh full audit are required, not just stored flags.
 	entry=JSON.parse_string(JSON.stringify(entry,"",true,true))
 	if entry.get("schematic",{}).get("troop_diameter")!=Builder.Metrics.TROOP_DIAMETER:return false
+	if state.layout.hex_by_slot.values().has("C8") and not entry.schematic.get("c8_formation",false):return false
 	if not Builder.qualified(entry.schematic) or not Builder.validate(state,entry.schematic):return false
 	entry.erase("fingerprint")
 	var name:String=str(players)+"_"+str(int(entry.seed))+".json"
@@ -178,7 +179,7 @@ func _initialize():
 						var budget:int=mini(180000,maxi(1,remaining/multiplier))
 						active_job={"players":players,"center":center,"seed":int(state.layout.seed),"attempt":attempt,"budget_ms":mini(1800000,budget*multiplier),"started_unix":Time.get_unix_time_from_system(),"score":Prepared.Strict.Rules.score(entry.schematic) if entry.has("schematic") else []}
 						progress(active_job)
-						var result:Dictionary=Builder.build(state,entry,budget,cancelled,epoch)
+						var result:Dictionary=Builder.build(state,entry,budget,cancelled,epoch,true)
 						entry=result.get("entry",result.get("draft",{}))
 						if not entry.is_empty():
 							var file:=FileAccess.open_compressed(draft_path,FileAccess.WRITE,FileAccess.COMPRESSION_GZIP)

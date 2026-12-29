@@ -50,7 +50,7 @@ static func mandatory_turns(source:Dictionary,main:Dictionary)->Array:
 		if not road.edges.any(func(edge):return main.edges.has(edge)):result.append_array(road.points)
 	return result
 
-static func workspace(source:Dictionary,chain:Dictionary,freeze_foreign:bool=false)->Dictionary:
+static func workspace(source:Dictionary,chain:Dictionary,freeze_foreign:bool=false,radius:int=Chains.Metrics.RADIUS)->Dictionary:
 	var degree:Dictionary={}
 	for ends:Array in source.trace_ends:
 		for node:String in ends:degree[node]=int(degree.get(node,0))+1
@@ -60,7 +60,7 @@ static func workspace(source:Dictionary,chain:Dictionary,freeze_foreign:bool=fal
 	for edge:int in source.traces.size():
 		partial.traces.append(source.traces[edge] if chain.edges.has(edge) else [])
 		partial.trace_ends.append(source.trace_ends[edge] if chain.edges.has(edge) else [])
-	var dimensions:=Vector2i(source.size[0],source.size[1]);var grid:=Image.create(dimensions.x,dimensions.y,false,Image.FORMAT_L8);grid.fill(Color.WHITE);var radius:int=Chains.Metrics.RADIUS;var frame:Array=source.frame_bounds
+	var dimensions:=Vector2i(source.size[0],source.size[1]);var grid:=Image.create(dimensions.x,dimensions.y,false,Image.FORMAT_L8);grid.fill(Color.WHITE);var frame:Array=source.frame_bounds
 	grid.fill_rect(Rect2i(int(frame[0])+radius,int(frame[1])+radius,int(frame[2])-2*radius,int(frame[3])-2*radius),Color.BLACK)
 	for point:Vector2 in forced:Chains.Repair._mark(grid,dimensions,Rect2(point,Vector2.ZERO).grow(2*radius+int(source.ring_gap)))
 	for node:String in source.sites.keys()+partial.rings.keys():
@@ -212,7 +212,8 @@ static func place(source:Dictionary,chain:Dictionary,path:Array,work:Dictionary)
 	work.stats.calls+=1;var started:int=Time.get_ticks_msec()
 	if not marker_space_clear(source,chain,path,work):work.stats.empty+=1;return {}
 	if int(work.stats.calls)%500==0:print("TENSOR CELL PROGRESS ",chain.nodes," ",work.stats)
-	var partial:Dictionary=Chains._place_path(work.partial,chain,path,true,work.masks,false,true)
+	var radius: int = work.get("ring_radius", Chains.Metrics.RADIUS)
+	var partial:Dictionary=Chains._place_path(work.partial,chain,path,true,work.masks,false,true,Callable(),radius)
 	work.stats.placement_ms+=Time.get_ticks_msec()-started
 	if partial.is_empty():work.stats.empty+=1;return {}
 	if not marker_space_clear(source,chain,path,work,partial.rings):work.stats.empty+=1;return {}
@@ -225,7 +226,7 @@ static func place(source:Dictionary,chain:Dictionary,path:Array,work:Dictionary)
 	var nodes:Dictionary={};var edges:Dictionary={}
 	for node:String in chain.nodes.slice(1,-1):nodes[node]=true
 	for edge:int in chain.edges:edges[edge]=true
-	started=Time.get_ticks_msec();var raw:Dictionary=Rules.Router.Quality.inspect(candidate,Chains.Metrics.RADIUS,nodes,edges);work.stats.raw_ms+=Time.get_ticks_msec()-started
+	started=Time.get_ticks_msec();var raw:Dictionary=Rules.Router.Quality.inspect(candidate,radius,nodes,edges);work.stats.raw_ms+=Time.get_ticks_msec()-started
 	if not Chains._quality_valid(raw):
 		if work.get("intermediate",false):work.stats.raw_rejected+=1;return {}
 		if not work.stats.has("first_raw_rejection"):work.stats.first_raw_rejection=raw
@@ -252,7 +253,7 @@ static func place_adapter(source:Dictionary,chain:Dictionary,path:Array,work:Dic
 		var adapter:Dictionary=work.adapters[end];var node:String=adapter.node
 		partial.rings[node]=adapter.anchor.duplicate()
 		partial.slots[node]=partial.slots[node].duplicate();partial.slots[node].x=adapter.anchor[0];partial.slots[node].y=adapter.anchor[1]
-	var assigned:Dictionary=Chains._place_path(partial,chain,path,true,work.masks,false,true)
+	var assigned:Dictionary=Chains._place_path(partial,chain,path,true,work.masks,false,true,Callable(),int(work.get("ring_radius", Chains.Metrics.RADIUS)))
 	if assigned.is_empty():return {}
 	var candidate:Dictionary=source.duplicate(true)
 	for node:String in chain.nodes.slice(1,-1):

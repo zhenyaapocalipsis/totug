@@ -4,8 +4,9 @@ const Factory=preload("res://core/map/constructor/factory.gd")
 const Metrics=preload("res://core/map/board_metrics.gd")
 const Rendering=Prepared.Strict.Rules.Rendering
 const Quality=Rendering.Quality
+const C8=Prepared.Optimizer.C8
 const VERSION=2
-const PUBLISHED_MOVES_REVISION=5
+const PUBLISHED_MOVES_REVISIONS=[5,6]
 
 # Independent of the bootstrap file and its containing manifest, avoiding
 # a circular digest. A bundled fixed-point proof must bind every current
@@ -75,6 +76,9 @@ static func _validate_current(state:GameState, drawing:Dictionary, builder:RefCo
 	if drawing.traces.size()!=drawing.trace_ends.size() or not drawing.ports.is_empty():return false
 	if not Prepared.Native.matches_drawing(drawing,builder.profiles) or not Quality.topology_issues(drawing,state.graph).is_empty():return false
 	if not _current_city_shapes(drawing,reference):return false
+	if drawing.get("c8_formation",false):
+		var formation := C8.describe(drawing, Prepared.CityPolicy.zones(drawing))
+		if formation.is_empty() or not C8.matches(drawing, formation):return false
 	return (Prepared.Identity.identity_entry_issues(drawing).is_empty() and Prepared.Strict.valid(drawing)
 		and Prepared.Strict.no_shoulders(drawing) and Rendering.trace_clearance_valid(drawing))
 
@@ -111,17 +115,17 @@ static func qualified(drawing:Dictionary,revision:int=Prepared.Optimizer.MOVES_R
 ## Only use at the bundled-data gate after verifying its file digest.
 ## Reopening an approved board still requires the current geometry audit.
 static func qualified_bundle(drawing:Dictionary)->bool:
-	return qualified(drawing) or qualified(drawing,PUBLISHED_MOVES_REVISION)
+	return qualified(drawing) or PUBLISHED_MOVES_REVISIONS.any(func(revision):return qualified(drawing,revision))
 
-static func build(state:GameState,entry:Dictionary,budget_ms:int,cancelled:Callable,epoch:String)->Dictionary:
+static func build(state:GameState,entry:Dictionary,budget_ms:int,cancelled:Callable,epoch:String,form_c8:bool=false)->Dictionary:
 	Factory.prepared_mutex.lock()
-	var result:Dictionary=build_locked(state,entry,budget_ms,cancelled,epoch)
+	var result:Dictionary=build_locked(state,entry,budget_ms,cancelled,epoch,form_c8)
 	Factory.prepared_mutex.unlock();return result
 
-static func build_locked(state:GameState,entry:Dictionary,budget_ms:int,cancelled:Callable,epoch:String)->Dictionary:
+static func build_locked(state:GameState,entry:Dictionary,budget_ms:int,cancelled:Callable,epoch:String,form_c8:bool=false)->Dictionary:
 	var started:int=Time.get_ticks_msec();var builder:=Prepared.new();var drawing:Dictionary=entry.get("schematic",{})
 	if drawing.get("troop_diameter")==Metrics.TROOP_DIAMETER:
-		return _refine_current(state,entry,budget_ms,cancelled,epoch,started)
+		return _refine_current(state,entry,budget_ms,cancelled,epoch,started,form_c8)
 	var reference:Dictionary={}
 	if not drawing.is_empty() and layout_key(state.layout)==entry.get("layout",""):reference=reference_for(builder,state,drawing)
 	if reference.is_empty():
@@ -157,11 +161,17 @@ static func build_locked(state:GameState,entry:Dictionary,budget_ms:int,cancelle
 	return {"ready":ready,"entry":saved,"ms":Time.get_ticks_msec()-started}
 
 
-static func _refine_current(state:GameState,entry:Dictionary,budget_ms:int,cancelled:Callable,epoch:String,started:int)->Dictionary:
+static func _refine_current(state:GameState,entry:Dictionary,budget_ms:int,cancelled:Callable,epoch:String,started:int,form_c8:bool)->Dictionary:
 	if cancelled.call():return {"cancelled":true,"draft":entry}
 	var drawing:Dictionary=entry.schematic
 	if layout_key(state.layout)!=entry.get("layout","") or not _validate_locked(state,drawing):
 		return {"error":"invalid_current_bank_drawing","invalid_source":true}
+	if form_c8 and state.layout.hex_by_slot.values().has("C8") and not drawing.get("c8_formation",false):
+		var deadline := started + budget_ms
+		var formed := prepare_c8(state,drawing,func():return cancelled.call() or Time.get_ticks_msec()>=deadline)
+		if cancelled.call():return {"cancelled":true,"draft":entry}
+		if formed.is_empty():return {"error":"c8_formation_routing","invalid_source":false}
+		drawing=formed
 	if qualified(drawing) and entry.get("fingerprint","")==epoch:
 		return {"ready":true,"entry":entry,"ms":Time.get_ticks_msec()-started}
 	var attempts:int=int(entry.get("optimization_attempts",0))
@@ -176,6 +186,18 @@ static func _refine_current(state:GameState,entry:Dictionary,budget_ms:int,cance
 	saved.optimization_attempts=attempts+1
 	if cancelled.call():return {"cancelled":true,"draft":saved}
 	return {"ready":qualified(drawing),"entry":saved,"ms":Time.get_ticks_msec()-started}
+
+
+## Caller holds the same prepared lock as the ordinary optimiser.
+static func prepare_c8(state:GameState,drawing:Dictionary,stop:Callable)->Dictionary:
+	var formation := C8.describe(drawing, Prepared.CityPolicy.zones(drawing))
+	if formation.is_empty():return {}
+	var formed := C8.fit(drawing,formation,func(value):return _validate_locked(state,value),stop)
+	if formed.is_empty():return {}
+	formed.c8_formation=true
+	formed.erase("prepared_optimization")
+	formed.system_routing={"complete":true,"after":Prepared.Strict.score(formed)}
+	return formed
 
 
 static func entry_for(state:GameState,drawing:Dictionary,epoch:String)->Dictionary:

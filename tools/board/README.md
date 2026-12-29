@@ -75,6 +75,14 @@ four-player A3 and checks that the regular optimiser recovers both axes.
 Pass an existing output directory after `--` to also run all bank entries
 and save the audited improvements there.
 
+Moves revision 7 keeps the C8 formation during optimisation. Fresh fixed-bank
+candidates first fit the three cities and their central junction, rerouting
+the affected roads with the native troop radius. The optimiser can then
+vary the middle city and junction vertically. Already published drawings
+can still be read. Run `c8_formation_contract.gd` to fit and audit the four
+published layouts in memory and check the mirrored formation. Pass an
+absolute HTML path after `--` to save a single before-and-after review.
+
 ## Fixed, reusable game bank (owner request, 2026-12-21)
 
 `fixed_bank_build.py` prepares exactly 8 unique native layouts offline:
