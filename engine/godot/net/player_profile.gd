@@ -25,8 +25,8 @@ const LEGACY_SIZE := 9
 const NAME_MAX := 12
 const EMBLEM_LENGTH := SIZE * SIZE * 8
 const PATH := "user://profile.cfg"
-## Keep at least the 13px emblem's share of seat colour (32 / 97).
-const MIN_SEAT_PIXELS := 59
+## Keep 18 of the 177 interior pixels in the seat colour so paint covers at most 90%.
+const MIN_SEAT_PIXELS := 18
 ## Русские буквы (владелец, 2026-09-29): для имён и фраз чата, в шрифте есть все.
 const CYRILLIC_LETTERS := "АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯабвгдеёжзийклмнопрстуфхцчшщъыьэюя"
 ## Имя рисуется пиксельным шрифтом: только знаки, которые в нём есть.
